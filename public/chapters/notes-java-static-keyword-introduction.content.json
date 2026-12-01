@@ -1,0 +1,127 @@
+{
+  "title": "Notes Java Static Keyword Introduction",
+  "itemsPerPage": 2,
+  "source": "notes-java-static-keyword-introduction.docx",
+  "items": [
+    {
+      "question": "What are the seven components of a class discussed in the lecture?",
+      "answer": "Answer: The classroom groups class components into three static elements (static variables, static blocks and static methods), three instance elements (instance variables, instance blocks and instance methods), and constructors. These are useful categories for understanding initialization and behavior. They are not an exhaustive list of every declaration that Java permits inside a class."
+    },
+    {
+      "question": "What are static variables, static blocks and static methods?",
+      "answer": "Answer: A static variable belongs to the class and is shared across its instances. A static block runs during class initialization and can assign initial values to static fields. A static method belongs to the class and can be called without creating an instance.\n\n```java\nstatic int a;static {    a = 100;}static void display1() {    System.out.println(a);}\n```"
+    },
+    {
+      "question": "What are instance variables, instance blocks and instance methods?",
+      "answer": "Answer: An instance variable is a non-static field. Each object has its own instance field values. An instance block is a block without the static keyword, executed when a new object is initialized. An instance method operates on a particular object and can use its fields.\n\n```java\nint x;{    x = 99;}void display2() {    System.out.println(x);}\n```"
+    },
+    {
+      "question": "How do we access static and instance members?",
+      "answer": "Answer: Use the class name to access static members, such as Demo.a and Demo.display1(). To access instance members from outside the object, use an object reference, such as d.x or d.display2(). Inside an instance method, an instance field can also be accessed directly or through this. Java permits static access through a reference, but the class name is clearer."
+    },
+    {
+      "question": "What are the rules for accessing variables from blocks and methods?",
+      "answer": "Answer: Static blocks and static methods may directly access static fields. Instance blocks and instance methods may directly access both static and instance fields. Static contexts cannot directly access instance fields because they have no implicit current object (this). An explicit object reference makes instance access possible."
+    },
+    {
+      "question": "What is the complete Demo and DemoApp program taught in class?",
+      "answer": "Answer: The static block assigns 100, 200 and 300 to a, b and c. The instance block initializes x, y and z to 99, 999 and 9999 and changes the shared static fields to 10, 20 and 30. The static method prints the original static values before an object is created. The instance method prints the instance fields and the updated static values. Save the following reconstructed program as DemoApp.java.\n\n```java\nclass Demo {    static int a, b, c;    int x, y, z;\nstatic {        a = 100;        b = 200;        c = 300;    }\nstatic void display1() {        System.out.println(a + \" \" + b + \" \" + c);    }\n```\n\n{ x = 99; y = 999; z = 9999; a = 10; b = 20; c = 30; } Demo() { super(); } void display2() { System.out.println(x + \" \" + y + \" \" + z); System.out.println(a + \" \" + b + \" \" + c); }}\n\n```java\npublic class DemoApp {    public static void main(String[] args) {        Demo.display1();        Demo d = new Demo();        d.display2();    }}\n```\n\nExpected output: 100 200 30099 999 999910 20 30"
+    },
+    {
+      "question": "Why does display1() print 100, 200 and 300 first?",
+      "answer": "Answer: Demo.display1() is a static method call. In this program it is the first active use of Demo, so Demo is initialized before the method executes. The static block sets a, b and c to 100, 200 and 300. No Demo object has been created yet, so the instance block has not changed them."
+    },
+    {
+      "question": "Why does display2() print the values 10, 20 and 30?",
+      "answer": "Answer: The expression new Demo() creates an object and runs its initialization. The instance block sets x, y and z and also updates the class-level variables a, b and c. When d.display2() is called, it reads the instance fields of d and the current shared static fields. The original static values have been overwritten."
+    },
+    {
+      "question": "What are the four memory segments described in the classroom?",
+      "answer": "Answer: The instructor uses four conceptual segments: code, static, stack and heap. The code segment represents loaded program instructions; the static segment represents class-level state; the stack represents method activation records; and the heap represents objects. This diagram is a teaching model, not four literal partitions mandated by Java."
+    },
+    {
+      "question": "How does the classroom model relate to official JVM runtime data areas?",
+      "answer": "Answer: The JVM specification describes the method area (class structures, method code and runtime constant pools), heap (objects and arrays), per-thread JVM stacks (frames), per-thread program counter registers and native method stacks where used. Runtime constant pools are part of the method area. The placement of static field storage is implementation-specific; it is not specified as a separate static segment. For example, JVM implementations can represent class metadata and static field values differently."
+    },
+    {
+      "question": "What is the role of the code segment in the lecture?",
+      "answer": "Answer: Java source code is compiled into bytecode in .class files. At runtime the JVM loads class definitions and executes bytecode using its execution engine, which may interpret or compile instructions to native machine code. The classroom uses code segment to visualize the loaded instructions. It does not mean every compiled class is loaded at application startup."
+    },
+    {
+      "question": "What does a class loader actually do?",
+      "answer": "Answer: A class loader locates class definitions and makes them available to the JVM. Loading is followed by linking, which includes verification and preparation, and then initialization when required. It does not scan all program code and copy only static elements into a separate segment. Classes can be loaded on demand throughout execution."
+    },
+    {
+      "question": "When do static fields receive memory and initial values?",
+      "answer": "Answer: During preparation, class variables are created and receive default values (for an int, zero). Constant variables have special initialization rules. During class initialization, static field initializers and static blocks execute in textual order, with superclass initialization where required. In the Demo example, the initial values of a, b and c are zero and the static block changes them to 100, 200 and 300. An int has a 32-bit value; actual storage overhead and placement are JVM implementation details."
+    },
+    {
+      "question": "Does every static block execute before main()?",
+      "answer": "Answer: No. The class containing the traditional main method is initialized before its main method is invoked. Other classes are initialized when first actively used, such as by creating an instance or invoking a static method declared by that class. In the DemoApp program, Demo is initialized when main reaches Demo.display1(), not necessarily before main begins."
+    },
+    {
+      "question": "What is a stack frame or activation record?",
+      "answer": "Answer: A stack frame is created for each method invocation. It contains local variables, an operand stack and information needed by the JVM for execution and return. A frame belongs to the thread that invoked the method. When the method finishes normally or abruptly, its frame is removed. The JVM itself is not a Java stack frame."
+    },
+    {
+      "question": "Why is the stack called LIFO?",
+      "answer": "Answer: LIFO means Last In, First Out. The lecture compares it to a pile of books or chairs: the item placed last is normally removed first. Similarly, if main() calls display1(), the display1() frame is placed above the main frame. When display1() returns, its frame is removed first and main resumes. While display1() runs:Top -> display1() frame main() frameAfter display1() returns:Top -> main() frame"
+    },
+    {
+      "question": "What is the heap and what happens when an object is created?",
+      "answer": "Answer: The heap is the shared JVM runtime area from which memory for class instances and arrays is allocated. A new Demo object has its own instance fields x, y and z. Initially these fields have their default int value of zero. Its initialization then changes them to the values assigned in the instance block. The heap is managed by the garbage collector; it is not simply a random pile of objects without structure. Complete program execution flow"
+    },
+    {
+      "question": "What happens when the first line of DemoApp.main() executes?",
+      "answer": "Answer: The JVM invokes main() and creates its frame. The first statement, Demo.display1(), triggers initialization of Demo if it has not yet been initialized. The static block establishes the values 100, 200 and 300. Then display1() runs in its own frame, prints these values and returns. Its frame is removed, leaving main active."
+    },
+    {
+      "question": "What happens internally when Demo d = new Demo() executes?",
+      "answer": "Answer: First, memory for the Demo object is allocated and its instance fields receive default values. The Demo constructor is invoked. In the Java 21 constructor model, super() calls the superclass constructor (Object in this example). After that constructor returns, the Demo instance field initializers and instance blocks execute in their textual order. The remaining Demo constructor body runs. After successful completion, new returns the object reference, which is assigned to d in main()."
+    },
+    {
+      "question": "How can the changing values be represented during execution?",
+      "answer": "Answer: The following trace represents the classroom program. A dash means that no Demo object has been created at that stage. The three static fields belong to the class; the three instance fields belong to the new object. Stage a,b,c x,y,zPreparation 0,0,0 -Static block 100,200,300 -display1() 100,200,300 -Object allocated 100,200,300 0,0,0Instance block 10,20,30 99,999,9999display2() 10,20,30 99,999,9999"
+    },
+    {
+      "question": "What happens when d.display2() executes?",
+      "answer": "Answer: A new frame is created for display2(). The method has access to the current Demo instance through this and prints x, y and z. It also reads the class variables a, b and c. The method returns, its frame is removed and control returns to main()."
+    },
+    {
+      "question": "What happens when main() completes? Does the heap become empty immediately?",
+      "answer": "Answer: The main frame is removed when main returns. If d was the only reachable reference to that Demo object, the object becomes eligible for garbage collection. Garbage collection is not guaranteed to run at that exact moment. Other live objects may remain in the heap, and the JVM can continue running if non-daemon threads remain active. The process memory is reclaimed by the operating system when the JVM process exits."
+    },
+    {
+      "question": "Why did the instructor distinguish fixed and variable memory?",
+      "answer": "Answer: The classroom model treats loaded class instructions and class-level information as relatively persistent, while the stack and heap change as methods and objects are created and released. The phone calculator and game analogy illustrates that an application can remain available after an operation completes. Technical clarification: actual JVM memory areas are not necessarily fixed in size. Classes may be loaded or unloaded, heap and stack memory may grow, and operating systems can suspend or reclaim background applications. The analogy explains different lifetimes, not exact memory behavior. Instance initialization and constructors"
+    },
+    {
+      "question": "Does an instance block execute after the entire constructor body?",
+      "answer": "Answer: No. For the usual Java 21 constructor flow shown in class, superclass construction occurs first, then instance field initializers and instance blocks execute in textual order, and finally the remaining constructor body runs. The instructor’s wording about placement after the constructor is misleading. The following reconstruction uses the two sets of values discussed in class to demonstrate the actual order.\n\n```java\npublic class InitOrder {    int x, y, z;    {        x = 100;        y = 200;        z = 300;        System.out.println(x + \" \" + y + \" \" + z);    }\n```\n\nInitOrder() { super(); x = 10; y = 20; z = 30; System.out.println(x + \" \" + y + \" \" + z); }\n\n```java\npublic static void main(String[] args) {        new InitOrder();    }}\n```\n\nExpected output: 100 200 30010 20 30"
+    },
+    {
+      "question": "When should we use an instance block instead of a constructor?",
+      "answer": "Answer: An instance block is useful for shared initialization that should happen for every object regardless of which constructor is selected. A constructor is useful when initialization depends on arguments or different construction paths. Both can coexist. In many programs, field initializers and constructor delegation are simpler alternatives. Instance initialization runs only once for an object even when one constructor delegates to another with this(). Access rules and compiler errors"
+    },
+    {
+      "question": "Why cannot a static block directly access x, y and z?",
+      "answer": "Answer: The static block belongs to the class and has no current object. The classroom attempts to assign x = 88, y = 888 and z = 8888 in a static block. These fields belong to individual instances, so the compiler rejects the unqualified access. The rule holds even if some objects already exist. Intentionally invalid code:\n\n```java\nclass BadBlock {    int x, y, z;    static {        x = 88;        y = 888;        z = 8888;    }}\n```\n\nCompiler diagnostic (javac wording): non-static variable x cannot be referenced from a static context. Similar diagnostics occur for y and z. Eclipse may describe this as an invalid static reference to a non-static field."
+    },
+    {
+      "question": "Why cannot a static method directly access an instance field even after an object is created?",
+      "answer": "Answer: Static methods do not receive an implicit this reference. If several objects exist, the method cannot determine which object’s x value is intended. Merely creating an object before calling the method does not change the method’s static context. This is a compile-time language rule, not just an issue of the order in which memory is allocated. Intentionally invalid code:\n\n```java\nclass BadMethod {    int x = 99;    static void display1() {        System.out.println(x);    }}\n```"
+    },
+    {
+      "question": "How can a static method access an instance variable correctly?",
+      "answer": "Answer: Technical clarification: it can use an explicit object reference, such as a parameter. The static method itself still needs no implicit receiver. The following example makes the object to read unambiguous.\n\n```java\npublic class AccessDemo {    int x = 99;\nstatic void display(AccessDemo obj) {        System.out.println(obj.x);    }\npublic static void main(String[] args) {        AccessDemo d = new AccessDemo();        AccessDemo.display(d);    }}\n```\n\nExpected output: 99"
+    },
+    {
+      "question": "Can a local variable be declared static in Java?",
+      "answer": "Answer: No. A local variable is declared inside a method, constructor or block and is associated with that local scope. Java does not permit the static modifier on a local variable declaration. The lecture contrasts a local variable’s method invocation lifetime with a class variable’s class-level lifetime. The actual reason is the language’s declaration rules: static is allowed for class fields, not local variables. Intentionally invalid code:\n\n```java\nclass BadLocal {    static void display() {        static int count = 0;    }}\n```"
+    },
+    {
+      "question": "How can we maintain a value across multiple method invocations?",
+      "answer": "Answer: Technical clarification: use a static field when the value should be shared by the class and persist across calls. A local variable inside a static method is still local; it is not automatically static. The program below demonstrates the difference.\n\n```java\npublic class CounterDemo {    static int count = 0;\nstatic void display() {        int local = 0;        count++;        local++;        System.out.println(count + \" \" + local);    }\npublic static void main(String[] args) {        display();        display();        display();    }}\n```\n\nExpected output: 1 12 13 1"
+    }
+  ]
+}
