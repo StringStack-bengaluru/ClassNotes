@@ -1,0 +1,147 @@
+{
+  "title": "Notes Java Moment Of Thread From One State To Another",
+  "itemsPerPage": 2,
+  "source": "notes-java-moment-of-thread-from-one-state-to-another.docx",
+  "items": [
+    {
+      "question": "What is the producer-consumer problem?",
+      "answer": "Answer: A producer generates data and a consumer retrieves it from a shared buffer. Without coordination, the producer might overwrite a value before it is consumed, or the consumer might attempt to read an empty buffer. In the classroom example, a shared queue object holds one value at a time."
+    },
+    {
+      "question": "Why is communication required between threads?",
+      "answer": "Answer: Synchronization provides mutual exclusion, but it does not by itself establish whether the buffer is full or empty. The producer must wait for space, and the consumer must wait for data. Java provides wait(), notify() and notifyAll() to coordinate threads using the same object monitor."
+    },
+    {
+      "question": "How does the shared queue object coordinate the threads?",
+      "answer": "Answer: The producer locks the queue monitor, checks for space, produces a value and signals the consumer. The consumer locks the same monitor, checks for data, consumes the value and signals the producer. When either thread cannot proceed, it releases the monitor by calling wait() so the other thread can work."
+    },
+    {
+      "question": "What happens when a thread calls wait()?",
+      "answer": "Answer: The calling thread must own the target object’s monitor. An untimed wait() releases that monitor and puts the thread in WAITING. It does not release any other monitors the thread owns. Before returning, wait() must reacquire the monitor. Use a while loop to recheck the condition because a notification does not guarantee that the condition is true, and spurious wakeups are possible. synchronized (queue) { while (!condition) { queue.wait(); } // Perform the operation.}"
+    },
+    {
+      "question": "What happens when a thread calls notify()?",
+      "answer": "Answer: notify() wakes one thread waiting on the same object’s monitor. If multiple threads are waiting, the choice is unspecified. The notifier retains the monitor until it releases it. The awakened thread then competes to acquire the monitor. Technical clarification: a notified thread does not immediately begin execution. It can be BLOCKED until it reacquires the monitor. notifyAll() wakes all threads waiting on that monitor."
+    },
+    {
+      "question": "Where are wait(), notify() and notifyAll() defined?",
+      "answer": "Answer: These methods belong to java.lang.Object, because every Java object can act as a monitor. They are not methods declared by Thread. A synchronized instance method locks this, and a synchronized block locks its specified object. Calling these methods without owning the target monitor causes IllegalMonitorStateException. wait() can also throw InterruptedException."
+    },
+    {
+      "question": "How can we demonstrate IllegalMonitorStateException?",
+      "answer": "Answer: The first call below is made without owning the monitor. The second call is legal because it occurs inside a synchronized block on the same object.\n\n```java\npublic class MonitorDemo {    public static void main(String[] args) {        Object lock = new Object();        try {            lock.notify();        } catch (IllegalMonitorStateException e) {            System.out.println(\"IllegalMonitorStateException\");        }        synchronized (lock) {            lock.notify();            System.out.println(\"Monitor owned\");        }    }}\n```\n\nOutput: IllegalMonitorStateExceptionMonitor owned"
+    },
+    {
+      "question": "How can we implement the producer-consumer example?",
+      "answer": "Answer: The following reconstructed program uses one producer, one consumer and a one-slot queue. The available flag indicates whether the queue contains a value. Both methods use a while loop to check their condition. In this single-producer, single-consumer example, notify() is sufficient; notifyAll() is generally safer with multiple kinds of waiters. Part 1: Shared queue class\n\n```java\nclass QueueSlot {    private int value;    private boolean available;    synchronized void put(int n)            throws InterruptedException {        while (available) {            wait();        }        value = n;        available = true;        System.out.println(\"Produced: \" + n);        notify();    }    synchronized void get()            throws InterruptedException {        while (!available) {            wait();        }        System.out.println(\"Consumed: \" + value);        available = false;        notify();    }}\n```\n\nPart 2: Main class. Save both classes in ProducerConsumerDemo.java.\n\n```java\npublic class ProducerConsumerDemo {    public static void main(String[] args)            throws InterruptedException {        QueueSlot queue = new QueueSlot();        Thread producer = new Thread(() -> {            try {                for (int i = 1; i <= 3; i++) {                    queue.put(i);                }            } catch (InterruptedException e) {                Thread.currentThread().interrupt();            }        }, \"Producer\");        Thread consumer = new Thread(() -> {            try {                for (int i = 1; i <= 3; i++) {                    queue.get();                }            } catch (InterruptedException e) {                Thread.currentThread().interrupt();            }        }, \"Consumer\");        producer.start();        consumer.start();        producer.join();        consumer.join();    }}\n```\n\nOutput: Produced: 1Consumed: 1Produced: 2Consumed: 2Produced: 3Consumed: 3 The values alternate because neither thread can proceed when its condition is false. Both tasks finish after three operations. A production implementation also needs a coordinated shutdown policy if a worker is interrupted."
+    },
+    {
+      "question": "What is the step-by-step execution flow?",
+      "answer": "Answer: 1. Create the queue and the producer and consumer threads. Call start() on each.2. Suppose the producer acquires the monitor first. It produces 1, marks the slot full and notifies a waiter, if any.3. If it tries to produce again while the slot is full, it waits and releases the monitor.4. The consumer acquires the monitor, consumes 1, marks the slot empty and notifies the producer.5. The awakened producer reacquires the monitor and checks its condition again. The cycle repeats until both threads finish. If the consumer is scheduled first, it waits for data. Correctness is preserved regardless of which thread starts executing first."
+    },
+    {
+      "question": "What are the two traditional ways to achieve multithreading in Java?",
+      "answer": "Answer: Extend Thread and override run(), or implement Runnable and pass the task to a Thread object. In both cases, start() starts a separate thread. Calling run() directly is an ordinary method call on the current thread.\n\n```java\nclass Worker extends Thread {    @Override    public void run() {        System.out.println(\"Worker running\");    }}public class ExtendThreadDemo {    public static void main(String[] args)            throws InterruptedException {        Worker worker = new Worker();        worker.start();        worker.join();    }}\n```\n\nOutput: Worker running"
+    },
+    {
+      "question": "Why can Alpha not extend both Beta and Thread?",
+      "answer": "Answer: The classroom scenario requires Alpha to inherit information from Beta and also execute as a thread. Java supports only one direct superclass for a class. Multiple inheritance through classes is not allowed. Reversing the order of Beta and Thread does not solve the problem.\n\n```java\n// Invalid Java:class Alpha extends Beta, Thread { }\n```"
+    },
+    {
+      "question": "How does Runnable solve the inheritance problem?",
+      "answer": "Answer: Alpha can extend Beta and implement Runnable at the same time. The extends clause comes before implements. Runnable is a functional interface with one abstract method, run(). A concrete implementing class must provide the method; otherwise it must be abstract. Pass an Alpha object to a Thread constructor to execute it independently.\n\n```java\nclass Beta {    String message = \"Data from Beta\";}class Alpha extends Beta implements Runnable {    @Override    public void run() {        System.out.println(message);    }}public class RunnableInheritanceDemo {    public static void main(String[] args)            throws InterruptedException {        Alpha task = new Alpha();        Thread thread = new Thread(task);        thread.start();        thread.join();    }}\n```\n\nOutput: Data from Beta"
+    },
+    {
+      "question": "Why does Java provide both Thread and Runnable?",
+      "answer": "Answer: Runnable allows a class to retain its existing superclass while defining a task that can be executed by a thread. It also separates the task from the execution mechanism. Extending Thread remains possible when no other superclass is needed. Implementing Runnable alone does not start a new thread."
+    },
+    {
+      "question": "What are the seven conceptual thread states discussed in class?",
+      "answer": "Answer: The instructor uses New, Runnable (ready), Running, Sleep, Blocked, Wait and Dead. This teaching diagram separates readiness from actual execution and makes scheduling easier to visualize. Technical clarification: the official Java Thread.State enum has six values. Ready and running are combined into RUNNABLE, sleep is represented by TIMED_WAITING, and dead is named TERMINATED."
+    },
+    {
+      "question": "What are the six official Java thread states?",
+      "answer": "Answer: NEW: Created but not yet started.RUNNABLE: Executing or eligible to execute, depending on scheduling and resources.BLOCKED: Waiting to acquire an intrinsic monitor lock.WAITING: Waiting indefinitely for another action, such as untimed wait() or join().TIMED_WAITING: Waiting for a specified time, such as sleep(), timed wait() or timed join().TERMINATED: Execution has completed."
+    },
+    {
+      "question": "How does a thread move from NEW to RUNNABLE?",
+      "answer": "Answer: Construct a Thread object, either directly or through a subclass. The new object is in NEW. Calling start() makes it eligible to execute, and the scheduler decides when it will run. A started thread cannot return to NEW. It can be started only once."
+    },
+    {
+      "question": "How does a running thread return to the ready state?",
+      "answer": "Answer: The scheduler may preempt the running thread. Thread.yield() is a hint that the current thread is willing to give other threads a chance to execute. Technical clarification: yield() does not force a context switch or guarantee that another thread runs. Time slices are determined by the operating system and runtime, not guaranteed by Java. Ready and running are both RUNNABLE in the official enum."
+    },
+    {
+      "question": "How does a thread enter and leave the sleeping state?",
+      "answer": "Answer: Thread.sleep(milliseconds) suspends the current thread for a specified duration, normally placing it in TIMED_WAITING. After the timeout or an interruption, the thread becomes eligible to execute again. The exact resumption time depends on scheduling. Unlike wait(), sleep() does not release intrinsic monitor locks."
+    },
+    {
+      "question": "How does a thread enter and leave BLOCKED?",
+      "answer": "Answer: A thread becomes BLOCKED when it attempts to enter a synchronized block or method but another thread holds the required intrinsic monitor. After it acquires the monitor, it can continue. The classroom describes this broadly as waiting for a resource; the official BLOCKED state specifically refers to monitor acquisition."
+    },
+    {
+      "question": "How does a thread enter and leave WAITING?",
+      "answer": "Answer: An untimed Object.wait() releases the object monitor and places the thread in WAITING. notify() or notifyAll() can awaken it; interruption and spurious wakeups are also possible. The thread must reacquire the monitor before it continues. Other operations, such as an untimed join(), can also place a thread in WAITING."
+    },
+    {
+      "question": "When does a thread reach the dead or TERMINATED state?",
+      "answer": "Answer: A thread terminates when its run() method completes normally or exits because of an uncaught exception. It cannot be restarted. Create a new Thread object to execute the task again. Attempting to restart the same Thread throws IllegalThreadStateException.\n\n```java\npublic class ThreadStateDemo {    public static void main(String[] args)            throws InterruptedException {        Thread t = new Thread(() -> {});        System.out.println(t.getState());        t.start();        t.join();        System.out.println(t.getState());        try {            t.start();        } catch (IllegalThreadStateException e) {            System.out.println(\"Cannot restart\");        }    }}\n```\n\nOutput: NEWTERMINATEDCannot restart"
+    },
+    {
+      "question": "Which transitions are possible in the classroom life-cycle diagram?",
+      "answer": "Answer: New -> Ready: start().Ready -> Running: scheduler selects the thread.Running -> Ready: preemption or possibly yield().Running -> Sleep: sleep().Sleep -> Ready: timeout or interruption.Running -> Blocked: monitor unavailable.Blocked -> Ready: monitor acquired.Running -> Wait: wait() on an owned monitor.Wait -> Blocked/Ready: awakened, then monitor reacquired.Running -> Dead: run() ends. These are conceptual transitions rather than a complete list of JVM state changes. NEW and TERMINATED are one-way boundaries: a previously started thread cannot return to NEW, and a terminated thread cannot resume."
+    },
+    {
+      "question": "Why do some diagrams show seven, six or four states?",
+      "answer": "Answer: The seven-state classroom model separates ready from running. Java’s official six-state model combines these into RUNNABLE, but distinguishes BLOCKED, WAITING and TIMED_WAITING. Some simplified four-state models group non-executing waiting states into one category. Interview answer: Java defines exactly six Thread.State enum values. Explain the seven-state and four-state teaching models separately; they are not alternative official Java state counts."
+    },
+    {
+      "question": "Why do we need the Collections Framework?",
+      "answer": "Answer: The instructor explains that each Java concept solves a problem: object orientation models real-world entities, exception handling deals with exceptional conditions, and multithreading allows concurrent tasks. Collections provide reusable structures and operations for storing, retrieving and manipulating groups of objects."
+    },
+    {
+      "question": "How do real-world applications illustrate data handling?",
+      "answer": "Answer: The class uses food-delivery and e-commerce websites to illustrate data such as phone numbers, product listings and prices. A front end collects input, a backend processes it, and a database may store it. An application must handle this data correctly and efficiently. Technical clarification: the websites are illustrations, not evidence of their actual backend languages. Checking a phone number generally uses string validation and business rules; collections can organize groups of data, but are not necessary for every individual validation."
+    },
+    {
+      "question": "What is the meaning of Collections Framework?",
+      "answer": "Answer: A collection is a group of objects. A framework is a reusable architecture with ready-made components. The Java Collections Framework provides interfaces, implementation classes and algorithms to store and work with groups of objects. The instructor emphasizes storing data first and then selecting appropriate operations."
+    },
+    {
+      "question": "What is ArrayList?",
+      "answer": "Answer: ArrayList is a built-in class in java.util, introduced in JDK 1.2. It uses a resizable backing array, preserves list order, permits duplicates and allows null. A suitable element type such as Object permits heterogeneous object values. The instructor previews access, search and modification time complexity but explicitly postpones the detailed ArrayList lesson to the next class. Those details are not expanded here. Career workshop: Résumé and interview preparation"
+    },
+    {
+      "question": "What is an Applicant Tracking System (ATS)?",
+      "answer": "Answer: An ATS is software that helps recruiters manage applications, organize candidate data and support screening. The instructor uses the example of thousands of applications for a few vacancies to explain why manually reviewing every résumé can be time-consuming. Clarification: ATS behavior varies. Some systems rank or filter applicants, and configured screening rules can automatically disqualify them. It is not true that every ATS only ranks and never rejects applications."
+    },
+    {
+      "question": "Why should candidates check eligibility before applying?",
+      "answer": "Answer: Read the job description carefully, including degree, branch, graduation year, academic percentage and required experience. In the classroom example, 59.9% does not meet a strict 60% cutoff unless the employer explicitly permits rounding. Report accurate academic information; verification may reveal discrepancies even after an interview is cleared."
+    },
+    {
+      "question": "How should the technical skills section match the job description?",
+      "answer": "Answer: Identify relevant required skills and list only the skills you genuinely possess. The classroom example includes Python, FastAPI, MySQL, Django and Flask. Use accurate spelling and conventional capitalization so the technologies are easy to identify. Clarification: do not claim skills you do not possess merely to pass screening. If you are learning a skill, describe your actual proficiency. Matching keywords alone does not guarantee selection, and different ATS tools behave differently."
+    },
+    {
+      "question": "How should projects demonstrate technical skills?",
+      "answer": "Answer: A project shows how a candidate applies skills to solve a problem. For each project, include its name, the actual technology stack, three or four concise bullet points describing its features and your contribution, and a working GitHub repository link when it can be shared. Use verified metrics only when available. The instructor recommends three relevant projects for freshers. This is a classroom recommendation, not a universal requirement. Quality and relevance matter more than a fixed count."
+    },
+    {
+      "question": "How should internships be presented?",
+      "answer": "Answer: Include the organization, role, start and end dates, and brief descriptions of the work performed, relevant technologies and genuine accomplishments. Where possible, the internship should support the technical skills listed on the résumé. Label training and internships accurately and retain supporting documentation if required."
+    },
+    {
+      "question": "What is the recommended ATS-friendly résumé structure?",
+      "answer": "Answer: The instructor recommends: name and contact details; a short role-specific professional summary; technical skills; projects; internships or relevant experience; education; and relevant certifications. Use a readable, single-column layout, clear headings, concise bullet points and simple black text. Avoid elaborate tables, decorative icons in place of text contact labels and excessive colors that can interfere with parsing. Keep the summary to approximately three lines. Adapt section order to the role and your strengths."
+    },
+    {
+      "question": "How should candidates handle recruiter communication?",
+      "answer": "Answer: Provide a valid phone number and professional email address. Check missed calls and messages regularly when applying for jobs. Respond promptly to legitimate recruiter inquiries, and verify unfamiliar contacts before sharing sensitive information. Shortlisting is only the first step; prepare to demonstrate your skills in interviews."
+    },
+    {
+      "question": "What interview experience was shared during the workshop?",
+      "answer": "Answer: A recently placed student described telephone screening, a technical test, an application-building task and later discussions. Recoverable examples included counting odd numbers in a list, filtering SQL data by department, aggregation, basic Spring Boot annotations and request mapping, and JavaScript console output. The student described explaining the project’s problem, design and implementation. The exact task specification was not clearly captured in the transcription. The key advice was to practice fundamentals, build projects and be able to explain them confidently."
+    }
+  ]
+}
