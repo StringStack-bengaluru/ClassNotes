@@ -1,0 +1,163 @@
+{
+  "title": "Notes Java Thread Life Cycle",
+  "itemsPerPage": 2,
+  "source": "notes-java-thread-life-cycle.docx",
+  "items": [
+    {
+      "question": "What is a race condition in Java?",
+      "answer": "Answer: A race condition occurs when two or more threads access shared data at the same time and the final result depends on the order in which their operations happen. If the threads modify the same resource without proper coordination, the result may become inconsistent or unexpected."
+    },
+    {
+      "question": "Why can a race condition occur in a multithreaded program?",
+      "answer": "Answer: A race condition can occur when multiple threads try to access or modify the same shared resource concurrently. For example, several threads may try to update the same counter or use the same resource. Without suitable coordination, their operations can interfere with one another."
+    },
+    {
+      "question": "What is synchronization in Java?",
+      "answer": "Answer: Synchronization is a mechanism used to control access to shared resources by multiple threads. It helps ensure that only one thread at a time executes a protected section of code using the same monitor lock, preventing conflicting access to that critical section."
+    },
+    {
+      "question": "Why is synchronization required in Java?",
+      "answer": "Answer: Synchronization is used when multiple threads access shared data and the application needs to protect that data from inconsistent updates. It coordinates access to critical sections so that threads do not interfere with one another while performing operations on a shared resource."
+    },
+    {
+      "question": "What is a critical section?",
+      "answer": "Answer: A critical section is the part of a program that accesses or modifies shared data or a shared resource. When multiple threads use the same resource, this section may need synchronization to prevent unsafe concurrent access."
+    },
+    {
+      "question": "What is the purpose of the synchronized keyword?",
+      "answer": "Answer: The synchronized keyword is used to acquire a monitor lock before a thread enters a synchronized method or block. A thread must obtain the relevant lock before executing that protected code. Other threads that need the same lock must wait until it is released."
+    },
+    {
+      "question": "Can we use synchronized with both methods and blocks in Java?",
+      "answer": "Answer: Yes. Java supports synchronized methods and synchronized blocks. A synchronized method protects the method body, while a synchronized block protects only the selected statements placed inside the block."
+    },
+    {
+      "question": "What is a synchronized method?",
+      "answer": "Answer: A synchronized method is a method declared with the synchronized keyword. For an instance method, the thread must acquire the lock associated with the current object before entering the method. The lock is released when the method finishes or exits."
+    },
+    {
+      "question": "How do we declare a synchronized method?",
+      "answer": "Answer: We place the synchronized keyword in the method declaration. For example:\n\n```java\nclass Counter {\nprivate int count = 0;\npublic synchronized void increment() {\ncount++;\n}\n}\n```\n\nWhen a thread calls increment() on a particular Counter object, it must acquire that object's monitor lock before executing the method."
+    },
+    {
+      "question": "What is a synchronized block?",
+      "answer": "Answer: A synchronized block is a section of code enclosed in a synchronized statement. It allows a thread to acquire a lock for only the statements that need protection, rather than synchronizing the entire method."
+    },
+    {
+      "question": "How do we write a synchronized block in Java?",
+      "answer": "Answer: We use the synchronized keyword followed by an object whose monitor lock must be acquired. For example:\n\n```java\nclass Counter {\nprivate int count = 0;\nprivate final Object lock = new Object();\npublic void increment() {\n```\n\nsynchronized (lock) {\n\n```java\ncount++;\n}\n}\n}\n```\n\nOnly a thread that acquires the lock object can execute this synchronized block."
+    },
+    {
+      "question": "What is the difference between a synchronized method and a synchronized block?",
+      "answer": "Answer: A synchronized method protects the complete method body. A synchronized block protects only a selected portion of code. A synchronized block is useful when only a few statements need access to the shared resource and the remaining statements do not need to be locked."
+    },
+    {
+      "question": "When should we use a synchronized block instead of a synchronized method?",
+      "answer": "Answer: Use a synchronized block when only a specific group of statements needs protection. This avoids locking the entire method unnecessarily and allows unrelated statements in the method to execute outside the synchronized section."
+    },
+    {
+      "question": "Does synchronized guarantee which thread will acquire the lock first?",
+      "answer": "Answer: No. Synchronization controls access to the protected code, but it does not guarantee a particular order in which waiting threads acquire the lock. The order depends on thread scheduling and lock acquisition behavior."
+    },
+    {
+      "question": "What happens when multiple threads try to enter the same synchronized section?",
+      "answer": "Answer: Only one thread at a time can hold the same monitor lock and execute the protected section. Other threads that need that lock must wait until the current thread releases it. After the lock becomes available, one of the waiting threads can acquire it."
+    },
+    {
+      "question": "What is the difference between start() and run() in Java?",
+      "answer": "Answer: The start() method starts a new thread of execution. The Java runtime then invokes that thread's run() method. Calling run() directly is an ordinary method call and does not create a new thread."
+    },
+    {
+      "question": "Why do we override the run() method when creating a thread by extending the Thread class?",
+      "answer": "Answer: The run() method contains the task that the new thread must execute. When we extend Thread, we override run() and place the thread's instructions inside it. Calling start() then starts the new thread and causes its run() method to execute."
+    },
+    {
+      "question": "How can we get the name of the current thread?",
+      "answer": "Answer: We can use Thread.currentThread().getName(). This is useful when the current class does not extend Thread. If the code is inside a class that extends Thread, the thread object's getName() method can also be used."
+    },
+    {
+      "question": "What is the purpose of the sleep() method?",
+      "answer": "Answer: Thread.sleep() pauses the execution of the currently running thread for a specified time. During that period, the thread enters the TIMED_WAITING state. The method can throw InterruptedException, so the exception must be handled or declared."
+    },
+    {
+      "question": "What is the purpose of the join() method in Java?",
+      "answer": "Answer: The join() method makes the current thread wait until the thread on which join() is called has completed its execution. For example, if the main thread calls worker.join(), the main thread waits for worker to finish before continuing with the statements that follow."
+    },
+    {
+      "question": "Why is the join() method used in multithreading?",
+      "answer": "Answer: The join() method is used when one thread depends on the completion of another thread. It helps enforce the required execution dependency. For example, the main thread can wait for a worker thread to finish a task before it processes the worker's result."
+    },
+    {
+      "question": "How do we use the join() method in Java?",
+      "answer": "Answer: A thread object is started first, and then another thread calls join() on that object. For example:\n\n```java\nclass Worker extends Thread {\n@Override\npublic void run() {\nSystem.out.println(\"Worker is running\");\n}\n}\npublic class Main {\npublic static void main(String[] args)\nthrows InterruptedException {\nWorker worker = new Worker();\nworker.start();\nworker.join();\nSystem.out.println(\"Main thread continues\");\n}\n}\n```\n\nThe main thread waits at worker.join() until the worker thread terminates."
+    },
+    {
+      "question": "Which exception can be thrown by join() and sleep()?",
+      "answer": "Answer: Both join() and sleep() can throw InterruptedException. This checked exception must be handled with a try-catch block or declared in the method's throws clause. If an InterruptedException is caught and the interruption should be preserved, the current thread's interrupt status can be restored with Thread.currentThread().interrupt()."
+    },
+    {
+      "question": "What is the life cycle of a thread?",
+      "answer": "Answer: The thread life cycle describes the different states a thread passes through from its creation until its execution finishes. The lecture discusses states such as new, ready/runnable, running, sleeping, waiting, blocked, and terminated. These states describe whether a thread is newly created, eligible to run, executing, waiting, unable to acquire a lock, or finished."
+    },
+    {
+      "question": "What are the official thread states in Java?",
+      "answer": "Answer: Java defines six states in the Thread.State enum: • NEW – the thread has been created but has not yet started. • RUNNABLE – the thread is eligible to run or is running. • BLOCKED – the thread is waiting to acquire a monitor lock. • WAITING – the thread is waiting indefinitely for another thread to perform an action. • TIMED_WAITING – the thread is waiting for a specified period. • TERMINATED – the thread has completed execution. The lecture's ready and running descriptions are commonly used to explain execution, but Java represents both under RUNNABLE."
+    },
+    {
+      "question": "What happens when a thread is in the NEW state?",
+      "answer": "Answer: A thread is in the NEW state after its Thread object has been created but before start() has been called. The thread has not started executing its task."
+    },
+    {
+      "question": "What happens when a thread is in the RUNNABLE state?",
+      "answer": "Answer: A thread enters the RUNNABLE state after start() is called. It is eligible for execution and may be running when the processor schedules it. Java does not expose a separate RUNNING value in Thread.State; running and ready-to-run are represented by RUNNABLE."
+    },
+    {
+      "question": "When does a thread enter the TIMED_WAITING state?",
+      "answer": "Answer: A thread enters TIMED_WAITING when it waits for a specified period. For example, Thread.sleep(2000) pauses the current thread for approximately two seconds, subject to scheduling and runtime behavior."
+    },
+    {
+      "question": "When does a thread enter the BLOCKED state?",
+      "answer": "Answer: A thread enters the BLOCKED state when it is waiting to acquire a monitor lock so that it can enter a synchronized method or block. It can proceed after the required lock becomes available."
+    },
+    {
+      "question": "What is the WAITING state of a thread?",
+      "answer": "Answer: A thread is in the WAITING state when it waits indefinitely for another thread to perform a particular action. Examples include waiting through join() without a timeout or calling Object.wait() without a timeout. The thread can continue after the required notification or thread completion occurs."
+    },
+    {
+      "question": "What is the TERMINATED state of a thread?",
+      "answer": "Answer: A thread enters the TERMINATED state after its run() method completes, either normally or because it exits due to an uncaught exception. A terminated thread has finished its execution."
+    },
+    {
+      "question": "What is deadlock in Java?",
+      "answer": "Answer: Deadlock is a condition in which two or more threads are blocked because each thread is waiting for a resource or lock held by another thread in the group. They depend on one another to release resources, but none of them can proceed, so the application becomes stuck."
+    },
+    {
+      "question": "Can you explain deadlock with a simple example?",
+      "answer": "Answer: Suppose Thread A holds Lock 1 and waits to acquire Lock 2. At the same time, Thread B holds Lock 2 and waits to acquire Lock 1. Thread A cannot continue until Thread B releases Lock 2, and Thread B cannot continue until Thread A releases Lock 1. Both threads remain blocked, creating a deadlock."
+    },
+    {
+      "question": "What is livelock in Java?",
+      "answer": "Answer: Livelock is a condition in which threads remain active and continue responding to one another, but they do not make useful progress toward completing their work. Unlike deadlock, the threads are not simply stopped while waiting for locks; they keep executing but fail to complete the required task."
+    },
+    {
+      "question": "What is starvation in Java?",
+      "answer": "Answer: Starvation occurs when a thread is repeatedly denied the CPU time or access to a required resource because other threads keep getting priority or acquiring that resource. The affected thread may wait for a very long time or indefinitely while other threads continue to make progress."
+    },
+    {
+      "question": "What is the difference between deadlock, livelock, and starvation?",
+      "answer": "Answer: Deadlock: two or more threads are blocked while waiting for resources held by one another, so none of them can proceed. Livelock: threads remain active and keep reacting to one another, but they do not make useful progress or complete the task. Starvation: one thread is repeatedly denied the resource or execution time it needs, while other threads continue to progress."
+    },
+    {
+      "question": "What is the difference between a terminated thread and a deadlocked thread?",
+      "answer": "Answer: A terminated thread has completed its run() method and is no longer executing. A deadlocked thread has not completed; it remains blocked while waiting for a resource or lock that cannot become available because of the dependency between threads."
+    },
+    {
+      "question": "Why should deadlock, livelock, and starvation be avoided in real applications?",
+      "answer": "Answer: These conditions can prevent an application from completing its work or responding as expected. A deadlocked application may stop making progress, a livelocked application may keep consuming execution time without completing tasks, and starvation may prevent some operations from receiving the resources they need."
+    },
+    {
+      "question": "How does the lecture demonstrate synchronization and thread life-cycle behavior?",
+      "answer": "Answer: The lecture uses a shared-resource analogy and a Java program with multiple threads competing for resources. The synchronized sections represent protected access to resources. As threads start, sleep, wait for locks, acquire resources, and finish, their state changes illustrate the thread life cycle and show how resource dependencies can lead to blocking, deadlock, livelock, or starvation."
+    }
+  ]
+}
