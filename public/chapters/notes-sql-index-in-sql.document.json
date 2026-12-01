@@ -1,0 +1,3801 @@
+{
+  "title": "Notes Sql Index In Sql",
+  "mode": "document",
+  "source": "notes-sql-index-in-sql.docx",
+  "pageCount": 8,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a trigger in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A trigger is a named database object that automatically executes a defined action when a specified ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "event occurs on its associated table. For example, inserting an employee can automatically create an entry in an employee log table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Unlike a stored procedure, a trigger is not invoked using CALL. The relevant database event activates it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What are the s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ix combinations of trigger timing and event in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The two timings are BEFORE and AFTER. The three events are INSERT, UPDATE and DELETE. Combining these gives six possible timing-event combinations.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Event",
+          "BEFORE",
+          "AFTER"
+        ],
+        [
+          "INSERT",
+          "Before inserting a row",
+          "After inserting a row"
+        ],
+        [
+          "UPDATE",
+          "Before updating a row",
+          "After updating a row"
+        ],
+        [
+          "DELETE",
+          "Before deleting a row",
+          "After deleting a row"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These are six categories, not a limit of six trigger objects per table. MySQL supports multiple triggers for the same timing and ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "event.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why do triggers work with rows in the classroom example?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "INSERT adds rows, UPDATE changes existing row values, and DELETE removes rows. These are DML operations, unlike DDL statements such as CREATE or ALTER TABLE, which define or modify database",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " structure.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MySQL triggers execute once for each affected row. If a single INSERT adds three employees, an AFTER INSERT trigger runs three times. The trigger definition explicitly includes FOR EACH ROW.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is the syntax for creating a trigger?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The tri",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "gger name identifies the object. The timing and event identify when it fires, and ON specifies the source table. The trigger body contains the action to execute.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "DELIMITER $$\nCREATE TRIGGER trigger_name\nAFTER INSERT ON table_name\nFOR EACH ROW\nBEGIN\n    -- SQL statements for each inserted row\nEND$$\nDELIMITER ;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a syntax outline; replace the comment with executable SQL. A descriptive name such as after_insert_employee makes the purpose easier to identify.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Why are BEGIN, END and DELIMITER used?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "BEGIN",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " and END enclose a compound trigger body. In a MySQL client that splits statements at semicolons, DELIMITER $$ temporarily changes the outer statement terminator so that the internal statements can still end with semicolons. END$$ completes the trigger def",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "inition, and DELIMITER ; restores the ordinary terminator.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DELIMITER is a client command, not a server-side SQL statement. If the client or driver sends the complete definition as one statement, it is not required. A single-statement trigger body can omit ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "BEGIN and END.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What are NEW and OLD in a trigger?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "NEW refers to the new row values, and OLD refers to the existing row values before the event. Use a column name after the keyword, for example NEW.employee_id. They are references to row values, not mech",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "anisms for generating identifiers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Trigger event",
+          "OLD",
+          "NEW"
+        ],
+        [
+          "INSERT",
+          "Not available",
+          "Inserted values"
+        ],
+        [
+          "UPDATE",
+          "Previous values",
+          "Updated values"
+        ],
+        [
+          "DELETE",
+          "Deleted row values",
+          "Not available"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In the AFTER INSERT example, NEW.employee_id identifies the employee just ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "inserted. This avoids hard-coding the employee identifier each time.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What problem does the employee logging trigger solve?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An HR user inserts a new employee into the employee table. The system should automatica",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lly record the employee identifier, a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "message and the date of the insertion in a separate employee_logs table. Manually writing an additional INSERT every time is repetitive and may cause missing or incorrect log entries.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The trigger stores a log record fo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r each future insertion. It does not automatically create logs for employees that were inserted before the trigger existed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. Which tables and columns are needed for the exercise?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The employee table stores the employee ID, name, date of birth, department ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and salary. The employee_logs table contains log_id, employee_id, log_message and log_date. The log ID is the primary key of the log table; employee ID identifies the source employee.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use a fresh practice schema to avoid overwriting existing tables. These ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "reconstructed column names and sizes are consistent across all examples.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE DATABASE IF NOT EXISTS practice_triggers;\nUSE practice_triggers;\n\nCREATE TABLE employee (\n    employee_id INT PRIMARY KEY,\n    employee_name VARCHAR(50) NOT NULL,\n    employee_dob DATE,\n    department VARCHAR(30),\n    salary DECIMAL(10,2)\n);\nCREATE TABLE employee_logs (\n    log_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n    employee_id INT NOT NULL,\n    log_message VARCHAR(100) NOT NULL,\n    log_date DATE NOT NULL\n);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The log_me",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ssage column is deliberately wide enough to contain the message and employee ID. The date of birth belongs to the employee table; the date recorded in the log is the date of the insertion event.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How would we insert an employee log manually?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Without a tr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "igger, an employee INSERT would need a separate log INSERT. The following example illustrates the manual log operation only; do not execute it as part of the automated exercise.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "INSERT INTO employee_logs\n    (employee_id, log_message, log_date)\nVALUES (3, 'New employee added: 3', CURRENT_DATE());"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This approach repeats the identifier and message. A different employee requires another statement or different values. The trigger removes this repetition by using NEW.employee_id.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How is CONCAT used in the log",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " message?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CONCAT joins multiple values into a string. The classroom example combines a fixed message with the employee ID from the newly inserted row. CURRENT_DATE() returns the current date; NOW() can be used when a date and time are needed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT CONCAT('New employee added: ', 3) AS message;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output: New employee added: 3. In the trigger, replace 3 with NEW.employee_id. In a DATE column, the log stores a date, not an entire timestamp.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How do we implement the AFTER INSERT trigger in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " employee table is the event source and employee_logs is the destination. Create both tables before creating the trigger. The body inserts a record into employee_logs for every newly inserted employee.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "DELIMITER $$\nCREATE TRIGGER after_insert_employee\nAFTER INSERT ON employee\nFOR EACH ROW\nBEGIN\n    INSERT INTO employee_logs\n        (employee_id, log_message, log_date)\n    VALUES (\n        NEW.employee_id,\n        CONCAT('New employee added: ',\n               NEW.employee_id),\n        CURRENT_DATE()\n    );\nEND$$\nDELIMITER ;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No log ID is supplied, because AUTO_INCREMENT generates it. The trigger is associated with employee, not employee_logs. The INSERT within the trigger targets employee_logs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How can we test the trigger using the classroom employee examp",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "les?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor inserts an employee named Rahul with ID 3, then another employee in Sales with a salary of 70,000. The second name, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "some dates and amounts are not reliably recoverable. The following values are illustrative. Run these statements after c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "reating the trigger, in the fresh practice schema.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "INSERT INTO employee\n    (employee_id, employee_name, employee_dob,\n     department, salary)\nVALUES (3, 'Rahul', '1996-09-19', 'IT', 30000);\n\nINSERT INTO employee\n    (employee_id, employee_name, employee_dob,\n     department, salary)\nVALUES (7, 'Ramesh', '1998-01-23', 'Sales', 70000);\nSELECT * FROM employee ORDER BY employee_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "employee_id",
+          "employee_name",
+          "employee_dob",
+          "department",
+          "salary"
+        ],
+        [
+          "3",
+          "Rahul",
+          "1996-09-19",
+          "IT",
+          "30000.00"
+        ],
+        [
+          "7",
+          "Ramesh",
+          "1998-01-23",
+          "Sales",
+          "70000.00"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both employee rows are now present. Verify that the log entries have also been created automatically.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT * FROM employee_logs ORDER BY log_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "log_id",
+          "employee_id",
+          "log_message",
+          "log_date"
+        ],
+        [
+          "1",
+          "3",
+          "New employee added: 3",
+          "Current date"
+        ],
+        [
+          "2",
+          "7",
+          "New employee added: 7",
+          "Current date"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected results assume a fresh empty log table and default auto-increment settings. The actual date depends on the database session. No separate manual log insertion is needed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What happens internally when a new employee is inserted?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fir",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "st the INSERT statement supplies the employee values. After the row is inserted, MySQL executes the AFTER INSERT trigger. The trigger reads the new employee ID, builds the message, retrieves the date, and inserts the corresponding audit record. MySQL gener",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ates the log ID automatically.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "With transactional InnoDB tables, the trigger is part of the originating statement and transaction. If the trigger fails, the employee insertion can fail too; the log operation is not an independent background task.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What is AUTO_INCREMENT and why do we need it for log_id?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "AUTO_INCREMENT allows MySQL to generate numeric identifiers when an INSERT omits the auto-increment column. A log table may receive many entries, so automatic log IDs av",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "oid calculating the next number manually. The primary key enforces uniqueness and non-NULL values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The employee ID identifies a person, whereas the log ID identifies an individual audit event. AUTO_INCREMENT values need not be consecutive; rollbacks, delet",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ions and other operations can leave gaps.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can we add AUTO_INCREMENT to an existing primary-key column?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor originally creates a log ID as an integer primary key, then adds AUTO_INCREMENT using ALTER TABLE. If the existing log_id is alrea",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "dy the primary key, use MODIFY to update its column definition without declaring another primary key.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "ALTER TABLE employee_logs\nMODIFY COLUMN log_id INT NOT NULL AUTO_INCREMENT;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Run this only when modifying an existing compatible log_id column. Restate the",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " attributes that must be retained when using MODIFY. There is no need to drop the existing primary key or recreate the table just to add this feature.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Why does an INSERT fail when the log message column is too short?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor encountered a log_me",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ssage length constraint of 20 characters. The reconstructed text \"New employee added: 3\" is 21 characters long. A VARCHAR(20) column is too small. In strict SQL mode, a value exceeding the defined length generally causes an error; other modes can truncate ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "with warnings.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Rather than dropping a table and losing logs, widen the column as shown below. In a disposable practice schema, recreating tables may be acceptable, but it is not a safe default for a production database.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "ALTER TABLE employee_logs\nMODIFY COLUMN log_message VARCHAR(100) NOT NULL;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What common mistakes were corrected during the trigger demonstration?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The ON clause must name employee, because insertion into employee is the event. The body must name employee_logs, because it stores the audit ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "record. Ensure the source and destination tables exist, that all column names match, and that the INSERT column list matches its values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use CONCAT for the message, NEW.employee_id for the source ID, and omit log_id when AUTO_INCREMENT is enabled. Check th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e delimiters, internal semicolons and the declared data types and lengths. An extra PRIMARY KEY declaration when modifying an existing primary key is unnecessary and can cause an error.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How can we inspect and troubleshoot triggers in MySQL Workbench?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "R",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "efresh the schema navigator after creating the trigger and expand the Triggers node beneath the employee table. Inspect the trigger definition and test it by inserting a new employee, then selecting the employee and employee_logs rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SHOW TRIGGERS FROM practice_triggers;\nSHOW CREATE TRIGGER after_insert_employee;\nSHOW CREATE TABLE employee_logs;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The class reports a compatibility issue and a successful test on another server connection. The transcript does not provide the exact error, version or full query",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " text, so the cause cannot be established. Check SELECT VERSION(), the active schema, permissions, exact error messages and the client delimiter behavior before changing servers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What is the difference between a stored procedure and a trigger?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both sav",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e database-side logic, but they are activated differently.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Stored procedure",
+          "Trigger"
+        ],
+        [
+          "Invoked explicitly, e.g. CALL",
+          "Activated by a table event"
+        ],
+        [
+          "Can receive parameters",
+          "Uses event row values such as NEW and OLD"
+        ],
+        [
+          "Can return query result sets",
+          "Performs actions as part of the event"
+        ],
+        [
+          "Useful for reusable reports or operations",
+          "Useful for automatic auditing or validation"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What problem does an index solve?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The lecture uses a table with 1,000 records. Suppose a desired first name appears in ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "a record illustrated as the 601st row. Without a useful index, the database may scan many or all rows to find matches. An index is a separate access structure that can help locate qualifying rows without scanning the entire table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "SQL tables have no guaranteed physical or result-row order. The 601st row is a classroom illustration, not a predictable search position. The database optimizer decides how to access the rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What is the relationship between WHERE and an index?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "WHERE ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "specifies the filtering condition. An index provides a possible efficient way to find rows satisfying it. Creating an index does not replace WHERE. The same query can run before and after an index is created, with the same logical result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In MySQL, InnoDB ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ordinary indexes use B-tree structures, rather than a simple binary search tree. These structures organize keys to support efficient searches and ranges. The optimizer may still prefer a scan for small tables or conditions matching many rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can w",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e create and inspect an index?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The classroom example refers to searching by first name. This small illustrative table and query demonstrate the index syntax using the same idea. Create the table only in a practice schema.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE people (\n    id INT PRIMARY KEY,\n    first_name VARCHAR(50),\n    last_name VARCHAR(50),\n    country VARCHAR(50)\n);\n\nCREATE INDEX idx_people_first_name\nON people (first_name);\nSELECT * FROM people\nWHERE first_name = 'Amy';\n\nEXPLAIN SELECT * FROM people\nWHERE first_name = 'Amy';"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Add representative rows before testing the performance. EXPLAIN shows the access plan selected by MySQL. The index can improve suitable lookups, but it consumes storage and adds maintenance work to writes. It is not necessary to index every co",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lumn.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What are clustered and non-clustered indexes?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor introduces these two categories as interview preparation. In MySQL InnoDB, the clustered index contains the table row data, normally organized using the primary key. Secondary indexes (",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "often described as non-clustered) contain indexed values and the clustered-key reference used to locate the row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "There is one clustered index per InnoDB table and there can be multiple secondary indexes. If a primary key is absent, InnoDB may choose a suit",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "able unique non-NULL index or generate an internal row identifier. Index implementation details depend on the database engine.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What is normalization and why is it necessary?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Normalization is the process of organiz",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ing relational tables according to dependency rules to reduce redundant data and avoid anomalies. The instructor gives the example that employee details should belong in the employee table, while product details should belong in the appropriate product tab",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "le.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Normalization helps maintain consistent information and prevents unnecessary repetition. It is not simply a rule about naming columns or keeping every table small.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. What are data anomalies?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Anomalies are problems that can occur when the same informa",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tion is repeatedly stored in a poorly designed table. An insertion anomaly prevents recording a fact without unrelated data. An update anomaly requires changing multiple copies of a fact. A deletion anomaly removes other valuable information when a row is ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "deleted.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative clarification: if department name and department location are repeated in every employee row, changing the location requires several updates. Removing the last employee may also remove the only stored record of that department. Separa",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "te related tables can avoid these problems.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. Why did the instructor compare normal forms with bridge testing?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor explains a progression using an illustrative bridge: first a pedestrian, then a car, then a heavier vehicle. Each stage represen",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ts meeting a more demanding requirement. Similarly, the normal forms impose progressively stronger rules on relational table design.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The analogy illustrates progression only; it is not a real bridge-safety testing procedure. In the usual introductory seque",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nce, check 1NF, then 2NF, then 3NF and then BCNF.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What is First Normal Form (1NF)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In introductory relational design, 1NF requires each cell to represent a single value from the intended domain, rather than a repeating group or list of values. Rows sho",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uld be identifiable, and columns should represent consistent kinds of information.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The class emphasized consistent data types and primary keys. Technical clarification: appropriate types and declared primary keys are important design practices, but a decla",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "red PRIMARY KEY is not by itself the formal definition of 1NF.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Not in 1NF (example)",
+          "1NF representation"
+        ],
+        [
+          "Employee 3: IT, Sales",
+          "Employee 3: IT"
+        ],
+        [
+          "One cell stores a department list",
+          "Employee 3: Sales"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The illustrative normalized membership rows can use ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "(employee_id, department) as a composite key.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What is Second Normal Form (2NF)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A table is in 2NF when it is in 1NF and every non-prime attribute depends on the whole of every candidate key, not merely part of a composite candidate key. This is the rul",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e against partial dependency.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative clarification: in EmployeeProject(employee_id, project_id, employee_name, hours), the combination of employee_id and project_id is the key. employee_name depends only on employee_id, not on the complete key. Store",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " employee_name in Employee and keep hours in EmployeeProject.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. What is Third Normal Form (3NF)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor refers to progressing from 2NF to 3NF. In the common introductory explanation, 3NF removes transitive dependencies of non-key attributes on th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e key. More precisely, for a nontrivial functional dependency X → A, X should be a superkey or A should be a prime attribute.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative clarification: in Employee(employee_id, department_id, department_name), employee_id determines department_id, and de",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "partment_id determines department_name. Store department_name in Department(department_id, department_name), and retain department_id as a foreign key in Employee.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. What is Boyce-Codd Normal Form (BCNF)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "BCNF is a stronger condition than 3NF. For every ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nontrivial functional dependency X → Y, X must be a superkey. This prevents certain dependency anomalies that can remain even in 3NF.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The lecture mentions BCNF and the phrase \"the key, the whole key, and nothing but the key.\" That phrase is a useful introd",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uctory mnemonic, not the complete formal definition of BCNF. Foreign keys can repeat when multiple records refer to the same parent row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a trigger in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A trigger is a named database object that automatically executes a defined action when a specified ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "event occurs on its associated table. For example, inserting an employee can automatically create an entry in an employee log table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Unlike a stored procedure, a trigger is not invoked using CALL. The relevant database event activates it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What are the s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ix combinations of trigger timing and event in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The two timings are BEFORE and AFTER. The three events are INSERT, UPDATE and DELETE. Combining these gives six possible timing-event combinations.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Event",
+            "BEFORE",
+            "AFTER"
+          ],
+          [
+            "INSERT",
+            "Before inserting a row",
+            "After inserting a row"
+          ],
+          [
+            "UPDATE",
+            "Before updating a row",
+            "After updating a row"
+          ],
+          [
+            "DELETE",
+            "Before deleting a row",
+            "After deleting a row"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These are six categories, not a limit of six trigger objects per table. MySQL supports multiple triggers for the same timing and ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "event.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why do triggers work with rows in the classroom example?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "INSERT adds rows, UPDATE changes existing row values, and DELETE removes rows. These are DML operations, unlike DDL statements such as CREATE or ALTER TABLE, which define or modify database",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " structure.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MySQL triggers execute once for each affected row. If a single INSERT adds three employees, an AFTER INSERT trigger runs three times. The trigger definition explicitly includes FOR EACH ROW.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is the syntax for creating a trigger?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The tri",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "gger name identifies the object. The timing and event identify when it fires, and ON specifies the source table. The trigger body contains the action to execute.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "DELIMITER $$\nCREATE TRIGGER trigger_name\nAFTER INSERT ON table_name\nFOR EACH ROW\nBEGIN\n    -- SQL statements for each inserted row\nEND$$\nDELIMITER ;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a syntax outline; replace the comment with executable SQL. A descriptive name such as after_insert_employee makes the purpose easier to identify.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Why are BEGIN, END and DELIMITER used?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "BEGIN",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " and END enclose a compound trigger body. In a MySQL client that splits statements at semicolons, DELIMITER $$ temporarily changes the outer statement terminator so that the internal statements can still end with semicolons. END$$ completes the trigger def",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "inition, and DELIMITER ; restores the ordinary terminator.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DELIMITER is a client command, not a server-side SQL statement. If the client or driver sends the complete definition as one statement, it is not required. A single-statement trigger body can omit ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "BEGIN and END.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What are NEW and OLD in a trigger?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "NEW refers to the new row values, and OLD refers to the existing row values before the event. Use a column name after the keyword, for example NEW.employee_id. They are references to row values, not mech",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "anisms for generating identifiers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Trigger event",
+            "OLD",
+            "NEW"
+          ],
+          [
+            "INSERT",
+            "Not available",
+            "Inserted values"
+          ],
+          [
+            "UPDATE",
+            "Previous values",
+            "Updated values"
+          ],
+          [
+            "DELETE",
+            "Deleted row values",
+            "Not available"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In the AFTER INSERT example, NEW.employee_id identifies the employee just ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "inserted. This avoids hard-coding the employee identifier each time.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What problem does the employee logging trigger solve?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An HR user inserts a new employee into the employee table. The system should automatica",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lly record the employee identifier, a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "message and the date of the insertion in a separate employee_logs table. Manually writing an additional INSERT every time is repetitive and may cause missing or incorrect log entries.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The trigger stores a log record fo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r each future insertion. It does not automatically create logs for employees that were inserted before the trigger existed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. Which tables and columns are needed for the exercise?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The employee table stores the employee ID, name, date of birth, department ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and salary. The employee_logs table contains log_id, employee_id, log_message and log_date. The log ID is the primary key of the log table; employee ID identifies the source employee.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use a fresh practice schema to avoid overwriting existing tables. These ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "reconstructed column names and sizes are consistent across all examples.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE DATABASE IF NOT EXISTS practice_triggers;\nUSE practice_triggers;\n\nCREATE TABLE employee (\n    employee_id INT PRIMARY KEY,\n    employee_name VARCHAR(50) NOT NULL,\n    employee_dob DATE,\n    department VARCHAR(30),\n    salary DECIMAL(10,2)\n);\nCREATE TABLE employee_logs (\n    log_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n    employee_id INT NOT NULL,\n    log_message VARCHAR(100) NOT NULL,\n    log_date DATE NOT NULL\n);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The log_me",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ssage column is deliberately wide enough to contain the message and employee ID. The date of birth belongs to the employee table; the date recorded in the log is the date of the insertion event.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How would we insert an employee log manually?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Without a tr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "igger, an employee INSERT would need a separate log INSERT. The following example illustrates the manual log operation only; do not execute it as part of the automated exercise.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "INSERT INTO employee_logs\n    (employee_id, log_message, log_date)\nVALUES (3, 'New employee added: 3', CURRENT_DATE());"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This approach repeats the identifier and message. A different employee requires another statement or different values. The trigger removes this repetition by using NEW.employee_id.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How is CONCAT used in the log",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " message?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CONCAT joins multiple values into a string. The classroom example combines a fixed message with the employee ID from the newly inserted row. CURRENT_DATE() returns the current date; NOW() can be used when a date and time are needed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT CONCAT('New employee added: ', 3) AS message;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output: New employee added: 3. In the trigger, replace 3 with NEW.employee_id. In a DATE column, the log stores a date, not an entire timestamp.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How do we implement the AFTER INSERT trigger in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " employee table is the event source and employee_logs is the destination. Create both tables before creating the trigger. The body inserts a record into employee_logs for every newly inserted employee.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "DELIMITER $$\nCREATE TRIGGER after_insert_employee\nAFTER INSERT ON employee\nFOR EACH ROW\nBEGIN\n    INSERT INTO employee_logs\n        (employee_id, log_message, log_date)\n    VALUES (\n        NEW.employee_id,\n        CONCAT('New employee added: ',\n               NEW.employee_id),\n        CURRENT_DATE()\n    );\nEND$$\nDELIMITER ;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No log ID is supplied, because AUTO_INCREMENT generates it. The trigger is associated with employee, not employee_logs. The INSERT within the trigger targets employee_logs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How can we test the trigger using the classroom employee examp",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "les?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor inserts an employee named Rahul with ID 3, then another employee in Sales with a salary of 70,000. The second name, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "some dates and amounts are not reliably recoverable. The following values are illustrative. Run these statements after c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "reating the trigger, in the fresh practice schema.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "INSERT INTO employee\n    (employee_id, employee_name, employee_dob,\n     department, salary)\nVALUES (3, 'Rahul', '1996-09-19', 'IT', 30000);\n\nINSERT INTO employee\n    (employee_id, employee_name, employee_dob,\n     department, salary)\nVALUES (7, 'Ramesh', '1998-01-23', 'Sales', 70000);\nSELECT * FROM employee ORDER BY employee_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "employee_id",
+            "employee_name",
+            "employee_dob",
+            "department",
+            "salary"
+          ],
+          [
+            "3",
+            "Rahul",
+            "1996-09-19",
+            "IT",
+            "30000.00"
+          ],
+          [
+            "7",
+            "Ramesh",
+            "1998-01-23",
+            "Sales",
+            "70000.00"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both employee rows are now present. Verify that the log entries have also been created automatically.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT * FROM employee_logs ORDER BY log_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "log_id",
+            "employee_id",
+            "log_message",
+            "log_date"
+          ],
+          [
+            "1",
+            "3",
+            "New employee added: 3",
+            "Current date"
+          ],
+          [
+            "2",
+            "7",
+            "New employee added: 7",
+            "Current date"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected results assume a fresh empty log table and default auto-increment settings. The actual date depends on the database session. No separate manual log insertion is needed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What happens internally when a new employee is inserted?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Fir",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "st the INSERT statement supplies the employee values. After the row is inserted, MySQL executes the AFTER INSERT trigger. The trigger reads the new employee ID, builds the message, retrieves the date, and inserts the corresponding audit record. MySQL gener",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ates the log ID automatically.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "With transactional InnoDB tables, the trigger is part of the originating statement and transaction. If the trigger fails, the employee insertion can fail too; the log operation is not an independent background task.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What is AUTO_INCREMENT and why do we need it for log_id?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "AUTO_INCREMENT allows MySQL to generate numeric identifiers when an INSERT omits the auto-increment column. A log table may receive many entries, so automatic log IDs av",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "oid calculating the next number manually. The primary key enforces uniqueness and non-NULL values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The employee ID identifies a person, whereas the log ID identifies an individual audit event. AUTO_INCREMENT values need not be consecutive; rollbacks, delet",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ions and other operations can leave gaps.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can we add AUTO_INCREMENT to an existing primary-key column?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor originally creates a log ID as an integer primary key, then adds AUTO_INCREMENT using ALTER TABLE. If the existing log_id is alrea",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "dy the primary key, use MODIFY to update its column definition without declaring another primary key.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "ALTER TABLE employee_logs\nMODIFY COLUMN log_id INT NOT NULL AUTO_INCREMENT;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Run this only when modifying an existing compatible log_id column. Restate the",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " attributes that must be retained when using MODIFY. There is no need to drop the existing primary key or recreate the table just to add this feature.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Why does an INSERT fail when the log message column is too short?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor encountered a log_me",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ssage length constraint of 20 characters. The reconstructed text \"New employee added: 3\" is 21 characters long. A VARCHAR(20) column is too small. In strict SQL mode, a value exceeding the defined length generally causes an error; other modes can truncate ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "with warnings.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Rather than dropping a table and losing logs, widen the column as shown below. In a disposable practice schema, recreating tables may be acceptable, but it is not a safe default for a production database.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "ALTER TABLE employee_logs\nMODIFY COLUMN log_message VARCHAR(100) NOT NULL;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What common mistakes were corrected during the trigger demonstration?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The ON clause must name employee, because insertion into employee is the event. The body must name employee_logs, because it stores the audit ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "record. Ensure the source and destination tables exist, that all column names match, and that the INSERT column list matches its values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use CONCAT for the message, NEW.employee_id for the source ID, and omit log_id when AUTO_INCREMENT is enabled. Check th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e delimiters, internal semicolons and the declared data types and lengths. An extra PRIMARY KEY declaration when modifying an existing primary key is unnecessary and can cause an error.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How can we inspect and troubleshoot triggers in MySQL Workbench?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "R",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "efresh the schema navigator after creating the trigger and expand the Triggers node beneath the employee table. Inspect the trigger definition and test it by inserting a new employee, then selecting the employee and employee_logs rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SHOW TRIGGERS FROM practice_triggers;\nSHOW CREATE TRIGGER after_insert_employee;\nSHOW CREATE TABLE employee_logs;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The class reports a compatibility issue and a successful test on another server connection. The transcript does not provide the exact error, version or full query",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " text, so the cause cannot be established. Check SELECT VERSION(), the active schema, permissions, exact error messages and the client delimiter behavior before changing servers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What is the difference between a stored procedure and a trigger?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both sav",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e database-side logic, but they are activated differently.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Stored procedure",
+            "Trigger"
+          ],
+          [
+            "Invoked explicitly, e.g. CALL",
+            "Activated by a table event"
+          ],
+          [
+            "Can receive parameters",
+            "Uses event row values such as NEW and OLD"
+          ],
+          [
+            "Can return query result sets",
+            "Performs actions as part of the event"
+          ],
+          [
+            "Useful for reusable reports or operations",
+            "Useful for automatic auditing or validation"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What problem does an index solve?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The lecture uses a table with 1,000 records. Suppose a desired first name appears in ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "a record illustrated as the 601st row. Without a useful index, the database may scan many or all rows to find matches. An index is a separate access structure that can help locate qualifying rows without scanning the entire table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "SQL tables have no guaranteed physical or result-row order. The 601st row is a classroom illustration, not a predictable search position. The database optimizer decides how to access the rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What is the relationship between WHERE and an index?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "WHERE ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "specifies the filtering condition. An index provides a possible efficient way to find rows satisfying it. Creating an index does not replace WHERE. The same query can run before and after an index is created, with the same logical result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In MySQL, InnoDB ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ordinary indexes use B-tree structures, rather than a simple binary search tree. These structures organize keys to support efficient searches and ranges. The optimizer may still prefer a scan for small tables or conditions matching many rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can w",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e create and inspect an index?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The classroom example refers to searching by first name. This small illustrative table and query demonstrate the index syntax using the same idea. Create the table only in a practice schema.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE people (\n    id INT PRIMARY KEY,\n    first_name VARCHAR(50),\n    last_name VARCHAR(50),\n    country VARCHAR(50)\n);\n\nCREATE INDEX idx_people_first_name\nON people (first_name);\nSELECT * FROM people\nWHERE first_name = 'Amy';\n\nEXPLAIN SELECT * FROM people\nWHERE first_name = 'Amy';"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Add representative rows before testing the performance. EXPLAIN shows the access plan selected by MySQL. The index can improve suitable lookups, but it consumes storage and adds maintenance work to writes. It is not necessary to index every co",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lumn.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What are clustered and non-clustered indexes?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor introduces these two categories as interview preparation. In MySQL InnoDB, the clustered index contains the table row data, normally organized using the primary key. Secondary indexes (",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "often described as non-clustered) contain indexed values and the clustered-key reference used to locate the row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "There is one clustered index per InnoDB table and there can be multiple secondary indexes. If a primary key is absent, InnoDB may choose a suit",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "able unique non-NULL index or generate an internal row identifier. Index implementation details depend on the database engine.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What is normalization and why is it necessary?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Normalization is the process of organiz",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ing relational tables according to dependency rules to reduce redundant data and avoid anomalies. The instructor gives the example that employee details should belong in the employee table, while product details should belong in the appropriate product tab",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "le.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Normalization helps maintain consistent information and prevents unnecessary repetition. It is not simply a rule about naming columns or keeping every table small.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. What are data anomalies?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Anomalies are problems that can occur when the same informa",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tion is repeatedly stored in a poorly designed table. An insertion anomaly prevents recording a fact without unrelated data. An update anomaly requires changing multiple copies of a fact. A deletion anomaly removes other valuable information when a row is ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "deleted.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative clarification: if department name and department location are repeated in every employee row, changing the location requires several updates. Removing the last employee may also remove the only stored record of that department. Separa",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "te related tables can avoid these problems.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. Why did the instructor compare normal forms with bridge testing?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor explains a progression using an illustrative bridge: first a pedestrian, then a car, then a heavier vehicle. Each stage represen",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ts meeting a more demanding requirement. Similarly, the normal forms impose progressively stronger rules on relational table design.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The analogy illustrates progression only; it is not a real bridge-safety testing procedure. In the usual introductory seque",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nce, check 1NF, then 2NF, then 3NF and then BCNF.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What is First Normal Form (1NF)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In introductory relational design, 1NF requires each cell to represent a single value from the intended domain, rather than a repeating group or list of values. Rows sho",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uld be identifiable, and columns should represent consistent kinds of information.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The class emphasized consistent data types and primary keys. Technical clarification: appropriate types and declared primary keys are important design practices, but a decla",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "red PRIMARY KEY is not by itself the formal definition of 1NF.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Not in 1NF (example)",
+            "1NF representation"
+          ],
+          [
+            "Employee 3: IT, Sales",
+            "Employee 3: IT"
+          ],
+          [
+            "One cell stores a department list",
+            "Employee 3: Sales"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The illustrative normalized membership rows can use ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "(employee_id, department) as a composite key.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What is Second Normal Form (2NF)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A table is in 2NF when it is in 1NF and every non-prime attribute depends on the whole of every candidate key, not merely part of a composite candidate key. This is the rul",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e against partial dependency.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative clarification: in EmployeeProject(employee_id, project_id, employee_name, hours), the combination of employee_id and project_id is the key. employee_name depends only on employee_id, not on the complete key. Store",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " employee_name in Employee and keep hours in EmployeeProject.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. What is Third Normal Form (3NF)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor refers to progressing from 2NF to 3NF. In the common introductory explanation, 3NF removes transitive dependencies of non-key attributes on th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e key. More precisely, for a nontrivial functional dependency X → A, X should be a superkey or A should be a prime attribute.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative clarification: in Employee(employee_id, department_id, department_name), employee_id determines department_id, and de",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "partment_id determines department_name. Store department_name in Department(department_id, department_name), and retain department_id as a foreign key in Employee.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. What is Boyce-Codd Normal Form (BCNF)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "BCNF is a stronger condition than 3NF. For every ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nontrivial functional dependency X → Y, X must be a superkey. This prevents certain dependency anomalies that can remain even in 3NF.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The lecture mentions BCNF and the phrase \"the key, the whole key, and nothing but the key.\" That phrase is a useful introd",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uctory mnemonic, not the complete formal definition of BCNF. Foreign keys can repeat when multiple records refer to the same parent row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

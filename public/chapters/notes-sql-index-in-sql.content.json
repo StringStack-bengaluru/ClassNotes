@@ -1,0 +1,127 @@
+{
+  "title": "Notes Sql Index In Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-index-in-sql.docx",
+  "items": [
+    {
+      "question": "What is a trigger in SQL?",
+      "answer": "Answer: A trigger is a named database object that automatically executes a defined action when a specified event occurs on its associated table. For example, inserting an employee can automatically create an entry in an employee log table. Unlike a stored procedure, a trigger is not invoked using CALL. The relevant database event activates it."
+    },
+    {
+      "question": "What are the six combinations of trigger timing and event in MySQL?",
+      "answer": "Answer: The two timings are BEFORE and AFTER. The three events are INSERT, UPDATE and DELETE. Combining these gives six possible timing-event combinations. Event BEFORE AFTER INSERT Before inserting a row After inserting a row UPDATE Before updating a row After updating a row DELETE Before deleting a row After deleting a row These are six categories, not a limit of six trigger objects per table. MySQL supports multiple triggers for the same timing and event."
+    },
+    {
+      "question": "Why do triggers work with rows in the classroom example?",
+      "answer": "Answer: INSERT adds rows, UPDATE changes existing row values, and DELETE removes rows. These are DML operations, unlike DDL statements such as CREATE or ALTER TABLE, which define or modify database structure. MySQL triggers execute once for each affected row. If a single INSERT adds three employees, an AFTER INSERT trigger runs three times. The trigger definition explicitly includes FOR EACH ROW."
+    },
+    {
+      "question": "What is the syntax for creating a trigger?",
+      "answer": "Answer: The trigger name identifies the object. The timing and event identify when it fires, and ON specifies the source table. The trigger body contains the action to execute.\n\n```java\nDELIMITER $$CREATE TRIGGER trigger_nameAFTER INSERT ON table_nameFOR EACH ROWBEGIN    -- SQL statements for each inserted rowEND$$DELIMITER ;\n```\n\nThis is a syntax outline; replace the comment with executable SQL. A descriptive name such as after_insert_employee makes the purpose easier to identify."
+    },
+    {
+      "question": "Why are BEGIN, END and DELIMITER used?",
+      "answer": "Answer: BEGIN and END enclose a compound trigger body. In a MySQL client that splits statements at semicolons, DELIMITER $$ temporarily changes the outer statement terminator so that the internal statements can still end with semicolons. END$$ completes the trigger definition, and DELIMITER ; restores the ordinary terminator. DELIMITER is a client command, not a server-side SQL statement. If the client or driver sends the complete definition as one statement, it is not required. A single-statement trigger body can omit BEGIN and END."
+    },
+    {
+      "question": "What are NEW and OLD in a trigger?",
+      "answer": "Answer: NEW refers to the new row values, and OLD refers to the existing row values before the event. Use a column name after the keyword, for example NEW.employee_id. They are references to row values, not mechanisms for generating identifiers. Trigger event OLD NEW INSERT Not available Inserted values UPDATE Previous values Updated values DELETE Deleted row values Not available In the AFTER INSERT example, NEW.employee_id identifies the employee just inserted. This avoids hard-coding the employee identifier each time."
+    },
+    {
+      "question": "What problem does the employee logging trigger solve?",
+      "answer": "Answer: An HR user inserts a new employee into the employee table. The system should automatically record the employee identifier, a message and the date of the insertion in a separate employee_logs table. Manually writing an additional INSERT every time is repetitive and may cause missing or incorrect log entries. The trigger stores a log record for each future insertion. It does not automatically create logs for employees that were inserted before the trigger existed."
+    },
+    {
+      "question": "Which tables and columns are needed for the exercise?",
+      "answer": "Answer: The employee table stores the employee ID, name, date of birth, department and salary. The employee_logs table contains log_id, employee_id, log_message and log_date. The log ID is the primary key of the log table; employee ID identifies the source employee. Use a fresh practice schema to avoid overwriting existing tables. These reconstructed column names and sizes are consistent across all examples.\n\n```java\nCREATE DATABASE IF NOT EXISTS practice_triggers;USE practice_triggers;CREATE TABLE employee (    employee_id INT PRIMARY KEY,    employee_name VARCHAR(50) NOT NULL,    employee_dob DATE,    department VARCHAR(30),    salary DECIMAL(10,2));\nCREATE TABLE employee_logs (    log_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,    employee_id INT NOT NULL,    log_message VARCHAR(100) NOT NULL,    log_date DATE NOT NULL);\n```\n\nThe log_message column is deliberately wide enough to contain the message and employee ID. The date of birth belongs to the employee table; the date recorded in the log is the date of the insertion event."
+    },
+    {
+      "question": "How would we insert an employee log manually?",
+      "answer": "Answer: Without a trigger, an employee INSERT would need a separate log INSERT. The following example illustrates the manual log operation only; do not execute it as part of the automated exercise.\n\n```java\nINSERT INTO employee_logs    (employee_id, log_message, log_date)VALUES (3, 'New employee added: 3', CURRENT_DATE());\n```\n\nThis approach repeats the identifier and message. A different employee requires another statement or different values. The trigger removes this repetition by using NEW.employee_id."
+    },
+    {
+      "question": "How is CONCAT used in the log message?",
+      "answer": "Answer: CONCAT joins multiple values into a string. The classroom example combines a fixed message with the employee ID from the newly inserted row. CURRENT_DATE() returns the current date; NOW() can be used when a date and time are needed.\n\n```java\nSELECT CONCAT('New employee added: ', 3) AS message;\n```\n\nExpected output: New employee added: 3. In the trigger, replace 3 with NEW.employee_id. In a DATE column, the log stores a date, not an entire timestamp."
+    },
+    {
+      "question": "How do we implement the AFTER INSERT trigger in MySQL?",
+      "answer": "Answer: The employee table is the event source and employee_logs is the destination. Create both tables before creating the trigger. The body inserts a record into employee_logs for every newly inserted employee.\n\n```java\nDELIMITER $$CREATE TRIGGER after_insert_employeeAFTER INSERT ON employeeFOR EACH ROWBEGIN    INSERT INTO employee_logs        (employee_id, log_message, log_date)    VALUES (        NEW.employee_id,        CONCAT('New employee added: ',               NEW.employee_id),        CURRENT_DATE()    );END$$DELIMITER ;\n```\n\nNo log ID is supplied, because AUTO_INCREMENT generates it. The trigger is associated with employee, not employee_logs. The INSERT within the trigger targets employee_logs."
+    },
+    {
+      "question": "How can we test the trigger using the classroom employee examples?",
+      "answer": "Answer: The instructor inserts an employee named Rahul with ID 3, then another employee in Sales with a salary of 70,000. The second name, some dates and amounts are not reliably recoverable. The following values are illustrative. Run these statements after creating the trigger, in the fresh practice schema.\n\n```java\nINSERT INTO employee    (employee_id, employee_name, employee_dob,     department, salary)VALUES (3, 'Rahul', '1996-09-19', 'IT', 30000);INSERT INTO employee    (employee_id, employee_name, employee_dob,     department, salary)VALUES (7, 'Ramesh', '1998-01-23', 'Sales', 70000);\n```\n\nSELECT * FROM employee ORDER BY employee_id; employee_id employee_name employee_dob department salary 3 Rahul 1996-09-19 IT 30000.00 7 Ramesh 1998-01-23 Sales 70000.00 Both employee rows are now present. Verify that the log entries have also been created automatically. SELECT * FROM employee_logs ORDER BY log_id; log_id employee_id log_message log_date 1 3 New employee added: 3 Current date 2 7 New employee added: 7 Current date Expected results assume a fresh empty log table and default auto-increment settings. The actual date depends on the database session. No separate manual log insertion is needed."
+    },
+    {
+      "question": "What happens internally when a new employee is inserted?",
+      "answer": "Answer: First the INSERT statement supplies the employee values. After the row is inserted, MySQL executes the AFTER INSERT trigger. The trigger reads the new employee ID, builds the message, retrieves the date, and inserts the corresponding audit record. MySQL generates the log ID automatically. With transactional InnoDB tables, the trigger is part of the originating statement and transaction. If the trigger fails, the employee insertion can fail too; the log operation is not an independent background task."
+    },
+    {
+      "question": "What is AUTO_INCREMENT and why do we need it for log_id?",
+      "answer": "Answer: AUTO_INCREMENT allows MySQL to generate numeric identifiers when an INSERT omits the auto-increment column. A log table may receive many entries, so automatic log IDs avoid calculating the next number manually. The primary key enforces uniqueness and non-NULL values. The employee ID identifies a person, whereas the log ID identifies an individual audit event. AUTO_INCREMENT values need not be consecutive; rollbacks, deletions and other operations can leave gaps."
+    },
+    {
+      "question": "How can we add AUTO_INCREMENT to an existing primary-key column?",
+      "answer": "Answer: The instructor originally creates a log ID as an integer primary key, then adds AUTO_INCREMENT using ALTER TABLE. If the existing log_id is already the primary key, use MODIFY to update its column definition without declaring another primary key. ALTER TABLE employee_logsMODIFY COLUMN log_id INT NOT NULL AUTO_INCREMENT; Run this only when modifying an existing compatible log_id column. Restate the attributes that must be retained when using MODIFY. There is no need to drop the existing primary key or recreate the table just to add this feature."
+    },
+    {
+      "question": "Why does an INSERT fail when the log message column is too short?",
+      "answer": "Answer: The instructor encountered a log_message length constraint of 20 characters. The reconstructed text \"New employee added: 3\" is 21 characters long. A VARCHAR(20) column is too small. In strict SQL mode, a value exceeding the defined length generally causes an error; other modes can truncate with warnings. Rather than dropping a table and losing logs, widen the column as shown below. In a disposable practice schema, recreating tables may be acceptable, but it is not a safe default for a production database.\n\n```java\nALTER TABLE employee_logsMODIFY COLUMN log_message VARCHAR(100) NOT NULL;\n```"
+    },
+    {
+      "question": "What common mistakes were corrected during the trigger demonstration?",
+      "answer": "Answer: The ON clause must name employee, because insertion into employee is the event. The body must name employee_logs, because it stores the audit record. Ensure the source and destination tables exist, that all column names match, and that the INSERT column list matches its values. Use CONCAT for the message, NEW.employee_id for the source ID, and omit log_id when AUTO_INCREMENT is enabled. Check the delimiters, internal semicolons and the declared data types and lengths. An extra PRIMARY KEY declaration when modifying an existing primary key is unnecessary and can cause an error."
+    },
+    {
+      "question": "How can we inspect and troubleshoot triggers in MySQL Workbench?",
+      "answer": "Answer: Refresh the schema navigator after creating the trigger and expand the Triggers node beneath the employee table. Inspect the trigger definition and test it by inserting a new employee, then selecting the employee and employee_logs rows. SHOW TRIGGERS FROM practice_triggers;SHOW CREATE TRIGGER after_insert_employee;SHOW CREATE TABLE employee_logs; The class reports a compatibility issue and a successful test on another server connection. The transcript does not provide the exact error, version or full query text, so the cause cannot be established. Check SELECT VERSION(), the active schema, permissions, exact error messages and the client delimiter behavior before changing servers."
+    },
+    {
+      "question": "What is the difference between a stored procedure and a trigger?",
+      "answer": "Answer: Both save database-side logic, but they are activated differently. Stored procedure Trigger Invoked explicitly, e.g. CALL Activated by a table event Can receive parameters Uses event row values such as NEW and OLD Can return query result sets Performs actions as part of the event Useful for reusable reports or operations Useful for automatic auditing or validation"
+    },
+    {
+      "question": "What problem does an index solve?",
+      "answer": "Answer: The lecture uses a table with 1,000 records. Suppose a desired first name appears in a record illustrated as the 601st row. Without a useful index, the database may scan many or all rows to find matches. An index is a separate access structure that can help locate qualifying rows without scanning the entire table. Technical clarification: SQL tables have no guaranteed physical or result-row order. The 601st row is a classroom illustration, not a predictable search position. The database optimizer decides how to access the rows."
+    },
+    {
+      "question": "What is the relationship between WHERE and an index?",
+      "answer": "Answer: WHERE specifies the filtering condition. An index provides a possible efficient way to find rows satisfying it. Creating an index does not replace WHERE. The same query can run before and after an index is created, with the same logical result. In MySQL, InnoDB ordinary indexes use B-tree structures, rather than a simple binary search tree. These structures organize keys to support efficient searches and ranges. The optimizer may still prefer a scan for small tables or conditions matching many rows."
+    },
+    {
+      "question": "How can we create and inspect an index?",
+      "answer": "Answer: The classroom example refers to searching by first name. This small illustrative table and query demonstrate the index syntax using the same idea. Create the table only in a practice schema.\n\n```java\nCREATE TABLE people (    id INT PRIMARY KEY,    first_name VARCHAR(50),    last_name VARCHAR(50),    country VARCHAR(50));CREATE INDEX idx_people_first_nameON people (first_name);\nSELECT * FROM peopleWHERE first_name = 'Amy';EXPLAIN SELECT * FROM peopleWHERE first_name = 'Amy';\n```\n\nAdd representative rows before testing the performance. EXPLAIN shows the access plan selected by MySQL. The index can improve suitable lookups, but it consumes storage and adds maintenance work to writes. It is not necessary to index every column."
+    },
+    {
+      "question": "What are clustered and non-clustered indexes?",
+      "answer": "Answer: The instructor introduces these two categories as interview preparation. In MySQL InnoDB, the clustered index contains the table row data, normally organized using the primary key. Secondary indexes (often described as non-clustered) contain indexed values and the clustered-key reference used to locate the row. There is one clustered index per InnoDB table and there can be multiple secondary indexes. If a primary key is absent, InnoDB may choose a suitable unique non-NULL index or generate an internal row identifier. Index implementation details depend on the database engine."
+    },
+    {
+      "question": "What is normalization and why is it necessary?",
+      "answer": "Answer: Normalization is the process of organizing relational tables according to dependency rules to reduce redundant data and avoid anomalies. The instructor gives the example that employee details should belong in the employee table, while product details should belong in the appropriate product table. Normalization helps maintain consistent information and prevents unnecessary repetition. It is not simply a rule about naming columns or keeping every table small."
+    },
+    {
+      "question": "What are data anomalies?",
+      "answer": "Answer: Anomalies are problems that can occur when the same information is repeatedly stored in a poorly designed table. An insertion anomaly prevents recording a fact without unrelated data. An update anomaly requires changing multiple copies of a fact. A deletion anomaly removes other valuable information when a row is deleted. Illustrative clarification: if department name and department location are repeated in every employee row, changing the location requires several updates. Removing the last employee may also remove the only stored record of that department. Separate related tables can avoid these problems."
+    },
+    {
+      "question": "Why did the instructor compare normal forms with bridge testing?",
+      "answer": "Answer: The instructor explains a progression using an illustrative bridge: first a pedestrian, then a car, then a heavier vehicle. Each stage represents meeting a more demanding requirement. Similarly, the normal forms impose progressively stronger rules on relational table design. The analogy illustrates progression only; it is not a real bridge-safety testing procedure. In the usual introductory sequence, check 1NF, then 2NF, then 3NF and then BCNF."
+    },
+    {
+      "question": "What is First Normal Form (1NF)?",
+      "answer": "Answer: In introductory relational design, 1NF requires each cell to represent a single value from the intended domain, rather than a repeating group or list of values. Rows should be identifiable, and columns should represent consistent kinds of information. The class emphasized consistent data types and primary keys. Technical clarification: appropriate types and declared primary keys are important design practices, but a declared PRIMARY KEY is not by itself the formal definition of 1NF. Not in 1NF (example) 1NF representation Employee 3: IT, Sales Employee 3: IT One cell stores a department list Employee 3: Sales The illustrative normalized membership rows can use (employee_id, department) as a composite key."
+    },
+    {
+      "question": "What is Second Normal Form (2NF)?",
+      "answer": "Answer: A table is in 2NF when it is in 1NF and every non-prime attribute depends on the whole of every candidate key, not merely part of a composite candidate key. This is the rule against partial dependency. Illustrative clarification: in EmployeeProject(employee_id, project_id, employee_name, hours), the combination of employee_id and project_id is the key. employee_name depends only on employee_id, not on the complete key. Store employee_name in Employee and keep hours in EmployeeProject."
+    },
+    {
+      "question": "What is Third Normal Form (3NF)?",
+      "answer": "Answer: The instructor refers to progressing from 2NF to 3NF. In the common introductory explanation, 3NF removes transitive dependencies of non-key attributes on the key. More precisely, for a nontrivial functional dependency X → A, X should be a superkey or A should be a prime attribute. Illustrative clarification: in Employee(employee_id, department_id, department_name), employee_id determines department_id, and department_id determines department_name. Store department_name in Department(department_id, department_name), and retain department_id as a foreign key in Employee."
+    },
+    {
+      "question": "What is Boyce-Codd Normal Form (BCNF)?",
+      "answer": "Answer: BCNF is a stronger condition than 3NF. For every nontrivial functional dependency X → Y, X must be a superkey. This prevents certain dependency anomalies that can remain even in 3NF. The lecture mentions BCNF and the phrase \"the key, the whole key, and nothing but the key.\" That phrase is a useful introductory mnemonic, not the complete formal definition of BCNF. Foreign keys can repeat when multiple records refer to the same parent row."
+    }
+  ]
+}
