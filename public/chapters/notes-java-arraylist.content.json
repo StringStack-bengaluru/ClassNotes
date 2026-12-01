@@ -1,0 +1,115 @@
+{
+  "title": "Notes Java Arraylist",
+  "itemsPerPage": 2,
+  "source": "notes-java-arraylist.docx",
+  "items": [
+    {
+      "question": "Why do we need collections in Java?",
+      "answer": "Answer: When building an application, a developer must handle data. For example, a backend may need to store and process many objects received from a database or another part of the application. The number of objects may change while the program runs. A collection provides an organized way to hold a group of objects and perform operations such as adding, removing, searching and accessing elements. Choosing an appropriate data structure makes those operations easier."
+    },
+    {
+      "question": "What is the Java Collections Framework?",
+      "answer": "Answer: The Java Collections Framework is a set of interfaces, implementation classes and related utilities for working with groups of objects. The collection-related classes and interfaces used in this lecture are available in the java.util package. An interface describes operations that an implementation supports. A class such as ArrayList provides an implementation that can be instantiated and used to store data. The framework gives developers reusable data structures rather than requiring them to implement every operation from scratch."
+    },
+    {
+      "question": "Why was the Collections Framework introduced?",
+      "answer": "Answer: The lecture refers to the development of the Collections Framework and the availability of ready-made classes and interfaces. The purpose is to provide consistent data-handling operations and a choice of data structures suited to different requirements. The instructor also emphasizes that learning the framework is important for application development, data structures and problem solving. The historical names and details in the supplied transcription are too unclear to reproduce reliably."
+    },
+    {
+      "question": "What limitation of an array leads us to use a collection?",
+      "answer": "Answer: An array has a fixed length after it is created. For example, an integer array created with a length of 100 has 100 positions. If the application later receives more than 100 values, that same array cannot be expanded. A larger array must be created and the relevant elements copied into it. Likewise, if fewer values are needed than the allocated length, the unused slots remain part of the array. A resizable list can manage growth and removal without the programmer manually recreating the array for each change.\n\n```java\nimport java.util.*;public class ArrayDemo {    public static void main(String[] args) {        int[] values = new int[4];        values[0] = 10;        values[1] = 20;        values[2] = 30;        values[3] = 40;        System.out.println(values.length);        System.out.println(Arrays.toString(values));    }}\n```\n\nOutput: 4[10, 20, 30, 40] The valid indices are 0 through 3. Writing to values[4] would cause an ArrayIndexOutOfBoundsException. The array cannot grow merely by assigning to the next index."
+    },
+    {
+      "question": "How does a resizable list differ from an array?",
+      "answer": "Answer: A list such as ArrayList maintains a logical sequence of elements. It grows as elements are added, and its size decreases when elements are removed. The programmer does not need to specify a fixed element count before adding values. Technical clarification: ArrayList has an internal storage capacity and a logical size. Capacity is the amount of backing storage available; size is the number of elements actually stored. Internal capacity may grow when needed and does not necessarily shrink whenever an element is removed. Not every List implementation uses a resizable array."
+    },
+    {
+      "question": "What is the relationship between Collection, List, ArrayList and LinkedList?",
+      "answer": "Answer: Collection is a general interface for groups of elements. List extends Collection and describes an ordered, index-based sequence that permits duplicates. ArrayList and LinkedList are two implementations of List. ArrayList stores elements using a resizable array. LinkedList stores elements in linked nodes. Both support common List operations, but their internal structures and performance characteristics differ. A List is an interface, so an object is created using an implementation class.\n\n```java\nList<Integer> numbers = new ArrayList<>();List<Integer> linked = new LinkedList<>();\n```\n\nTechnical clarification: These two declarations are syntax illustrations. The source mentions list implementations but does not reliably preserve the exact hierarchy or the full implementation demonstration."
+    },
+    {
+      "question": "Can Java collections store primitive values directly?",
+      "answer": "Answer: Collections hold objects, not primitive values directly. When a primitive such as int is added to an ArrayList<Integer>, Java automatically converts it to an Integer wrapper object. This is called autoboxing. When an Integer is assigned to an int, Java can automatically extract the primitive value, called unboxing. This makes it possible to write familiar numeric expressions while storing object references inside a collection. ArrayList<Integer> numbers = new ArrayList<>();numbers.add(10); // Autoboxing: int to Integerint value = numbers.get(0); // Unboxing: Integer to int"
+    },
+    {
+      "question": "Can a list store different types of objects?",
+      "answer": "Answer: A list declared with Object as its element type can store different kinds of objects, such as Integer and String. A raw list (one declared without a generic type argument) can also accept different object types, but it loses useful compile-time type checking. If the requirement is to store only integers, a typed list such as ArrayList<Integer> should be preferred. This prevents accidental insertion of strings and other incompatible types. Generics are mentioned near the end of the lecture as a way to restrict the accepted type; a detailed generics lesson is outside this session.\n\n```java\nimport java.util.*;public class MixedListDemo {    public static void main(String[] args) {        List<Object> data = new ArrayList<>();        data.add(10);        data.add(\"Java\");        System.out.println(data);    }}\n```\n\nOutput: [10, Java] Creating a list and performing operations"
+    },
+    {
+      "question": "How do we create an ArrayList and add data to it?",
+      "answer": "Answer: Import ArrayList from java.util, declare a reference and create an object using new ArrayList<>(); then use add() to append elements. The following reconstruction uses the values 10, 20, 30 and 40 that recur in the traversal discussion.\n\n```java\nimport java.util.*;public class CreateList {    public static void main(String[] args) {        ArrayList<Integer> numbers = new ArrayList<>();        numbers.add(10);        numbers.add(20);        numbers.add(30);        numbers.add(40);        System.out.println(numbers);    }}\n```\n\nOutput: [10, 20, 30, 40] ArrayList also has constructors that accept an initial capacity or another collection. An initial capacity is not an initial number of elements; a newly created empty list still has size 0."
+    },
+    {
+      "question": "How can we insert an element between existing elements?",
+      "answer": "Answer: Use add(index, element) to insert at a specified position. The elements at that position and after it shift one position to the right. In contrast, add(element) appends to the end. For example, if the list is [10, 20, 30, 40], inserting 15 at index 1 places it between 10 and 20. The list size increases by one.\n\n```java\nimport java.util.*;public class InsertDemo {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        numbers.add(1, 15);        System.out.println(numbers);    }}\n```\n\nOutput: [10, 15, 20, 30, 40]"
+    },
+    {
+      "question": "How do we retrieve or replace an element at a particular index?",
+      "answer": "Answer: The get(index) method retrieves the element at that index without removing it. List indexing begins at 0. The set(index, element) method replaces an existing element and does not increase the size of the list. For a list with four elements, valid indices for get() and set() are 0, 1, 2 and 3. Trying to access index 4 results in an IndexOutOfBoundsException.\n\n```java\nimport java.util.*;public class AccessDemo {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        System.out.println(numbers.get(2));        numbers.set(2, 35);        System.out.println(numbers);    }}\n```\n\nOutput: 30[10, 20, 35, 40]"
+    },
+    {
+      "question": "How do size(), isEmpty(), contains() and indexOf() work?",
+      "answer": "Answer: size() returns the number of elements currently stored. isEmpty() checks whether that number is zero. contains(element) returns true if a matching element exists. indexOf(element) returns the index of the first matching element or -1 when it is absent. These methods allow a developer to inspect the collection without manually looping through it. The lecture also refers to index-related searches; lastIndexOf(element) returns the index of the last matching element, or -1 if absent.\n\n```java\nimport java.util.*;public class SearchDemo {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 20));        System.out.println(numbers.size());        System.out.println(numbers.isEmpty());        System.out.println(numbers.contains(30));        System.out.println(numbers.indexOf(20));        System.out.println(numbers.lastIndexOf(20));    }}\n```\n\nOutput: 4falsetrue13"
+    },
+    {
+      "question": "How do we remove an element from a list?",
+      "answer": "Answer: The remove(index) overload removes the element at a position. The remove(Object) overload removes the first matching value if it exists. After removal, later elements shift to fill the gap in the logical sequence. Technical clarification: With List<Integer>, remove(1) selects the index overload; remove(Integer.valueOf(1)) selects the value overload. Be clear about which operation the requirement asks for.\n\n```java\nimport java.util.*;public class RemoveDemo {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        numbers.remove(1);        System.out.println(numbers);        numbers.remove(Integer.valueOf(30));        System.out.println(numbers);    }}\n```\n\nOutput: [10, 30, 40][10, 40]"
+    },
+    {
+      "question": "What other operations are available for a list?",
+      "answer": "Answer: A list supports several operations beyond insertion and retrieval. For example, addAll() adds elements from another collection, removeAll() removes elements that also occur in another collection, retainAll() keeps only elements present in another collection, and clear() removes all elements. The lecture mentions a number of such methods while inspecting list capabilities. Their full classroom demonstration is unclear. The following reference example is a technical clarification of the method names and behavior, not a recovered transcript.\n\n```java\nimport java.util.*;public class BulkDemo {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20));        numbers.addAll(Arrays.asList(30, 40));        System.out.println(numbers);        numbers.removeAll(Arrays.asList(20, 40));        System.out.println(numbers);        numbers.retainAll(Arrays.asList(30, 50));        System.out.println(numbers);        numbers.clear();        System.out.println(numbers.isEmpty());    }}\n```\n\nOutput: [10, 20, 30, 40][10, 30][30]true Accessing elements using loops and iterators"
+    },
+    {
+      "question": "How can we access all list elements using a traditional for loop?",
+      "answer": "Answer: A traditional for loop uses an index. The index begins at 0 and increases until it reaches the size of the list. For every valid index, get(i) retrieves the corresponding element. Use i < numbers.size(), not a hard-coded number of elements, so that the loop works even when the list contains more or fewer elements.\n\n```java\nimport java.util.*;public class IndexLoop {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        for (int i = 0; i < numbers.size(); i++) {            System.out.println(numbers.get(i));        }    }}\n```\n\nOutput: 10203040"
+    },
+    {
+      "question": "What is the modern for loop or enhanced for loop?",
+      "answer": "Answer: The enhanced for loop is also known as the for-each loop. It retrieves each element of an array or an Iterable object in its iteration order. In a list, it accesses the elements from beginning to end without manually managing an index. The variable before the colon receives the current element; the expression after the colon is the collection to traverse. An appropriate element type must be used.\n\n```java\nimport java.util.*;public class ForEachDemo {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        for (int number : numbers) {            System.out.println(number);        }    }}\n```\n\nOutput: 10203040 For a mixed List<Object>, use Object as the loop variable if you need to access every element. A for-each loop is useful when an index is not required."
+    },
+    {
+      "question": "What is an Iterator in Java?",
+      "answer": "Answer: An Iterator is an object that allows sequential access to the elements of a collection. It is obtained by calling the iterator() method on the collection. Iterator is an interface in java.util; the actual iterator object is provided by the collection implementation. Instead of repeatedly calculating an index, the iterator maintains a traversal position. The two principal methods in the demonstration are hasNext() and next(). The lecture uses a cursor-like explanation to show the iterator moving forward."
+    },
+    {
+      "question": "What is the difference between hasNext() and next()?",
+      "answer": "Answer: hasNext() checks if another element is available. It returns a boolean value and does not advance the iterator. next() retrieves the next available element and advances the iterator position. Calling next() repeatedly without checking for available elements can cause NoSuchElementException once the iterator reaches the end. The two methods are therefore commonly used together inside a while loop.\n\n```java\nimport java.util.*;public class IteratorDemo {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        Iterator<Integer> it = numbers.iterator();        while (it.hasNext()) {            System.out.println(it.next());        }    }}\n```\n\nOutput: 10203040"
+    },
+    {
+      "question": "How does the Iterator while loop execute step by step?",
+      "answer": "Answer: Initially the iterator is positioned before the first element. hasNext() returns true because 10 is available. next() returns 10, and the println statement displays it. The same process repeats for 20, 30 and 40. After 40 has been retrieved, hasNext() returns false. The loop terminates without attempting to retrieve a non-existent element. This is why using hasNext() as the loop condition is important. Cursor at start -> next() returns 10After 10 -> next() returns 20After 20 -> next() returns 30After 30 -> next() returns 40After 40 -> hasNext() is false"
+    },
+    {
+      "question": "What is a ListIterator and why is it needed?",
+      "answer": "Answer: An ordinary Iterator supports forward traversal. A ListIterator is a specialized iterator for lists that supports both forward and backward traversal. It is obtained through the listIterator() method of a List. Its forward methods are hasNext() and next(). Its backward methods are hasPrevious() and previous(). This is useful when the requirement is to access the list in reverse order, rather than only from the beginning."
+    },
+    {
+      "question": "How do we traverse a list in reverse order using ListIterator?",
+      "answer": "Answer: For the list [10, 20, 30, 40], the classroom requirement is to obtain 40, 30, 20 and 10. Create a ListIterator positioned at the end of the list by passing numbers.size() to listIterator(). Check hasPrevious() before calling previous(). The iterator cursor is between elements. For a list of size 4, cursor position 4 is after the last element, not an element index. Calling previous() at that position returns the element at index 3 (40).\n\n```java\nimport java.util.*;public class ReverseDemo {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        ListIterator<Integer> it =                numbers.listIterator(numbers.size());        while (it.hasPrevious()) {            System.out.println(it.previous());        }    }}\n```\n\nOutput: 40302010"
+    },
+    {
+      "question": "Why should we use list.size() instead of a hard-coded starting position?",
+      "answer": "Answer: If the list contains four elements, listIterator(4) starts at the end. However, if an element is added or removed, the size changes. A hard-coded position may skip elements or may no longer be valid. Using listIterator(numbers.size()) always places the iterator at the current end of the list. The same logic works for an empty list: its size is 0 and hasPrevious() returns false.\n\n```java\nimport java.util.*;public class DynamicReverse {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        numbers.add(50);        ListIterator<Integer> it =                numbers.listIterator(numbers.size());        while (it.hasPrevious()) {            System.out.println(it.previous());        }    }}\n```\n\nOutput: 5040302010"
+    },
+    {
+      "question": "What happens if we call listIterator() without an argument?",
+      "answer": "Answer: listIterator() creates an iterator positioned at the beginning of the list. At that point hasPrevious() is false because no element exists before the cursor. It can traverse forward using hasNext() and next(). To move backward, either advance the cursor by calling next(), or create the iterator at the end using listIterator(size()).\n\n```java\nimport java.util.*;public class BothDirections {    public static void main(String[] args) {        List<Integer> numbers = new ArrayList<>(                Arrays.asList(10, 20, 30, 40));        ListIterator<Integer> it = numbers.listIterator();        while (it.hasNext()) {            System.out.println(it.next());        }        System.out.println(\"Reverse:\");        while (it.hasPrevious()) {            System.out.println(it.previous());        }    }}\n```\n\nOutput: 10203040Reverse:40302010"
+    },
+    {
+      "question": "What is the difference between the four traversal approaches?",
+      "answer": "Answer: A traditional for loop provides an index and uses get(i). An enhanced for loop automatically visits each element without exposing an index. Iterator provides forward traversal through hasNext() and next(). ListIterator additionally supports backward traversal and list-specific operations. Technical clarification: For ArrayList, indexed access is normally efficient. For LinkedList, repeated get(i) can be inefficient because an element may require traversal through linked nodes. An iterator or enhanced for loop is generally more suitable for a full traversal of a linked list."
+    },
+    {
+      "question": "Why must we learn the collection operations instead of memorizing only one loop?",
+      "answer": "Answer: Different application requirements call for different operations. Adding, removing, finding, replacing and traversing data all require an understanding of the appropriate methods. The instructor emphasizes practicing these operations before exploring more advanced list behavior and implementation details. Technical clarification: Do not change the list structure arbitrarily while an iterator is traversing it. Some implementations detect such changes and throw ConcurrentModificationException. Iterator.remove() can be used where the iterator supports it; ListIterator also supports optional add() and set() operations. The lecture leaves detailed manipulation of these methods for a later session."
+    },
+    {
+      "question": "How can we restrict a list so that only integer values can be inserted?",
+      "answer": "Answer: Use a generic type parameter, such as Integer, in the declaration. This tells the compiler the expected element type. A String cannot be added to List<Integer> without a compilation error. In contrast, a raw List or List<Object> can hold mixed object types. Generics provide compile-time type checking and reduce the need for explicit casts when retrieving elements. Primitive types such as int cannot be used as generic type arguments; use Integer instead.\n\n```java\nList<Integer> numbers = new ArrayList<>();numbers.add(10);            // Valid// numbers.add(\"Java\");    // Compilation errorint number = numbers.get(0);\n```\n\nClosing classroom clarification"
+    },
+    {
+      "question": "What is the difference between declaring a class final and declaring a method final?",
+      "answer": "Answer: The closing discussion briefly revisits the final keyword. A final class cannot be extended by another class. A final instance method cannot be overridden by a subclass, even when the class itself can be extended. This is useful when inheritance is permitted but a particular method implementation must remain unchanged. Technical clarification: final does not by itself make every object immutable or prevent other non-final fields from changing.\n\n```java\nclass Parent {    final void display() {        System.out.println(\"Parent\");    }}// A subclass can extend Parent, but cannot override display().final class FixedClass { }// FixedClass cannot be extended.\n```"
+    }
+  ]
+}
