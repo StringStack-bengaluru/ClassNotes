@@ -1,0 +1,143 @@
+{
+  "title": "Notes Python Day 10",
+  "itemsPerPage": 2,
+  "source": "notes-python-day-10.docx",
+  "items": [
+    {
+      "question": "What is a complex number in Python?",
+      "answer": "Answer: A complex number consists of a real part and an imaginary part. Its general mathematical form is a + bj, where a is the real component, b is the imaginary coefficient and j represents the imaginary unit (whose square is −1). Python uses j or J, rather than i, to write an imaginary literal. For example, in 3 + 4j, 3 is the real part and 4j is the imaginary part. The coefficient of the imaginary part is 4. Python represents the combined value using the complex data type."
+    },
+    {
+      "question": "How do you assign and print a complex number?",
+      "answer": "Answer: Use the assignment operator to bind a variable to a complex number. The following classroom example assigns 3 + 4j to a variable and prints it. Python displays the two components together in parentheses, indicating one complex value. a = 3 + 4jprint(a)print(type(a)) Output: (3+4j)<class 'complex'>"
+    },
+    {
+      "question": "How is a complex number stored in RAM?",
+      "answer": "Answer: RAM contains bytes, and each byte contains eight bits. Every value must ultimately be represented using binary digits. In the 64-bit CPython environment used for this lecture, a complex object occupies 32 bytes, of which 16 bytes hold its two numeric components and 16 bytes are object overhead. Both components are stored as double-precision floating-point values, even if the original values are written as whole numbers. In 3 + 4j, the real component is stored as 3.0 and the imaginary coefficient as 4.0. The letter j is a notation in the source code, not a separate character stored with the numeric payload. Memory region Size Purpose Object overhead 16 bytes Object information Real component 8 bytes 3.0 Imaginary component 8 bytes 4.0 Total 32 bytes Complex object Technical note: These sizes describe typical 64-bit CPython object layouts, not fixed requirements of the Python language. The variable name refers to the object; the object is not a memory box named a."
+    },
+    {
+      "question": "How is each component represented in IEEE 754 double precision?",
+      "answer": "Answer: Each component uses 8 bytes, which equals 64 bits. The same binary64 format used for float values is used for the real and imaginary components of a complex number. Field Bits Purpose Sign 1 0 for positive; 1 for negative Exponent 11 Biased exponent (bias = 1023) Fraction (mantissa) 52 Bits after the leading 1 for normalized values For the normal nonzero numbers used in this lecture, convert the magnitude to binary, normalize it to 1.f × 2ᵉ, add 1023 to the exponent, and store the fraction bits after the leading 1. The leading 1 is implicit and is not stored in the fraction field."
+    },
+    {
+      "question": "How is the real component 3.0 converted to its 64-bit representation?",
+      "answer": "Answer: Step 1: Determine the sign. The number 3.0 is positive, so the sign bit is 0. Step 2: Convert the integer part to binary by repeated division by 2. Read the remainders from bottom to top. Division Quotient Remainder 3 ÷ 2 1 1 1 ÷ 2 0 1 The integer part is 11 in binary. The fractional part is 0.0; multiplying it by 2 produces zero. Therefore, 3.0 in binary is 11.0. Step 3: Normalize the binary value. Shift the binary point one position to the left: 11.0 = 1.10 × 2¹. The unbiased exponent is 1. Step 4: Add the exponent bias. 1 + 1023 = 1024. Converting 1024 to binary by repeated division by 2 gives 10000000000 (11 bits). Step 5: Store the fraction. The digits after the binary point are 10. Fill the remaining positions with zeros until the fraction field contains 52 bits. Equivalently, the fraction is a 1 followed by 51 zeros. Sign: 0Exponent: 10000000000Fraction: 1000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 Complete binary64 representation (shown as eight groups of eight bits): 01000000 00001000 00000000 0000000000000000 00000000 00000000 00000000"
+    },
+    {
+      "question": "How is the imaginary coefficient 4.0 converted to its 64-bit representation?",
+      "answer": "Answer: Step 1: The number 4.0 is positive, so the sign bit is 0. Step 2: Convert 4 to binary using repeated division by 2. Division Quotient Remainder 4 ÷ 2 2 0 2 ÷ 2 1 0 1 ÷ 2 0 1 Reading from bottom to top gives 100. The fractional part is zero, so the binary value is 100.0. Step 3: Normalize: 100.0 = 1.00 × 2². The binary point shifts two positions to the left, so the exponent is 2. Step 4: Add the bias: 2 + 1023 = 1025. The binary value of 1025 is 10000000001. (The lecture briefly says 1024 here; 1025 is the correct sum.) Step 5: The digits after the point are all zeros. Fill the entire 52-bit fraction field with zeros. Sign: 0Exponent: 10000000001Fraction: 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 Complete binary64 representation: 01000000 00010000 00000000 0000000000000000 00000000 00000000 00000000"
+    },
+    {
+      "question": "What is the complete numeric representation of 3 + 4j?",
+      "answer": "Answer: The real component and imaginary coefficient occupy their own eight-byte regions. Together, the two regions account for 16 bytes of numeric data (128 bits); the other 16 bytes are object overhead in the demonstrated CPython layout. Real (3.0):01000000 00001000 00000000 0000000000000000 00000000 00000000 00000000Imaginary (4.0):01000000 00010000 00000000 0000000000000000 00000000 00000000 00000000 The bit patterns above are written most-significant bit first for learning purposes. Physical byte order in memory depends on the system. NoneType and Memory Measurement"
+    },
+    {
+      "question": "What is None in Python and why is it used?",
+      "answer": "Answer: Sometimes we need to create a variable without assigning a meaningful application value immediately. Python provides the special value None to represent the absence of a value. Its type is NoneType. It is written with an uppercase N followed by lowercase o, n and e. For example, a can initially refer to None and later refer to the integer 10. None is not the same as zero, False or an empty string. It is an actual singleton object, meaning Python uses one shared None object, rather than leaving the variable uninitialized or allocating an empty region of RAM. a = Noneprint(a)print(type(a))a = 10print(a) Output: None<class 'NoneType'>10"
+    },
+    {
+      "question": "How can we check the memory size of complex and None objects?",
+      "answer": "Answer: Use the sys module from Python’s standard library. The function sys.getsizeof() returns the size of the object passed to it, measured in bytes. Import sys, pass the variable to getsizeof(), store the returned size, and print it.\n\n```java\nimport sysa = 3 + 4js = sys.getsizeof(a)print(s)b = Nones = sys.getsizeof(b)print(s)\n```\n\nOutput: 3216 The classroom demonstration gives 32 bytes for the complex object and 16 bytes for None. These values were also reproduced in 64-bit CPython 3.13.5. They may vary with Python implementation, version and platform. getsizeof() measures the object itself, not every other object it may refer to."
+    },
+    {
+      "question": "What memory sizes were discussed for the six introductory data types?",
+      "answer": "Answer: The lecture completes the introductory discussion of int, float, str, bool, complex and NoneType. The following table summarizes the examples demonstrated in this and the preceding classes. These are six introductory types, not an exhaustive list of Python’s built-in types. Type Example Size (bytes) int 7 28 float 5.75 24 str (ASCII) \"\" / \"SS\" 41 / 43 bool True or False 28 complex 3 + 4j 32 NoneType None 16 The sizes above were verified in CPython 3.13.5 on a 64-bit system. Integer sizes may increase for large values, and string sizes vary with length and character representation. The Boolean value is 28 bytes in this environment; the isolated reference to 20 bytes in the transcript is inconsistent with the demonstration."
+    },
+    {
+      "question": "What is stored in the object overhead, apart from the actual data?",
+      "answer": "Answer: A Python object needs information that allows the runtime to manage it and identify its type. For example, an ordinary CPython complex object has overhead in addition to its two 8-byte numeric components. The lecture introduces this distinction and postpones the detailed object model to later classes. Technical clarification: CPython objects normally have a reference count and a pointer to their type, with other type-specific fields as required. An object’s methods are generally provided by its type rather than copied into each instance. The id() of an object is not normally stored in a separate ID field in the object. The instructor’s 28-byte integer example is for a small integer, not a universal allocation rule."
+    },
+    {
+      "question": "Why is case sensitivity important when writing Python programs?",
+      "answer": "Answer: Python is case-sensitive. Names such as sys, SYS, print and Print are treated differently. Use the correct spelling and capitalization of built-in names and modules. For example, import sys and print(a) are correct, but import SYS or Print(a) will normally fail unless those names have separately been defined. There is one deliberate exception relevant to the current lesson: both lowercase j and uppercase J are valid suffixes for imaginary numeric literals. a = 3 + 4Jprint(a) Output: (3+4j)"
+    },
+    {
+      "question": "What is snake_case and how should beginners practise in VS Code or IDLE?",
+      "answer": "Answer: Snake_case is the usual Python naming convention for variables and functions: use lowercase words separated by underscores. Spaces are not allowed within a variable name. Names such as real_part and imaginary_part are easier to read than names formed by joining many words without separation. Create Python source files with the .py extension. Practise typing the complete statements, including import sys, sys.getsizeof(a) and print(a), rather than depending entirely on automatic suggestions. The instructor recommends trying programs in IDLE and then in VS Code, and manually working out binary conversions before running the examples. real_part = 3imaginary_part = 4print(real_part)print(imaginary_part) Output: 34 If a program fails, check the file extension, spelling, capitalization, the value assigned to the variable and whether the required argument has been passed to getsizeof()."
+    },
+    {
+      "question": "Why do we need operators in Python?",
+      "answer": "Answer: Storing data is only the starting point. Software must process data to solve problems. For example, a food-delivery application uses information about a customer, a restaurant and an order; a ride-booking application uses information about locations and trips. Operators allow a program to calculate, compare and update the data used in such applications. An operator is a symbol or keyword that performs an operation on one or more values. The values on which it operates are called operands. In 7 + 7, + is the operator and both 7s are operands."
+    },
+    {
+      "question": "What are the arithmetic operators in Python?",
+      "answer": "Answer: Arithmetic operators perform mathematical calculations such as addition, subtraction, multiplication, division, floor division, modulus and exponentiation. The instructor demonstrates these operations using the operands 7 and 7. Symbol Operation Example Result + Addition 7 + 7 14 - Subtraction 7 - 7 0\n\n```java\n*\n```\n\nMultiplication 7 * 7 49 / Division 7 / 7 1.0\n\n```java\n//\n```\n\nFloor division 7 // 7 1 % Modulus 7 % 7 0\n\n```java\n**\n```\n\nExponentiation 7 ** 7 823543 print(7 + 7)print(7 - 7)print(7 * 7)print(7 / 7)print(7 // 7)print(7 % 7)print(7 ** 7) Output: 140491.010823543"
+    },
+    {
+      "question": "What is the difference between division (/) and floor division (//)?",
+      "answer": "Answer: The / operator performs true division. Even when both operands are integers and the quotient is a whole number, it returns a float, such as 1.0 for 7 / 7. The // operator performs floor division: it rounds the quotient down toward negative infinity. For two integer operands, the result is an integer; when a float operand is involved, the result is generally a float. Do not assume it always returns an integer or merely removes the decimal part for negative numbers."
+    },
+    {
+      "question": "What is the modulus (%) operator?",
+      "answer": "Answer: The modulus operator returns the remainder associated with division. It uses the percentage symbol, but it does not calculate a percentage. In the example 7 % 7, the quotient is 1 and the remainder is 0, so the result is 0. In contrast, / and // return a quotient rather than a remainder."
+    },
+    {
+      "question": "What is the exponentiation (**) operator?",
+      "answer": "Answer: The double asterisk raises a number to a power. In 7 ** 7, the base is 7 and the exponent is 7. This means multiplying seven factors of 7 together (7 × 7 × 7 × 7 × 7 × 7 × 7), giving 823543. Do not confuse ** with *, which performs ordinary multiplication. Comparison Operators"
+    },
+    {
+      "question": "What are comparison operators and why are they important?",
+      "answer": "Answer: Comparison operators compare two values and, for the ordinary values discussed in this lecture, return a Boolean result: True or False. For example, an online shopping application may check whether the total purchase amount is greater than ₹1,500 before unlocking a discount. A purchase of ₹1,800 satisfies the condition because 1,800 is greater than 1,500. purchase_amount = 1800print(purchase_amount > 1500) Output: True Such comparisons are frequently used in conditional constructs such as if statements, which are covered later in the course."
+    },
+    {
+      "question": "What are the six comparison operators in Python?",
+      "answer": "Answer: The following operators were demonstrated with 7 as both operands. Notice that less than and greater than are False for two equal numbers, while less than or equal to and greater than or equal to are True. Symbol Meaning Example Result == Equal to 7 == 7 True != Not equal to 7 != 7 False < Less than 7 < 7 False > Greater than 7 > 7 False <= Less than or equal to 7 <= 7 True >= Greater than or equal to 7 >= 7 True print(7 == 7)print(7 != 7)print(7 < 7)print(7 > 7)print(7 <= 7)print(7 >= 7) Output: TrueFalseFalseFalseTrueTrue Logical Operators"
+    },
+    {
+      "question": "What are logical operators in Python?",
+      "answer": "Answer: Logical operators allow conditions to be combined or reversed when making decisions. Python has three logical operators: and, or and not. The first two combine two operands, while not operates on a single operand. The instructor uses comparisons such as 7 == 7 and 11 == 11 to generate Boolean values for the logical operators. This is a useful way to understand the operators through truth tables. Python also allows non-Boolean operands, as explained after the Boolean examples."
+    },
+    {
+      "question": "How does the logical AND operator work?",
+      "answer": "Answer: When its operands are Boolean, and produces True only when both operands are True. If either operand is False, the result is False. A helpful memory technique is to represent True as 1 and False as 0 and think of AND as multiplication. First operand Second operand Result of and True True True True False False False True False False False False The class demonstrates the first combination and assigns the remaining three combinations as practice. The following program completes the exercise using the same numbers. print((7 == 7) and (11 == 11))print((7 == 7) and (11 == 7))print((7 == 11) and (11 == 11))print((7 == 11) and (11 == 7)) Output: TrueFalseFalseFalse"
+    },
+    {
+      "question": "How does the logical OR operator work?",
+      "answer": "Answer: When its operands are Boolean, or gives True if at least one operand is True. It gives False only when both operands are False. The instructor uses addition as a memory technique: treat any nonzero sum as True and a zero sum as False. This is a mnemonic, not the actual arithmetic performed by or. First operand Second operand Result of or True True True True False True False True True False False False In the classroom example, 7 > 11 is False and 11 > 7 is True. False or True gives True. The program below covers all four combinations as assigned in class. print((7 == 7) or (11 == 11))print((7 == 7) or (11 == 7))print((7 > 11) or (11 > 7))print((7 > 11) or (11 < 7)) Output: TrueTrueTrueFalse"
+    },
+    {
+      "question": "How does the logical NOT operator work?",
+      "answer": "Answer: The not operator reverses the truth value of a single operand. If the operand is True, the result is False; if the operand is False, the result is True. For example, 7 == 7 evaluates to True, and not (7 == 7) evaluates to False. Operand Result of not True False False True print(not (7 == 7))print(not (7 != 7)) Output: FalseTrue"
+    },
+    {
+      "question": "Do logical operators work only on Boolean values?",
+      "answer": "Answer: The instructor asks students to experiment with inputs other than True and False. Although the Boolean truth tables above are correct, the statement in the lecture that logical operators require Boolean inputs is not correct in Python. Python uses truth-value testing. For example, zero is treated as false and nonzero numbers as true. The and and or operators return one of their actual operands, not necessarily a Boolean. The not operator always returns a Boolean. In addition, and and or use short-circuit evaluation: the second operand is evaluated only if required to determine the result. print(7 and 10)print(7 or 10)print(0 and 7)print(0 or 7)print(not 7)print(not 0) Output: 10707FalseTrue Here, 7 and 10 returns 10 because both are truthy. 7 or 10 returns 7 because the first operand is already truthy. These examples resolve the non-Boolean-input experiment assigned in class."
+    },
+    {
+      "question": "What is the difference between assignment (=) and equality comparison (==)?",
+      "answer": "Answer: The single equals sign assigns a value to a variable. In a = 7, the name a is bound to the integer 7. The double equals sign compares two values and returns a Boolean. These symbols have different purposes and must not be interchanged. a = 7print(a)print(a == 7) Output: 7True"
+    },
+    {
+      "question": "How does the addition assignment operator (+=) work?",
+      "answer": "Answer: An augmented assignment combines an operation with assignment. For an integer variable, a += 7 has the same effect as a = a + 7. Python first takes the current value of a, adds 7 and then assigns the result back to a. If a starts at 7, it becomes 14. For immutable integers, the name is rebound to the result rather than modifying the original integer object. a = 7a = a + 7print(a)a = 7a += 7print(a) Output: 1414"
+    },
+    {
+      "question": "What are the arithmetic augmented assignment operators?",
+      "answer": "Answer: Each arithmetic operator discussed earlier can be combined with = to update a variable. To compare the results independently, reset a to 7 before every operation. Symbol Equivalent for integers Result += a = a + 7 14 -= a = a - 7 0\n\n```java\n*=\n```\n\na = a * 7 49 /= a = a / 7 1.0\n\n```java\n//=\n```\n\na = a // 7 1 %= a = a % 7 0\n\n```java\n**=\n```\n\na = a ** 7 823543 a = 7a += 7print(a)a = 7a -= 7print(a)a = 7a *= 7print(a)a = 7a /= 7print(a)a = 7a //= 7print(a)a = 7a %= 7print(a)a = 7a **= 7print(a) Output: 140491.010823543 The equivalent forms in the table apply to the integer examples used in this lecture. For some mutable objects, augmented assignment can behave differently because it may update an object in place."
+    },
+    {
+      "question": "What is the walrus operator (:=) in Python?",
+      "answer": "Answer: The walrus operator, also called an assignment expression, assigns a value to a name and returns that value as part of an expression. The lecture introduces it using the value 7 and postpones practical uses to later programs. Unlike ordinary assignment, it can be used inside an expression. A standalone assignment expression requires parentheses. print(b := 7)print(b) Output: 77 Both lines print 7. In this example, the first line assigns 7 to b while also passing that value to print(). Writing b := 7 alone without parentheses is invalid syntax. Ordinary b = 7 is the simpler choice when no expression result is needed."
+    },
+    {
+      "question": "What are membership operators in Python?",
+      "answer": "Answer: Membership operators test whether a value is present in another object that supports membership testing. The operator in returns True when the value is found, and not in returns True when it is not found. In a string, they check whether a substring is present. In the class demonstration, the characters 7 and 1 are tested against the string \"77\". The quotation marks matter because these are strings, not integers. print(\"7\" in \"77\")print(\"1\" not in \"77\") Output: TrueTrue"
+    },
+    {
+      "question": "Can membership operators be used directly with numbers?",
+      "answer": "Answer: The instructor assigns this as an experiment. Membership works with strings and other objects that support membership, including collections such as lists. It cannot test whether an integer contains another integer, because an integer is not a container. For example, 7 in 77 raises a TypeError. If the values are written as strings, \"7\" in \"77\" works. print(7 in 77) Expected error: TypeError: argument of type 'int' is not iterable"
+    },
+    {
+      "question": "What other categories of operators are available in Python?",
+      "answer": "Answer: The lecture covers five categories: arithmetic, comparison, logical, assignment and membership operators. Two further categories are introduced but not taught in detail: identity and bitwise operators. Identity operators (is and is not) test whether two references refer to the same object. This is different from comparing values using ==. The instructor plans to cover identity in the object-oriented programming lessons. Bitwise operators perform operations on binary representations of integers; the instructor plans to cover them with bit manipulation in DSA."
+    },
+    {
+      "question": "Is Python object-oriented, and how does it differ from Java?",
+      "answer": "Answer: In Python, values, functions and classes are objects. Variables are names that refer to objects. Python therefore has a consistent object model and does not divide its values into primitive and reference types in the same way Java does. Java has eight primitive types: byte, short, int, long, float, double, boolean and char. These primitives are not objects. Java also provides wrapper classes such as Byte, Short, Integer, Long, Float, Double, Boolean and Character, which represent those primitive values as objects. For an interview, explain that Python treats values as objects and supports object-oriented programming, while Java includes primitive types. Calling Python exclusively object-oriented would be misleading: it also supports procedural and functional programming. Using Java wrapper classes does not remove primitive types from the language itself."
+    },
+    {
+      "question": "What exercises should students complete after this lecture?",
+      "answer": "Answer: The instructor emphasizes predicting results manually before typing and executing the programs. Complete the following classroom exercises in a notebook, IDLE or VS Code, and compare the actual outputs with your predictions. 1) Convert 3.0 and 4.0 into binary64 representations, including sign, exponent bias and all 52 fraction bits. Combine them to explain the numeric payload of 3 + 4j. 2) Assign 3 + 4j and None to variables. Print their values and verify their sizes with sys.getsizeof(). 3) Run all seven arithmetic operators using 7 and 7; verify the difference between /, // and %. 4) Run the six comparison operators and predict the Boolean outputs. 5) Complete all four AND and OR truth-table combinations, test NOT, and experiment with non-Boolean operands. 6) Practise every arithmetic augmented assignment independently. Test the walrus operator in a valid expression. 7) Check membership using \"7\", \"1\" and \"77\". Compare the string result with what happens when integers are used. Source: Class 10 transcription supplied for this lesson. Technical clarifications correct transcription errors and misleading generalizations; advanced topics mentioned but not taught in detail remain for later lessons."
+    }
+  ]
+}
