@@ -1,0 +1,103 @@
+{
+  "title": "Notes Sql Intro To View 2",
+  "itemsPerPage": 2,
+  "source": "notes-sql-intro-to-view-2.docx",
+  "items": [
+    {
+      "question": "What concepts were revised before introducing views?",
+      "answer": "Answer: The instructor revised subqueries, common table expressions (CTEs), and the situations in which each technique is useful. Both techniques can divide a complex SQL requirement into smaller steps. The class then moved to views, which allow a query definition to be saved and reused independently of a single SQL statement. The LMS contained two query-based exercises; the instructor suggested solving the first using either a subquery or a CTE. Their complete problem statements and data were displayed on screen but are not recoverable from the transcript. The practice queries in these notes are therefore illustrative, not the original LMS questions."
+    },
+    {
+      "question": "What is a database object?",
+      "answer": "Answer: A database object is a named structure maintained by a database management system. Tables and views are two important examples discussed in the class. A table holds records, while an ordinary view defines a virtual table through a query. The classroom hierarchy is server, database or schema, and objects such as tables and views. In MySQL, database and schema are equivalent terms. A schema is not restricted to these two object types."
+    },
+    {
+      "question": "What are the three levels of database abstraction?",
+      "answer": "Answer: The physical, conceptual and external levels describe the database from different perspectives. These levels help separate storage details from logical design and what a particular user needs to see. Level Purpose Physical (internal) How data is stored, organized and accessed on storage devices; includes files and storage structures. Conceptual (logical) The logical structure of the database, including tables, columns, relationships and constraints. External (view) The portion or representation of the data exposed to a user or application. Database administrators and database engines manage storage details. Developers usually work with the logical structure using SQL. Views can help present a selected representation of that data to users; the external level is a broader architectural concept, not just the SQL VIEW object."
+    },
+    {
+      "question": "What is a table in SQL?",
+      "answer": "Answer: A table is a database object that stores actual data as rows and columns. A customer table, for example, contains customer records. INSERT adds records, and SELECT retrieves the required values. The data remains in the table until it is changed or removed. SELECT *FROM customers; The asterisk (*) requests all columns. The database retrieves the rows from the specified table and returns them as a result set."
+    },
+    {
+      "question": "What is a view in SQL?",
+      "answer": "Answer: A view is a named virtual table defined by a SELECT query. It can expose selected columns, filtered rows, joined data, or calculated results from one or more underlying tables or views. Users can query the view in a similar way to querying a table. An ordinary view stores its query definition and associated metadata, not a separate permanent copy of the result rows. The underlying data remains in the base tables."
+    },
+    {
+      "question": "What is the difference between a table and a view?",
+      "answer": "Answer: Table Ordinary view Stores actual records. Stores a query definition, not a separate persistent set of result rows. Created with CREATE TABLE. Created with CREATE VIEW ... AS SELECT ... . Rows can be inserted, updated or deleted subject to constraints. Data changes are possible only through eligible updatable views. Can be queried using SELECT. Can also be queried using SELECT. Exists as a named database object. Also exists as a named database object."
+    },
+    {
+      "question": "Why is a view called a virtual table?",
+      "answer": "Answer: A view appears to have rows and columns when queried, but those rows are obtained from its defining query. The database exposes the result in a table-like form without requiring a separate permanently stored table of those rows. Technical clarification: The view itself does exist in the database catalog. It is the independent copy of the result data that an ordinary view does not store."
+    },
+    {
+      "question": "How does a SELECT query retrieve data directly from a table?",
+      "answer": "Answer: The instructor demonstrated SELECT * FROM customers in a selected database. The database resolves the customers table, checks the query and access permissions, determines an execution plan, and retrieves the requested rows and columns. The returned result is displayed to the user. The result set is not automatically saved as a new database table."
+    },
+    {
+      "question": "How does a view retrieve data from the underlying table?",
+      "answer": "Answer: First, the developer defines a named view using a SELECT query. Later, when someone runs SELECT against that view, the database resolves its saved query definition, accesses the underlying tables or views as needed, and returns the requested result. Conceptual execution flow: SELECT against view → resolve view definition → access base data → apply filters, joins or calculations → return result. Technical clarification: The engine may merge the view query into the outer query or temporarily materialize intermediate results, depending on the optimizer. The ordinary view does not permanently store the fetched rows."
+    },
+    {
+      "question": "Does a view need a trigger to retrieve data?",
+      "answer": "Answer: No. The instructor used the word “trigger” to describe how requesting a view causes its underlying query to be evaluated. This is a conceptual analogy, not a requirement for an SQL TRIGGER object. A database trigger is a separate object that automatically performs an action in response to an event such as INSERT, UPDATE or DELETE. A normal SELECT from a view does not require a trigger. The database handles the view definition as part of query processing."
+    },
+    {
+      "question": "Can data be inserted directly into a view?",
+      "answer": "Answer: An ordinary view does not have independent storage for its own rows. Inserting into a base table changes the data that an ordinary view may expose. Technical clarification: MySQL supports INSERT, UPDATE and DELETE through certain updatable views, subject to additional rules. Such changes affect the underlying base table, not a separate set of view records. Views involving aggregation, grouping or window functions are generally not updatable. The class did not teach the detailed rules for view modification."
+    },
+    {
+      "question": "What is a subquery, and where can it be accessed?",
+      "answer": "Answer: A subquery is a query nested inside another SQL statement. It can supply a scalar value, a set of values or a derived table depending on how it is used. Its definition belongs to the statement in which it appears. A derived table alias is scoped to its enclosing query block. To reuse the same logic in an independent statement, write the query again or define a reusable object such as a view."
+    },
+    {
+      "question": "What is a common table expression (CTE)?",
+      "answer": "Answer: A CTE is a named temporary result definition introduced with the WITH clause. One statement can define multiple CTEs and reference them in the main query or in other CTEs where permitted. This can make complex SQL easier to read and maintain. A CTE name exists only for the statement that defines it. It cannot be used by a later independent statement unless that statement defines it again."
+    },
+    {
+      "question": "How is a view different from a subquery and a CTE?",
+      "answer": "Answer: The key difference emphasized in the lecture is the scope of reuse. A view is saved as a named database object and can be referenced in later independent queries, while subqueries and CTEs belong to individual statements. Feature Subquery CTE View Definition Nested query WITH clause CREATE VIEW Scope Enclosing statement/query block One statement Database object Reuse in later statements Rewrite it Redefine it Use saved name Persistent result rows No No No (ordinary view) A view can be accessed by authorized users and applications until it is removed or changed. CTEs and subqueries are suitable for statement-specific logic. A view is useful when the same logic is needed repeatedly across different statements."
+    },
+    {
+      "question": "Why are views useful in real-world applications?",
+      "answer": "Answer: The instructor described a shared database used by HR, finance and application developers. If customer or employee ranking or a sales summary is needed frequently, a developer can save the logic in a view. Different authorized users can then query that view without rewriting the complete calculation. This promotes consistency and reduces repeated query-writing effort. A view does not automatically make a query faster; query performance depends on the underlying query, indexes, data volume and database optimizer. Creating and Querying a View"
+    },
+    {
+      "question": "What is the syntax for creating a view in MySQL?",
+      "answer": "Answer: Use CREATE VIEW followed by the view name, the AS keyword, and a SELECT statement that defines the virtual table. The query can contain appropriate filters, joins and other supported expressions. CREATE VIEW view_name ASSELECT column1, column2FROM table_name; Column aliases can be supplied in the SELECT list to give meaningful names to the view columns. The AS keyword before the defining SELECT is required; individual column aliases are optional when the resulting names are already suitable."
+    },
+    {
+      "question": "How can we create a customer table for the practice examples?",
+      "answer": "Answer: The instructor referred to a customers table, customer ranking and sales-related requirements. The exact classroom rows are not available. The following small illustrative dataset makes the view examples reproducible.\n\n```java\nCREATE TABLE customers (    customer_id INT PRIMARY KEY,    customer_name VARCHAR(50),    score INT);\nINSERT INTO customers VALUES    (1, 'Asha', 90),    (2, 'Ravi', 60),    (3, 'Neha', 80),    (4, 'Kiran', 90);\n```\n\nSELECT * FROM customersORDER BY customer_id; Expected output (illustrative data): customer_id customer_name score 1 Asha 90 2 Ravi 60 3 Neha 80 4 Kiran 90"
+    },
+    {
+      "question": "How can we create a view containing selected customer columns?",
+      "answer": "Answer: Define a view that selects only the customer ID, name and score for customers with a score of at least 80. This is an illustrative example of a filtered virtual table.\n\n```java\nCREATE VIEW high_score_customers ASSELECT customer_id, customer_name, scoreFROM customersWHERE score >= 80;\n```\n\nSELECT * FROM high_score_customersORDER BY customer_id; Expected output (illustrative data): customer_id customer_name score 1 Asha 90 3 Neha 80 4 Kiran 90 In MySQL Workbench, expand the database schema and its Views section to locate the created object. Refresh the schema browser if the view is not shown immediately."
+    },
+    {
+      "question": "How can the same view be used in multiple independent queries?",
+      "answer": "Answer: Once the view has been created, different SQL statements can reference it by name. One query can count the customers in the view, while another can find the maximum score. The definition does not need to be repeated.\n\n```java\nSELECT COUNT(*) AS customer_countFROM high_score_customers;\n```\n\nExpected output (illustrative data): customer_count 3\n\n```java\nSELECT MAX(score) AS highest_scoreFROM high_score_customers;\n```\n\nExpected output (illustrative data): highest_score 90"
+    },
+    {
+      "question": "How can a reusable view expose customer rankings?",
+      "answer": "Answer: The instructor mentioned customer ranking as a possible shared query. The following illustrative query uses DENSE_RANK() in MySQL 8 or later. Equal scores receive the same rank, and the next distinct score receives the next rank.\n\n```java\nCREATE VIEW customer_ranks ASSELECT customer_id, customer_name, score,       DENSE_RANK() OVER (ORDER BY score DESC)           AS score_rankFROM customers;\n```\n\nSELECT * FROM customer_ranksORDER BY score_rank, customer_id; Expected output (illustrative data): customer_id customer_name score score_rank 1 Asha 90 1 4 Kiran 90 1 3 Neha 80 2 2 Ravi 60 3"
+    },
+    {
+      "question": "How can the ranking requirement be expressed using a subquery or a CTE instead of a view?",
+      "answer": "Answer: All three illustrative statements return the same two top-ranked customers, as shown in the shared output below. The derived table is nested inside the first query; the CTE is defined before the second main query. Neither creates a persistent view.\n\n```java\nSELECT customer_name, scoreFROM (    SELECT customer_id, customer_name, score,           DENSE_RANK() OVER (ORDER BY score DESC)               AS score_rank    FROM customers) AS rankedWHERE score_rank = 1ORDER BY customer_id;\nWITH ranked AS (    SELECT customer_id, customer_name, score,           DENSE_RANK() OVER (ORDER BY score DESC)               AS score_rank    FROM customers)SELECT customer_name, scoreFROM rankedWHERE score_rank = 1ORDER BY customer_id;\nSELECT customer_name, scoreFROM customer_ranksWHERE score_rank = 1ORDER BY customer_id;\n```\n\nExpected output (illustrative data): customer_name score Asha 90 Kiran 90"
+    },
+    {
+      "question": "Will the results of an ordinary view reflect changes to the base table?",
+      "answer": "Answer: Yes. If a base table changes, the result of a subsequent view query can change because the view is defined using that table. The following illustrative demonstration updates Ravi’s score from 60 to 85. He now satisfies the filter of high_score_customers.\n\n```java\nUPDATE customersSET score = 85WHERE customer_id = 2;\n```\n\nSELECT * FROM high_score_customersORDER BY customer_id; Expected output (illustrative data): customer_id customer_name score 1 Asha 90 2 Ravi 85 3 Neha 80 4 Kiran 90 DDL and Classroom Revision"
+    },
+    {
+      "question": "Which DDL commands were introduced in relation to views?",
+      "answer": "Answer: DDL stands for Data Definition Language. CREATE defines a database object. ALTER changes an existing object definition, and DROP removes an object definition. The instructor introduced CREATE VIEW syntax and indicated that ALTER and DROP would be explained in the next class. In MySQL, ALTER VIEW can modify the definition of an existing view, and DROP VIEW removes the view object without deleting its underlying table data. The complete modification syntax and exercises were deferred to a later session."
+    },
+    {
+      "question": "What should students remember before moving to the next SQL concepts?",
+      "answer": "Answer: Understand the difference between actual table storage and a view definition, how a view is queried, how it differs from subqueries and CTEs, and why shared query logic is useful. Practice writing and testing the SQL statements rather than memorizing syntax alone. The instructor emphasized practical exercises and interview preparation, including choosing an appropriate query technique for application development. Query optimization, stored procedures, indexes and normalization were mentioned as upcoming topics, not explained in this lecture."
+    }
+  ]
+}
