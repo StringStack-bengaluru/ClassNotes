@@ -1,0 +1,107 @@
+{
+  "title": "Notes Sql Intro To Stored Procedures In Mysql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-intro-to-stored-procedures-in-mysql.docx",
+  "items": [
+    {
+      "question": "What concepts were revised before introducing stored procedures?",
+      "answer": "Answer: The instructor revised subqueries, common table expressions (CTEs) and views. Subqueries and CTEs organize the logic of an individual statement, whereas a view saves a SELECT definition for reuse. Stored procedures introduce a way to save and invoke a sequence of database operations."
+    },
+    {
+      "question": "What is a stored procedure in SQL?",
+      "answer": "Answer: A stored procedure is a named database routine containing one or more SQL statements and, where required, procedural instructions. Its definition is saved on the database server. Instead of rewriting those statements every time, an authorized user or application invokes the routine by its name. A stored procedure can retrieve data, perform data changes, or produce reports. It can also accept parameters. The present class concentrates on procedures without parameters."
+    },
+    {
+      "question": "Why did the instructor use the example of an employee going on vacation?",
+      "answer": "Answer: Suppose a developer is responsible for daily database operations and takes a vacation for ten days. The developer gives colleagues a set of SQL statements to execute: one for inserting data, another containing a CTE, and another involving a subquery. These operations must be performed in the required order to prepare the daily report. If someone is absent, changes the order, supplies incorrect input or accidentally runs a statement more than once, the report may be wrong or records may be changed incorrectly. A stored procedure can centralize the intended sequence so that colleagues invoke the same routine instead of manually coordinating separate statements."
+    },
+    {
+      "question": "What is the problem with saving repeated queries in a local SQL script?",
+      "answer": "Answer: The second scenario involves a developer who needs the same customer report every day. The developer could save the SQL script locally and open or copy it each morning. This is possible, but multiple local copies may become inconsistent or outdated. A stored procedure saves the shared definition in the database system. A user can invoke it when needed, without locating and rewriting the original script. Version-controlled scripts are still useful for maintaining and deploying database definitions."
+    },
+    {
+      "question": "What are the main advantages of using stored procedures?",
+      "answer": "Answer: Reusability: one routine can be invoked repeatedly. Consistency: multiple users or applications can use the same database logic. Maintainability: the SQL statements are maintained together. Reduced manual effort: a single call can replace several client-side operations. Access control: the database can grant permission to execute a routine according to its privilege rules. Technical clarification: procedures reduce some opportunities for human error but do not guarantee correct input, automatic rollback, or improved performance. Correct validation, transaction design and testing remain necessary."
+    },
+    {
+      "question": "Where is a stored procedure stored?",
+      "answer": "Answer: The instructor emphasizes that procedure definitions reside on the database server rather than in a local file on the client computer. In MySQL, a stored procedure is also associated with a particular database (schema), and its definition is maintained by the server in its database metadata. Technical clarification: it is incorrect to say that a procedure has no relationship to a database. A routine may be called from another schema using its qualified name if the caller has permission. It can reference other schemas where access is allowed."
+    },
+    {
+      "question": "How is a stored procedure executed internally?",
+      "answer": "Answer: The user or application connects to the database server and sends a request to call a named procedure. The DBMS resolves the routine, checks applicable permissions, and executes its SQL statements. The server returns any result sets, status information or errors to the client. Execution flow: Client request → MySQL server → Resolve stored routine → Execute routine body → Return results or status. The server does not create a permanent table just to return the result of a procedure. Data changes occur only if the routine executes statements that modify data."
+    },
+    {
+      "question": "Can one stored procedure contain multiple SQL statements?",
+      "answer": "Answer: Yes. The classroom illustration combines insertion, update, joins, calculations and retrieval statements. A procedure can hold multiple statements in a compound body so that they execute according to the defined control flow. For example, a report-generating routine can execute two SELECT statements and return two result sets. A routine can also carry out data modifications and then return a report. It is not automatically an atomic transaction simply because its statements are inside BEGIN and END."
+    },
+    {
+      "question": "How are stored procedures used by applications?",
+      "answer": "Answer: The instructor compares a procedure call with the request-response model of a backend application. A Java application can establish a database connection using JDBC and invoke a stored procedure through a CallableStatement. Python database drivers can also invoke routines. The server runs the stored logic and the application processes the response. For JDBC, the standard escape syntax for the classroom no-argument procedure is shown below. A working application also needs a configured connection, resource management and result handling.\n\n```java\n// Illustrative JDBC call syntax (conn is an open connection)try (java.sql.CallableStatement cs =         conn.prepareCall(\"{call customer_summary()}\")) {    cs.execute();}\n```"
+    },
+    {
+      "question": "Are stored procedures similar to programming functions?",
+      "answer": "Answer: Both are named units of reusable logic that are defined once and called when required. Stored routines can use local variables, conditional statements, loops, parameters and error handlers in addition to SQL statements. Technical clarification: MySQL stored procedures are not a complete replacement for a general-purpose language such as Java or Python. They do not provide arbitrary application-level multithreading or all the facilities of those languages. Procedure syntax and supported features vary by database system."
+    },
+    {
+      "question": "When should stored procedures be used instead of application-side code?",
+      "answer": "Answer: Stored procedures are useful for database-centric operations that are shared by several callers, such as recurring reports or coordinated data changes. Application-side code is useful for user interfaces, external services, complex business workflows and general-purpose programming. The instructor contrasted small database-focused projects with larger applications. Project size alone does not determine the correct choice: both approaches can coexist. Consider maintainability, permissions, portability, testing and performance. Procedures do not run on a daily schedule merely because they are stored; they must be called or separately scheduled."
+    },
+    {
+      "question": "What is the basic syntax for defining a stored procedure in MySQL?",
+      "answer": "Answer: Use CREATE PROCEDURE followed by the procedure name and parentheses for parameters. A multi-statement body is enclosed by BEGIN and END. In a client such as the mysql command-line program, temporarily change the delimiter when submitting a compound definition.\n\n```java\nDELIMITER $$CREATE PROCEDURE procedure_name()BEGIN    -- SQL statements go here    SELECT 1;END$$DELIMITER ;\n```\n\nCREATE PROCEDURE defines the routine but does not execute the SELECT. Empty parentheses indicate that no parameters are required. SELECT 1 is only a syntax illustration."
+    },
+    {
+      "question": "What is the purpose of BEGIN and END?",
+      "answer": "Answer: BEGIN and END enclose a compound statement containing the SQL instructions of the procedure. Each internal SQL statement normally ends with a semicolon. MySQL supports these keywords; DELIMITER does not replace them. A procedure with only one simple statement can omit the compound block. BEGIN and END here group instructions; they are not equivalent to starting and committing a transaction."
+    },
+    {
+      "question": "Why is DELIMITER used when creating a procedure?",
+      "answer": "Answer: The MySQL command-line client normally uses a semicolon to decide when a statement is ready to send. In a multi-statement routine, semicolons also separate the statements inside its body. Without a temporary delimiter change, the client may submit only part of the definition. DELIMITER $$ tells a compatible client to use $$ as the outer terminator. END$$ marks the end of the complete definition. DELIMITER ; restores the default. Internal semicolons remain unchanged. Technical clarification: DELIMITER is a client command, not SQL executed by the server. It is unnecessary when a driver sends the whole CREATE PROCEDURE statement as one request. MySQL documentation also uses // (forward slashes) as an alternative; avoid backslashes, which have escape semantics."
+    },
+    {
+      "question": "How do we call an existing stored procedure?",
+      "answer": "Answer: In MySQL, use the CALL statement and the name of the procedure, followed by its argument list. The empty parentheses below mean no arguments are supplied.\n\n```java\nCALL customer_summary();\n```\n\nThe instructor initially used EXEC as a general example and then demonstrated CALL in MySQL. EXEC or EXECUTE is commonly used for SQL Server procedures. The commands are database-specific; do not use SQL Server EXEC to call a MySQL routine."
+    },
+    {
+      "question": "What is the requirement in the customer-summary example?",
+      "answer": "Answer: The instructor starts with SELECT * FROM customers and asks for the number of customers and their average score for Germany and USA. COUNT(*) counts the qualifying customer rows; AVG(score) calculates the arithmetic mean of non-NULL scores. WHERE filters the rows by country. The full classroom table and exact numeric outputs are not available from the audio transcript. The following small dataset is illustrative and is used consistently throughout these notes; it is not a transcription of the original database.\n\n```java\nCREATE TABLE customers (    id INT PRIMARY KEY,    country VARCHAR(50),    score INT);\nINSERT INTO customers (id, country, score) VALUES(1, 'Germany', 350),(2, 'Germany', 500),(3, 'USA', 900),(4, 'USA', 0),(5, 'France', 750);\n```\n\nid country score 1 Germany 350 2 Germany 500 3 USA 900 4 USA 0 5 France 750 Run the setup only in a new practice schema where a customers table does not already exist."
+    },
+    {
+      "question": "How can we retrieve the customer count and average score for Germany?",
+      "answer": "Answer: Select COUNT(*) and AVG(score), with a WHERE condition restricting the records to Germany. Give the calculated columns meaningful aliases so that the report is easy to read.\n\n```java\nSELECT COUNT(*) AS total_customers,       AVG(score) AS average_scoreFROM customersWHERE country = 'Germany';\n```\n\nExpected output (illustrative data): total_customers average_score 2 425.0 Calculation: (350 + 500) / 2 = 425. MySQL may display AVG with additional decimal places."
+    },
+    {
+      "question": "How can we retrieve the same details for customers from USA?",
+      "answer": "Answer: The query logic remains the same; only the country filter changes. This demonstrates the repeated code that the instructor wants to avoid maintaining separately.\n\n```java\nSELECT COUNT(*) AS total_customers,       AVG(score) AS average_scoreFROM customersWHERE country = 'USA';\n```\n\nExpected output (illustrative data): total_customers average_score 2 450.0 Calculation: (900 + 0) / 2 = 450. A zero score is included in AVG, unlike NULL."
+    },
+    {
+      "question": "Can a single SELECT produce a summary for both countries?",
+      "answer": "Answer: Yes. The class mentions retrieving both countries in one query using an OR condition. If the requirement is a separate row for each country, GROUP BY country is needed so that the aggregates are calculated independently.\n\n```java\nSELECT country, COUNT(*) AS total_customers,       AVG(score) AS average_scoreFROM customersWHERE country = 'Germany' OR country = 'USA'GROUP BY countryORDER BY country;\n```\n\nExpected output (illustrative data): country total_customers average_score Germany 2 425.0 USA 2 450.0 Without GROUP BY, the filtered rows would yield one combined count and average, not two country-specific summaries."
+    },
+    {
+      "question": "How can repeated report statements be converted into a stored procedure?",
+      "answer": "Answer: The instructor creates a routine named customer_summary to avoid repeatedly copying the same statements. The following reconstruction uses the two country queries demonstrated in the lecture. It defines one no-argument procedure returning two result sets.\n\n```java\nDELIMITER $$CREATE PROCEDURE customer_summary()BEGIN    SELECT COUNT(*) AS total_customers,           AVG(score) AS average_score    FROM customers    WHERE country = 'Germany';    SELECT COUNT(*) AS total_customers,           AVG(score) AS average_score    FROM customers    WHERE country = 'USA';END$$DELIMITER ;\n```\n\nRun the entire definition in MySQL Workbench or another compatible SQL client while the intended schema is selected. The procedure is created once, then called whenever the reports are needed."
+    },
+    {
+      "question": "What happens when customer_summary is called?",
+      "answer": "Answer: The server executes the statements in the routine. The first SELECT returns the Germany summary and the second SELECT returns the USA summary. The following outputs are for the illustrative practice dataset.\n\n```java\nCALL customer_summary();\n```\n\nResult set 1: Germany total_customers average_score 2 425.0 Result set 2: USA total_customers average_score 2 450.0 Each new invocation reads the data available to that execution; the procedure stores the instructions, not the previous report. The individual SELECT statements were verified using SQLite; CREATE PROCEDURE and CALL require a MySQL server and were checked against the MySQL syntax documentation rather than executed here."
+    },
+    {
+      "question": "How do we locate the created procedure in MySQL Workbench?",
+      "answer": "Answer: After running the full definition, refresh the Schemas panel. Expand the selected schema and its Stored Procedures section, then locate customer_summary. Use the following statements to inspect or call the procedure in MySQL.\n\n```java\nSHOW CREATE PROCEDURE customer_summary;CALL customer_summary();\n```\n\nSHOW CREATE PROCEDURE displays the stored definition if the user has the required privileges. Creating a procedure does not automatically run it."
+    },
+    {
+      "question": "How can syntax errors while creating the procedure be resolved?",
+      "answer": "Answer: The instructor encountered a syntax error while selecting and running the definition, then corrected the delimiter and statement termination. Check that the CREATE PROCEDURE name is followed by parentheses, that the BEGIN and END are correctly paired, that internal statements end with semicolons, and that the outer delimiter agrees with END. Submit the entire definition, including the client delimiter commands where applicable. Also ensure the correct schema is selected and the routine name is not already in use. Read the exact error message instead of repeatedly running an incomplete selection."
+    },
+    {
+      "question": "Can an existing stored procedure be altered in MySQL?",
+      "answer": "Answer: MySQL allows ALTER PROCEDURE to modify certain routine characteristics, such as its comment. It cannot use ALTER PROCEDURE to replace the body or change the parameter list. The class therefore recommends dropping and recreating the routine when its definition needs to change. ALTER PROCEDURE customer_summary COMMENT 'Customer reports for Germany and USA'; To remove the routine before recreating it: DROP PROCEDURE IF EXISTS customer_summary; Dropping the routine removes its definition, not the customers table. In production, coordinate the change, maintain the original definition and verify routine privileges and dependent callers. After the drop, rerun the CREATE PROCEDURE definition before calling it again."
+    },
+    {
+      "question": "Why would the customer-summary procedure need parameters?",
+      "answer": "Answer: The current procedure has fixed country filters. If a caller wants to request a different country, a parameter would allow the country value to be supplied at call time. This avoids writing a separate hard-coded procedure for every country. The instructor introduced this need but deferred the complete implementation with parameters to the next class. The next lesson will cover modifying the routine by dropping and recreating it with a parameter list. Indexing and normalization (including normal forms) were also announced as future topics, not taught in this lecture."
+    }
+  ]
+}
