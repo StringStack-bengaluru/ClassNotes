@@ -333,7 +333,9 @@ with zipfile.ZipFile(path) as z:
         ):
             return True
         if '"' in line and "+" in line:
-            return True
+            # "Unlike C++ ... 'S';" is an answer, not a string concatenation.
+            if not (line.endswith(".") and len(line.split()) > 12):
+                return True
         # Field / chained access used as println continuation: bird1.cost
         if re.fullmatch(r"[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)+(?:\\(\\))?", line):
             if re.search(r"\\.(java|class|txt|json|xml|html|css)$", line, re.I):
@@ -430,7 +432,7 @@ with zipfile.ZipFile(path) as z:
                 line.endswith(".")
                 and " " in line
                 and re.search(
-                    r"\\b(is|are|can|cannot|used|using|means|invalid|alone|written|actually)\\b",
+                    r"\\b(is|are|can|cannot|used|using|means|invalid|alone|written|actually|obtains|returns|includes|does|called)\\b",
                     line,
                     re.I,
                 )
@@ -521,8 +523,11 @@ with zipfile.ZipFile(path) as z:
             s,
             re.I,
         ):
+            # A long answer is not a clause: "Check whether the stored reference is null..."
+            if s.endswith(".") and len(s.split()) > 10:
+                return False
             # A comma alone is English ("AND needs both, while OR..."), not SQL.
-            if re.search(r"[=<>';()*\`]", s):
+            if re.search(r"[=<>'()*\`]", s):
                 return True
             if len(s.split()) <= 6 and not re.search(
                 r"\\b(?:needs|means|stands|while|because|both|true|false|used|using)\\b",
@@ -542,6 +547,9 @@ with zipfile.ZipFile(path) as z:
         rest = m.group(2) or ""
         # "Use the new keyword..." is an answer, not USE database.
         if m.group(1).upper() == "USE" and not re.match(r"^[A-Za-z_][\\w]*\\s*;?\\s*$", rest):
+            return False
+        # "With transactional tables..." is an answer, not WITH cte AS (...).
+        if m.group(1).upper() == "WITH" and not re.search(r"\\bAS\\b", rest, re.I):
             return False
         if m.group(1).upper() == "CREATE" and not re.match(
             r"^(?:OR\\s+REPLACE\\s+|UNIQUE\\s+|TEMPORARY\\s+|TEMP\\s+)*"
