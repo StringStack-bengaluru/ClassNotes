@@ -1,0 +1,3016 @@
+{
+  "title": "Notes Java Singleton Design Pattern",
+  "mode": "document",
+  "source": "notes-java-singleton-design-pattern.docx",
+  "pageCount": 10,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What static and instance initialization concepts were revised?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A static variable bel",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ongs to the class, a static method can be invoked without creating an object, and a static block performs class initialization. Multiple static blocks execute in their written order, interleaved with static field initializers. Multiple instance blocks exec",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ute in their written order, interleaved with instance field initializers, when each object is initialized.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: class initialization, rather than merely loading a class, is what executes its static blocks.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. When should we use an insta",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nce block instead of a constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both can initialize instance variables. An instance block is useful for common initialization that should occur for every object, regardless of which constructor is used. A constructor is useful when initialization depen",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ds on arguments or on the particular constructor selected. Instance initializers normally execute before the remaining constructor body, after superclass initialization. This was the first research question assigned in class.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is a design pattern?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " design pattern is a proven, reusable approach to a commonly occurring software design problem. It describes how classes and objects can be organized to solve that problem, rather than prescribing one fixed program. A programmer should understand the reaso",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n for each step instead of following the pattern blindly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How did the instructor explain the idea of a design pattern?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor used house construction as an analogy. Designers repeatedly face questions about where to place doors, windows and room",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s while considering access, privacy and structural needs. A reusable arrangement helps them think about recurring problems. In software, a pattern serves a similar purpose: it offers a tested design approach that can be adapted to a specific situation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " analogy is used only to explain reusable solutions, not as a claim that particular compass directions guarantee safety or health.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. What is the Singleton design pattern and which problem does it solve?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Singleton is a design pattern that restricts a class",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " to a single shared instance within its intended scope and provides a controlled access point to it. An ordinary class can create many objects, but an application may need exactly one shared representative of a particular resource or concept. The classroom",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " example models one PrimeMinister object for one country.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. Which type of design pattern is Singleton?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Singleton is a creational design pattern because it controls how an object is created and obtained. The common object-oriented design pattern categories",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " are creational (object creation), structural (composition of classes and objects) and behavioral (interaction and responsibilities). Architectural patterns concern larger system organization.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This answers the second research question from the lecture, whi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ch asked students to identify the category of Singleton.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How many objects can we create from an ordinary class?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A class is a blueprint for objects. Unless its design restricts creation, a caller ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "can create multiple independent objects using an accessible constructor. The number is limited by available resources, not by a one-object rule. In the following reconstruction, three new expressions create three PrimeMinister objects.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class PrimeMinister {\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 = new PrimeMinister();\n        PrimeMinister pm2 = new PrimeMinister();\n        PrimeMinister pm3 = new PrimeMinister();\n        System.out.println(pm1 == pm2);\n        System.out.println(pm2 == pm3);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "false\nfalse"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. What happens when we print an object reference in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "System.out.println(pm1) obtains a string representation of the object. If the class does not override toString(), th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e inherited Object.toString() returns the runtime class name, an @ character, and the hexadecimal form of the object’s hash code. For a packaged class, the class name includes its package.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "// Illustrative output only; hash varies:\ncom.stringstack.oop.singleton.PrimeMinister@1a2b3c"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: this text is not a guaranteed memory address. Different objects can have the same hash code. Use == to check whether two reference variables refer to the same object; the example above uses this comparison",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " for reliable verification.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why must object creation be controlled in the PrimeMinister example?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The application is intended to model only one PrimeMinister object. If callers have unrestricted access to new PrimeMinister(), they can create additional i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ndependent objects. This breaks the intended rule. The instructor illustrated the same problem by giving someone unrestricted access to money instead of handing out only the permitted amount: control must remain with the owner of the resource.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is the first step in creating a Singleton class?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Declare its constructor private. A separate client class cannot directly call a private constructor, so ordinary object creation from that client is blocked. Code inside the cl",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ass can still call its own constructor. This is why a private constructor controls external access rather than preventing all object creation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class PrimeMinister {\n    private PrimeMinister() {\n    }\n}\n// In a separate client class, this is invalid:\n// PrimeMinister pm = new PrimeMinister();"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can an outside class obtain an object if the constructor is private?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The class provides a method that can create or return its own instance. The method is conventionally named getInstance(). The return type is ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "PrimeMinister because the method returns a reference to an object of that type. The method must be public for ordinary external callers to access it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. Why should getInstance() be static?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An instance method would require a PrimeMinister object before it ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "could be invoked. But the client cannot create one using the private constructor. Declaring getInstance() static allows the caller to use PrimeMinister.getInstance() without an existing object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. Does a private constructor and a public static method alon",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e guarantee a Singleton?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. If the static method creates a new object every time it is called, the client can still obtain multiple objects. The constructor is inaccessible to the client, but the creation method itself must enforce the single-instance rul",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class PrimeMinister {\n    private PrimeMinister() {\n    }\n    public static PrimeMinister getInstance() {\n        return new PrimeMinister();\n    }\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 = PrimeMinister.getInstance();\n        PrimeMinister pm2 = PrimeMinister.getInstance();\n        System.out.println(pm1 == pm2);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "false"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. Why is a private static reference variable needed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A static reference variable belongs to the class ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and can retain the reference across multiple calls to the static getInstance() method. A non-static field cannot be accessed directly from a static method ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "without an object reference. A local variable would not preserve the reference between calls. A priva",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "te field also prevents external callers from replacing the stored reference.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "private static PrimeMinister pm = null;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The default value of a reference field is null. Writing the initializer explicitly makes the initial condition clear.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. What condition sh",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ould be checked inside getInstance()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Check whether the stored reference is null. If it is null, no instance has yet been assigned, so create the object and store its reference. Otherwise skip the creation statement. Return the stored reference in either c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ase. The creation occurs on the first request; this approach is called lazy initialization.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "public static PrimeMinister getInstance() {\n    if (pm == null) {\n        pm = new PrimeMinister();\n    }\n    return pm;\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What is the complete classroom Single",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ton program?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following program reconstructs the three-step solution using a private constructor, a private static reference and a public static method. Save the program as ObjectCreationApp.java. It illustrates the basic single-threaded implementation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class PrimeMinister {\n    private static PrimeMinister pm = null;\n    private PrimeMinister() {\n    }\n    public static PrimeMinister getInstance() {\n        if (pm == null) {\n            pm = new PrimeMinister();\n        }\n        return pm;\n    }\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 = PrimeMinister.getInstance();\n        PrimeMinister pm2 = PrimeMinister.getInstance();\n        PrimeMinister pm3 = PrimeMinister.getInstance();\n        System.out.println(pm1 == pm2);\n        System.out.println(pm2 == pm3);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\ntrue"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How does the Singleton program execute on successive calls?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First call: pm is null. The method creates one PrimeMinister object in the heap, assigns its refe",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rence to pm, and returns it to pm1.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Second call: pm already refers to an object. The condition is false, so the method skips new and returns the existing reference to pm2.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Third call: the same process occurs and pm3 receives the same reference. There is on",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e object and three client reference variables. Changing a client reference does not create another object or change the stored reference in the class.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "pm1  -----+\npm2  -----+---> [ One PrimeMinister object ]\npm3  -----+\nPrimeMinister.pm --^"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What are th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e three main steps of the classroom Singleton pattern?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Step 1: Make all constructors private to prevent external direct object creation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "\nStep 2: Declare a private static reference variable of the same class type to hold the shared instance.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "\nStep 3: Provide",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " a public static getInstance() method that creates the instance only when it does not exist and otherwise returns the existing reference.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These steps describe the lazy, single-threaded design demonstrated in the lecture. They need additional care in concur",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rent applications.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. Can a Singleton use a parameterized constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. A private constructor may accept arguments. The class can forward the arguments supplied to getInstance() when creating the first ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "object. The instructor extended the PrimeMinister example with id, term and name. Later calls with different parameters still return the existing object; they do not execute the constructor again.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following reconstruction uses neutral example names and",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " illustrative terms because the exact field values in the transcription are not fully reliable.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class PrimeMinister {\n    private static PrimeMinister pm;\n    int id;\n    int term;\n    String name;\n    private PrimeMinister(int id, int term, String name) {\n        this.id = id;\n        this.term = term;\n        this.name = name;\n    }\n    public static PrimeMinister getInstance(\n            int id, int term, String name) {\n        if (pm == null) {\n            pm = new PrimeMinister(id, term, name);\n        }\n        return pm;\n    }\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 =\n            PrimeMinister.getInstance(1, 25, \"Leader A\");\n        PrimeMinister pm2 =\n            PrimeMinister.getInstance(2, 5, \"Leader B\");\n        System.out.println(pm1.id + \" \" + pm1.term\n                           + \" \" + pm1.name);\n        System.out.println(pm2.id + \" \" + pm2.term\n                           + \" \" + pm2.name);\n        System.out.println(pm1 == pm2);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "1 25 Leader A\n1 25 Leader A\ntrue"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. Why does the second call not change the id, term or name?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The first call initializes the fields through the constructor. The second call finds that pm is not null, so the constructor is not called and t",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "he supplied arguments are ignored. Both references therefore observe the first object’s data. In a real application, an API should make this behavior clear, as callers may otherwise assume their later arguments update the object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What happens if the st",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "atic reference variable is accessible to outsiders?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If the field is public (or accessible to the client through package access), the client can assign null to it. The next getInstance() call then creates another object, even while an earlier client referen",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ce still refers to the original object. This was the failure demonstrated in the classroom. The following intentionally incorrect design illustrates the problem.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class PrimeMinister {\n    public static PrimeMinister pm;\n    private PrimeMinister() {\n    }\n    public static PrimeMinister getInstance() {\n        if (pm == null) {\n            pm = new PrimeMinister();\n        }\n        return pm;\n    }\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 = PrimeMinister.getInstance();\n        PrimeMinister.pm = null;\n        PrimeMinister pm2 = PrimeMinister.getInstance();\n        System.out.println(pm1 == pm2);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "false"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Correction: declare the static field private. Assigning null to pm1 in a cli",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ent is not equivalent to assigning null to the class field; the stored instance remains available.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Combining encapsulation and Singleton",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. Can we apply the Singleton design pattern to an existing Student class?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. The lecture describes Student with id,",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " name, age and email, along with eat(), sleep(), study() and markAttendance(). Encapsulation keeps the fields private and provides controlled access through getters and setters. To add the Singleton pattern, retain these features, make all constructors pri",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "vate, add the private static Student reference, and supply a public static getInstance() method.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If any overloaded constructor is accessible to an outside caller, it can be used to create additional objects. All constructors must therefore be private in th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "is design.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How can the Student assignment be implemented in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following is a complete illustrative solution to the classroom exercise, with two private overloaded constructors, public getters and setters, and the four behavior methods. The beha",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "vior method bodies and attendance value are simple examples because the instructor did not specify their exact logic. Save as StudentApp.java.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Student {\n    private int id;\n    private String name;\n    private int age;\n    private String email;\n    private static Student ref;\n    private Student(int id, String name) {\n        this(id, name, 0, null);\n    }\n    private Student(int id, String name, int age,\n                    String email) {\n        this.id = id;\n        this.name = name;\n        this.age = age;\n        this.email = email;\n    }\n    public static Student getInstance(int id,\n            String name, int age, String email) {\n        if (ref == null) {\n            ref = new Student(id, name, age, email);\n        }\n        return ref;\n    }\n    public int getId() { return id; }\n    public void setId(int id) { this.id = id; }\n    public String getName() { return name; }\n    public void setName(String name) {\n        this.name = name;\n    }\n    public int getAge() { return age; }\n    public void setAge(int age) { this.age = age; }\n    public String getEmail() { return email; }\n    public void setEmail(String email) {\n        this.email = email;\n    }\n    public void eat() {\n        System.out.println(\"Eating\");\n    }\n    public void sleep() {\n        System.out.println(\"Sleeping\");\n    }\n    public void study() {\n        System.out.println(\"Studying\");\n    }\n    public boolean markAttendance() {\n        return true;\n    }\n}\npublic class StudentApp {\n    public static void main(String[] args) {\n        Student s1 = Student.getInstance(\n            1, \"Asha\", 21, \"asha@example.com\");\n        Student s2 = Student.getInstance(\n            2, \"Ravi\", 22, \"ravi@example.com\");\n        System.out.println(s1 == s2);\n        System.out.println(s2.getName());\n        s1.study();\n        System.out.println(s2.markAttendance());\n        s1.setName(\"Updated Name\");\n        System.out.println(s2.getName());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\nAsha\nStudying\ntrue\nUpdated Name"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. Does a Singleton make its instance d",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ata immutable?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. Singleton controls object creation, not whether an object’s fields can change. In the Student example, calling setName() through s1 changes the same object observed through s2. Encapsulation ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "controls how callers access or modify fields. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "In real student-management applications, separate Student objects are normally necessary for different students; this exercise is only for practicing the pattern.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarifications and framework connection",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. Is the demonstrated lazy Singleton thre",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ad-safe?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: no. Two threads can both see a null reference before either stores its object. They could then create separate instances. This was not developed in the classroom code, but is an important qualification to the claim that th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e pattern always creates only one object. One simple correction for concurrent access is to synchronize the static accessor, which serializes access to the creation check.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "public static synchronized PrimeMinister getInstance() {\n    if (pm == null) {\n        pm = new PrimeMinister();\n    }\n    return pm;\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This protects the normal creation path. It does not automatically make every operation on the shared object thread-safe. Instance uniqueness is also scoped to the loaded class; separate class loaders or s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eparate JVM processes may have their own instance.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How is Singleton related to Spring beans?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor introduced Spring beans as a future application of this concept. By default, a Spring bean uses singleton scope, meaning the container provides ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "one shared bean instance per bean definition in that container. Unlike the manual Java implementation, the Spring container manages object creation and access. A Spring singleton is not necessarily one instance per Java class across an entire JVM, and Spri",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ng also supports other scopes. Detailed Spring configuration is reserved for future lessons.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What should students practice after this lecture?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Recreate the PrimeMinister program in stages: create three ordinary objects, make the constructor private, ad",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d a static method that ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "incorrectly creates a new instance every time, and then add the static reference and null check. Compare references using ==. Next, reproduce the accessible-reference failure, correct its access modifier, and implement the encapsulat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ed Student exercise with private overloaded constructors. Revise the differences between instance blocks and constructors, and identify why Singleton is a creational pattern.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What static and instance initialization concepts were revised?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A static variable bel",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ongs to the class, a static method can be invoked without creating an object, and a static block performs class initialization. Multiple static blocks execute in their written order, interleaved with static field initializers. Multiple instance blocks exec",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ute in their written order, interleaved with instance field initializers, when each object is initialized.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: class initialization, rather than merely loading a class, is what executes its static blocks.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. When should we use an insta",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nce block instead of a constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both can initialize instance variables. An instance block is useful for common initialization that should occur for every object, regardless of which constructor is used. A constructor is useful when initialization depen",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ds on arguments or on the particular constructor selected. Instance initializers normally execute before the remaining constructor body, after superclass initialization. This was the first research question assigned in class.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is a design pattern?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " design pattern is a proven, reusable approach to a commonly occurring software design problem. It describes how classes and objects can be organized to solve that problem, rather than prescribing one fixed program. A programmer should understand the reaso",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n for each step instead of following the pattern blindly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How did the instructor explain the idea of a design pattern?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor used house construction as an analogy. Designers repeatedly face questions about where to place doors, windows and room",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s while considering access, privacy and structural needs. A reusable arrangement helps them think about recurring problems. In software, a pattern serves a similar purpose: it offers a tested design approach that can be adapted to a specific situation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " analogy is used only to explain reusable solutions, not as a claim that particular compass directions guarantee safety or health.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. What is the Singleton design pattern and which problem does it solve?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Singleton is a design pattern that restricts a class",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " to a single shared instance within its intended scope and provides a controlled access point to it. An ordinary class can create many objects, but an application may need exactly one shared representative of a particular resource or concept. The classroom",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " example models one PrimeMinister object for one country.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. Which type of design pattern is Singleton?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Singleton is a creational design pattern because it controls how an object is created and obtained. The common object-oriented design pattern categories",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " are creational (object creation), structural (composition of classes and objects) and behavioral (interaction and responsibilities). Architectural patterns concern larger system organization.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This answers the second research question from the lecture, whi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ch asked students to identify the category of Singleton.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How many objects can we create from an ordinary class?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A class is a blueprint for objects. Unless its design restricts creation, a caller ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "can create multiple independent objects using an accessible constructor. The number is limited by available resources, not by a one-object rule. In the following reconstruction, three new expressions create three PrimeMinister objects.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class PrimeMinister {\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 = new PrimeMinister();\n        PrimeMinister pm2 = new PrimeMinister();\n        PrimeMinister pm3 = new PrimeMinister();\n        System.out.println(pm1 == pm2);\n        System.out.println(pm2 == pm3);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "false\nfalse"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. What happens when we print an object reference in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "System.out.println(pm1) obtains a string representation of the object. If the class does not override toString(), th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e inherited Object.toString() returns the runtime class name, an @ character, and the hexadecimal form of the object’s hash code. For a packaged class, the class name includes its package.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "// Illustrative output only; hash varies:\ncom.stringstack.oop.singleton.PrimeMinister@1a2b3c"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: this text is not a guaranteed memory address. Different objects can have the same hash code. Use == to check whether two reference variables refer to the same object; the example above uses this comparison",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " for reliable verification.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why must object creation be controlled in the PrimeMinister example?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The application is intended to model only one PrimeMinister object. If callers have unrestricted access to new PrimeMinister(), they can create additional i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ndependent objects. This breaks the intended rule. The instructor illustrated the same problem by giving someone unrestricted access to money instead of handing out only the permitted amount: control must remain with the owner of the resource.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is the first step in creating a Singleton class?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Declare its constructor private. A separate client class cannot directly call a private constructor, so ordinary object creation from that client is blocked. Code inside the cl",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ass can still call its own constructor. This is why a private constructor controls external access rather than preventing all object creation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class PrimeMinister {\n    private PrimeMinister() {\n    }\n}\n// In a separate client class, this is invalid:\n// PrimeMinister pm = new PrimeMinister();"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can an outside class obtain an object if the constructor is private?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The class provides a method that can create or return its own instance. The method is conventionally named getInstance(). The return type is ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "PrimeMinister because the method returns a reference to an object of that type. The method must be public for ordinary external callers to access it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. Why should getInstance() be static?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An instance method would require a PrimeMinister object before it ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "could be invoked. But the client cannot create one using the private constructor. Declaring getInstance() static allows the caller to use PrimeMinister.getInstance() without an existing object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. Does a private constructor and a public static method alon",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e guarantee a Singleton?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. If the static method creates a new object every time it is called, the client can still obtain multiple objects. The constructor is inaccessible to the client, but the creation method itself must enforce the single-instance rul",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class PrimeMinister {\n    private PrimeMinister() {\n    }\n    public static PrimeMinister getInstance() {\n        return new PrimeMinister();\n    }\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 = PrimeMinister.getInstance();\n        PrimeMinister pm2 = PrimeMinister.getInstance();\n        System.out.println(pm1 == pm2);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "false"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. Why is a private static reference variable needed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A static reference variable belongs to the class ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and can retain the reference across multiple calls to the static getInstance() method. A non-static field cannot be accessed directly from a static method ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "without an object reference. A local variable would not preserve the reference between calls. A priva",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "te field also prevents external callers from replacing the stored reference.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "private static PrimeMinister pm = null;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The default value of a reference field is null. Writing the initializer explicitly makes the initial condition clear.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. What condition sh",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ould be checked inside getInstance()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Check whether the stored reference is null. If it is null, no instance has yet been assigned, so create the object and store its reference. Otherwise skip the creation statement. Return the stored reference in either c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ase. The creation occurs on the first request; this approach is called lazy initialization.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "public static PrimeMinister getInstance() {\n    if (pm == null) {\n        pm = new PrimeMinister();\n    }\n    return pm;\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What is the complete classroom Single",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ton program?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following program reconstructs the three-step solution using a private constructor, a private static reference and a public static method. Save the program as ObjectCreationApp.java. It illustrates the basic single-threaded implementation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class PrimeMinister {\n    private static PrimeMinister pm = null;\n    private PrimeMinister() {\n    }\n    public static PrimeMinister getInstance() {\n        if (pm == null) {\n            pm = new PrimeMinister();\n        }\n        return pm;\n    }\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 = PrimeMinister.getInstance();\n        PrimeMinister pm2 = PrimeMinister.getInstance();\n        PrimeMinister pm3 = PrimeMinister.getInstance();\n        System.out.println(pm1 == pm2);\n        System.out.println(pm2 == pm3);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\ntrue"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How does the Singleton program execute on successive calls?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First call: pm is null. The method creates one PrimeMinister object in the heap, assigns its refe",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rence to pm, and returns it to pm1.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Second call: pm already refers to an object. The condition is false, so the method skips new and returns the existing reference to pm2.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Third call: the same process occurs and pm3 receives the same reference. There is on",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e object and three client reference variables. Changing a client reference does not create another object or change the stored reference in the class.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "pm1  -----+\npm2  -----+---> [ One PrimeMinister object ]\npm3  -----+\nPrimeMinister.pm --^"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What are th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e three main steps of the classroom Singleton pattern?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Step 1: Make all constructors private to prevent external direct object creation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "\nStep 2: Declare a private static reference variable of the same class type to hold the shared instance.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "\nStep 3: Provide",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " a public static getInstance() method that creates the instance only when it does not exist and otherwise returns the existing reference.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These steps describe the lazy, single-threaded design demonstrated in the lecture. They need additional care in concur",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rent applications.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. Can a Singleton use a parameterized constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. A private constructor may accept arguments. The class can forward the arguments supplied to getInstance() when creating the first ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "object. The instructor extended the PrimeMinister example with id, term and name. Later calls with different parameters still return the existing object; they do not execute the constructor again.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following reconstruction uses neutral example names and",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " illustrative terms because the exact field values in the transcription are not fully reliable.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class PrimeMinister {\n    private static PrimeMinister pm;\n    int id;\n    int term;\n    String name;\n    private PrimeMinister(int id, int term, String name) {\n        this.id = id;\n        this.term = term;\n        this.name = name;\n    }\n    public static PrimeMinister getInstance(\n            int id, int term, String name) {\n        if (pm == null) {\n            pm = new PrimeMinister(id, term, name);\n        }\n        return pm;\n    }\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 =\n            PrimeMinister.getInstance(1, 25, \"Leader A\");\n        PrimeMinister pm2 =\n            PrimeMinister.getInstance(2, 5, \"Leader B\");\n        System.out.println(pm1.id + \" \" + pm1.term\n                           + \" \" + pm1.name);\n        System.out.println(pm2.id + \" \" + pm2.term\n                           + \" \" + pm2.name);\n        System.out.println(pm1 == pm2);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "1 25 Leader A\n1 25 Leader A\ntrue"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. Why does the second call not change the id, term or name?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The first call initializes the fields through the constructor. The second call finds that pm is not null, so the constructor is not called and t",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "he supplied arguments are ignored. Both references therefore observe the first object’s data. In a real application, an API should make this behavior clear, as callers may otherwise assume their later arguments update the object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What happens if the st",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "atic reference variable is accessible to outsiders?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If the field is public (or accessible to the client through package access), the client can assign null to it. The next getInstance() call then creates another object, even while an earlier client referen",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ce still refers to the original object. This was the failure demonstrated in the classroom. The following intentionally incorrect design illustrates the problem.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class PrimeMinister {\n    public static PrimeMinister pm;\n    private PrimeMinister() {\n    }\n    public static PrimeMinister getInstance() {\n        if (pm == null) {\n            pm = new PrimeMinister();\n        }\n        return pm;\n    }\n}\npublic class ObjectCreationApp {\n    public static void main(String[] args) {\n        PrimeMinister pm1 = PrimeMinister.getInstance();\n        PrimeMinister.pm = null;\n        PrimeMinister pm2 = PrimeMinister.getInstance();\n        System.out.println(pm1 == pm2);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "false"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Correction: declare the static field private. Assigning null to pm1 in a cli",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ent is not equivalent to assigning null to the class field; the stored instance remains available.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Combining encapsulation and Singleton",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. Can we apply the Singleton design pattern to an existing Student class?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. The lecture describes Student with id,",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " name, age and email, along with eat(), sleep(), study() and markAttendance(). Encapsulation keeps the fields private and provides controlled access through getters and setters. To add the Singleton pattern, retain these features, make all constructors pri",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "vate, add the private static Student reference, and supply a public static getInstance() method.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If any overloaded constructor is accessible to an outside caller, it can be used to create additional objects. All constructors must therefore be private in th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "is design.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How can the Student assignment be implemented in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following is a complete illustrative solution to the classroom exercise, with two private overloaded constructors, public getters and setters, and the four behavior methods. The beha",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "vior method bodies and attendance value are simple examples because the instructor did not specify their exact logic. Save as StudentApp.java.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "code",
+        "text": "class Student {\n    private int id;\n    private String name;\n    private int age;\n    private String email;\n    private static Student ref;\n    private Student(int id, String name) {\n        this(id, name, 0, null);\n    }\n    private Student(int id, String name, int age,\n                    String email) {\n        this.id = id;\n        this.name = name;\n        this.age = age;\n        this.email = email;\n    }\n    public static Student getInstance(int id,\n            String name, int age, String email) {\n        if (ref == null) {\n            ref = new Student(id, name, age, email);\n        }\n        return ref;\n    }\n    public int getId() { return id; }\n    public void setId(int id) { this.id = id; }\n    public String getName() { return name; }\n    public void setName(String name) {\n        this.name = name;\n    }\n    public int getAge() { return age; }\n    public void setAge(int age) { this.age = age; }\n    public String getEmail() { return email; }\n    public void setEmail(String email) {\n        this.email = email;\n    }\n    public void eat() {\n        System.out.println(\"Eating\");\n    }\n    public void sleep() {\n        System.out.println(\"Sleeping\");\n    }\n    public void study() {\n        System.out.println(\"Studying\");\n    }\n    public boolean markAttendance() {\n        return true;\n    }\n}\npublic class StudentApp {\n    public static void main(String[] args) {\n        Student s1 = Student.getInstance(\n            1, \"Asha\", 21, \"asha@example.com\");\n        Student s2 = Student.getInstance(\n            2, \"Ravi\", 22, \"ravi@example.com\");\n        System.out.println(s1 == s2);\n        System.out.println(s2.getName());\n        s1.study();\n        System.out.println(s2.markAttendance());\n        s1.setName(\"Updated Name\");\n        System.out.println(s2.getName());\n    }\n}"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\nAsha\nStudying\ntrue\nUpdated Name"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. Does a Singleton make its instance d",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ata immutable?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. Singleton controls object creation, not whether an object’s fields can change. In the Student example, calling setName() through s1 changes the same object observed through s2. Encapsulation ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "controls how callers access or modify fields. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "In real student-management applications, separate Student objects are normally necessary for different students; this exercise is only for practicing the pattern.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarifications and framework connection",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. Is the demonstrated lazy Singleton thre",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ad-safe?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: no. Two threads can both see a null reference before either stores its object. They could then create separate instances. This was not developed in the classroom code, but is an important qualification to the claim that th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e pattern always creates only one object. One simple correction for concurrent access is to synchronize the static accessor, which serializes access to the creation check.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "public static synchronized PrimeMinister getInstance() {\n    if (pm == null) {\n        pm = new PrimeMinister();\n    }\n    return pm;\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This protects the normal creation path. It does not automatically make every operation on the shared object thread-safe. Instance uniqueness is also scoped to the loaded class; separate class loaders or s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eparate JVM processes may have their own instance.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How is Singleton related to Spring beans?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor introduced Spring beans as a future application of this concept. By default, a Spring bean uses singleton scope, meaning the container provides ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "one shared bean instance per bean definition in that container. Unlike the manual Java implementation, the Spring container manages object creation and access. A Spring singleton is not necessarily one instance per Java class across an entire JVM, and Spri",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ng also supports other scopes. Detailed Spring configuration is reserved for future lessons.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What should students practice after this lecture?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Recreate the PrimeMinister program in stages: create three ordinary objects, make the constructor private, ad",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d a static method that ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "incorrectly creates a new instance every time, and then add the static reference and null check. Compare references using ==. Next, reproduce the accessible-reference failure, correct its access modifier, and implement the encapsulat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ed Student exercise with private overloaded constructors. Revise the differences between instance blocks and constructors, and identify why Singleton is a creational pattern.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

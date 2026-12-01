@@ -1,0 +1,115 @@
+{
+  "title": "Notes Java Singleton Design Pattern",
+  "itemsPerPage": 2,
+  "source": "notes-java-singleton-design-pattern.docx",
+  "items": [
+    {
+      "question": "What static and instance initialization concepts were revised?",
+      "answer": "Answer: A static variable belongs to the class, a static method can be invoked without creating an object, and a static block performs class initialization. Multiple static blocks execute in their written order, interleaved with static field initializers. Multiple instance blocks execute in their written order, interleaved with instance field initializers, when each object is initialized. Technical clarification: class initialization, rather than merely loading a class, is what executes its static blocks."
+    },
+    {
+      "question": "When should we use an instance block instead of a constructor?",
+      "answer": "Answer: Both can initialize instance variables. An instance block is useful for common initialization that should occur for every object, regardless of which constructor is used. A constructor is useful when initialization depends on arguments or on the particular constructor selected. Instance initializers normally execute before the remaining constructor body, after superclass initialization. This was the first research question assigned in class."
+    },
+    {
+      "question": "What is a design pattern?",
+      "answer": "Answer: A design pattern is a proven, reusable approach to a commonly occurring software design problem. It describes how classes and objects can be organized to solve that problem, rather than prescribing one fixed program. A programmer should understand the reason for each step instead of following the pattern blindly."
+    },
+    {
+      "question": "How did the instructor explain the idea of a design pattern?",
+      "answer": "Answer: The instructor used house construction as an analogy. Designers repeatedly face questions about where to place doors, windows and rooms while considering access, privacy and structural needs. A reusable arrangement helps them think about recurring problems. In software, a pattern serves a similar purpose: it offers a tested design approach that can be adapted to a specific situation. The analogy is used only to explain reusable solutions, not as a claim that particular compass directions guarantee safety or health."
+    },
+    {
+      "question": "What is the Singleton design pattern and which problem does it solve?",
+      "answer": "Answer: Singleton is a design pattern that restricts a class to a single shared instance within its intended scope and provides a controlled access point to it. An ordinary class can create many objects, but an application may need exactly one shared representative of a particular resource or concept. The classroom example models one PrimeMinister object for one country."
+    },
+    {
+      "question": "Which type of design pattern is Singleton?",
+      "answer": "Answer: Singleton is a creational design pattern because it controls how an object is created and obtained. The common object-oriented design pattern categories are creational (object creation), structural (composition of classes and objects) and behavioral (interaction and responsibilities). Architectural patterns concern larger system organization. This answers the second research question from the lecture, which asked students to identify the category of Singleton."
+    },
+    {
+      "question": "How many objects can we create from an ordinary class?",
+      "answer": "Answer: A class is a blueprint for objects. Unless its design restricts creation, a caller can create multiple independent objects using an accessible constructor. The number is limited by available resources, not by a one-object rule. In the following reconstruction, three new expressions create three PrimeMinister objects.\n\n```java\nclass PrimeMinister {}\npublic class ObjectCreationApp {    public static void main(String[] args) {        PrimeMinister pm1 = new PrimeMinister();        PrimeMinister pm2 = new PrimeMinister();        PrimeMinister pm3 = new PrimeMinister();        System.out.println(pm1 == pm2);        System.out.println(pm2 == pm3);    }}\n```\n\nOutput: falsefalse"
+    },
+    {
+      "question": "What happens when we print an object reference in Java?",
+      "answer": "Answer: ```java\nSystem.out.println(pm1) obtains a string representation of the object. If the class does not override toString(), the inherited Object.toString() returns the runtime class name, an @ character, and the hexadecimal form of the object’s hash code. For a packaged class, the class name includes its package.\n// Illustrative output only; hash varies:com.stringstack.oop.singleton.PrimeMinister@1a2b3c\n```\n\nTechnical clarification: this text is not a guaranteed memory address. Different objects can have the same hash code. Use == to check whether two reference variables refer to the same object; the example above uses this comparison for reliable verification."
+    },
+    {
+      "question": "Why must object creation be controlled in the PrimeMinister example?",
+      "answer": "Answer: The application is intended to model only one PrimeMinister object. If callers have unrestricted access to new PrimeMinister(), they can create additional independent objects. This breaks the intended rule. The instructor illustrated the same problem by giving someone unrestricted access to money instead of handing out only the permitted amount: control must remain with the owner of the resource."
+    },
+    {
+      "question": "What is the first step in creating a Singleton class?",
+      "answer": "Answer: Declare its constructor private. A separate client class cannot directly call a private constructor, so ordinary object creation from that client is blocked. Code inside the class can still call its own constructor. This is why a private constructor controls external access rather than preventing all object creation.\n\n```java\nclass PrimeMinister {    private PrimeMinister() {    }}// In a separate client class, this is invalid:// PrimeMinister pm = new PrimeMinister();\n```"
+    },
+    {
+      "question": "How can an outside class obtain an object if the constructor is private?",
+      "answer": "Answer: The class provides a method that can create or return its own instance. The method is conventionally named getInstance(). The return type is PrimeMinister because the method returns a reference to an object of that type. The method must be public for ordinary external callers to access it."
+    },
+    {
+      "question": "Why should getInstance() be static?",
+      "answer": "Answer: An instance method would require a PrimeMinister object before it could be invoked. But the client cannot create one using the private constructor. Declaring getInstance() static allows the caller to use PrimeMinister.getInstance() without an existing object."
+    },
+    {
+      "question": "Does a private constructor and a public static method alone guarantee a Singleton?",
+      "answer": "Answer: No. If the static method creates a new object every time it is called, the client can still obtain multiple objects. The constructor is inaccessible to the client, but the creation method itself must enforce the single-instance rule.\n\n```java\nclass PrimeMinister {    private PrimeMinister() {    }\npublic static PrimeMinister getInstance() {        return new PrimeMinister();    }}\npublic class ObjectCreationApp {    public static void main(String[] args) {        PrimeMinister pm1 = PrimeMinister.getInstance();        PrimeMinister pm2 = PrimeMinister.getInstance();        System.out.println(pm1 == pm2);    }}\n```\n\nOutput: false"
+    },
+    {
+      "question": "Why is a private static reference variable needed?",
+      "answer": "Answer: A static reference variable belongs to the class and can retain the reference across multiple calls to the static getInstance() method. A non-static field cannot be accessed directly from a static method without an object reference. A local variable would not preserve the reference between calls. A private field also prevents external callers from replacing the stored reference.\n\n```java\nprivate static PrimeMinister pm = null;\n```\n\nThe default value of a reference field is null. Writing the initializer explicitly makes the initial condition clear."
+    },
+    {
+      "question": "What condition should be checked inside getInstance()?",
+      "answer": "Answer: Check whether the stored reference is null. If it is null, no instance has yet been assigned, so create the object and store its reference. Otherwise skip the creation statement. Return the stored reference in either case. The creation occurs on the first request; this approach is called lazy initialization.\n\n```java\npublic static PrimeMinister getInstance() {    if (pm == null) {        pm = new PrimeMinister();    }    return pm;}\n```"
+    },
+    {
+      "question": "What is the complete classroom Singleton program?",
+      "answer": "Answer: The following program reconstructs the three-step solution using a private constructor, a private static reference and a public static method. Save the program as ObjectCreationApp.java. It illustrates the basic single-threaded implementation.\n\n```java\nclass PrimeMinister {    private static PrimeMinister pm = null;\nprivate PrimeMinister() {    }\npublic static PrimeMinister getInstance() {        if (pm == null) {            pm = new PrimeMinister();        }        return pm;    }}\npublic class ObjectCreationApp {    public static void main(String[] args) {        PrimeMinister pm1 = PrimeMinister.getInstance();        PrimeMinister pm2 = PrimeMinister.getInstance();        PrimeMinister pm3 = PrimeMinister.getInstance();        System.out.println(pm1 == pm2);        System.out.println(pm2 == pm3);    }}\n```\n\nOutput: truetrue"
+    },
+    {
+      "question": "How does the Singleton program execute on successive calls?",
+      "answer": "Answer: First call: pm is null. The method creates one PrimeMinister object in the heap, assigns its reference to pm, and returns it to pm1. Second call: pm already refers to an object. The condition is false, so the method skips new and returns the existing reference to pm2. Third call: the same process occurs and pm3 receives the same reference. There is one object and three client reference variables. Changing a client reference does not create another object or change the stored reference in the class. pm1 -----+pm2 -----+---> [ One PrimeMinister object ]pm3 -----+PrimeMinister.pm --^"
+    },
+    {
+      "question": "What are the three main steps of the classroom Singleton pattern?",
+      "answer": "Answer: Step 1: Make all constructors private to prevent external direct object creation.Step 2: Declare a private static reference variable of the same class type to hold the shared instance.Step 3: Provide a public static getInstance() method that creates the instance only when it does not exist and otherwise returns the existing reference. These steps describe the lazy, single-threaded design demonstrated in the lecture. They need additional care in concurrent applications."
+    },
+    {
+      "question": "Can a Singleton use a parameterized constructor?",
+      "answer": "Answer: Yes. A private constructor may accept arguments. The class can forward the arguments supplied to getInstance() when creating the first object. The instructor extended the PrimeMinister example with id, term and name. Later calls with different parameters still return the existing object; they do not execute the constructor again. The following reconstruction uses neutral example names and illustrative terms because the exact field values in the transcription are not fully reliable.\n\n```java\nclass PrimeMinister {    private static PrimeMinister pm;    int id;    int term;    String name;\nprivate PrimeMinister(int id, int term, String name) {        this.id = id;        this.term = term;        this.name = name;    }\npublic static PrimeMinister getInstance(            int id, int term, String name) {        if (pm == null) {            pm = new PrimeMinister(id, term, name);        }        return pm;    }}\npublic class ObjectCreationApp {    public static void main(String[] args) {        PrimeMinister pm1 =            PrimeMinister.getInstance(1, 25, \"Leader A\");        PrimeMinister pm2 =            PrimeMinister.getInstance(2, 5, \"Leader B\");        System.out.println(pm1.id + \" \" + pm1.term                           + \" \" + pm1.name);        System.out.println(pm2.id + \" \" + pm2.term                           + \" \" + pm2.name);        System.out.println(pm1 == pm2);    }}\n```\n\nOutput: 1 25 Leader A1 25 Leader Atrue"
+    },
+    {
+      "question": "Why does the second call not change the id, term or name?",
+      "answer": "Answer: The first call initializes the fields through the constructor. The second call finds that pm is not null, so the constructor is not called and the supplied arguments are ignored. Both references therefore observe the first object’s data. In a real application, an API should make this behavior clear, as callers may otherwise assume their later arguments update the object."
+    },
+    {
+      "question": "What happens if the static reference variable is accessible to outsiders?",
+      "answer": "Answer: If the field is public (or accessible to the client through package access), the client can assign null to it. The next getInstance() call then creates another object, even while an earlier client reference still refers to the original object. This was the failure demonstrated in the classroom. The following intentionally incorrect design illustrates the problem.\n\n```java\nclass PrimeMinister {    public static PrimeMinister pm;\nprivate PrimeMinister() {    }\npublic static PrimeMinister getInstance() {        if (pm == null) {            pm = new PrimeMinister();        }        return pm;    }}\npublic class ObjectCreationApp {    public static void main(String[] args) {        PrimeMinister pm1 = PrimeMinister.getInstance();        PrimeMinister.pm = null;        PrimeMinister pm2 = PrimeMinister.getInstance();        System.out.println(pm1 == pm2);    }}\n```\n\nOutput: false Correction: declare the static field private. Assigning null to pm1 in a client is not equivalent to assigning null to the class field; the stored instance remains available. Combining encapsulation and Singleton"
+    },
+    {
+      "question": "Can we apply the Singleton design pattern to an existing Student class?",
+      "answer": "Answer: Yes. The lecture describes Student with id, name, age and email, along with eat(), sleep(), study() and markAttendance(). Encapsulation keeps the fields private and provides controlled access through getters and setters. To add the Singleton pattern, retain these features, make all constructors private, add the private static Student reference, and supply a public static getInstance() method. If any overloaded constructor is accessible to an outside caller, it can be used to create additional objects. All constructors must therefore be private in this design."
+    },
+    {
+      "question": "How can the Student assignment be implemented in Java?",
+      "answer": "Answer: The following is a complete illustrative solution to the classroom exercise, with two private overloaded constructors, public getters and setters, and the four behavior methods. The behavior method bodies and attendance value are simple examples because the instructor did not specify their exact logic. Save as StudentApp.java.\n\n```java\nclass Student {    private int id;    private String name;    private int age;    private String email;    private static Student ref;\nprivate Student(int id, String name) {        this(id, name, 0, null);    }\nprivate Student(int id, String name, int age,                    String email) {        this.id = id;        this.name = name;        this.age = age;        this.email = email;    }\npublic static Student getInstance(int id,            String name, int age, String email) {        if (ref == null) {            ref = new Student(id, name, age, email);        }        return ref;    }\npublic int getId() { return id; }    public void setId(int id) { this.id = id; }    public String getName() { return name; }    public void setName(String name) {        this.name = name;    }    public int getAge() { return age; }    public void setAge(int age) { this.age = age; }    public String getEmail() { return email; }    public void setEmail(String email) {        this.email = email;    }\npublic void eat() {        System.out.println(\"Eating\");    }    public void sleep() {        System.out.println(\"Sleeping\");    }    public void study() {        System.out.println(\"Studying\");    }    public boolean markAttendance() {        return true;    }}\npublic class StudentApp {    public static void main(String[] args) {        Student s1 = Student.getInstance(            1, \"Asha\", 21, \"asha@example.com\");        Student s2 = Student.getInstance(            2, \"Ravi\", 22, \"ravi@example.com\");        System.out.println(s1 == s2);        System.out.println(s2.getName());        s1.study();        System.out.println(s2.markAttendance());        s1.setName(\"Updated Name\");        System.out.println(s2.getName());    }}\n```\n\nOutput: trueAshaStudyingtrueUpdated Name"
+    },
+    {
+      "question": "Does a Singleton make its instance data immutable?",
+      "answer": "Answer: No. Singleton controls object creation, not whether an object’s fields can change. In the Student example, calling setName() through s1 changes the same object observed through s2. Encapsulation controls how callers access or modify fields. In real student-management applications, separate Student objects are normally necessary for different students; this exercise is only for practicing the pattern. Technical clarifications and framework connection"
+    },
+    {
+      "question": "Is the demonstrated lazy Singleton thread-safe?",
+      "answer": "Answer: Technical clarification: no. Two threads can both see a null reference before either stores its object. They could then create separate instances. This was not developed in the classroom code, but is an important qualification to the claim that the pattern always creates only one object. One simple correction for concurrent access is to synchronize the static accessor, which serializes access to the creation check.\n\n```java\npublic static synchronized PrimeMinister getInstance() {    if (pm == null) {        pm = new PrimeMinister();    }    return pm;}\n```\n\nThis protects the normal creation path. It does not automatically make every operation on the shared object thread-safe. Instance uniqueness is also scoped to the loaded class; separate class loaders or separate JVM processes may have their own instance."
+    },
+    {
+      "question": "How is Singleton related to Spring beans?",
+      "answer": "Answer: The instructor introduced Spring beans as a future application of this concept. By default, a Spring bean uses singleton scope, meaning the container provides one shared bean instance per bean definition in that container. Unlike the manual Java implementation, the Spring container manages object creation and access. A Spring singleton is not necessarily one instance per Java class across an entire JVM, and Spring also supports other scopes. Detailed Spring configuration is reserved for future lessons."
+    },
+    {
+      "question": "What should students practice after this lecture?",
+      "answer": "Answer: Recreate the PrimeMinister program in stages: create three ordinary objects, make the constructor private, add a static method that incorrectly creates a new instance every time, and then add the static reference and null check. Compare references using ==. Next, reproduce the accessible-reference failure, correct its access modifier, and implement the encapsulated Student exercise with private overloaded constructors. Revise the differences between instance blocks and constructors, and identify why Singleton is a creational pattern."
+    }
+  ]
+}
