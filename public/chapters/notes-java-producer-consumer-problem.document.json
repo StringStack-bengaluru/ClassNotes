@@ -1,0 +1,3132 @@
+{
+  "title": "Notes Java Producer Consumer Problem",
+  "mode": "document",
+  "source": "notes-java-producer-consumer-problem.docx",
+  "pageCount": 12,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. Which multithreading topics were revised before this lesson?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor recalled deadlock, starvation, livelock (the third term is unclear in the transcript), synchr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "onized blocks and methods, and thread states. Deadlock means threads are stuck waiting for resources held by each other; starvation means a thread repeatedly fails to obtain a resource or CPU opportunity; livelock means threads keep responding but make no ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "useful progress. These are brief revision points, not new demonstrations in this lecture.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What Python floating-point example was briefly revised?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor recalled the earlier Python example 5.75. Its binary form is 101.11, obtained by repeated di",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "vision of 5 by 2 and repeated multiplication of 0.75 by 2. Normalization gives 1.0111 × 2². IEEE 754 binary64 has one sign bit, eleven exponent bits and 52 fraction bits. The sign is 0; the biased exponent is 2 + 1023 = 1025 (10000000001 in binary); the fr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "action begins 0111, followed by 48 zeros.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: A typical 64-bit CPython float object occupies 24 bytes, including 8 bytes for its binary64 value and 16 bytes of object overhead. This is implementation-dependent, not a universal Python r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "equirement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import sys\nimport struct\nx = 5.75\nprint(sys.getsizeof(x))\nprint(format(int.from_bytes(struct.pack(\">d\", x),\n                            \"big\"), \"064b\"))"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Typical CPython output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "24\n0100000000010111000000000000000000000000000000000000000000000000"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Which thread state is the focus of this lesson?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The focus is waiting for communication from another thread. The classroom separates ready (runnable) and running, and discusses sleep, blocked and dead. Java’s official Thread.State values are NEW, RUNNAB",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "LE, BLOCKED, WAITING, TIMED_WAITING and TERMINATED. Running and ready are both represented by RUNNABLE. An untimed Object.wait() places a thread in WAITING after releasing the object monitor. Detailed state-diagram walkthrough was deferred.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is the producer-consumer problem?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A producer generates values and a consumer retrieves those values. Both use a common storage area called a buffer. In this lesson the buffer is a custom class named Q with space for a single int. If t",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "he producer writes several values before the consumer reads them, earlier values are overwritten. If the consumer reads repeatedly before a new value arrives, it can read the same value multiple times. The goal is to consume each produced value exactly onc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e, in order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Why is the data variable declared private?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Encapsulation hides the field from other classes and exposes controlled access through methods. The setter writes a value into the current object; the getter reads it. Declaring data private does n",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ot make the object thread-safe; coordination must be added separately.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How can we implement the first version of Q?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is the initial classroom design before any threads or synchronization are added. An int instance field has a default value of zero. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "The setter and getter are public so callers can access the field indirectly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Q {\n    private int data;\n    public void setData(int data) {\n        this.data = data;\n    }\n    public int getData() {\n        return this.data;\n    }\n}\npublic class QDemo {\n    public static void main(String[] args) {\n        Q q = new Q();\n        System.out.println(q.getData());\n        q.setData(1);\n        System.out.println(q.getData());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "0\n1"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. Why do we use this.data = data in the setter?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The paramete",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r data has the same name as the instance field. The parameter shadows the field within the method. this.data refers to the field of the current Q object, while data refers to the parameter. Without this, the assignment data = data would assign the paramete",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r to itself.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How are the Producer and Consumer classes created?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor uses two classes extending Thread, each with its own overridden public void run() method. Producer.run() contains the instructions that generate values. Consumer.run() contai",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ns the instructions that retrieve them. The classes need access to the same Q object. Merely extending Thread or constructing a Thread object does not start a new thread.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How can both threads access the same Q object?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create a single Q object in main() ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and pass its reference to both parameterized constructors. Each constructor stores the received reference in an instance field. Java passes object references by value: both copies of the reference point to the same object. Creating separate Q objects would",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " prevent the intended sharing.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Producer extends Thread {\n    private final Q q;\n    Producer(Q q) {\n        this.q = q;\n    }\n    @Override\n    public void run() {\n        // Produce data here.\n    }\n}\nclass Consumer extends Thread {\n    private final Q q;\n    Consumer(Q q) {\n        this.q = q;\n    }\n    @Override\n    public void run() {\n        // Consume data here.\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What happens in memory when main creates these objects?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The main thread executes main() with its own stack. The Q object, P",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "roducer object and Consumer object are conceptually allocated on the heap. The local variables in main and the q fields of both Thread objects hold references. Both thread objects refer to the same Q instance. After start() the JVM arranges execution of ea",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ch run() on its own thread with its own stack. Creating a Thread object does not itself start that execution.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "main: q -----> Q { data }\n      p -----> Producer { q } --+\n      c -----> Consumer { q } --+--> same Q\nAfter start():\n    Producer thread: run() stack\n    Consumer thread: run() stack"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The diagram shows references conceptually, not literal machine addresses or the physical location of every JVM implementation detail. Method definitions are associated with classes rather than copied into each object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How do we name and start the two threads?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use setName() to assign readable names instead of relying on default names such as Thread-0. Calling start() schedules each thread for execution; invoking run() directly would execute an ordinary method call o",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n the calling thread. The scheduler, not the order of these statements alone, determines which thread runs first.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Q q = new Q();\nProducer p = new Producer(q);\nConsumer c = new Consumer(q);\np.setName(\"Producer\");\nc.setName(\"Consumer\");\np.start();\nc.start();"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How does the producer generate consecutive values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The classroom begins with q.setData(1), then uses an infinite for (;;) loop and an incrementing variable. Each iteration sets a value and prints it for o",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "bservation. The variable i begins at 1 and is increased once for every attempted write. Calling getData() cannot set a value; setting requires setData(int). Directly accessing q.data is not allowed because data is private.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "int i = 1;\nfor (;;) {\n    q.setData(i);\n    System.out.println(\"Produced: \" + i);\n    i++;\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How does the consumer retrieve values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The consumer calls q.getData() in its run() method and prints the returned value. Repeating this in a loop consumes whatever is currently stored. The ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "instructor also demonstrates moving the print into getData() and changing its return type to void to simplify the call. Either design is possible; a getter returning int is more reusable, while the classroom-style print method makes the activity visible.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "for (;;) {\n    int value = q.getData();\n    System.out.println(\"Consumed: \" + value);\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What happens if both threads run without coordination?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The producer might write 1, 2 and 3 before the consumer reads anything. The shared field then contains 3, so v",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "alues 1 and 2 are lost. If the consumer reads twice before another write, it may print 3 twice. An int field initially contains zero, so the consumer can also read zero before the first production. The exact interleaving varies; unsynchronized access also ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "creates a data race and may have visibility problems.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. Can we reproduce the problem with a complete program?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following finite version reconstructs the uncoordinated classroom program. It uses separate Thread subclasses and the shared Q. The printed ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "output may differ from run to run. No guarantee exists that each produced number is consumed exactly once.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Q {\n    private int data;\n    public void setData(int data) {\n        this.data = data;\n    }\n    public int getData() {\n        return data;\n    }\n}\nclass Producer extends Thread {\n    private final Q q;\n    Producer(Q q) { this.q = q; }\n    public void run() {\n        for (int i = 1; i <= 5; i++) {\n            q.setData(i);\n            System.out.println(\"Produced: \" + i);\n        }\n    }\n}\nclass Consumer extends Thread {\n    private final Q q;\n    Consumer(Q q) { this.q = q; }\n    public void run() {\n        for (int i = 1; i <= 5; i++) {\n            System.out.println(\"Consumed: \" + q.getData());\n        }\n    }\n}\npublic class UncoordinatedDemo {\n    public static void main(String[] args)\n            throws InterruptedException {\n        Q q = new Q();\n        Producer p = new Producer(q);\n        Consumer c = new Consumer(q);\n        p.setName(\"Producer\");\n        c.setName(\"Consumer\");\n        p.start();\n        c.start();\n        p.join();\n        c.join();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "One observed output (order may vary):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Produced: 1\nProduced: 2\nProduced: 3\nProduced: 4\nProduced: 5\nConsumed: 1\nConsumed: 5\nConsumed: 5\nConsumed: 5\nConsumed: 5"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Even if a particular r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "un appears correct, the code does not enforce alternation. The instructor demonstrated batches of produced values followed by repeated consumption of a recent value. The finite version uses join() only to wait for both threads to finish, not to coordinate ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "their individual operations.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Why is the scheduling order not a solution?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The scheduler can interleave the two threads in many ways. The program cannot assume a producer runs for an exact time slice or that a consumer runs immediately after it. Sleeping",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " or relying on processor speed does not enforce a correct handoff. The solution must explicitly represent the buffer state and coordinate access.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What is inter-thread communication?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Inter-thread comm",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "unication lets threads coordinate their actions based on shared state. In this problem the producer signals that data is ready, and the consumer signals that space is available again. Java supplies wait(), notify() and notifyAll() on Object for monitor-bas",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ed communication.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. Why do we need a boolean flag in Q?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor introduces an assistant variable called dataIsPresent. It starts as false because no value has been produced. It becomes true when a value is written and false when that value is cons",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "umed. The int field alone cannot tell us whether a value is new or already consumed. Zero can also be a valid value, so it must not be used as a universal empty marker.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "private int data;\nprivate boolean dataIsPresent = false;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What should the producer d",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "o when the buffer is empty or full?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If dataIsPresent is false, it can store the value, set dataIsPresent to true and notify a waiting thread. If dataIsPresent is true, the producer must wait until the consumer makes the slot empty. After waking, it must ch",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eck the condition again before writing. This avoids overwriting unconsumed values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What should the consumer do when the buffer is empty or full?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If dataIsPresent is true, it can consume the stored value, set the flag to false and notify a waiting threa",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d. If the flag is false, it must wait for a new value. After waking, it must check again. Consuming a value changes the logical availability, not necessarily the bits of the int field; the old int may remain stored until the next write.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How do wait(), ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "notify() and notifyAll() work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "wait() releases the monitor of the object on which it is called and suspends the calling thread until it is eligible to resume. The thread must reacquire that monitor before wait() returns. notify() selects one waiting thread",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " on that same object, if any. notifyAll() wakes all threads waiting on that monitor. Neither notification immediately transfers the lock or forces the awakened thread to run. Notification is not a stored message for a future waiter.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. Why can Q call wait",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "() and notify() without defining them?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Every Java class ultimately inherits from java.lang.Object. Object declares the final methods wait(), notify() and notifyAll(). An unqualified call inside Q’s instance method is effectively this.wait() or this.notify(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "). Both threads use the same Q monitor, so they can wait and signal on the same object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. Why must these calls be made in a synchronized environment?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The calling thread must own the monitor of the particular object used for wait(), notify() or notifyAll(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "). A synchronized instance method acquires the monitor of this. Therefore synchronized setData() and synchronized getData() share the same Q monitor. Calling a monitor method without ownership throws IllegalMonitorStateException. It is not sufficient to sy",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nchronize on a different object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "public class MonitorDemo {\n    public static void main(String[] args) {\n        Object lock = new Object();\n        try {\n            lock.notify();\n        } catch (IllegalMonitorStateException e) {\n            System.out.println(\"Monitor not owned\");\n        }\n        synchronized (lock) {\n            lock.notify();\n            System.out.println(\"Monitor owned\");\n        }\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Monitor not owned\nMonitor owned"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. Why does wait() require exception handling?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Obje",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ct.wait() declares InterruptedException, a checked exception. The compiler requires the caller to catch it or declare it using throws. In the corrected program the Q methods propagate the exception, and each run() catches it, restores the interrupt status ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and exits. This is preferable to swallowing an interruption and continuing indefinitely. IllegalMonitorStateException is unchecked and indicates incorrect monitor ownership.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. Why did the synchronized classroom program still skip values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor n",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "oticed a sequence of odd numbers such as 39, 41, 43, 45, 47 and 49 after adding synchronization. The exact screen code is not available, but the spoken steps describe an if/else approach where the else branch waits and then returns without performing the w",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rite or read. A producer loop may increment its counter even when setData() has not stored the value. This can skip values. The processor speed is not a sufficient explanation for incorrect sequence numbers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative faulty logic (not a complete progra",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "m):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "synchronized void setData(int value)\n        throws InterruptedException {\n    if (!dataIsPresent) {\n        data = value;\n        dataIsPresent = true;\n        notify();\n    } else {\n        wait(); // Returns without storing value.\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "After wait",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "() returns, this implementation exits the method. The next loop iteration may advance the counter, even though the pending value was never produced. The consumer can encounter a similar skipped operation. A synchronized method alone does not guarantee corr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ect condition handling.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. Why should we use while instead of if around wait()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A waiting thread may awaken even when the condition is not yet suitable, including a spurious wakeup. Another thread may also change the state before the awakened thread reacq",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uires the monitor. A while loop rechecks the condition every time and waits again if necessary. Once the condition is satisfied, the method completes the intended operation before returning.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "while (dataIsPresent) {\n    wait();\n}\n// Now the producer can write a value.\nwhile (!dataIsPresent) {\n    wait();\n}\n// Now the consumer can read a value."
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. How can we solve the problem using Q, Producer and Consumer?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following runnable reconstruction uses a one-slot buf",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "fer, private state, synchronized methods, condition-checking while loops and notification. Both threads process five values and terminate normally. In the original demonstration the loops were infinite and the instructor stopped execution manually. Here no",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tifyAll() is used for robust signalling; with exactly one producer and one consumer, notify() can also be sufficient.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Q {\n    private int data;\n    private boolean dataIsPresent = false;\n    public synchronized void setData(int data)\n            throws InterruptedException {\n        while (dataIsPresent) {\n            wait();\n        }\n        this.data = data;\n        dataIsPresent = true;\n        System.out.println(\"Produced: \" + data);\n        notifyAll();\n    }\n    public synchronized void getData()\n            throws InterruptedException {\n        while (!dataIsPresent) {\n            wait();\n        }\n        System.out.println(\"Consumed: \" + data);\n        dataIsPresent = false;\n        notifyAll();\n    }\n}\nclass Producer extends Thread {\n    private final Q q;\n    Producer(Q q) { this.q = q; }\n    @Override\n    public void run() {\n        try {\n            for (int i = 1; i <= 5; i++) {\n                q.setData(i);\n            }\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n}\nclass Consumer extends Thread {\n    private final Q q;\n    Consumer(Q q) { this.q = q; }\n    @Override\n    public void run() {\n        try {\n            for (int i = 1; i <= 5; i++) {\n                q.getData();\n            }\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n}\npublic class ProducerConsumerDemo {\n    public static void main(String[] args)\n            throws InterruptedException {\n        Q q = new Q();\n        Producer p = new Producer(q);\n        Consumer c = new Consumer(q);\n        p.setName(\"Producer\");\n        c.setName(\"Consumer\");\n        p.start();\n        c.start();\n        p.join();\n        c.join();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Produced: 1\nConsumed: 1\nProduced: 2\nConsumed: 2\nProduced: 3\nConsumed: 3\nProduced: 4\nConsumed: 4\nProduced: 5\nConsumed: 5"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Save as ProducerConsumerDemo.java. Compile with javac ProducerConsumerDemo.java and execute with java ProducerCo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nsumerDemo. The example demonstrates normal completion; in a production system, cancellation of one participant must also be coordinated with its peer so that the peer does not wait indefinitely.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What is the step-by-step execution flow?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. Main creates",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " one Q and passes it to both threads. The slot is empty (false).",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "\n2. The producer acquires the Q monitor, writes 1, marks the slot full (true) and signals. It releases the monitor when the method returns.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "\n3. If the producer attempts the next write before co",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nsumption, it waits and releases the Q monitor.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "\n4. The consumer acquires the monitor, reads 1, marks the slot empty (false) and signals.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "\n5. The producer can reacquire the monitor, recheck the flag and write 2. The cycle repeats until 5 is consumed. If the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "consumer runs first, it waits on the empty slot until the first write.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. How do wait and notify relate to thread states?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A thread begins in NEW, becomes RUNNABLE after start(), and may enter BLOCKED while trying to acquire a monitor. Object.wait() moves ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "it into WAITING and releases that monitor. A notification makes it eligible to resume; it may remain BLOCKED until it reacquires the monitor. After reacquiring and returning from wait(), it can continue execution. When run() finishes, the thread is TERMINA",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "TED. The full life-cycle diagram was reserved for a subsequent lesson.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. When should notify() and notifyAll() be used?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In the exact two-worker setup, if one thread waits on Q, the other can signal it with notify(). With several producers or consumers, no",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tify() may awaken a thread whose condition is still false; notifyAll() lets all waiting threads recheck their own conditions and is generally safer for this pattern. It does not mean all threads run simultaneously: only one can own the same monitor at a ti",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "me.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "31. How should students practice and explain this program in an interview?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First recreate Q with only a setter and getter. Create the two Thread subclasses, share the Q reference through constructors, name and start both threads, and observe the uncoor",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "dinated output. Then add the availability flag, synchronized methods, wait and notification. Explain why the while guards are necessary, why wait releases the monitor, why notify does not release it immediately, and how the two threads alternate. Use finit",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e loops for repeatable tests and inspect the output rather than memorizing the program.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The lecture previews Java Collections and the detailed thread-state animation but does not teach those topics further here. The unrelated placement, motivational and ev",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ent discussions have been omitted.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. Which multithreading topics were revised before this lesson?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor recalled deadlock, starvation, livelock (the third term is unclear in the transcript), synchr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "onized blocks and methods, and thread states. Deadlock means threads are stuck waiting for resources held by each other; starvation means a thread repeatedly fails to obtain a resource or CPU opportunity; livelock means threads keep responding but make no ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "useful progress. These are brief revision points, not new demonstrations in this lecture.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What Python floating-point example was briefly revised?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor recalled the earlier Python example 5.75. Its binary form is 101.11, obtained by repeated di",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "vision of 5 by 2 and repeated multiplication of 0.75 by 2. Normalization gives 1.0111 × 2². IEEE 754 binary64 has one sign bit, eleven exponent bits and 52 fraction bits. The sign is 0; the biased exponent is 2 + 1023 = 1025 (10000000001 in binary); the fr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "action begins 0111, followed by 48 zeros.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: A typical 64-bit CPython float object occupies 24 bytes, including 8 bytes for its binary64 value and 16 bytes of object overhead. This is implementation-dependent, not a universal Python r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "equirement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import sys\nimport struct\nx = 5.75\nprint(sys.getsizeof(x))\nprint(format(int.from_bytes(struct.pack(\">d\", x),\n                            \"big\"), \"064b\"))"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Typical CPython output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "24\n0100000000010111000000000000000000000000000000000000000000000000"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Which thread state is the focus of this lesson?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The focus is waiting for communication from another thread. The classroom separates ready (runnable) and running, and discusses sleep, blocked and dead. Java’s official Thread.State values are NEW, RUNNAB",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "LE, BLOCKED, WAITING, TIMED_WAITING and TERMINATED. Running and ready are both represented by RUNNABLE. An untimed Object.wait() places a thread in WAITING after releasing the object monitor. Detailed state-diagram walkthrough was deferred.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is the producer-consumer problem?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A producer generates values and a consumer retrieves those values. Both use a common storage area called a buffer. In this lesson the buffer is a custom class named Q with space for a single int. If t",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "he producer writes several values before the consumer reads them, earlier values are overwritten. If the consumer reads repeatedly before a new value arrives, it can read the same value multiple times. The goal is to consume each produced value exactly onc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e, in order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Why is the data variable declared private?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Encapsulation hides the field from other classes and exposes controlled access through methods. The setter writes a value into the current object; the getter reads it. Declaring data private does n",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ot make the object thread-safe; coordination must be added separately.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How can we implement the first version of Q?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is the initial classroom design before any threads or synchronization are added. An int instance field has a default value of zero. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "The setter and getter are public so callers can access the field indirectly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Q {\n    private int data;\n    public void setData(int data) {\n        this.data = data;\n    }\n    public int getData() {\n        return this.data;\n    }\n}\npublic class QDemo {\n    public static void main(String[] args) {\n        Q q = new Q();\n        System.out.println(q.getData());\n        q.setData(1);\n        System.out.println(q.getData());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "0\n1"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. Why do we use this.data = data in the setter?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The paramete",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r data has the same name as the instance field. The parameter shadows the field within the method. this.data refers to the field of the current Q object, while data refers to the parameter. Without this, the assignment data = data would assign the paramete",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r to itself.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How are the Producer and Consumer classes created?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor uses two classes extending Thread, each with its own overridden public void run() method. Producer.run() contains the instructions that generate values. Consumer.run() contai",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ns the instructions that retrieve them. The classes need access to the same Q object. Merely extending Thread or constructing a Thread object does not start a new thread.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How can both threads access the same Q object?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create a single Q object in main() ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and pass its reference to both parameterized constructors. Each constructor stores the received reference in an instance field. Java passes object references by value: both copies of the reference point to the same object. Creating separate Q objects would",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " prevent the intended sharing.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Producer extends Thread {\n    private final Q q;\n    Producer(Q q) {\n        this.q = q;\n    }\n    @Override\n    public void run() {\n        // Produce data here.\n    }\n}\nclass Consumer extends Thread {\n    private final Q q;\n    Consumer(Q q) {\n        this.q = q;\n    }\n    @Override\n    public void run() {\n        // Consume data here.\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What happens in memory when main creates these objects?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The main thread executes main() with its own stack. The Q object, P",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "roducer object and Consumer object are conceptually allocated on the heap. The local variables in main and the q fields of both Thread objects hold references. Both thread objects refer to the same Q instance. After start() the JVM arranges execution of ea",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ch run() on its own thread with its own stack. Creating a Thread object does not itself start that execution.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "main: q -----> Q { data }\n      p -----> Producer { q } --+\n      c -----> Consumer { q } --+--> same Q\nAfter start():\n    Producer thread: run() stack\n    Consumer thread: run() stack"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The diagram shows references conceptually, not literal machine addresses or the physical location of every JVM implementation detail. Method definitions are associated with classes rather than copied into each object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How do we name and start the two threads?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use setName() to assign readable names instead of relying on default names such as Thread-0. Calling start() schedules each thread for execution; invoking run() directly would execute an ordinary method call o",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n the calling thread. The scheduler, not the order of these statements alone, determines which thread runs first.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Q q = new Q();\nProducer p = new Producer(q);\nConsumer c = new Consumer(q);\np.setName(\"Producer\");\nc.setName(\"Consumer\");\np.start();\nc.start();"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How does the producer generate consecutive values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The classroom begins with q.setData(1), then uses an infinite for (;;) loop and an incrementing variable. Each iteration sets a value and prints it for o",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "bservation. The variable i begins at 1 and is increased once for every attempted write. Calling getData() cannot set a value; setting requires setData(int). Directly accessing q.data is not allowed because data is private.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "int i = 1;\nfor (;;) {\n    q.setData(i);\n    System.out.println(\"Produced: \" + i);\n    i++;\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How does the consumer retrieve values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The consumer calls q.getData() in its run() method and prints the returned value. Repeating this in a loop consumes whatever is currently stored. The ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "instructor also demonstrates moving the print into getData() and changing its return type to void to simplify the call. Either design is possible; a getter returning int is more reusable, while the classroom-style print method makes the activity visible.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "for (;;) {\n    int value = q.getData();\n    System.out.println(\"Consumed: \" + value);\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What happens if both threads run without coordination?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The producer might write 1, 2 and 3 before the consumer reads anything. The shared field then contains 3, so v",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "alues 1 and 2 are lost. If the consumer reads twice before another write, it may print 3 twice. An int field initially contains zero, so the consumer can also read zero before the first production. The exact interleaving varies; unsynchronized access also ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "creates a data race and may have visibility problems.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. Can we reproduce the problem with a complete program?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following finite version reconstructs the uncoordinated classroom program. It uses separate Thread subclasses and the shared Q. The printed ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "output may differ from run to run. No guarantee exists that each produced number is consumed exactly once.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "code",
+        "text": "class Q {\n    private int data;\n    public void setData(int data) {\n        this.data = data;\n    }\n    public int getData() {\n        return data;\n    }\n}\nclass Producer extends Thread {\n    private final Q q;\n    Producer(Q q) { this.q = q; }\n    public void run() {\n        for (int i = 1; i <= 5; i++) {\n            q.setData(i);\n            System.out.println(\"Produced: \" + i);\n        }\n    }\n}\nclass Consumer extends Thread {\n    private final Q q;\n    Consumer(Q q) { this.q = q; }\n    public void run() {\n        for (int i = 1; i <= 5; i++) {\n            System.out.println(\"Consumed: \" + q.getData());\n        }\n    }\n}\npublic class UncoordinatedDemo {\n    public static void main(String[] args)\n            throws InterruptedException {\n        Q q = new Q();\n        Producer p = new Producer(q);\n        Consumer c = new Consumer(q);\n        p.setName(\"Producer\");\n        c.setName(\"Consumer\");\n        p.start();\n        c.start();\n        p.join();\n        c.join();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "One observed output (order may vary):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "code",
+        "text": "Produced: 1\nProduced: 2\nProduced: 3\nProduced: 4\nProduced: 5\nConsumed: 1\nConsumed: 5\nConsumed: 5\nConsumed: 5\nConsumed: 5"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Even if a particular r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "un appears correct, the code does not enforce alternation. The instructor demonstrated batches of produced values followed by repeated consumption of a recent value. The finite version uses join() only to wait for both threads to finish, not to coordinate ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "their individual operations.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Why is the scheduling order not a solution?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The scheduler can interleave the two threads in many ways. The program cannot assume a producer runs for an exact time slice or that a consumer runs immediately after it. Sleeping",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " or relying on processor speed does not enforce a correct handoff. The solution must explicitly represent the buffer state and coordinate access.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What is inter-thread communication?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Inter-thread comm",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "unication lets threads coordinate their actions based on shared state. In this problem the producer signals that data is ready, and the consumer signals that space is available again. Java supplies wait(), notify() and notifyAll() on Object for monitor-bas",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ed communication.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. Why do we need a boolean flag in Q?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor introduces an assistant variable called dataIsPresent. It starts as false because no value has been produced. It becomes true when a value is written and false when that value is cons",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "umed. The int field alone cannot tell us whether a value is new or already consumed. Zero can also be a valid value, so it must not be used as a universal empty marker.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "private int data;\nprivate boolean dataIsPresent = false;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What should the producer d",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "o when the buffer is empty or full?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If dataIsPresent is false, it can store the value, set dataIsPresent to true and notify a waiting thread. If dataIsPresent is true, the producer must wait until the consumer makes the slot empty. After waking, it must ch",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eck the condition again before writing. This avoids overwriting unconsumed values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What should the consumer do when the buffer is empty or full?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If dataIsPresent is true, it can consume the stored value, set the flag to false and notify a waiting threa",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d. If the flag is false, it must wait for a new value. After waking, it must check again. Consuming a value changes the logical availability, not necessarily the bits of the int field; the old int may remain stored until the next write.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How do wait(), ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "notify() and notifyAll() work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "wait() releases the monitor of the object on which it is called and suspends the calling thread until it is eligible to resume. The thread must reacquire that monitor before wait() returns. notify() selects one waiting thread",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " on that same object, if any. notifyAll() wakes all threads waiting on that monitor. Neither notification immediately transfers the lock or forces the awakened thread to run. Notification is not a stored message for a future waiter.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. Why can Q call wait",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "() and notify() without defining them?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Every Java class ultimately inherits from java.lang.Object. Object declares the final methods wait(), notify() and notifyAll(). An unqualified call inside Q’s instance method is effectively this.wait() or this.notify(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "). Both threads use the same Q monitor, so they can wait and signal on the same object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. Why must these calls be made in a synchronized environment?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The calling thread must own the monitor of the particular object used for wait(), notify() or notifyAll(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "). A synchronized instance method acquires the monitor of this. Therefore synchronized setData() and synchronized getData() share the same Q monitor. Calling a monitor method without ownership throws IllegalMonitorStateException. It is not sufficient to sy",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nchronize on a different object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "public class MonitorDemo {\n    public static void main(String[] args) {\n        Object lock = new Object();\n        try {\n            lock.notify();\n        } catch (IllegalMonitorStateException e) {\n            System.out.println(\"Monitor not owned\");\n        }\n        synchronized (lock) {\n            lock.notify();\n            System.out.println(\"Monitor owned\");\n        }\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Monitor not owned\nMonitor owned"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. Why does wait() require exception handling?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Obje",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ct.wait() declares InterruptedException, a checked exception. The compiler requires the caller to catch it or declare it using throws. In the corrected program the Q methods propagate the exception, and each run() catches it, restores the interrupt status ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and exits. This is preferable to swallowing an interruption and continuing indefinitely. IllegalMonitorStateException is unchecked and indicates incorrect monitor ownership.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. Why did the synchronized classroom program still skip values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor n",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "oticed a sequence of odd numbers such as 39, 41, 43, 45, 47 and 49 after adding synchronization. The exact screen code is not available, but the spoken steps describe an if/else approach where the else branch waits and then returns without performing the w",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rite or read. A producer loop may increment its counter even when setData() has not stored the value. This can skip values. The processor speed is not a sufficient explanation for incorrect sequence numbers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative faulty logic (not a complete progra",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "m):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "synchronized void setData(int value)\n        throws InterruptedException {\n    if (!dataIsPresent) {\n        data = value;\n        dataIsPresent = true;\n        notify();\n    } else {\n        wait(); // Returns without storing value.\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "After wait",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "() returns, this implementation exits the method. The next loop iteration may advance the counter, even though the pending value was never produced. The consumer can encounter a similar skipped operation. A synchronized method alone does not guarantee corr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ect condition handling.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. Why should we use while instead of if around wait()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A waiting thread may awaken even when the condition is not yet suitable, including a spurious wakeup. Another thread may also change the state before the awakened thread reacq",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uires the monitor. A while loop rechecks the condition every time and waits again if necessary. Once the condition is satisfied, the method completes the intended operation before returning.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "while (dataIsPresent) {\n    wait();\n}\n// Now the producer can write a value.\nwhile (!dataIsPresent) {\n    wait();\n}\n// Now the consumer can read a value."
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. How can we solve the problem using Q, Producer and Consumer?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following runnable reconstruction uses a one-slot buf",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "fer, private state, synchronized methods, condition-checking while loops and notification. Both threads process five values and terminate normally. In the original demonstration the loops were infinite and the instructor stopped execution manually. Here no",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tifyAll() is used for robust signalling; with exactly one producer and one consumer, notify() can also be sufficient.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "code",
+        "text": "class Q {\n    private int data;\n    private boolean dataIsPresent = false;\n    public synchronized void setData(int data)\n            throws InterruptedException {\n        while (dataIsPresent) {\n            wait();\n        }\n        this.data = data;\n        dataIsPresent = true;\n        System.out.println(\"Produced: \" + data);\n        notifyAll();\n    }\n    public synchronized void getData()\n            throws InterruptedException {\n        while (!dataIsPresent) {\n            wait();\n        }\n        System.out.println(\"Consumed: \" + data);\n        dataIsPresent = false;\n        notifyAll();\n    }\n}\nclass Producer extends Thread {\n    private final Q q;\n    Producer(Q q) { this.q = q; }\n    @Override\n    public void run() {\n        try {\n            for (int i = 1; i <= 5; i++) {\n                q.setData(i);\n            }\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n}\nclass Consumer extends Thread {\n    private final Q q;\n    Consumer(Q q) { this.q = q; }\n    @Override\n    public void run() {\n        try {\n            for (int i = 1; i <= 5; i++) {\n                q.getData();\n            }\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n}\npublic class ProducerConsumerDemo {\n    public static void main(String[] args)\n            throws InterruptedException {\n        Q q = new Q();\n        Producer p = new Producer(q);\n        Consumer c = new Consumer(q);\n        p.setName(\"Producer\");\n        c.setName(\"Consumer\");\n        p.start();\n        c.start();\n        p.join();\n        c.join();\n    }\n}"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Produced: 1\nConsumed: 1\nProduced: 2\nConsumed: 2\nProduced: 3\nConsumed: 3\nProduced: 4\nConsumed: 4\nProduced: 5\nConsumed: 5"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Save as ProducerConsumerDemo.java. Compile with javac ProducerConsumerDemo.java and execute with java ProducerCo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nsumerDemo. The example demonstrates normal completion; in a production system, cancellation of one participant must also be coordinated with its peer so that the peer does not wait indefinitely.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What is the step-by-step execution flow?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. Main creates",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " one Q and passes it to both threads. The slot is empty (false).",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "\n2. The producer acquires the Q monitor, writes 1, marks the slot full (true) and signals. It releases the monitor when the method returns.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "\n3. If the producer attempts the next write before co",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nsumption, it waits and releases the Q monitor.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "\n4. The consumer acquires the monitor, reads 1, marks the slot empty (false) and signals.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "\n5. The producer can reacquire the monitor, recheck the flag and write 2. The cycle repeats until 5 is consumed. If the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "consumer runs first, it waits on the empty slot until the first write.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. How do wait and notify relate to thread states?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A thread begins in NEW, becomes RUNNABLE after start(), and may enter BLOCKED while trying to acquire a monitor. Object.wait() moves ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "it into WAITING and releases that monitor. A notification makes it eligible to resume; it may remain BLOCKED until it reacquires the monitor. After reacquiring and returning from wait(), it can continue execution. When run() finishes, the thread is TERMINA",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "TED. The full life-cycle diagram was reserved for a subsequent lesson.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. When should notify() and notifyAll() be used?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In the exact two-worker setup, if one thread waits on Q, the other can signal it with notify(). With several producers or consumers, no",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tify() may awaken a thread whose condition is still false; notifyAll() lets all waiting threads recheck their own conditions and is generally safer for this pattern. It does not mean all threads run simultaneously: only one can own the same monitor at a ti",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "me.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "31. How should students practice and explain this program in an interview?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First recreate Q with only a setter and getter. Create the two Thread subclasses, share the Q reference through constructors, name and start both threads, and observe the uncoor",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "dinated output. Then add the availability flag, synchronized methods, wait and notification. Explain why the while guards are necessary, why wait releases the monitor, why notify does not release it immediately, and how the two threads alternate. Use finit",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e loops for repeatable tests and inspect the output rather than memorizing the program.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The lecture previews Java Collections and the detailed thread-state animation but does not teach those topics further here. The unrelated placement, motivational and ev",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ent discussions have been omitted.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "title": "Notes Java Producer Consumer Problem",
+  "itemsPerPage": 2,
+  "source": "notes-java-producer-consumer-problem.docx",
+  "items": [
+    {
+      "question": "Which multithreading topics were revised before this lesson?",
+      "answer": "Answer: The instructor recalled deadlock, starvation, livelock (the third term is unclear in the transcript), synchronized blocks and methods, and thread states. Deadlock means threads are stuck waiting for resources held by each other; starvation means a thread repeatedly fails to obtain a resource or CPU opportunity; livelock means threads keep responding but make no useful progress. These are brief revision points, not new demonstrations in this lecture."
+    },
+    {
+      "question": "What Python floating-point example was briefly revised?",
+      "answer": "Answer: The instructor recalled the earlier Python example 5.75. Its binary form is 101.11, obtained by repeated division of 5 by 2 and repeated multiplication of 0.75 by 2. Normalization gives 1.0111 × 2². IEEE 754 binary64 has one sign bit, eleven exponent bits and 52 fraction bits. The sign is 0; the biased exponent is 2 + 1023 = 1025 (10000000001 in binary); the fraction begins 0111, followed by 48 zeros. Technical clarification: A typical 64-bit CPython float object occupies 24 bytes, including 8 bytes for its binary64 value and 16 bytes of object overhead. This is implementation-dependent, not a universal Python requirement.\n\n```java\nimport sysimport structx = 5.75print(sys.getsizeof(x))print(format(int.from_bytes(struct.pack(\">d\", x),                            \"big\"), \"064b\"))\n```\n\nTypical CPython output: 240100000000010111000000000000000000000000000000000000000000000000"
+    },
+    {
+      "question": "Which thread state is the focus of this lesson?",
+      "answer": "Answer: The focus is waiting for communication from another thread. The classroom separates ready (runnable) and running, and discusses sleep, blocked and dead. Java’s official Thread.State values are NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING and TERMINATED. Running and ready are both represented by RUNNABLE. An untimed Object.wait() places a thread in WAITING after releasing the object monitor. Detailed state-diagram walkthrough was deferred."
+    },
+    {
+      "question": "What is the producer-consumer problem?",
+      "answer": "Answer: A producer generates values and a consumer retrieves those values. Both use a common storage area called a buffer. In this lesson the buffer is a custom class named Q with space for a single int. If the producer writes several values before the consumer reads them, earlier values are overwritten. If the consumer reads repeatedly before a new value arrives, it can read the same value multiple times. The goal is to consume each produced value exactly once, in order."
+    },
+    {
+      "question": "Why is the data variable declared private?",
+      "answer": "Answer: Encapsulation hides the field from other classes and exposes controlled access through methods. The setter writes a value into the current object; the getter reads it. Declaring data private does not make the object thread-safe; coordination must be added separately."
+    },
+    {
+      "question": "How can we implement the first version of Q?",
+      "answer": "Answer: This is the initial classroom design before any threads or synchronization are added. An int instance field has a default value of zero. The setter and getter are public so callers can access the field indirectly.\n\n```java\nclass Q {    private int data;\npublic void setData(int data) {        this.data = data;    }\npublic int getData() {        return this.data;    }}\npublic class QDemo {    public static void main(String[] args) {        Q q = new Q();        System.out.println(q.getData());        q.setData(1);        System.out.println(q.getData());    }}\n```\n\nOutput: 01"
+    },
+    {
+      "question": "Why do we use this.data = data in the setter?",
+      "answer": "Answer: The parameter data has the same name as the instance field. The parameter shadows the field within the method. this.data refers to the field of the current Q object, while data refers to the parameter. Without this, the assignment data = data would assign the parameter to itself."
+    },
+    {
+      "question": "How are the Producer and Consumer classes created?",
+      "answer": "Answer: The instructor uses two classes extending Thread, each with its own overridden public void run() method. Producer.run() contains the instructions that generate values. Consumer.run() contains the instructions that retrieve them. The classes need access to the same Q object. Merely extending Thread or constructing a Thread object does not start a new thread."
+    },
+    {
+      "question": "How can both threads access the same Q object?",
+      "answer": "Answer: Create a single Q object in main() and pass its reference to both parameterized constructors. Each constructor stores the received reference in an instance field. Java passes object references by value: both copies of the reference point to the same object. Creating separate Q objects would prevent the intended sharing.\n\n```java\nclass Producer extends Thread {    private final Q q;    Producer(Q q) {        this.q = q;    }    @Override    public void run() {        // Produce data here.    }}\nclass Consumer extends Thread {    private final Q q;    Consumer(Q q) {        this.q = q;    }    @Override    public void run() {        // Consume data here.    }}\n```"
+    },
+    {
+      "question": "What happens in memory when main creates these objects?",
+      "answer": "Answer: The main thread executes main() with its own stack. The Q object, Producer object and Consumer object are conceptually allocated on the heap. The local variables in main and the q fields of both Thread objects hold references. Both thread objects refer to the same Q instance. After start() the JVM arranges execution of each run() on its own thread with its own stack. Creating a Thread object does not itself start that execution. main: q -----> Q { data } p -----> Producer { q } --+ c -----> Consumer { q } --+--> same QAfter start(): Producer thread: run() stack Consumer thread: run() stack The diagram shows references conceptually, not literal machine addresses or the physical location of every JVM implementation detail. Method definitions are associated with classes rather than copied into each object."
+    },
+    {
+      "question": "How do we name and start the two threads?",
+      "answer": "Answer: Use setName() to assign readable names instead of relying on default names such as Thread-0. Calling start() schedules each thread for execution; invoking run() directly would execute an ordinary method call on the calling thread. The scheduler, not the order of these statements alone, determines which thread runs first.\n\n```java\nQ q = new Q();Producer p = new Producer(q);Consumer c = new Consumer(q);p.setName(\"Producer\");c.setName(\"Consumer\");p.start();c.start();\n```"
+    },
+    {
+      "question": "How does the producer generate consecutive values?",
+      "answer": "Answer: The classroom begins with q.setData(1), then uses an infinite for (;;) loop and an incrementing variable. Each iteration sets a value and prints it for observation. The variable i begins at 1 and is increased once for every attempted write. Calling getData() cannot set a value; setting requires setData(int). Directly accessing q.data is not allowed because data is private.\n\n```java\nint i = 1;for (;;) {    q.setData(i);    System.out.println(\"Produced: \" + i);    i++;}\n```"
+    },
+    {
+      "question": "How does the consumer retrieve values?",
+      "answer": "Answer: The consumer calls q.getData() in its run() method and prints the returned value. Repeating this in a loop consumes whatever is currently stored. The instructor also demonstrates moving the print into getData() and changing its return type to void to simplify the call. Either design is possible; a getter returning int is more reusable, while the classroom-style print method makes the activity visible.\n\n```java\nfor (;;) {    int value = q.getData();    System.out.println(\"Consumed: \" + value);}\n```"
+    },
+    {
+      "question": "What happens if both threads run without coordination?",
+      "answer": "Answer: The producer might write 1, 2 and 3 before the consumer reads anything. The shared field then contains 3, so values 1 and 2 are lost. If the consumer reads twice before another write, it may print 3 twice. An int field initially contains zero, so the consumer can also read zero before the first production. The exact interleaving varies; unsynchronized access also creates a data race and may have visibility problems."
+    },
+    {
+      "question": "Can we reproduce the problem with a complete program?",
+      "answer": "Answer: The following finite version reconstructs the uncoordinated classroom program. It uses separate Thread subclasses and the shared Q. The printed output may differ from run to run. No guarantee exists that each produced number is consumed exactly once.\n\n```java\nclass Q {    private int data;    public void setData(int data) {        this.data = data;    }    public int getData() {        return data;    }}\nclass Producer extends Thread {    private final Q q;    Producer(Q q) { this.q = q; }    public void run() {        for (int i = 1; i <= 5; i++) {            q.setData(i);            System.out.println(\"Produced: \" + i);        }    }}\nclass Consumer extends Thread {    private final Q q;    Consumer(Q q) { this.q = q; }    public void run() {        for (int i = 1; i <= 5; i++) {            System.out.println(\"Consumed: \" + q.getData());        }    }}\npublic class UncoordinatedDemo {    public static void main(String[] args)            throws InterruptedException {        Q q = new Q();        Producer p = new Producer(q);        Consumer c = new Consumer(q);        p.setName(\"Producer\");        c.setName(\"Consumer\");        p.start();        c.start();        p.join();        c.join();    }}\n```\n\nOne observed output (order may vary): Produced: 1Produced: 2Produced: 3Produced: 4Produced: 5Consumed: 1Consumed: 5Consumed: 5Consumed: 5Consumed: 5 Even if a particular run appears correct, the code does not enforce alternation. The instructor demonstrated batches of produced values followed by repeated consumption of a recent value. The finite version uses join() only to wait for both threads to finish, not to coordinate their individual operations."
+    },
+    {
+      "question": "Why is the scheduling order not a solution?",
+      "answer": "Answer: The scheduler can interleave the two threads in many ways. The program cannot assume a producer runs for an exact time slice or that a consumer runs immediately after it. Sleeping or relying on processor speed does not enforce a correct handoff. The solution must explicitly represent the buffer state and coordinate access."
+    },
+    {
+      "question": "What is inter-thread communication?",
+      "answer": "Answer: Inter-thread communication lets threads coordinate their actions based on shared state. In this problem the producer signals that data is ready, and the consumer signals that space is available again. Java supplies wait(), notify() and notifyAll() on Object for monitor-based communication."
+    },
+    {
+      "question": "Why do we need a boolean flag in Q?",
+      "answer": "Answer: The instructor introduces an assistant variable called dataIsPresent. It starts as false because no value has been produced. It becomes true when a value is written and false when that value is consumed. The int field alone cannot tell us whether a value is new or already consumed. Zero can also be a valid value, so it must not be used as a universal empty marker.\n\n```java\nprivate int data;private boolean dataIsPresent = false;\n```"
+    },
+    {
+      "question": "What should the producer do when the buffer is empty or full?",
+      "answer": "Answer: If dataIsPresent is false, it can store the value, set dataIsPresent to true and notify a waiting thread. If dataIsPresent is true, the producer must wait until the consumer makes the slot empty. After waking, it must check the condition again before writing. This avoids overwriting unconsumed values."
+    },
+    {
+      "question": "What should the consumer do when the buffer is empty or full?",
+      "answer": "Answer: If dataIsPresent is true, it can consume the stored value, set the flag to false and notify a waiting thread. If the flag is false, it must wait for a new value. After waking, it must check again. Consuming a value changes the logical availability, not necessarily the bits of the int field; the old int may remain stored until the next write."
+    },
+    {
+      "question": "How do wait(), notify() and notifyAll() work?",
+      "answer": "Answer: wait() releases the monitor of the object on which it is called and suspends the calling thread until it is eligible to resume. The thread must reacquire that monitor before wait() returns. notify() selects one waiting thread on that same object, if any. notifyAll() wakes all threads waiting on that monitor. Neither notification immediately transfers the lock or forces the awakened thread to run. Notification is not a stored message for a future waiter."
+    },
+    {
+      "question": "Why can Q call wait() and notify() without defining them?",
+      "answer": "Answer: Every Java class ultimately inherits from java.lang.Object. Object declares the final methods wait(), notify() and notifyAll(). An unqualified call inside Q’s instance method is effectively this.wait() or this.notify(). Both threads use the same Q monitor, so they can wait and signal on the same object."
+    },
+    {
+      "question": "Why must these calls be made in a synchronized environment?",
+      "answer": "Answer: The calling thread must own the monitor of the particular object used for wait(), notify() or notifyAll(). A synchronized instance method acquires the monitor of this. Therefore synchronized setData() and synchronized getData() share the same Q monitor. Calling a monitor method without ownership throws IllegalMonitorStateException. It is not sufficient to synchronize on a different object.\n\n```java\npublic class MonitorDemo {    public static void main(String[] args) {        Object lock = new Object();        try {            lock.notify();        } catch (IllegalMonitorStateException e) {            System.out.println(\"Monitor not owned\");        }        synchronized (lock) {            lock.notify();            System.out.println(\"Monitor owned\");        }    }}\n```\n\nOutput: Monitor not ownedMonitor owned"
+    },
+    {
+      "question": "Why does wait() require exception handling?",
+      "answer": "Answer: Object.wait() declares InterruptedException, a checked exception. The compiler requires the caller to catch it or declare it using throws. In the corrected program the Q methods propagate the exception, and each run() catches it, restores the interrupt status and exits. This is preferable to swallowing an interruption and continuing indefinitely. IllegalMonitorStateException is unchecked and indicates incorrect monitor ownership."
+    },
+    {
+      "question": "Why did the synchronized classroom program still skip values?",
+      "answer": "Answer: The instructor noticed a sequence of odd numbers such as 39, 41, 43, 45, 47 and 49 after adding synchronization. The exact screen code is not available, but the spoken steps describe an if/else approach where the else branch waits and then returns without performing the write or read. A producer loop may increment its counter even when setData() has not stored the value. This can skip values. The processor speed is not a sufficient explanation for incorrect sequence numbers. Illustrative faulty logic (not a complete program): synchronized void setData(int value) throws InterruptedException { if (!dataIsPresent) { data = value; dataIsPresent = true; notify(); } else { wait(); // Returns without storing value. }} After wait() returns, this implementation exits the method. The next loop iteration may advance the counter, even though the pending value was never produced. The consumer can encounter a similar skipped operation. A synchronized method alone does not guarantee correct condition handling."
+    },
+    {
+      "question": "Why should we use while instead of if around wait()?",
+      "answer": "Answer: A waiting thread may awaken even when the condition is not yet suitable, including a spurious wakeup. Another thread may also change the state before the awakened thread reacquires the monitor. A while loop rechecks the condition every time and waits again if necessary. Once the condition is satisfied, the method completes the intended operation before returning.\n\n```java\nwhile (dataIsPresent) {    wait();}// Now the producer can write a value.\nwhile (!dataIsPresent) {    wait();}// Now the consumer can read a value.\n```"
+    },
+    {
+      "question": "How can we solve the problem using Q, Producer and Consumer?",
+      "answer": "Answer: The following runnable reconstruction uses a one-slot buffer, private state, synchronized methods, condition-checking while loops and notification. Both threads process five values and terminate normally. In the original demonstration the loops were infinite and the instructor stopped execution manually. Here notifyAll() is used for robust signalling; with exactly one producer and one consumer, notify() can also be sufficient.\n\n```java\nclass Q {    private int data;    private boolean dataIsPresent = false;\npublic synchronized void setData(int data)            throws InterruptedException {        while (dataIsPresent) {            wait();        }        this.data = data;        dataIsPresent = true;        System.out.println(\"Produced: \" + data);        notifyAll();    }\npublic synchronized void getData()            throws InterruptedException {        while (!dataIsPresent) {            wait();        }        System.out.println(\"Consumed: \" + data);        dataIsPresent = false;        notifyAll();    }}\nclass Producer extends Thread {    private final Q q;    Producer(Q q) { this.q = q; }\n@Override    public void run() {        try {            for (int i = 1; i <= 5; i++) {                q.setData(i);            }        } catch (InterruptedException e) {            Thread.currentThread().interrupt();        }    }}\nclass Consumer extends Thread {    private final Q q;    Consumer(Q q) { this.q = q; }\n@Override    public void run() {        try {            for (int i = 1; i <= 5; i++) {                q.getData();            }        } catch (InterruptedException e) {            Thread.currentThread().interrupt();        }    }}\npublic class ProducerConsumerDemo {    public static void main(String[] args)            throws InterruptedException {        Q q = new Q();        Producer p = new Producer(q);        Consumer c = new Consumer(q);        p.setName(\"Producer\");        c.setName(\"Consumer\");        p.start();        c.start();        p.join();        c.join();    }}\n```\n\nOutput: Produced: 1Consumed: 1Produced: 2Consumed: 2Produced: 3Consumed: 3Produced: 4Consumed: 4Produced: 5Consumed: 5 Save as ProducerConsumerDemo.java. Compile with javac ProducerConsumerDemo.java and execute with java ProducerConsumerDemo. The example demonstrates normal completion; in a production system, cancellation of one participant must also be coordinated with its peer so that the peer does not wait indefinitely."
+    },
+    {
+      "question": "What is the step-by-step execution flow?",
+      "answer": "Answer: 1. Main creates one Q and passes it to both threads. The slot is empty (false).2. The producer acquires the Q monitor, writes 1, marks the slot full (true) and signals. It releases the monitor when the method returns.3. If the producer attempts the next write before consumption, it waits and releases the Q monitor.4. The consumer acquires the monitor, reads 1, marks the slot empty (false) and signals.5. The producer can reacquire the monitor, recheck the flag and write 2. The cycle repeats until 5 is consumed. If the consumer runs first, it waits on the empty slot until the first write."
+    },
+    {
+      "question": "How do wait and notify relate to thread states?",
+      "answer": "Answer: A thread begins in NEW, becomes RUNNABLE after start(), and may enter BLOCKED while trying to acquire a monitor. Object.wait() moves it into WAITING and releases that monitor. A notification makes it eligible to resume; it may remain BLOCKED until it reacquires the monitor. After reacquiring and returning from wait(), it can continue execution. When run() finishes, the thread is TERMINATED. The full life-cycle diagram was reserved for a subsequent lesson."
+    },
+    {
+      "question": "When should notify() and notifyAll() be used?",
+      "answer": "Answer: In the exact two-worker setup, if one thread waits on Q, the other can signal it with notify(). With several producers or consumers, notify() may awaken a thread whose condition is still false; notifyAll() lets all waiting threads recheck their own conditions and is generally safer for this pattern. It does not mean all threads run simultaneously: only one can own the same monitor at a time."
+    },
+    {
+      "question": "How should students practice and explain this program in an interview?",
+      "answer": "Answer: First recreate Q with only a setter and getter. Create the two Thread subclasses, share the Q reference through constructors, name and start both threads, and observe the uncoordinated output. Then add the availability flag, synchronized methods, wait and notification. Explain why the while guards are necessary, why wait releases the monitor, why notify does not release it immediately, and how the two threads alternate. Use finite loops for repeatable tests and inspect the output rather than memorizing the program. The lecture previews Java Collections and the detailed thread-state animation but does not teach those topics further here. The unrelated placement, motivational and event discussions have been omitted."
+    }
+  ]
+}
