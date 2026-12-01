@@ -1,0 +1,103 @@
+{
+  "title": "Notes Python Day 8",
+  "itemsPerPage": 2,
+  "source": "notes-python-day-8.docx",
+  "items": [
+    {
+      "question": "What is the float data type in Python?",
+      "answer": "Answer: The float data type is used to represent floating-point numbers, such as 5.75 and 99.9. These numbers can contain a fractional part, unlike integers such as 575, which represent whole numbers. Python also allows floats to be written using scientific notation. In the class, the instructor introduces float as the next data type after int and uses 5.75 as the first example. A float is a finite-precision representation of a real number; it does not represent every real number exactly."
+    },
+    {
+      "question": "How do we store and print a float value in Python?",
+      "answer": "Answer: Assign the value 5.75 to the variable A and use print(A) to display the value. Python creates a float object and binds the name A to that object. Run the following program in VS Code to verify the result. A = 5.75print(A) Output: 5.75"
+    },
+    {
+      "question": "Why did the first execution produce an error in the class?",
+      "answer": "Answer: The previous program printed age, but the new program defined A instead. If age has not been defined, Python raises a NameError. Changing the statement to print(A) displays the correct value. To clear previous terminal output, type clear in a compatible terminal (or cls in Windows Command Prompt). This clears the display, not the variable or the program. Memory Size of Python Numbers"
+    },
+    {
+      "question": "How is a floating-point number stored in RAM?",
+      "answer": "Answer: RAM is organised into bytes, and each byte contains eight bits. Each bit can represent 0 or 1. Therefore, a value such as 5.75 must be encoded as a binary pattern to be stored in memory. Storing one number does not occupy the entire RAM. Whether a computer has 8 GB, 16 GB or 32 GB of RAM, an individual float object requires only a small amount of memory. The variable name A refers to that object."
+    },
+    {
+      "question": "How can we find the memory size of a float and an integer?",
+      "answer": "Answer: The class uses the sys module and its getsizeof() function to measure the size of Python objects in bytes. The import statement makes the sys module available; getsizeof(A) returns the object size, which can be stored in a variable S and printed.\n\n```java\nimport sysA = 5.75S = sys.getsizeof(A)print(S)A = 575S = sys.getsizeof(A)print(S)\n```\n\nTypical output on 64-bit CPython: 24 and 28 (on separate lines). The values are implementation-dependent and represent the size of the objects themselves, not the total memory used by the program or by the variable name. The lecture also mentions NumPy, pandas, scikit-learn, TensorFlow, Keras and PyTorch as examples of libraries to be explored later. Object Size and Binary Representation"
+    },
+    {
+      "question": "How are the 24 bytes of a float object divided?",
+      "answer": "Answer: On a typical 64-bit CPython implementation, a float object uses 24 bytes: 16 bytes for object metadata and 8 bytes for the numeric value. Python objects need information in addition to their data. The lecture postpones the detailed discussion of object metadata until object-oriented programming. Object component Size Object metadata 16 bytes Floating-point value 8 bytes Total 24 bytes"
+    },
+    {
+      "question": "How does the size of an integer differ from a float?",
+      "answer": "Answer: The class compares the float with a small integer such as 575. In typical 64-bit CPython, the small integer uses 28 bytes, commonly described as 24 bytes of object overhead plus a 4-byte digit-storage unit. Larger integers can need more digit-storage units because Python integers support arbitrary precision. A float has a fixed-size 8-byte numeric payload in this implementation. Unlike int, it does not grow to store more precision when the value becomes larger. It has a limited range and precision. In interviews, distinguish the numeric representation from the full Python object size. Data type Metadata Value storage Total int (small) 24 B 4 B 28 B float 16 B 8 B 24 B The 64-bit Floating-Point Format"
+    },
+    {
+      "question": "How many bits are used to represent the numeric value of a Python float?",
+      "answer": "Answer: One byte contains eight bits. The float value occupies eight bytes, so 8 × 8 = 64 bits. The usual representation is IEEE 754 double precision (binary64). The 64 bits are divided into three fields: sign, exponent and mantissa (fraction field). Sign Exponent Mantissa 1 bit 11 bits 52 bits Together these fields occupy 1 + 11 + 52 = 64 bits, or 8 bytes. This is the numeric portion of the 24-byte float object discussed earlier."
+    },
+    {
+      "question": "What is the sign bit, and how is it determined?",
+      "answer": "Answer: The sign bit tells the computer whether a floating-point value is positive or negative. A sign bit of 0 represents a positive value, while 1 represents a negative value. For 5.75, the sign bit is 0 because the number is positive."
+    },
+    {
+      "question": "What are the exponent and mantissa fields?",
+      "answer": "Answer: The exponent field stores a biased binary exponent in 11 bits. It determines the scale of the number. The mantissa field stores 52 fraction bits, which determine the significant part of the number. For a normalised nonzero value, the leading binary digit 1 is implicit and is not stored in the fraction field. The lecture explains the fields in this order: calculate the sign, calculate the exponent, and then return to the normalised number to obtain the mantissa. Worked Example 1: Representing 5.75"
+    },
+    {
+      "question": "How do we convert the integer part of 5.75 to binary?",
+      "answer": "Answer: Separate the number into the integer part 5 and the fractional part 0.75. To convert 5 to binary, repeatedly divide by 2 and record each remainder. Stop when the quotient is 1, then read that final quotient followed by the remainders from bottom to top. Division Quotient Remainder 5 ÷ 2 2 1 2 ÷ 2 1 0 Reading the final quotient 1, followed by 0 and 1, gives 101 in binary. Therefore, 5₁₀ = 101₂."
+    },
+    {
+      "question": "How do we convert the fractional part 0.75 to binary?",
+      "answer": "Answer: For a fractional number, multiply by 2 instead of dividing. Record the integer part of each result as the next binary digit, then multiply the remaining fractional part by 2. Stop when the remaining fraction becomes zero. Multiplication Binary digit Fraction left 0.75 × 2 = 1.50 1 0.50 0.50 × 2 = 1.00 1 0.00 The digits are read in the order obtained, from top to bottom. Thus 0.75₁₀ = 0.11₂. Combining both parts gives 5.75₁₀ = 101.11₂."
+    },
+    {
+      "question": "What is normalisation in binary floating-point representation?",
+      "answer": "Answer: Normalisation moves the binary point so that exactly one nonzero digit appears before it. For 101.11₂, move the point two places to the left. The result is 1.0111₂ × 2². The exponent is 2, and the four digits after the point (0111) are used to obtain the mantissa. Calculating the Exponent and Mantissa"
+    },
+    {
+      "question": "How is the 11-bit exponent calculated for 5.75?",
+      "answer": "Answer: The actual exponent is 2. IEEE 754 binary64 uses an exponent bias of 1023. Add the bias to the actual exponent: 2 + 1023 = 1025. Convert 1025 to binary using the repeated division-by-2 method. Number Quotient Remainder Number Quotient Remainder 1025 512 1 32 16 0 512 256 0 16 8 0 256 128 0 8 4 0 128 64 0 4 2 0 64 32 0 2 1 0 Read the left group from top to bottom, then the right group. Reading the resulting remainders in reverse, with the final quotient first, gives 10000000001 (11 bits). The bias is fixed."
+    },
+    {
+      "question": "How is the 52-bit mantissa calculated for 5.75?",
+      "answer": "Answer: Return to 1.0111₂ × 2². The leading 1 is implicit and is omitted. The fraction bits are 0111. To fill the 52-bit field, append 48 zeros on the right."
+    },
+    {
+      "question": "What is the final 64-bit representation of 5.75?",
+      "answer": "Answer: Combine the sign, biased exponent and mantissa to obtain the 8-byte numeric representation. Sign : 0Exponent : 10000000001Mantissa : 011100000000000000000000000000000000000000000000000064 bits grouped into 8 bytes:01000000 00010111 00000000 0000000000000000 00000000 00000000 00000000 The display uses most-significant-byte first order. Actual byte order in RAM depends on the platform. Worked Example 2: Representing 24.89"
+    },
+    {
+      "question": "How do we convert 24.89 into binary?",
+      "answer": "Answer: The instructor gives 24.89 as a practice problem. Split it into 24 and 0.89. Convert 24 using repeated division by 2 and convert the fraction using repeated multiplication by 2. The value is positive, so its sign bit is 0. Division Quotient Remainder 24 ÷ 2 12 0 12 ÷ 2 6 0 6 ÷ 2 3 0 3 ÷ 2 1 1 Reading from the bottom gives 11000₂. Multiplication Binary digit Fraction left 0.89 × 2 = 1.78 1 0.78 0.78 × 2 = 1.56 1 0.56 0.56 × 2 = 1.12 1 0.12 0.12 × 2 = 0.24 0 0.24 0.24 × 2 = 0.48 0 0.48 0.48 × 2 = 0.96 0 0.96 The first six fraction digits are 111000. The fractional remainder has not become zero; the conversion continues. The combined binary number begins 11000.111000…₂. The six steps are only for classroom practice, not the full encoding. Completing the Representation of 24.89"
+    },
+    {
+      "question": "Why does the fractional conversion of 0.89 not terminate?",
+      "answer": "Answer: Some decimal fractions, such as 0.75, have exact finite binary representations. Others, such as 0.89, have repeating binary expansions. Repeated multiplication by 2 continues without reaching a zero fractional remainder. A float has only a fixed number of fraction bits. Therefore, a repeating value must be approximated. Python normally rounds the value to the nearest representable binary64 number; it does not simply truncate after the six steps used for practice."
+    },
+    {
+      "question": "How do we calculate the exponent and mantissa for 24.89?",
+      "answer": "Answer: Move the binary point four places left: 11000.111000…₂ becomes 1.1000111000…₂ × 2⁴. The actual exponent is 4. Add the bias: 4 + 1023 = 1027. Converting 1027 to binary gives the 11-bit field 10000000011. For the mantissa, discard the implicit leading 1 and continue the fractional conversion to obtain the required 52 bits, allowing for rounding. The following is the actual rounded binary64 representation of the Python value 24.89, reconstructed from the class method. Sign : 0Exponent : 10000000011Mantissa : 100011100011110101110000101000111101011100001010010064 bits grouped into 8 bytes:01000000 00111000 11100011 1101011100001010 00111101 01110000 10100100 Although Python normally prints 24.89, the stored value is a nearby binary approximation. The class uses this example to demonstrate the difference between terminating and non-terminating binary fractions. Different Ways of Writing Float Values"
+    },
+    {
+      "question": "What are the different ways to write floating-point literals in Python?",
+      "answer": "Answer: Float literals may include digits on both sides of the decimal point, omit the digits after it, or omit the leading zero. Scientific notation is also valid. A decimal point alone is not a valid literal. print(99) # 99 (int)print(99.9) # 99.9print(99.) # 99.0print(99.0) # 99.0print(.5) # 0.5print(.7) # 0.7print(9.1E3) # 9100.0 99 is an integer; 99. and 99.0 are floats. The literals .5 and 0.5 are equivalent. Python prints them as 0.5."
+    },
+    {
+      "question": "How do integer literal prefixes and digit separators differ from floats?",
+      "answer": "Answer: Python 3 uses 0o, 0x and 0b (or 0O, 0X and 0B) for octal, hexadecimal and binary integer literals. These prefixes cannot be used to write float literals directly. Use underscores to separate digits. In an assignment, a comma creates a tuple instead of a single integer. For example, A = 10,000 is a tuple, but A = 10_000 is an integer. print(45) # 45print(0o45) # 37print(0X45) # 69print(0b101) # 5A = 10_000print(A) # 10000A = 10,000print(A) # (10, 0) Scientific Notation and Practical Execution"
+    },
+    {
+      "question": "What is scientific notation in Python, and how does a positive exponent work?",
+      "answer": "Answer: Scientific notation represents a number multiplied by a power of 10. Python uses e or E for that power. For example, 1.5E3 means 1.5 × 10³ = 1500.0. A positive exponent moves the decimal point to the right. A = 1.5E3print(A) # 1500.0A = 2.3E3print(A) # 2300.0 For 1.5E3: 1.5 → 15.0 → 150.0 → 1500.0. Scientific notation uses powers of 10, while the IEEE 754 binary exponent uses powers of 2."
+    },
+    {
+      "question": "How does a negative exponent work in scientific notation?",
+      "answer": "Answer: A negative exponent moves the decimal point to the left. The example 2E-4 means 2 × 10⁻⁴, which is 0.0002. Move the point four places left and insert zeros as required. A = 2E-4print(A) # 0.0002 Decimal movement: 2.0 → 0.2 → 0.02 → 0.002 → 0.0002."
+    },
+    {
+      "question": "How do we practise the float examples in VS Code and fix a file-not-found error?",
+      "answer": "Answer: In VS Code, select File > Open Folder and choose your Python project folder. Create a .py file inside it, enter the examples, save and run it. If the terminal says “No such file or directory”, check that the correct folder is open and the saved filename and path match the command. Practise by changing the float literal, checking the output and explaining how the value is stored."
+    }
+  ]
+}
