@@ -1,0 +1,127 @@
+{
+  "title": "Notes Java Inheritance Intro",
+  "itemsPerPage": 2,
+  "source": "notes-java-inheritance-intro.docx",
+  "items": [
+    {
+      "question": "What is a design pattern?",
+      "answer": "Answer: A design pattern is a reusable, proven approach to solving a commonly recurring software design problem. It describes a general solution rather than a complete program that must be copied unchanged. The choice of a pattern depends on the problem being solved."
+    },
+    {
+      "question": "What is the Singleton design pattern?",
+      "answer": "Answer: Singleton is a creational design pattern that controls object creation so a class supplies a single shared instance within its intended scope. Its purpose is to prevent ordinary clients from creating multiple independent instances through constructors and to provide a common access point."
+    },
+    {
+      "question": "What are the three steps of implementing the Singleton design pattern?",
+      "answer": "Answer: 1) Make the constructor private so outside code cannot directly call it. 2) Declare a private static variable of the same class type to store the object reference. 3) Provide a public static method that creates the object if it does not exist and otherwise returns the existing reference. The following is a reconstructed single-threaded classroom implementation.\n\n```java\nclass Singleton {    private static Singleton instance;\nprivate Singleton() { }\npublic static Singleton getInstance() {        if (instance == null) {            instance = new Singleton();        }        return instance;    }}\npublic class Demo {    public static void main(String[] args) {        Singleton a = Singleton.getInstance();        Singleton b = Singleton.getInstance();        System.out.println(a == b);    }}\n```\n\nOutput: true Both references point to the same object. Technical clarification: this lazy implementation is not thread-safe. Concurrent access requires a suitable synchronization or initialization strategy."
+    },
+    {
+      "question": "When should an instance initializer block be used instead of a constructor?",
+      "answer": "Answer: An instance initializer block is useful for initialization logic that should run for every newly created object, regardless of which constructor is invoked. A constructor is useful for initialization specific to the arguments or construction path of a particular object. Both can initialize instance fields. A common value need not be placed in an initializer block: a field initializer or shared constructor logic is also valid. If a value is genuinely shared by the entire class rather than held separately per object, a static field may be appropriate."
+    },
+    {
+      "question": "What are the categories of design patterns discussed in the lecture?",
+      "answer": "Answer: Creational patterns deal with object creation; structural patterns deal with the composition of classes and objects; behavioral patterns deal with responsibilities and communication between objects. Architectural patterns address the organization of a larger system and are a broader category, not a fourth category of the classic Gang of Four design patterns."
+    },
+    {
+      "question": "What problems do Singleton, Factory, Abstract Factory and Builder patterns solve?",
+      "answer": "Answer: Singleton controls access to a single shared instance. Factory Method provides a way to create objects without requiring the calling code to choose a concrete implementation directly. Abstract Factory creates related families of objects without exposing their concrete classes to the client. Builder separates the construction of a complex object from its final representation, often through a sequence of construction steps. These creational patterns were introduced as problem-and-solution concepts; detailed implementations of the other three patterns were not part of this lecture."
+    },
+    {
+      "question": "What is inheritance in Java?",
+      "answer": "Answer: Inheritance is an object-oriented programming mechanism through which a subclass acquires accessible members of a superclass and can declare additional members of its own. It establishes an is-a relationship between types. For example, a HockeyPlayer is a Player and a Student is a Human. The primary purpose discussed in the lecture is code reuse, which can reduce repeated development work."
+    },
+    {
+      "question": "What problem occurs when sports-player applications are developed without inheritance?",
+      "answer": "Answer: In the classroom analogy, a company first develops a cricket-player application and then a football-player application. Each application needs common details such as ID, name, age, gender, height and weight. If every class declares these fields independently, common declarations and related logic are repeated. CricketPlayer also needs cricket-specific details such as runs, wickets, jersey number, player role, ODIs, Test matches and IPL games. FootballPlayer needs football-specific details such as role, fouls, goals, yellow cards and penalty kicks. Repeating the common code increases effort and makes common changes harder to maintain."
+    },
+    {
+      "question": "How does inheritance improve the design of a sports-player application?",
+      "answer": "Answer: Instead of duplicating common attributes, define them in a general Player class. The HockeyPlayer class extends Player and adds hockey-specific fields. When an Athlete application is developed later, it can also extend Player and define its own sport, level, fouls and medal counts. The shared fields and eligible methods are reusable, while each subclass remains responsible for its specific features. Player ^ ^ | |HockeyPlayer Athlete The arrows point from the child types toward their parent type. The original lecture uses this relationship to distinguish reusable code from repeated code."
+    },
+    {
+      "question": "Which details are common to Player and which are specific to HockeyPlayer and Athlete?",
+      "answer": "Answer: The general Player class contains ID, name, age, height, weight, nationality and gender (seven shared field declarations). HockeyPlayer adds goals, fouls, matches, level, player type and penalties (six fields). An object of HockeyPlayer therefore contains instance state for thirteen fields in this simplified model. Athlete adds game type, competition level, fouls and counts of gold, silver and bronze medals. Each object has its own inherited instance state; inheritance does not make these fields static or shared across objects."
+    },
+    {
+      "question": "How can the Player, HockeyPlayer and Athlete relationship be implemented in Java?",
+      "answer": "Answer: The extends keyword establishes each child class as a subtype of Player. The following reconstruction preserves the common and sport-specific fields discussed in the lecture. Package-access fields are used only to make the introductory example easy to follow; production applications typically keep data private and expose suitable methods.\n\n```java\nclass Player {    int id;    String name;    int age;    float height;    float weight;    String nationality;    String gender;}\nclass HockeyPlayer extends Player {    int goals;    int fouls;    int matches;    String level;    String playerType;    int penalties;}\nclass Athlete extends Player {    String gameType;    String level;    int fouls;    int goldMedals;    int silverMedals;    int bronzeMedals;}\npublic class Demo {    public static void main(String[] args) {        HockeyPlayer h = new HockeyPlayer();        h.name = \"Arjun\";        h.goals = 12;        Athlete a = new Athlete();        a.name = \"Meera\";        a.goldMedals = 3;        System.out.println(h.name + \": \" + h.goals);        System.out.println(a.name + \": \" + a.goldMedals);    }}\n```\n\nOutput: Arjun: 12Meera: 3 The name field is declared once in Player and is accessible through both child objects. The goals and goldMedals fields belong to their respective subclasses."
+    },
+    {
+      "question": "How can inheritance reduce development time and improve code reusability?",
+      "answer": "Answer: The lecture illustrates two hypothetical software companies. One builds separate cricket and football applications, taking six months and charging Rs. 50 lakh for each. The other builds a reusable Player class while developing a hockey application, then reuses it for an athlete application. In the illustration the second project takes three months instead of six and is priced at Rs. 1 crore for faster delivery. The first company takes twelve months and earns Rs. 1 crore; the second takes nine months and earns Rs. 1.5 crore (50 lakh + 1 crore). This corrects the inconsistent total in the speech transcription. These figures are hypothetical, not a guaranteed cost or time saving from inheritance."
+    },
+    {
+      "question": "How does the real-world inheritance analogy explain code reuse?",
+      "answer": "Answer: The instructor compares inherited property with a person receiving assets from a parent. If a person independently earns Rs. 200 crore and later inherits Rs. 300 crore, the total in the simplified example is Rs. 500 crore. The person does not need to earn the inherited portion again. Likewise, a subclass can reuse eligible members already defined in a superclass rather than redeclaring them. The analogy illustrates reuse; Java inheritance does not transfer ownership or remove members from the parent class."
+    },
+    {
+      "question": "What is meant by properties in the context of inheritance?",
+      "answer": "Answer: In the lecture, the word properties is used broadly to include both the fields that represent data and the methods that represent behavior. For precise Java terminology, fields and methods are members. A subclass can inherit accessible fields and methods. Private members and constructors are not inherited as accessible subclass members; superclass private instance fields are still part of the state of a subclass object and can be accessed through appropriate superclass methods."
+    },
+    {
+      "question": "What are the different names of the two classes involved in inheritance?",
+      "answer": "Answer: The class whose members are inherited is known as the parent class, superclass or base class. The class that inherits from it is known as the child class, subclass or derived class. For example, in class Student extends Human, Human is the superclass and Student is the subclass."
+    },
+    {
+      "question": "What is the purpose of the extends keyword and how is it read?",
+      "answer": "Answer: The extends keyword declares a class inheritance relationship. The statement class Student extends Human is read as Student is a Human. It gives Student access to the eligible inherited members of Human and permits Student to introduce its own members. Java allows a class to declare at most one direct superclass.\n\n```java\nclass Parent {    // Common fields and methods}\nclass Child extends Parent {    // Additional fields and methods}\n```"
+    },
+    {
+      "question": "Which fields and methods should the Human class contain?",
+      "answer": "Answer: The Human class represents common human characteristics: name, age, gender, height and weight. It also defines the common behaviors eat() and sleep(). This gives five fields and two methods, or seven explicitly declared members in the classroom count. These common members can be reused by Student and Teacher."
+    },
+    {
+      "question": "Why should Student and Teacher inherit from Human?",
+      "answer": "Answer: A Student has additional fields such as ID, marks and college, and the study() behavior. A Teacher has additional fields such as ID, subject and department, and the teach() behavior. Both are humans and can therefore reuse common fields, eat() and sleep() from Human. This avoids redeclaring the same code and represents two valid is-a relationships."
+    },
+    {
+      "question": "How does the complete Human–Student–Teacher program demonstrate inheritance?",
+      "answer": "Answer: The reconstructed Demo program creates one Student and one Teacher. The objects access inherited fields and call inherited methods using their own references. The Student can also call study() and the Teacher can call teach(). The data uses the classroom names and clearly recoverable values where possible; other values are illustrative.\n\n```java\nclass Human {    String name;    int age;    String gender;    float height;    float weight;\n```\n\nvoid eat() { System.out.println(name + \" is eating\"); } void sleep() { System.out.println(name + \" is sleeping\"); }}\n\n```java\nclass Student extends Human {    int id;    int marks;    String college;\n```\n\nvoid study() { System.out.println(name + \" is studying at \" + college); }}\n\n```java\nclass Teacher extends Human {    int id;    String subject;    String department;\n```\n\nvoid teach() { System.out.println(name + \" is teaching \" + subject + \" in \" + department); }}\n\n```java\npublic class Demo {    public static void main(String[] args) {        Student s = new Student();        s.name = \"Roger\";        s.age = 21;        s.gender = \"Male\";        s.height = 1.75f;        s.weight = 65f;        s.id = 101;        s.marks = 99;        s.college = \"ABC College\";        s.eat();        s.study();        s.sleep();\n```\n\nTeacher t = new Teacher(); t.id = 156; t.name = \"Rani\"; t.age = 30; t.gender = \"Female\"; t.height = 1.65f; t.weight = 60f; t.subject = \"Java\"; t.department = \"Computer Science\"; t.eat(); t.teach(); t.sleep(); }} Output: Roger is eatingRoger is studying at ABC CollegeRoger is sleepingRani is eatingRani is teaching Java in Computer ScienceRani is sleeping"
+    },
+    {
+      "question": "How many fields and methods are available to Student and Teacher in the classroom example?",
+      "answer": "Answer: Human explicitly declares five fields and two methods. Student explicitly declares three additional fields and one additional method. In this example Student has eight instance fields and three available methods from these two classes, giving eleven members in the classroom count. Teacher similarly has eight instance fields and three available methods. This count deliberately excludes inherited Object methods and constructors. Constructors are not inherited."
+    },
+    {
+      "question": "How does a Student object access a field that is declared only in Human?",
+      "answer": "Answer: The statement s.name = \"Roger\" is valid because Student extends Human and the name field is accessible in the same package. When new Student() creates the object, its instance state includes superclass fields as well as subclass fields. The inherited method eat() uses the name of the actual object on which it is invoked. A Teacher object has a separate name field value in its own instance state. The fields are not copied into the source code of Student or Teacher."
+    },
+    {
+      "question": "Can a child object access every superclass member directly?",
+      "answer": "Answer: No. Access depends on visibility and inheritance rules. Public members are generally accessible, protected members can be accessed according to Java protected-access rules, and package-access members are available within the appropriate package. Private members are not inherited as accessible members of the subclass. Constructors are not inherited; the superclass constructor is invoked during object construction. The simplified classroom claim that all properties are inherited must be understood with these restrictions."
+    },
+    {
+      "question": "What are the six inheritance structures discussed in the lecture?",
+      "answer": "Answer: The lecture identifies single (single-level), multilevel, hierarchical, hybrid, multiple and cyclic inheritance. These are conceptual class relationship structures. Single, multilevel, hierarchical and hybrid combinations of valid class relationships can be represented using Java classes. Multiple inheritance of classes and cyclic inheritance are prohibited. Java permits multiple interface inheritance, which is a different mechanism."
+    },
+    {
+      "question": "What is single inheritance?",
+      "answer": "Answer: Single inheritance describes one subclass extending one superclass directly. There are two classes in the simplified diagram. In Java, the extends keyword establishes the relationship. The arrow in the diagram points from the subclass to the superclass. A (parent)^|B (child)\n\n```java\nclass A {    void showA() {        System.out.println(\"A\");    }}\nclass B extends A { }\npublic class Demo {    public static void main(String[] args) {        B b = new B();        b.showA();    }}\n```\n\nOutput: A"
+    },
+    {
+      "question": "What is multilevel inheritance?",
+      "answer": "Answer: Multilevel inheritance occurs when a subclass itself becomes a superclass of another class. For example, B extends A and C extends B. A is at level 0, B at level 1 and C at level 2 in this classroom model. C inherits eligible members through B from A. A valid chain may have several levels, subject to implementation and resource limits; Java does not impose a language rule restricting inheritance to two levels. A (level 0)^|B (level 1)^|C (level 2)\n\n```java\nclass A {    void showA() {        System.out.println(\"A\");    }}\nclass B extends A {    void showB() {        System.out.println(\"B\");    }}\nclass C extends B { }\npublic class Demo {    public static void main(String[] args) {        C c = new C();        c.showA();        c.showB();    }}\n```\n\nOutput: AB"
+    },
+    {
+      "question": "What is hierarchical inheritance?",
+      "answer": "Answer: Hierarchical inheritance occurs when several subclasses extend the same superclass. For example, Student and Teacher both extend Human. They acquire eligible members from Human, but neither inherits the other subclass-specific members. The relationship resembles a branching family tree. The Human–Student–Teacher program is a complete example of this structure. Human ^ ^ | |Student Teacher"
+    },
+    {
+      "question": "What is hybrid inheritance?",
+      "answer": "Answer: Hybrid inheritance combines two or more inheritance structures. The classroom example combines hierarchical and multilevel inheritance: B and C extend A, and D extends B. Each class still has only one direct superclass, so this hybrid arrangement is valid in Java. Hybrid structures that require one class to extend two different classes are not valid class inheritance in Java. A^ ^| |B C^|D\n\n```java\nclass A {    void showA() {        System.out.println(\"A\");    }}\nclass B extends A {    void showB() {        System.out.println(\"B\");    }}\nclass C extends A { }class D extends B { }\npublic class Demo {    public static void main(String[] args) {        D d = new D();        d.showA();        d.showB();        C c = new C();        c.showA();    }}\n```\n\nOutput: ABA"
+    },
+    {
+      "question": "What is multiple inheritance and does Java support it?",
+      "answer": "Answer: Multiple inheritance occurs when a child type inherits directly from more than one parent type. Java does not allow a class to extend multiple classes. It does allow a class to implement multiple interfaces, and an interface can extend multiple interfaces. This is multiple inheritance of interface types, with rules for resolving conflicting default methods. The invalid class example below is shown only to explain the restriction.\n\n```java\nclass A { }class B { }class C extends A, B { }\n```\n\nCompilation fails because the Java class declaration permits only one direct superclass."
+    },
+    {
+      "question": "What is cyclic inheritance and why is it not allowed?",
+      "answer": "Answer: Cyclic inheritance occurs when the inheritance chain leads back to the original type. For example, B extends A, C extends B and A extends C. Such a relationship has no consistent acyclic superclass hierarchy. Java rejects cyclic inheritance at compile time, including cycles involving interfaces. The following code is intentionally invalid.\n\n```java\nclass A extends C { }class B extends A { }class C extends B { }\n```\n\nCompilation fails due to cyclic inheritance. No objects are created and there is no runtime output."
+    },
+    {
+      "question": "How is inheritance related to polymorphism?",
+      "answer": "Answer: Inheritance establishes subtype relationships that make it possible to refer to subclass objects through superclass references and, when methods are overridden, select the appropriate implementation at runtime. This is a foundation for runtime polymorphism. Method overloading, which the lecture revised, is a separate compile-time form of polymorphism and does not require inheritance. The detailed study of overriding, super, final, abstraction and interfaces was announced for subsequent sessions, rather than covered in this lesson."
+    }
+  ]
+}
