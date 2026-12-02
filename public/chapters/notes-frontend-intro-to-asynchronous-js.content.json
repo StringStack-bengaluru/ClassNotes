@@ -1,0 +1,135 @@
+{
+  "title": "Notes Frontend Intro To Asynchronous Js",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-intro-to-asynchronous-js.docx",
+  "items": [
+    {
+      "question": "What is the Document Object Model (DOM) in JavaScript?",
+      "answer": "Answer: The DOM is a tree-shaped representation of a web document. It provides objects and methods that allow JavaScript to locate, read and modify HTML elements. In a browser, window represents the browsing context and exposes the document through window.document. The document object represents the page; HTML elements are nodes in the DOM tree. The document is not a subclass of Window and does not inherit all its properties."
+    },
+    {
+      "question": "How can JavaScript select elements in an HTML document?",
+      "answer": "Answer: The document object exposes selection methods. getElementById() returns an element with a specified ID, getElementsByClassName() returns a live collection of elements with the class, and getElementsByTagName() returns a live collection by tag name. querySelector() returns the first element that matches a CSS selector (or null); querySelectorAll() returns a static NodeList of matches. CSS selectors can also specify relationships between elements, such as a paragraph inside a section.\n\n```java\ndocument.getElementById(\"title\");document.getElementsByClassName(\"item\");document.getElementsByTagName(\"p\");document.querySelector(\"section p\");document.querySelectorAll(\".item\");\n```"
+    },
+    {
+      "question": "What are events, and how are they related to DOM selection?",
+      "answer": "Answer: An event is a notification that something has occurred, such as clicking a button or pressing a key. DOM methods first locate the target element; an event listener then registers a function that runs when the relevant event is delivered. Mouse-related events include click, mousedown, mouseup, mouseover and mouseout. Keyboard events include keydown and keyup. The input event is useful for observing changes to text input. These are common categories of events, not the only kinds of browser events.\n\n```java\n// Assumes the HTML contains a button with id=\"btn\".const button = document.querySelector(\"#btn\");button.addEventListener(\"click\", function () {    console.log(\"Button clicked\");});\n```\n\nOutput when the button is clicked: Button clicked. Keyboard events and their detailed execution were introduced for later discussion."
+    },
+    {
+      "question": "Where can JavaScript code be executed?",
+      "answer": "Answer: JavaScript can run inside a browser using its JavaScript engine. Browser developer tools provide a Console for running small JavaScript snippets and viewing logs. A script can also be linked to an HTML page using the script element. Node.js is a JavaScript runtime outside the browser, allowing JavaScript programs to run locally or on servers. Node.js is not a separate programming language. Its APIs differ from browser APIs; for example, Node.js provides file-system APIs and does not normally provide window or document."
+    },
+    {
+      "question": "What is synchronous execution in JavaScript?",
+      "answer": "Answer: Synchronous execution means that a running operation finishes before control proceeds to the next dependent step in the same execution flow. Ordinary JavaScript code runs one statement or function call at a time on its current thread. A synchronous function call returns before the caller continues. A time gap between two console messages is not the definition of synchronous execution.\n\n```java\nconsole.log(\"Operation 1\");console.log(\"Operation 2\");console.log(\"Operation 3\");console.log(\"Operation 4\");\n```\n\nOutput: Operation 1Operation 2Operation 3Operation 4"
+    },
+    {
+      "question": "How does the classroom cooking analogy explain sequential execution?",
+      "answer": "Answer: The lecture compares sequential operations with preparing a batter: the ingredients are soaked, then ground, and the batter is prepared and cooked. Each dependent stage needs the result of the previous stage. Similarly, opening a file must happen before reading from its open handle, and a transformation may depend on the data that has been read. The analogy illustrates ordered dependencies, not a rule that all operations in every programming language must wait for one another."
+    },
+    {
+      "question": "Is JavaScript a single-threaded or asynchronous programming language?",
+      "answer": "Answer: A typical JavaScript execution environment has one main JavaScript thread for executing a particular event loop. Ordinary statements on that thread run synchronously. However, the runtime supports asynchronous APIs such as timers and network requests, so work can be initiated without waiting for its result before continuing other JavaScript statements. Browsers and Node.js may use other threads or system facilities behind the scenes. Single-threaded does not mean that the entire runtime or operating system has only one thread or process."
+    },
+    {
+      "question": "What is a blocking operation?",
+      "answer": "Answer: A blocking operation prevents the current thread from making progress on subsequent work until the operation completes. For example, a synchronous file read in Node.js blocks the JavaScript thread until the read returns or throws an error. In a browser, a long-running synchronous calculation can delay input handlers and rendering. The tiny duration needed to execute any statement is not, by itself, what makes a useful distinction between blocking and non-blocking I/O."
+    },
+    {
+      "question": "What is a non-blocking operation?",
+      "answer": "Answer: A non-blocking operation lets JavaScript continue executing other work while an external operation is pending. When the result becomes available, the runtime schedules the relevant callback or Promise reaction. Non-blocking execution is useful for waiting on timers, files and network requests. It does not mean all JavaScript callbacks execute simultaneously, and it does not eliminate the need to respect data dependencies."
+    },
+    {
+      "question": "How do readFileSync() and readFile() demonstrate blocking and non-blocking I/O?",
+      "answer": "Answer: These are Node.js file-system methods, not standard browser file APIs. readFileSync() returns file contents before the next statement can execute. readFile() initiates a read and calls the supplied callback when it completes. The following reconstructed examples assume that sample.txt contains the text Hello from file and is located in the working directory. The utf8 argument requests a string instead of a Buffer. Blocking file read (Node.js):\n\n```java\nconst fs = require(\"node:fs\");console.log(\"Start\");const data = fs.readFileSync(\"sample.txt\", \"utf8\");console.log(data);console.log(\"End\");\n```\n\nOutput: StartHello from fileEnd Non-blocking file read (Node.js):\n\n```java\nconst fs = require(\"node:fs\");console.log(\"Start\");fs.readFile(\"sample.txt\", \"utf8\", function (err, data) {    if (err) {        console.error(err.message);        return;    }    console.log(data);});console.log(\"End\");\n```\n\nOutput: StartEndHello from file In the second example, End is printed before the read callback runs. If a later calculation needs the file content, it must be performed after that content becomes available, such as inside the callback. Opening, reading, updating and closing resources still require appropriate sequencing."
+    },
+    {
+      "question": "What is a JavaScript engine?",
+      "answer": "Answer: A JavaScript engine is the component that implements the JavaScript language and executes its code. A conceptual memory model includes a call stack, which tracks active execution contexts, and a memory heap, which is commonly used for dynamically allocated objects. The browser or Node.js runtime supplies additional APIs and scheduling facilities. The exact allocation of values is an engine implementation detail; it is not correct to claim that every non-object value must be stored in the stack or that JavaScript has the same memory segments as the JVM."
+    },
+    {
+      "question": "What is an execution context in JavaScript?",
+      "answer": "Answer: An execution context is the runtime information needed to execute code, including its environment for resolving variables, scope and other execution state. Script evaluation creates a top-level execution context, often called the global execution context (GEC) in introductory explanations. Calling a function creates a function execution context. Unlike a conventional Java application, a JavaScript script does not require a main() method. The analogy to a Java main-method frame is only a way to understand top-level execution."
+    },
+    {
+      "question": "What is the call stack, and why is it called a LIFO structure?",
+      "answer": "Answer: The call stack tracks the execution contexts that are currently active. When a function is called, its context is pushed onto the stack. When it returns or exits, that context is popped, and its caller resumes. This follows Last In, First Out (LIFO): the most recently pushed active context is the first to be removed. A nested call must finish before its calling function continues synchronously."
+    },
+    {
+      "question": "How are nested functions executed using the call stack?",
+      "answer": "Answer: The following example shows the difference between the order in which functions are called and the order in which they finish.\n\n```java\nfunction second() {    console.log(\"Second function\");}function first() {    console.log(\"First function starts\");    second();    console.log(\"First function ends\");}first();console.log(\"Global code ends\");\n```\n\nOutput: First function startsSecond functionFirst function endsGlobal code ends Initially, the top-level context is active. first() is pushed above it, and second() is pushed above first(). After second() returns, first() resumes, finishes and is removed. Finally, the top-level code finishes. Top (current) second() first()Bottom Global context"
+    },
+    {
+      "question": "What is the difference between the memory heap and call stack?",
+      "answer": "Answer: The heap is an area used by engines for dynamic allocation, such as objects and related data. The call stack represents the active sequence of function calls and execution contexts. A function may hold a reference to an object, but the object can remain reachable after the function returns. Engines manage memory automatically, including garbage collection of unreachable objects. Closures, briefly mentioned in the lecture, allow functions to retain access to variables from their lexical environment even after the enclosing call has finished."
+    },
+    {
+      "question": "What is asynchronous JavaScript?",
+      "answer": "Answer: Asynchronous JavaScript allows operations to be initiated now and their results to be handled later. A timer, network request or asynchronous file operation may remain pending while JavaScript runs other code. When the operation is ready, the runtime schedules code to process its result. This is especially useful for web applications that need to remain responsive while waiting. It does not change the fundamental LIFO behavior of the call stack."
+    },
+    {
+      "question": "What are Web APIs, and how do they support asynchronous behavior?",
+      "answer": "Answer: Web APIs are facilities provided by the browser, beyond the core JavaScript language. Examples introduced in the lecture include setTimeout(), setInterval(), Fetch and XMLHttpRequest. DOM event registration also allows functions to be called in response to future events. In an ordinary browser window, timers and fetch are available through window; many can also be called directly without explicitly writing window. The browser manages pending work and schedules callbacks or Promise reactions when appropriate."
+    },
+    {
+      "question": "What is a callback function?",
+      "answer": "Answer: A callback is a function passed to another function or API so that it can be invoked by that function or API. The function accepting the callback is a higher-order function; the passed function is the callback. Callbacks may be synchronous or asynchronous. Passing a function does not automatically make it asynchronous.\n\n```java\nfunction performAction(callback) {    callback();}function greet() {    console.log(\"Hello from callback\");}performAction(greet);console.log(\"Hello from global\");\n```\n\nOutput: Hello from callbackHello from global Here the callback runs synchronously, because performAction() calls it immediately. Timers instead schedule their callback for later."
+    },
+    {
+      "question": "What is a callback queue, and what is the role of the event loop?",
+      "answer": "Answer: The callback queue is a simplified name for the task queue or queues in a JavaScript host environment. A timer callback or event handler becomes eligible to run when the associated task is scheduled. The event loop coordinates the execution of tasks when the current JavaScript work is complete. In a simple FIFO queue, the first queued task is served first, like people waiting in a line. Browsers can have multiple task queues, and tasks becoming ready at different times are not guaranteed to run in the order in which the operations were originally initiated. JavaScript call stack | register timer or async operation vHost APIs: pending work | operation becomes ready vTask queue ---- event loop ----> Call stack The stack remains LIFO. The queue represents waiting work, not another part of the stack. The event loop does not interrupt a currently executing synchronous function to run an ordinary timer callback."
+    },
+    {
+      "question": "What is a Promise, and why are Promises discussed with asynchronous execution?",
+      "answer": "Answer: A Promise is an object representing the eventual fulfillment or rejection of an operation. It can be pending, fulfilled or rejected. A fulfilled Promise supplies a value; a rejected Promise supplies a reason. Promise handlers are registered using then(), catch() and related methods. In the lecture, the idea of accepting or rejecting a promise is used as an analogy. Technically, a Promise is not a callback that breaks queue rules or skips waiting unfairly. Promise reactions are scheduled as microtasks, which are distinct from ordinary timer tasks."
+    },
+    {
+      "question": "How do Promise microtasks differ from timer tasks?",
+      "answer": "Answer: In browsers, after the current task finishes, the event loop performs a microtask checkpoint before it proceeds to another task. Already-queued Promise reactions therefore normally run before a ready timer task. The following small illustrative example clarifies the priority relationship introduced in the lecture. It does not require a network request.\n\n```java\nsetTimeout(function () {    console.log(\"Timer callback\");}, 0);Promise.resolve().then(function () {    console.log(\"Promise callback\");});console.log(\"Global code\");\n```\n\nOutput: Global codePromise callbackTimer callback"
+    },
+    {
+      "question": "What are AJAX, XMLHttpRequest and Fetch?",
+      "answer": "Answer: AJAX stands for Asynchronous JavaScript and XML. It describes techniques for exchanging data with a server without reloading the entire page. Despite its name, JSON and other formats are commonly used. XMLHttpRequest is a browser API historically used for AJAX requests. Fetch is a modern Promise-based API for making HTTP requests. Both can be used for asynchronous communication. Detailed HTTP request handling, Promise chaining, Promise.all(), and async/await were announced for later classes, rather than demonstrated in this lecture."
+    },
+    {
+      "question": "What is callback hell?",
+      "answer": "Answer: Callback hell refers to deeply nested callbacks, often resulting from multiple dependent asynchronous operations. Nesting can make error handling, readability and maintenance difficult. It is not simply a large number of callbacks waiting in a queue. Promises and async/await can express dependent operations more clearly. The lecture introduces these concepts before their detailed implementation."
+    },
+    {
+      "question": "What is the setTimeout() function in JavaScript?",
+      "answer": "Answer: setTimeout() is a host-provided timer function that schedules a callback to run once after a specified minimum delay. The first argument is a function; the second is a delay in milliseconds. The function returns a timer identifier in browsers (a timer object in Node.js), which can be used to cancel the pending timeout. Scheduling does not pause or block the JavaScript thread.\n\n```java\nsetTimeout(callback, delayInMilliseconds);\n```\n\nA delay of 1000 milliseconds represents one second; 2000 milliseconds represents two seconds. The actual callback can run later than requested if the thread is busy or the host applies timing restrictions."
+    },
+    {
+      "question": "What is the output when setTimeout() is used with a two-second delay?",
+      "answer": "Answer: This is the classroom example using an anonymous callback and a console message in the global execution context. The callback is supplied first in the source code, but its body runs later.\n\n```java\nsetTimeout(function () {    console.log(\"Hello from callback\");}, 2000);console.log(\"Hello from global\");\n```\n\nOutput: Hello from globalHello from callback The global message is printed immediately during script execution. The timer callback becomes eligible after about two seconds and runs when the event loop can execute it."
+    },
+    {
+      "question": "What happens internally when the two-second setTimeout() example executes?",
+      "answer": "Answer: 1) The top-level script starts and invokes setTimeout(). 2) The runtime registers the callback and starts tracking the delay; setTimeout() returns without waiting. 3) The next console.log() runs, printing Hello from global. 4) The top-level script finishes and its active context is removed. 5) Once the timer is ready, its task is scheduled. 6) The event loop allows the callback to run when the JavaScript thread can take another task. The callback receives an execution context, prints Hello from callback and finishes. The call stack is again free for later work."
+    },
+    {
+      "question": "Does setTimeout(callback, 0) execute the callback immediately?",
+      "answer": "Answer: No. A zero-millisecond delay requests that the callback be scheduled as soon as the host permits, but the current JavaScript task must finish first. The callback is not executed inline by setTimeout(). The actual delay is not guaranteed to be a particular number of microseconds or milliseconds; scheduling, browser timer clamping and existing work can affect the timing. The result order below is guaranteed for this simple example, even though the visible time difference may be small.\n\n```java\nsetTimeout(function () {    console.log(\"Hello from callback\");}, 0);console.log(\"Hello from global\");\n```\n\nOutput: Hello from globalHello from callback"
+    },
+    {
+      "question": "How can a named function be passed to setTimeout()?",
+      "answer": "Answer: Define a function separately and pass its reference to the timer. Writing greet passes the function itself. Writing greet() invokes the function immediately and passes its return value instead, which is usually not the intended timer handler. This is the same callback principle as an inline anonymous function.\n\n```java\nfunction greet() {    console.log(\"Hello from callback\");}setTimeout(greet, 2000);console.log(\"Hello from global\");\n```\n\nOutput: Hello from globalHello from callback"
+    },
+    {
+      "question": "How can setTimeout() be used to change the text of an HTML element?",
+      "answer": "Answer: The lecture demonstrates a heading that changes after a delay. The changeText() function selects the h1 element using document.querySelector() and changes its textContent. The function is passed to setTimeout() with a delay of 2000 milliseconds. The following complete reconstruction uses an external JavaScript file, as shown in the classroom. The script is placed after the heading so the element exists when it is selected. index.html <!DOCTYPE html><html lang=\"en\"><head> <meta charset=\"UTF-8\"> <title>JavaScript Timers</title></head><body> <h1>Set Timeout and Set Interval</h1> <script src=\"index.js\"></script></body></html> index.js\n\n```java\nfunction changeText() {    document.querySelector(\"h1\").textContent =        \"How are you?\";}setTimeout(changeText, 2000);\n```\n\nExpected browser result: The heading initially displays Set Timeout and Set Interval. After the timer becomes eligible and the callback executes, the heading displays How are you? The browser developer tools Console can be used to inspect JavaScript logs and errors. A local development server such as Live Server can serve these files for browser testing."
+    },
+    {
+      "question": "What is clearTimeout(), and how does it cancel a pending timeout?",
+      "answer": "Answer: clearTimeout() cancels a timeout before its callback begins. Pass the identifier returned by setTimeout(). This is useful when a delayed operation is no longer required. It cannot undo a callback that has already completed or stop a callback already running. The lecture introduced this function for the next session; the example below supplies the direct answer to the classroom question.\n\n```java\nconst timerId = setTimeout(function () {    console.log(\"This will not be printed\");}, 2000);clearTimeout(timerId);console.log(\"Timeout cancelled\");\n```\n\nOutput: Timeout cancelled"
+    },
+    {
+      "question": "What are setInterval() and clearInterval()?",
+      "answer": "Answer: setInterval() registers a callback to repeat at a specified delay until it is cancelled. clearInterval() cancels an interval using its returned identifier. setTimeout() schedules a single callback, whereas setInterval() schedules repeated callbacks. These related APIs were introduced in the lecture, with detailed study deferred. The following example provides a finite demonstration: the interval stops after printing three values.\n\n```java\nlet count = 0;const intervalId = setInterval(function () {    count++;    console.log(count);    if (count === 3) {        clearInterval(intervalId);    }}, 1000);\n```\n\nOutput: 123 The messages are approximately one second apart, not a real-time guarantee. Long-running code can delay callbacks. Cancellation prevents future interval callbacks from being scheduled; it does not interrupt a callback already running."
+    },
+    {
+      "question": "What is the relationship between DOM, events and asynchronous execution?",
+      "answer": "Answer: DOM selection identifies a page element. Events notify JavaScript of actions on that element, and listeners provide functions that run in response. Host APIs such as timers or Fetch allow those functions to schedule additional work without blocking the current event handler. When the work becomes ready, its task or Promise reaction runs through the runtime scheduling mechanism, and the resulting JavaScript can update the DOM. This is how element selection, interaction and delayed execution work together in a responsive web application."
+    }
+  ]
+}
