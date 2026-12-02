@@ -1,0 +1,127 @@
+{
+  "title": "Notes Sql Group By And Order By Clause In Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-group-by-and-order-by-clause-in-sql.docx",
+  "items": [
+    {
+      "question": "What are the types of SQL functions discussed in the previous classes?",
+      "answer": "Answer: Single-row functions operate on the values of one row and return a result for that row. The class revised string, numeric, date and time, and NULL-handling functions. IFNULL() and COALESCE() can replace a NULL with another value; NULLIF() returns NULL when its two arguments are equal. Multiple-row functions operate on a set of rows. Basic aggregate functions include SUM(), COUNT(), MIN(), MAX() and AVG(). Window functions were introduced as an advanced topic to be studied later. CASE WHEN is a conditional expression that can categorize values into a calculated result column; a SELECT query does not modify the stored table."
+    },
+    {
+      "question": "What is the difference between finding an overall total and finding a total for each country?",
+      "answer": "Answer: SUM(score) without GROUP BY returns the total score for all qualifying customers. When the requirement is to obtain a separate total for each country, the data must be grouped by country before the total is calculated. Practice dataset: The five rows below are reconstructed from the instructor’s detailed country-and-score walkthrough. The names A–E are illustrative placeholders. The earlier spoken total of 2400 appears in a separate example whose complete values are not recoverable; the following five rows total 1400. id first_name country score 1 A India 400 2 B Sri Lanka 300 3 C USA 100 4 D UK 200 5 E USA 400\n\n```java\nSELECT SUM(score) AS total_scoreFROM customers;\n```\n\nExpected output (practice data): total_score 1400"
+    },
+    {
+      "question": "What is the GROUP BY clause and what is its purpose?",
+      "answer": "Answer: GROUP BY combines rows that share the same value or combination of values in the grouping expressions. An aggregate function can then calculate a summary separately for each group. In this example, every customer belonging to the same country contributes to the total for that country. The result contains one row per distinct group, rather than one row per original customer. Grouping does not delete or change the original records."
+    },
+    {
+      "question": "Where should GROUP BY be placed when writing an SQL query?",
+      "answer": "Answer: The SELECT list specifies the required columns or expressions, FROM identifies the source table, WHERE optionally filters individual rows, and GROUP BY specifies the grouping expressions. GROUP BY must follow FROM and, when present, WHERE.\n\n```java\nSELECT grouping_column, SUM(value_column)FROM table_nameWHERE conditionGROUP BY grouping_column;\n```\n\nThe WHERE clause is optional. Select only the columns needed by the requirement rather than using SELECT * unnecessarily."
+    },
+    {
+      "question": "How can the total customer score be calculated country-wise?",
+      "answer": "Answer: Select the country and apply SUM() to score. The grouping expression must be country because the requirement is one total for each country.\n\n```java\nSELECT country, SUM(score) AS total_scoreFROM customersGROUP BY country;\n```\n\nExpected output (practice data): country total_score India 400 Sri Lanka 300 UK 200 USA 500"
+    },
+    {
+      "question": "How does the country-wise aggregation work step by step?",
+      "answer": "Answer: The instructor visualizes the database maintaining a running total for each country. For the first India row, the total is 400. Sri Lanka creates a separate group with 300, USA creates a group with 100, and UK creates a group with 200. The final USA row adds 400 to its existing total of 100, giving 500. This is a conceptual illustration; the database optimizer may use different physical algorithms. The final result contains four groups because four different countries occur in the five input rows. Input row Country Group total after row 1 India 400 2 Sri Lanka 300 3 USA 100 4 UK 200 5 USA 500"
+    },
+    {
+      "question": "What happens when more customers belong to the same country?",
+      "answer": "Answer: If the fourth customer belongs to India rather than UK, India’s total becomes 400 + 200 = 600. The UK group is no longer present. Sri Lanka remains 300 and USA remains 500. The five records now produce three groups. If another country is replaced with USA, the group count may decrease further. This is a hypothetical change demonstrated in class, not a change to the original stored data. The number of grouped result rows depends on the distinct combinations of grouping values. Rules, Errors and Grouping Requirements"
+    },
+    {
+      "question": "What rules should be followed when selecting columns in a GROUP BY query?",
+      "answer": "Answer: For a simple grouped query, every selected expression must either be a grouping expression or be aggregated (for example, SUM(score)). Selecting another ordinary column that can have several values in one group makes the result ambiguous. Technical clarification: The class recommends including the grouping columns in SELECT, which is good for identifying groups, but SQL does not require every grouping expression to be displayed. GROUP BY can also be used without aggregates. MySQL with ONLY_FULL_GROUP_BY enabled can additionally allow certain expressions that are functionally dependent on the grouping columns."
+    },
+    {
+      "question": "Why does selecting country and score directly while grouping only by country cause a problem?",
+      "answer": "Answer: Several customers in a country may have different scores. SQL cannot choose one score for a country when the requirement is a country-level summary. The following is an intentionally incorrect example under strict grouping rules: SELECT country, scoreFROM customersGROUP BY country; Correct solution: aggregate score using SUM(), or include score in GROUP BY if a separate group for each country-score combination is actually required. Including score changes the meaning of the result.\n\n```java\nSELECT country, SUM(score) AS total_scoreFROM customersGROUP BY country;\n```"
+    },
+    {
+      "question": "Why does an aggregate query with country but without GROUP BY fail?",
+      "answer": "Answer: The aggregate SUM(score) produces one overall result, while country can have multiple values. Selecting both without specifying a grouping rule is ambiguous. MySQL in strict grouping mode rejects the following query:\n\n```java\nSELECT country, SUM(score)FROM customers;\n```\n\nUse only SUM(score) for the overall total, or add GROUP BY country for a separate result per country."
+    },
+    {
+      "question": "Can the customer ID be displayed together with the total score by country?",
+      "answer": "Answer: Adding id directly to a country-level query is invalid under strict grouping rules, because a country can have multiple customer IDs.\n\n```java\nSELECT country, SUM(score) AS total_score, idFROM customersGROUP BY country;\n```\n\nOne syntactically valid change is to group by both country and id:\n\n```java\nSELECT country, id, SUM(score) AS total_scoreFROM customersGROUP BY country, id;\n```\n\nExpected output (practice data): country id total_score India 1 400 Sri Lanka 2 300 UK 4 200 USA 3 100 USA 5 400 Because id is unique, this produces one group for each customer. Although the query executes, it no longer meets the requirement of one total per country. An aggregate of id should only be used if it answers a meaningful business question."
+    },
+    {
+      "question": "How do we find the total score and total number of customers in each country?",
+      "answer": "Answer: The updated requirement asks for both the sum of scores and the number of customers. Use SUM(score) and COUNT(id) in the same SELECT list. The ID is non-NULL because it is a primary key, so COUNT(id) counts customers in each group.\n\n```java\nSELECT country, SUM(score) AS total_score,       COUNT(id) AS total_customersFROM customersGROUP BY country;\n```\n\nExpected output (practice data): country total_score total_customers India 400 1 Sri Lanka 300 1 UK 200 1 USA 500 2 COUNT(*) is also suitable when each table row represents one customer. SUM(id) or AVG(id) would not answer this requirement."
+    },
+    {
+      "question": "Why can adding first_name to GROUP BY change the expected result?",
+      "answer": "Answer: A query grouping by country alone produces one summary per country. Adding first_name creates groups based on the combination of country and first_name. If every name is different within the country, the summary is split into individual customer groups.\n\n```java\nSELECT country, first_name, SUM(score) AS total_scoreFROM customersGROUP BY country, first_name;\n```\n\nExpected output (practice data): country first_name total_score India A 400 Sri Lanka B 300 UK D 200 USA C 100 USA E 400 The lesson emphasizes that a query may run successfully yet fail to meet the stated requirement. Do not add grouping columns merely to remove an error."
+    },
+    {
+      "question": "What can we use when we need both individual customer details and the country total?",
+      "answer": "Answer: Basic grouped aggregation condenses several customer records into one country-level row. If the requirement needs the individual customer name, individual score and country-level total together, window functions can retain the individual rows while calculating a group-related result. The instructor introduced this as a future topic; its syntax was not taught in this session."
+    },
+    {
+      "question": "How should we approach a date-based aggregate query?",
+      "answer": "Answer: First understand the business requirement. Identify the table that contains the necessary data, then identify the grouping expression and the aggregate function. In the orders example, order_date supplies the year or month, and COUNT() supplies the number of orders. Other columns such as product ID, customer ID and sales are unnecessary for this task. Practice data: The instructor reported 10 orders in 2025. The individual order dates are not fully recoverable from the transcript, so the following illustrative dates preserve that total and allow the date-based queries to be reproduced. order_id order_date 1 2025-01-01 2 2025-01-02 3 2025-01-03 4 2025-01-04 5 2025-02-01 6 2025-02-02 7 2025-02-03 8 2025-02-04 9 2025-03-01 10 2025-03-02"
+    },
+    {
+      "question": "How do we extract the year from an order date?",
+      "answer": "Answer: In MySQL, YEAR(order_date) returns the year portion of a valid date. It is a single-row function: each order date produces its own year value. An alias such as order_year makes the calculated column easier to understand.\n\n```java\nSELECT order_date, YEAR(order_date) AS order_yearFROM orders;\n```\n\nFor example, 2025-01-01 returns 2025. Merely extracting the year does not count the orders for that year."
+    },
+    {
+      "question": "Write a query to find how many orders were placed in each year.",
+      "answer": "Answer: Use YEAR(order_date) to obtain the year, group by that expression, and use COUNT(*) to count the orders in each year.\n\n```java\nSELECT YEAR(order_date) AS order_year,       COUNT(*) AS total_ordersFROM ordersGROUP BY YEAR(order_date);\n```\n\nExpected output (practice data): order_year total_orders 2025 10 If orders from other years are added, each year will have its own group and count. Counting all rows without grouping would give only the overall count and would not meet the requirement."
+    },
+    {
+      "question": "Can a column alias be used in the GROUP BY clause?",
+      "answer": "Answer: The instructor recommends writing the original grouping expression, such as YEAR(order_date), rather than the alias order_year. This is a useful portable practice because the logical GROUP BY phase precedes SELECT, where the alias is defined. Technical clarification: MySQL supports aliases in GROUP BY. The following query also works in MySQL, but some other database systems do not support this usage.\n\n```java\nSELECT YEAR(order_date) AS order_year,       COUNT(*) AS total_ordersFROM ordersGROUP BY order_year;\n```"
+    },
+    {
+      "question": "Write a query to find the number of orders placed in each month.",
+      "answer": "Answer: Use the MySQL MONTH() function to extract the month number (1 for January through 12 for December). Group by the month number and count the orders.\n\n```java\nSELECT MONTH(order_date) AS order_month,       COUNT(*) AS total_ordersFROM ordersGROUP BY MONTH(order_date);\n```\n\nExpected output (practice data): order_month total_orders 1 4 2 4 3 2 If the dataset includes several years, this groups all January orders together, all February orders together, and so on. For separate monthly totals for each year, group by both YEAR(order_date) and MONTH(order_date)."
+    },
+    {
+      "question": "How can we display the full month name instead of the month number?",
+      "answer": "Answer: MySQL provides MONTHNAME(order_date), which returns the name of the month, such as January, February or March. Use the same expression in GROUP BY to aggregate the orders by month name.\n\n```java\nSELECT MONTHNAME(order_date) AS order_month,       COUNT(*) AS total_ordersFROM ordersGROUP BY MONTHNAME(order_date);\n```\n\nExpected output (practice data): order_month total_orders February 4 January 4 March 2 Month names depend on the configured MySQL locale. This example uses English month names. A grouped query does not guarantee chronological order unless ORDER BY is added."
+    },
+    {
+      "question": "How can we display abbreviated month names such as Jan, Feb and Mar?",
+      "answer": "Answer: The instructor refers to the MySQL DATE_FORMAT() function, which formats a date according to a format specifier. The %b format returns the abbreviated month name in the current locale.\n\n```java\nSELECT DATE_FORMAT(order_date, '%b') AS order_month,       COUNT(*) AS total_ordersFROM ordersGROUP BY DATE_FORMAT(order_date, '%b');\n```\n\nExpected output (practice data): order_month total_orders Feb 4 Jan 4 Mar 2 This returns one count for each abbreviated month name, not a separate result per year. The MySQL function documentation can be used to check format specifiers."
+    },
+    {
+      "question": "What is the ORDER BY clause? What are the two sorting directions?",
+      "answer": "Answer: ORDER BY sorts the rows returned by a query according to one or more expressions. ASC means ascending order (lowest to highest for numbers), and DESC means descending order (highest to lowest for numbers). If no direction is specified, ASC is the default. SELECT column_nameFROM table_nameORDER BY column_name ASC;SELECT column_nameFROM table_nameORDER BY column_name DESC;"
+    },
+    {
+      "question": "Can ORDER BY be used only for numerical values?",
+      "answer": "Answer: No. The interview question discussed in class asks whether only numeric columns can be sorted. Numeric columns can be sorted by magnitude, dates by chronological order, and character columns by their collation rules (often alphabetical order). Decimal values are also sortable numerically. Text case sensitivity depends on the database collation; it is not universally case-insensitive."
+    },
+    {
+      "question": "How should the given decimal numbers be arranged in descending order?",
+      "answer": "Answer: The classroom values are 4.362, 4.3601, 4.36012 and 4.4. Compare their numeric magnitudes, padding decimal places with zeros mentally if necessary. The correct order from highest to lowest is 4.4, 4.362, 4.36012, 4.3601. 4.40000 > 4.36200 > 4.36012 > 4.36010"
+    },
+    {
+      "question": "Where should ORDER BY be written and executed in a SELECT query?",
+      "answer": "Answer: In the clauses discussed today, ORDER BY comes after GROUP BY and after SELECT has logically produced the result. The query is written starting with SELECT, whereas the logical processing order starts with FROM. WHERE filters rows before grouping. ORDER BY sorts the final result. For the clauses taught in this session: Writing order Logical processing order SELECT FROM FROM WHERE WHERE GROUP BY GROUP BY SELECT ORDER BY ORDER BY This is a conceptual logical order, not a literal execution plan. Other clauses such as HAVING and LIMIT can also appear in SQL; HAVING was only mentioned as a future topic. ORDER BY is not necessarily the very last clause in a complete SQL statement (for example, LIMIT may follow it in MySQL)."
+    },
+    {
+      "question": "Write a query to retrieve all customers and sort by the highest score.",
+      "answer": "Answer: The requirement asks for all the customer data, so SELECT * is appropriate. Specify score DESC to place the highest numerical score first. SELECT *FROM customersORDER BY score DESC; Expected output (practice data): id first_name country score 1 A India 400 5 E USA 400 2 B Sri Lanka 300 4 D UK 200 3 C USA 100 The two customers with score 400 can appear in either order because no secondary sorting expression has been specified."
+    },
+    {
+      "question": "How does MySQL sort NULL values in ascending and descending order?",
+      "answer": "Answer: NULL means a missing or unknown value; it is not the number zero. In MySQL, NULL sorts before non-NULL values in ASC order and after non-NULL values in DESC order. Other database systems may use different defaults. For this exercise only, the illustrative customer table is extended with one additional row containing a NULL score. The instructor’s original demonstration used a different dataset with a missing score. SELECT id, scoreFROM customersORDER BY score ASC; Expected output (practice data): id score 6 NULL 3 100 4 200 2 300 1 400 5 400 SELECT id, scoreFROM customersORDER BY score DESC; Expected output (practice data): id score 1 400 5 400 2 300 4 200 3 100 6 NULL The NULL row is not numerically smaller than zero; MySQL applies its NULL ordering convention. Rows tied on score may appear in either order."
+    },
+    {
+      "question": "Write a query to sort all customers by country.",
+      "answer": "Answer: Sort the country column in ascending order. ASC can be included explicitly or omitted because it is the default. The classroom uses this example to demonstrate sorting character data. SELECT *FROM customersORDER BY country ASC; Expected output (practice data): id first_name country score 1 A India 400 6 F India NULL 2 B Sri Lanka 300 4 D UK 200 3 C USA 100 5 E USA 400 Rows sharing a country have no specified relative order unless an additional sort expression is provided."
+    },
+    {
+      "question": "What is multi-column sorting and how do we sort by country and then by highest score?",
+      "answer": "Answer: The instructor calls this nested sorting. SQL can sort by several comma-separated expressions in the same ORDER BY clause. The first expression has primary priority, and the next expression sorts rows that tie on the previous expression. To meet the requirement, sort countries in ascending order, then sort the scores within each country in descending order. SELECT *FROM customersORDER BY country ASC, score DESC; Expected output (practice data): id first_name country score 1 A India 400 6 F India NULL 2 B Sri Lanka 300 4 D UK 200 5 E USA 400 3 C USA 100 Changing the expression order to ORDER BY score DESC, country ASC would prioritize scores across all countries rather than grouping the sorted output by country. If rows still tie on both expressions, their relative order is unspecified."
+    },
+    {
+      "question": "What is the difference between SELECT, WHERE, GROUP BY and ORDER BY?",
+      "answer": "Answer: Each clause performs a specific operation on the data. The instructor concludes by comparing their purposes: SELECT chooses the output expressions, WHERE filters individual rows, GROUP BY forms groups, and ORDER BY sorts the result. FROM identifies the data source. Clause Purpose SELECT Choose output columns or expressions FROM Specify source table(s) WHERE Filter input rows GROUP BY Form groups with matching values ORDER BY Sort returned rows The HAVING clause was mentioned but reserved for the following class. Revise the grouping rules, date functions and sorting queries before proceeding."
+    }
+  ]
+}

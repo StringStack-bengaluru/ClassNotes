@@ -1,0 +1,5122 @@
+{
+  "title": "Notes Sql Group By And Order By Clause In Sql",
+  "mode": "document",
+  "source": "notes-sql-group-by-and-order-by-clause-in-sql.docx",
+  "pageCount": 13,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What are the types of SQL functions discussed in the previous classes?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Single-row functions operate on the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "values of one row and return a result for that row. The class revised string, numeric, date and time, and NULL-handling functions. IFNULL() and COALESCE() can replace a NULL with another value; NULLIF() returns NULL when its two arguments are equal.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Multip",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "le-row functions operate on a set of rows. Basic aggregate functions include SUM(), COUNT(), MIN(), MAX() and AVG(). Window functions were introduced as an advanced topic to be studied later. CASE WHEN is a conditional expression that can categorize values",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " into a calculated result column; a SELECT query does not modify the stored table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What is the difference between finding an overall total and finding a total for each country?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SUM(score) without GROUP BY returns the total score for all qualifying custo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "mers. When the requirement is to obtain a separate total for each country, the data must be grouped by country before the total is calculated.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Practice dataset: The five rows below are reconstructed from the instructor’s detailed country-and-score walkthro",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ugh. The names A–E are illustrative placeholders. The earlier spoken total of 2400 appears in a separate example whose complete values are not recoverable; the following five rows total 1400.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "first_name",
+          "country",
+          "score"
+        ],
+        [
+          "1",
+          "A",
+          "India",
+          "400"
+        ],
+        [
+          "2",
+          "B",
+          "Sri Lanka",
+          "300"
+        ],
+        [
+          "3",
+          "C",
+          "USA",
+          "100"
+        ],
+        [
+          "4",
+          "D",
+          "UK",
+          "200"
+        ],
+        [
+          "5",
+          "E",
+          "USA",
+          "400"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "SELECT SUM(score) AS total_score\nFROM customers;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "total_score"
+        ],
+        [
+          "1400"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is the GROUP BY clause and what is its purpose?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "GROUP BY combines rows that share the same value or ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "combination of values in the grouping expressions. An aggregate function can then calculate a summary separately for each group. In this example, every customer belonging to the same country contributes to the total for that country.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The result contains on",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e row per distinct group, rather than one row per original customer. Grouping does not delete or change the original records.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. Where should GROUP BY be placed when writing an SQL query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The SELECT list specifies the required columns or expressions, FROM ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "identifies the source table, WHERE optionally filters individual rows, and GROUP BY specifies the grouping expressions. GROUP BY must follow FROM and, when present, WHERE.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT grouping_column, SUM(value_column)\nFROM table_name\nWHERE condition\nGROUP BY grouping_column;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The WHERE clause is optional. Select only the columns needed by the requirement rather than using SELECT * unnecessarily.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can the total customer score be calculated country-wise?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Select the country and apply SUM() to score. The ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "grouping expression must be country because the requirement is one total for each country.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, SUM(score) AS total_score\nFROM customers\nGROUP BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "total_score"
+        ],
+        [
+          "India",
+          "400"
+        ],
+        [
+          "Sri Lanka",
+          "300"
+        ],
+        [
+          "UK",
+          "200"
+        ],
+        [
+          "USA",
+          "500"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How does the country-wise aggregation work step by step?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor visualizes the database maintaining a running total for each country. For the first India row, the total is 400. Sri Lanka creates a separate group with 300, USA creates a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "group with 100, and UK creates a group with 200. The final USA row adds 400 to its existing total of 100, giving 500.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a conceptual illustration; the database optimizer may use different physical algorithms. The final result contains four groups bec",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ause four different countries occur in the five input rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Input row",
+          "Country",
+          "Group total after row"
+        ],
+        [
+          "1",
+          "India",
+          "400"
+        ],
+        [
+          "2",
+          "Sri Lanka",
+          "300"
+        ],
+        [
+          "3",
+          "USA",
+          "100"
+        ],
+        [
+          "4",
+          "UK",
+          "200"
+        ],
+        [
+          "5",
+          "USA",
+          "500"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What happens when more customers belong to the same country?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If the fourth customer ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "belongs to India rather than UK, India’s total becomes 400 + 200 = 600. The UK group is no longer present. Sri Lanka remains 300 and USA remains 500. The five records now produce three groups. If another country is replaced with USA, the group count may de",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "crease further.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a hypothetical change demonstrated in class, not a change to the original stored data. The number of grouped result rows depends on the distinct combinations of grouping values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Rules, Errors and Grouping Requirements",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. What rules ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "should be followed when selecting columns in a GROUP BY query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a simple grouped query, every selected expression must either be a grouping expression or be aggregated (for example, SUM(score)). Selecting another ordinary column that can have several va",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lues in one group makes the result ambiguous.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: The class recommends including the grouping columns in SELECT, which is good for identifying groups, but SQL does not require every grouping expression to be displayed. GROUP BY can als",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "o be used without aggregates. MySQL with ONLY_FULL_GROUP_BY enabled can additionally allow certain expressions that are functionally dependent on the grouping columns.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why does selecting country and score directly while grouping only by country cause a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "problem?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Several customers in a country may have different scores. SQL cannot choose one score for a country when the requirement is a country-level summary. The following is an intentionally incorrect example under strict grouping rules:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, score\nFROM customers\nGROUP BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Correct solution: aggregate score using SUM(), or include score in GROUP BY if a separate group for each country-score combination is actually required. Including score changes the meaning of the result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, SUM(score) AS total_score\nFROM customers\nGROUP BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Why does an aggregate query with country but without GROUP BY fail?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The aggregate SUM(score) produces one overall result, while country can have multiple values. Selecting both without ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "specifying a grouping rule is ambiguous. MySQL in strict grouping mode rejects the following query:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, SUM(score)\nFROM customers;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use only SUM(score) for the overall total, or add GROUP BY country for a separate result per country.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. Can the",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " customer ID be displayed together with the total score by country?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Adding id directly to a country-level query is invalid under strict grouping rules, because a country can have multiple customer IDs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, SUM(score) AS total_score, id\nFROM customers\nGROUP BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "One syntactically valid change is to group by both country and id:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, id, SUM(score) AS total_score\nFROM customers\nGROUP BY country, id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "id",
+          "total_score"
+        ],
+        [
+          "India",
+          "1",
+          "400"
+        ],
+        [
+          "Sri Lanka",
+          "2",
+          "300"
+        ],
+        [
+          "UK",
+          "4",
+          "200"
+        ],
+        [
+          "USA",
+          "3",
+          "100"
+        ],
+        [
+          "USA",
+          "5",
+          "400"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Because id is unique, this produces one group for each customer. Although the query executes, it no longer meets the requirement of one total per country. An aggregate of id should only be used if it answers a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "meaningful business question.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How do we find the total score and total number of customers in each country?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The updated requirement asks for both the sum of scores and the number of customers. Use SUM(score) and COUNT(id) in the same SELECT list. The I",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "D is non-NULL because it is a primary key, so COUNT(id) counts customers in each group.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, SUM(score) AS total_score,\n       COUNT(id) AS total_customers\nFROM customers\nGROUP BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "total_score",
+          "total_customers"
+        ],
+        [
+          "India",
+          "400",
+          "1"
+        ],
+        [
+          "Sri Lanka",
+          "300",
+          "1"
+        ],
+        [
+          "UK",
+          "200",
+          "1"
+        ],
+        [
+          "USA",
+          "500",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "COUNT(*) is also suitable when each table row represents one customer. SUM(id) or AVG(id) would not answer this requirement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. Why can adding first_name to GROUP BY change the expected ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "result?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A query grouping by country alone produces one summary per country. Adding first_name creates groups based on the combination of country and first_name. If every name is different within the country, the summary is split into individual customer gr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "oups.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, first_name, SUM(score) AS total_score\nFROM customers\nGROUP BY country, first_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "first_name",
+          "total_score"
+        ],
+        [
+          "India",
+          "A",
+          "400"
+        ],
+        [
+          "Sri Lanka",
+          "B",
+          "300"
+        ],
+        [
+          "UK",
+          "D",
+          "200"
+        ],
+        [
+          "USA",
+          "C",
+          "100"
+        ],
+        [
+          "USA",
+          "E",
+          "400"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The lesson emphasizes ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "that a query may run successfully yet fail to meet the stated requirement. Do not add grouping columns merely to remove an error.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What can we use when we need both individual customer details and the country total?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Basic grouped aggregation condenses s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "everal customer records into one country-level row. If the requirement needs the individual customer name, individual score and country-level total together, window functions can retain the individual rows while calculating a group-related result. The inst",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ructor introduced this as a future topic; its syntax was not taught in this session.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How should we approach a date-based aggregate query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First understand the business requirement. Identify the table that c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ontains the necessary data, then identify the grouping expression and the aggregate function. In the orders example, order_date supplies the year or month, and COUNT() supplies the number of orders. Other columns such as product ID, customer ID and sales a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "re unnecessary for this task.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Practice data: The instructor reported 10 orders in 2025. The individual order dates are not fully recoverable from the transcript, so the following illustrative dates preserve that total and allow the date-based queries to be",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " reproduced.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "order_date"
+        ],
+        [
+          "1",
+          "2025-01-01"
+        ],
+        [
+          "2",
+          "2025-01-02"
+        ],
+        [
+          "3",
+          "2025-01-03"
+        ],
+        [
+          "4",
+          "2025-01-04"
+        ],
+        [
+          "5",
+          "2025-02-01"
+        ],
+        [
+          "6",
+          "2025-02-02"
+        ],
+        [
+          "7",
+          "2025-02-03"
+        ],
+        [
+          "8",
+          "2025-02-04"
+        ],
+        [
+          "9",
+          "2025-03-01"
+        ],
+        [
+          "10",
+          "2025-03-02"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How do we extract the year from an order date?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In MySQL, YEAR(order_date) ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "returns the year portion of a valid date. It is a single-row function: each order date produces its own year value. An alias such as order_year makes the calculated column easier to understand.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_date, YEAR(order_date) AS order_year\nFROM orders;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For example, 2025-01-01 returns 2025. Merely extracting the year does not count the orders for that year.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. Write a query to find how many orders were placed in each year.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use YEAR(order_date) to obtain the year, group by that expression, and use COUNT(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "*) to count the orders in each year.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT YEAR(order_date) AS order_year,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY YEAR(order_date);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_year",
+          "total_orders"
+        ],
+        [
+          "2025",
+          "10"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If orders from other years are added, each",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " year will have its own group and count. Counting all rows without grouping would give only the overall count and would not meet the requirement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. Can a column alias be used in the GROUP BY clause?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor recommends writing the original grouping",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " expression, such as YEAR(order_date), rather than the alias order_year. This is a useful portable practice because the logical GROUP BY phase precedes SELECT, where the alias is defined.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: MySQL supports aliases in GROUP BY. The fol",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lowing query also works in MySQL, but some other database systems do not support this usage.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT YEAR(order_date) AS order_year,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY order_year;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. Write a query to find the number of orders placed in ea",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ch month.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use the MySQL MONTH() function to extract the month number (1 for January through 12 for December). Group by the month number and count the orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT MONTH(order_date) AS order_month,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY MONTH(order_date);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_month",
+          "total_orders"
+        ],
+        [
+          "1",
+          "4"
+        ],
+        [
+          "2",
+          "4"
+        ],
+        [
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If the dataset includes several years, this groups all January orders together, all February orders together, and so on. For separate monthly totals for each year,",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " group by both YEAR(order_date) and MONTH(order_date).",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can we display the full month name instead of the month number?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MySQL provides MONTHNAME(order_date), which returns the name of the month, such as January, February or March. Use the same expre",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ssion in GROUP BY to aggregate the orders by month name.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT MONTHNAME(order_date) AS order_month,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY MONTHNAME(order_date);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_month",
+          "total_orders"
+        ],
+        [
+          "February",
+          "4"
+        ],
+        [
+          "January",
+          "4"
+        ],
+        [
+          "March",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Month names depend on the configured MySQL locale. This example uses English month names. A grouped query does not guarantee chronological order unless ORDER BY is added.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can we display abbreviated month names such as Jan, Feb and Mar?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor refers to the MySQL DATE_FORMAT() function, which formats a date according to a format specifier. The %b format returns the abbreviated month name in the current locale.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT DATE_FORMAT(order_date, '%b') AS order_month,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY DATE_FORMAT(order_date, '%b');"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_month",
+          "total_orders"
+        ],
+        [
+          "Feb",
+          "4"
+        ],
+        [
+          "Jan",
+          "4"
+        ],
+        [
+          "Mar",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This returns one count for each abbreviated month name, not a separate result per year. The MySQL function ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "documentation can be used to check format specifiers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. What is the ORDER BY clause? What are the two sorting directions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ORDER BY sorts the rows returned by a query according to one or more expressions. ASC means ascendi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ng order (lowest to highest for numbers), and DESC means descending order (highest to lowest for numbers). If no direction is specified, ASC is the default.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT column_name\nFROM table_name\nORDER BY column_name ASC;\n\nSELECT column_name\nFROM table_name\nORDER BY column_name DESC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. Can ORDER BY be used only for numerical values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. The interview question discussed in class asks whether only numeric columns can be sorted. Numeric columns can be sorted by magnitude, dates by chronological order, and charac",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ter columns by their collation rules (often alphabetical order). Decimal values are also sortable numerically. Text case sensitivity depends on the database collation; it is not universally case-insensitive.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How should the given decimal numbers be arra",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nged in descending order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The classroom values are 4.362, 4.3601, 4.36012 and 4.4. Compare their numeric magnitudes, padding decimal places with zeros mentally if necessary. The correct order from highest to lowest is 4.4, 4.362, 4.36012, 4.3601.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "4.40000 > 4.36200 > 4.36012 > 4.36010"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. Where should ORDER BY be written and executed in a SELECT query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In the clauses discussed today, ORDER BY comes after GROUP BY and after SELECT has logically produced the result. The query is written ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "starting with SELECT, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "whereas the logical processing order starts with FROM. WHERE filters rows before grouping. ORDER BY sorts the final result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For the clauses taught in this session:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Writing order",
+          "Logical processing order"
+        ],
+        [
+          "SELECT",
+          "FROM"
+        ],
+        [
+          "FROM",
+          "WHERE"
+        ],
+        [
+          "WHERE",
+          "GROUP BY"
+        ],
+        [
+          "GROUP BY",
+          "SELECT"
+        ],
+        [
+          "ORDER BY",
+          "ORDER BY"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a conceptual logical order, not a literal execution plan. Other clauses such as HAVING and LIMIT can also appear in SQL; HAVING was only mentioned as a future topic. ORDER BY is not necessarily the very last clause in a c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "omplete SQL statement (for example, LIMIT may follow it in MySQL).",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. Write a query to retrieve all customers and sort by the highest score.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The requirement asks for all the customer data, so SELECT * is appropriate. Specify score DESC to place the highes",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t numerical score first.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT *\nFROM customers\nORDER BY score DESC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "first_name",
+          "country",
+          "score"
+        ],
+        [
+          "1",
+          "A",
+          "India",
+          "400"
+        ],
+        [
+          "5",
+          "E",
+          "USA",
+          "400"
+        ],
+        [
+          "2",
+          "B",
+          "Sri Lanka",
+          "300"
+        ],
+        [
+          "4",
+          "D",
+          "UK",
+          "200"
+        ],
+        [
+          "3",
+          "C",
+          "USA",
+          "100"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The two customers with score 400 can appear in ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "either order because no secondary sorting expression has been specified.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. How does MySQL sort NULL values in ascending and descending order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "NULL means a missing or unknown value; it is not the number zero. In MySQL, NULL sorts before non-NULL values in",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " ASC order and after non-NULL values in DESC order. Other database systems may use different defaults.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For this exercise only, the illustrative customer table is extended with one additional row containing a NULL score. The instructor’s original demonstrat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ion used a different dataset with a missing score.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, score\nFROM customers\nORDER BY score ASC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "score"
+        ],
+        [
+          "6",
+          "NULL"
+        ],
+        [
+          "3",
+          "100"
+        ],
+        [
+          "4",
+          "200"
+        ],
+        [
+          "2",
+          "300"
+        ],
+        [
+          "1",
+          "400"
+        ],
+        [
+          "5",
+          "400"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, score\nFROM customers\nORDER BY score DESC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "score"
+        ],
+        [
+          "1",
+          "400"
+        ],
+        [
+          "5",
+          "400"
+        ],
+        [
+          "2",
+          "300"
+        ],
+        [
+          "4",
+          "200"
+        ],
+        [
+          "3",
+          "100"
+        ],
+        [
+          "6",
+          "NULL"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The NULL row is not numerically smaller than zero; MySQL applies its NULL ordering convention. Rows tied on score may appear in either order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. Write a query to sort all ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "customers by country.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sort the country column in ascending order. ASC can be included explicitly or omitted because it is the default. The classroom uses this example to demonstrate sorting character data.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT *\nFROM customers\nORDER BY country ASC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expe",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "cted output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "first_name",
+          "country",
+          "score"
+        ],
+        [
+          "1",
+          "A",
+          "India",
+          "400"
+        ],
+        [
+          "6",
+          "F",
+          "India",
+          "NULL"
+        ],
+        [
+          "2",
+          "B",
+          "Sri Lanka",
+          "300"
+        ],
+        [
+          "4",
+          "D",
+          "UK",
+          "200"
+        ],
+        [
+          "3",
+          "C",
+          "USA",
+          "100"
+        ],
+        [
+          "5",
+          "E",
+          "USA",
+          "400"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Rows sharing a country have no specified relative order unless an additional sort expression is provided.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "What is multi-column sorting and how do we sort by country and then by highest score?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The instructor calls this nested sorting. SQL can sort by several comma-separated expressions in the same ORDER BY clause. The first expression has primary priority, and ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the next expression sorts rows that tie on the previous expression.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "To meet the requirement, sort countries in ascending order, then sort the scores within each country in descending order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT *\nFROM customers\nORDER BY country ASC, score DESC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " output (practice data):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "first_name",
+          "country",
+          "score"
+        ],
+        [
+          "1",
+          "A",
+          "India",
+          "400"
+        ],
+        [
+          "6",
+          "F",
+          "India",
+          "NULL"
+        ],
+        [
+          "2",
+          "B",
+          "Sri Lanka",
+          "300"
+        ],
+        [
+          "4",
+          "D",
+          "UK",
+          "200"
+        ],
+        [
+          "5",
+          "E",
+          "USA",
+          "400"
+        ],
+        [
+          "3",
+          "C",
+          "USA",
+          "100"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Changing the expression order to ORDER BY score DESC, country ASC would prioritize scores across all countries ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rather than grouping the sorted output by country. If rows still tie on both expressions, their relative order is unspecified.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. What is the difference between SELECT, WHERE, GROUP BY and ORDER BY?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Each clause performs a specific operation on the data. T",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "he instructor concludes by comparing their purposes: SELECT chooses the output expressions, WHERE filters individual rows, GROUP BY forms groups, and ORDER BY sorts the result. FROM identifies the data source.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Clause",
+          "Purpose"
+        ],
+        [
+          "SELECT",
+          "Choose output columns or expressions"
+        ],
+        [
+          "FROM",
+          "Specify source table(s)"
+        ],
+        [
+          "WHERE",
+          "Filter input rows"
+        ],
+        [
+          "GROUP BY",
+          "Form groups with matching values"
+        ],
+        [
+          "ORDER BY",
+          "Sort returned rows"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The HAVING clause was mentioned but reserved for the following class. Revise the grouping rules, date functions ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and sorting queries before proceeding.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What are the types of SQL functions discussed in the previous classes?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Single-row functions operate on the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "values of one row and return a result for that row. The class revised string, numeric, date and time, and NULL-handling functions. IFNULL() and COALESCE() can replace a NULL with another value; NULLIF() returns NULL when its two arguments are equal.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Multip",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "le-row functions operate on a set of rows. Basic aggregate functions include SUM(), COUNT(), MIN(), MAX() and AVG(). Window functions were introduced as an advanced topic to be studied later. CASE WHEN is a conditional expression that can categorize values",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " into a calculated result column; a SELECT query does not modify the stored table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What is the difference between finding an overall total and finding a total for each country?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SUM(score) without GROUP BY returns the total score for all qualifying custo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "mers. When the requirement is to obtain a separate total for each country, the data must be grouped by country before the total is calculated.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Practice dataset: The five rows below are reconstructed from the instructor’s detailed country-and-score walkthro",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ugh. The names A–E are illustrative placeholders. The earlier spoken total of 2400 appears in a separate example whose complete values are not recoverable; the following five rows total 1400.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "first_name",
+            "country",
+            "score"
+          ],
+          [
+            "1",
+            "A",
+            "India",
+            "400"
+          ],
+          [
+            "2",
+            "B",
+            "Sri Lanka",
+            "300"
+          ],
+          [
+            "3",
+            "C",
+            "USA",
+            "100"
+          ],
+          [
+            "4",
+            "D",
+            "UK",
+            "200"
+          ],
+          [
+            "5",
+            "E",
+            "USA",
+            "400"
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "SELECT SUM(score) AS total_score\nFROM customers;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "total_score"
+          ],
+          [
+            "1400"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is the GROUP BY clause and what is its purpose?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "GROUP BY combines rows that share the same value or ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "combination of values in the grouping expressions. An aggregate function can then calculate a summary separately for each group. In this example, every customer belonging to the same country contributes to the total for that country.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The result contains on",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e row per distinct group, rather than one row per original customer. Grouping does not delete or change the original records.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. Where should GROUP BY be placed when writing an SQL query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The SELECT list specifies the required columns or expressions, FROM ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "identifies the source table, WHERE optionally filters individual rows, and GROUP BY specifies the grouping expressions. GROUP BY must follow FROM and, when present, WHERE.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT grouping_column, SUM(value_column)\nFROM table_name\nWHERE condition\nGROUP BY grouping_column;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The WHERE clause is optional. Select only the columns needed by the requirement rather than using SELECT * unnecessarily.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can the total customer score be calculated country-wise?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Select the country and apply SUM() to score. The ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "grouping expression must be country because the requirement is one total for each country.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, SUM(score) AS total_score\nFROM customers\nGROUP BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "total_score"
+          ],
+          [
+            "India",
+            "400"
+          ],
+          [
+            "Sri Lanka",
+            "300"
+          ],
+          [
+            "UK",
+            "200"
+          ],
+          [
+            "USA",
+            "500"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How does the country-wise aggregation work step by step?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor visualizes the database maintaining a running total for each country. For the first India row, the total is 400. Sri Lanka creates a separate group with 300, USA creates a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "group with 100, and UK creates a group with 200. The final USA row adds 400 to its existing total of 100, giving 500.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a conceptual illustration; the database optimizer may use different physical algorithms. The final result contains four groups bec",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ause four different countries occur in the five input rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Input row",
+            "Country",
+            "Group total after row"
+          ],
+          [
+            "1",
+            "India",
+            "400"
+          ],
+          [
+            "2",
+            "Sri Lanka",
+            "300"
+          ],
+          [
+            "3",
+            "USA",
+            "100"
+          ],
+          [
+            "4",
+            "UK",
+            "200"
+          ],
+          [
+            "5",
+            "USA",
+            "500"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What happens when more customers belong to the same country?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If the fourth customer ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "belongs to India rather than UK, India’s total becomes 400 + 200 = 600. The UK group is no longer present. Sri Lanka remains 300 and USA remains 500. The five records now produce three groups. If another country is replaced with USA, the group count may de",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "crease further.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a hypothetical change demonstrated in class, not a change to the original stored data. The number of grouped result rows depends on the distinct combinations of grouping values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Rules, Errors and Grouping Requirements",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. What rules ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "should be followed when selecting columns in a GROUP BY query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a simple grouped query, every selected expression must either be a grouping expression or be aggregated (for example, SUM(score)). Selecting another ordinary column that can have several va",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lues in one group makes the result ambiguous.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: The class recommends including the grouping columns in SELECT, which is good for identifying groups, but SQL does not require every grouping expression to be displayed. GROUP BY can als",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "o be used without aggregates. MySQL with ONLY_FULL_GROUP_BY enabled can additionally allow certain expressions that are functionally dependent on the grouping columns.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why does selecting country and score directly while grouping only by country cause a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "problem?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Several customers in a country may have different scores. SQL cannot choose one score for a country when the requirement is a country-level summary. The following is an intentionally incorrect example under strict grouping rules:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, score\nFROM customers\nGROUP BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Correct solution: aggregate score using SUM(), or include score in GROUP BY if a separate group for each country-score combination is actually required. Including score changes the meaning of the result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, SUM(score) AS total_score\nFROM customers\nGROUP BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Why does an aggregate query with country but without GROUP BY fail?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The aggregate SUM(score) produces one overall result, while country can have multiple values. Selecting both without ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "specifying a grouping rule is ambiguous. MySQL in strict grouping mode rejects the following query:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, SUM(score)\nFROM customers;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use only SUM(score) for the overall total, or add GROUP BY country for a separate result per country.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. Can the",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " customer ID be displayed together with the total score by country?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Adding id directly to a country-level query is invalid under strict grouping rules, because a country can have multiple customer IDs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, SUM(score) AS total_score, id\nFROM customers\nGROUP BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "One syntactically valid change is to group by both country and id:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, id, SUM(score) AS total_score\nFROM customers\nGROUP BY country, id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "id",
+            "total_score"
+          ],
+          [
+            "India",
+            "1",
+            "400"
+          ],
+          [
+            "Sri Lanka",
+            "2",
+            "300"
+          ],
+          [
+            "UK",
+            "4",
+            "200"
+          ],
+          [
+            "USA",
+            "3",
+            "100"
+          ],
+          [
+            "USA",
+            "5",
+            "400"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Because id is unique, this produces one group for each customer. Although the query executes, it no longer meets the requirement of one total per country. An aggregate of id should only be used if it answers a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "meaningful business question.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How do we find the total score and total number of customers in each country?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The updated requirement asks for both the sum of scores and the number of customers. Use SUM(score) and COUNT(id) in the same SELECT list. The I",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "D is non-NULL because it is a primary key, so COUNT(id) counts customers in each group.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, SUM(score) AS total_score,\n       COUNT(id) AS total_customers\nFROM customers\nGROUP BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "total_score",
+            "total_customers"
+          ],
+          [
+            "India",
+            "400",
+            "1"
+          ],
+          [
+            "Sri Lanka",
+            "300",
+            "1"
+          ],
+          [
+            "UK",
+            "200",
+            "1"
+          ],
+          [
+            "USA",
+            "500",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "COUNT(*) is also suitable when each table row represents one customer. SUM(id) or AVG(id) would not answer this requirement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. Why can adding first_name to GROUP BY change the expected ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "result?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A query grouping by country alone produces one summary per country. Adding first_name creates groups based on the combination of country and first_name. If every name is different within the country, the summary is split into individual customer gr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "oups.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, first_name, SUM(score) AS total_score\nFROM customers\nGROUP BY country, first_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "first_name",
+            "total_score"
+          ],
+          [
+            "India",
+            "A",
+            "400"
+          ],
+          [
+            "Sri Lanka",
+            "B",
+            "300"
+          ],
+          [
+            "UK",
+            "D",
+            "200"
+          ],
+          [
+            "USA",
+            "C",
+            "100"
+          ],
+          [
+            "USA",
+            "E",
+            "400"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The lesson emphasizes ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "that a query may run successfully yet fail to meet the stated requirement. Do not add grouping columns merely to remove an error.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What can we use when we need both individual customer details and the country total?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Basic grouped aggregation condenses s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "everal customer records into one country-level row. If the requirement needs the individual customer name, individual score and country-level total together, window functions can retain the individual rows while calculating a group-related result. The inst",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ructor introduced this as a future topic; its syntax was not taught in this session.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How should we approach a date-based aggregate query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First understand the business requirement. Identify the table that c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ontains the necessary data, then identify the grouping expression and the aggregate function. In the orders example, order_date supplies the year or month, and COUNT() supplies the number of orders. Other columns such as product ID, customer ID and sales a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "re unnecessary for this task.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Practice data: The instructor reported 10 orders in 2025. The individual order dates are not fully recoverable from the transcript, so the following illustrative dates preserve that total and allow the date-based queries to be",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " reproduced.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "order_date"
+          ],
+          [
+            "1",
+            "2025-01-01"
+          ],
+          [
+            "2",
+            "2025-01-02"
+          ],
+          [
+            "3",
+            "2025-01-03"
+          ],
+          [
+            "4",
+            "2025-01-04"
+          ],
+          [
+            "5",
+            "2025-02-01"
+          ],
+          [
+            "6",
+            "2025-02-02"
+          ],
+          [
+            "7",
+            "2025-02-03"
+          ],
+          [
+            "8",
+            "2025-02-04"
+          ],
+          [
+            "9",
+            "2025-03-01"
+          ],
+          [
+            "10",
+            "2025-03-02"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How do we extract the year from an order date?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In MySQL, YEAR(order_date) ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "returns the year portion of a valid date. It is a single-row function: each order date produces its own year value. An alias such as order_year makes the calculated column easier to understand.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_date, YEAR(order_date) AS order_year\nFROM orders;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For example, 2025-01-01 returns 2025. Merely extracting the year does not count the orders for that year.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. Write a query to find how many orders were placed in each year.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use YEAR(order_date) to obtain the year, group by that expression, and use COUNT(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "*) to count the orders in each year.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT YEAR(order_date) AS order_year,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY YEAR(order_date);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_year",
+            "total_orders"
+          ],
+          [
+            "2025",
+            "10"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If orders from other years are added, each",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " year will have its own group and count. Counting all rows without grouping would give only the overall count and would not meet the requirement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. Can a column alias be used in the GROUP BY clause?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor recommends writing the original grouping",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " expression, such as YEAR(order_date), rather than the alias order_year. This is a useful portable practice because the logical GROUP BY phase precedes SELECT, where the alias is defined.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: MySQL supports aliases in GROUP BY. The fol",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lowing query also works in MySQL, but some other database systems do not support this usage.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT YEAR(order_date) AS order_year,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY order_year;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. Write a query to find the number of orders placed in ea",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ch month.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use the MySQL MONTH() function to extract the month number (1 for January through 12 for December). Group by the month number and count the orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT MONTH(order_date) AS order_month,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY MONTH(order_date);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_month",
+            "total_orders"
+          ],
+          [
+            "1",
+            "4"
+          ],
+          [
+            "2",
+            "4"
+          ],
+          [
+            "3",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If the dataset includes several years, this groups all January orders together, all February orders together, and so on. For separate monthly totals for each year,",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " group by both YEAR(order_date) and MONTH(order_date).",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can we display the full month name instead of the month number?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MySQL provides MONTHNAME(order_date), which returns the name of the month, such as January, February or March. Use the same expre",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ssion in GROUP BY to aggregate the orders by month name.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT MONTHNAME(order_date) AS order_month,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY MONTHNAME(order_date);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_month",
+            "total_orders"
+          ],
+          [
+            "February",
+            "4"
+          ],
+          [
+            "January",
+            "4"
+          ],
+          [
+            "March",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Month names depend on the configured MySQL locale. This example uses English month names. A grouped query does not guarantee chronological order unless ORDER BY is added.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can we display abbreviated month names such as Jan, Feb and Mar?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor refers to the MySQL DATE_FORMAT() function, which formats a date according to a format specifier. The %b format returns the abbreviated month name in the current locale.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT DATE_FORMAT(order_date, '%b') AS order_month,\n       COUNT(*) AS total_orders\nFROM orders\nGROUP BY DATE_FORMAT(order_date, '%b');"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_month",
+            "total_orders"
+          ],
+          [
+            "Feb",
+            "4"
+          ],
+          [
+            "Jan",
+            "4"
+          ],
+          [
+            "Mar",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This returns one count for each abbreviated month name, not a separate result per year. The MySQL function ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "documentation can be used to check format specifiers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. What is the ORDER BY clause? What are the two sorting directions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ORDER BY sorts the rows returned by a query according to one or more expressions. ASC means ascendi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ng order (lowest to highest for numbers), and DESC means descending order (highest to lowest for numbers). If no direction is specified, ASC is the default.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT column_name\nFROM table_name\nORDER BY column_name ASC;\n\nSELECT column_name\nFROM table_name\nORDER BY column_name DESC;"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. Can ORDER BY be used only for numerical values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. The interview question discussed in class asks whether only numeric columns can be sorted. Numeric columns can be sorted by magnitude, dates by chronological order, and charac",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ter columns by their collation rules (often alphabetical order). Decimal values are also sortable numerically. Text case sensitivity depends on the database collation; it is not universally case-insensitive.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How should the given decimal numbers be arra",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nged in descending order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The classroom values are 4.362, 4.3601, 4.36012 and 4.4. Compare their numeric magnitudes, padding decimal places with zeros mentally if necessary. The correct order from highest to lowest is 4.4, 4.362, 4.36012, 4.3601.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "4.40000 > 4.36200 > 4.36012 > 4.36010"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. Where should ORDER BY be written and executed in a SELECT query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In the clauses discussed today, ORDER BY comes after GROUP BY and after SELECT has logically produced the result. The query is written ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "starting with SELECT, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "whereas the logical processing order starts with FROM. WHERE filters rows before grouping. ORDER BY sorts the final result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For the clauses taught in this session:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Writing order",
+            "Logical processing order"
+          ],
+          [
+            "SELECT",
+            "FROM"
+          ],
+          [
+            "FROM",
+            "WHERE"
+          ],
+          [
+            "WHERE",
+            "GROUP BY"
+          ],
+          [
+            "GROUP BY",
+            "SELECT"
+          ],
+          [
+            "ORDER BY",
+            "ORDER BY"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a conceptual logical order, not a literal execution plan. Other clauses such as HAVING and LIMIT can also appear in SQL; HAVING was only mentioned as a future topic. ORDER BY is not necessarily the very last clause in a c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "omplete SQL statement (for example, LIMIT may follow it in MySQL).",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. Write a query to retrieve all customers and sort by the highest score.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The requirement asks for all the customer data, so SELECT * is appropriate. Specify score DESC to place the highes",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t numerical score first.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT *\nFROM customers\nORDER BY score DESC;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "first_name",
+            "country",
+            "score"
+          ],
+          [
+            "1",
+            "A",
+            "India",
+            "400"
+          ],
+          [
+            "5",
+            "E",
+            "USA",
+            "400"
+          ],
+          [
+            "2",
+            "B",
+            "Sri Lanka",
+            "300"
+          ],
+          [
+            "4",
+            "D",
+            "UK",
+            "200"
+          ],
+          [
+            "3",
+            "C",
+            "USA",
+            "100"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The two customers with score 400 can appear in ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "either order because no secondary sorting expression has been specified.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. How does MySQL sort NULL values in ascending and descending order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "NULL means a missing or unknown value; it is not the number zero. In MySQL, NULL sorts before non-NULL values in",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " ASC order and after non-NULL values in DESC order. Other database systems may use different defaults.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For this exercise only, the illustrative customer table is extended with one additional row containing a NULL score. The instructor’s original demonstrat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ion used a different dataset with a missing score.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, score\nFROM customers\nORDER BY score ASC;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "score"
+          ],
+          [
+            "6",
+            "NULL"
+          ],
+          [
+            "3",
+            "100"
+          ],
+          [
+            "4",
+            "200"
+          ],
+          [
+            "2",
+            "300"
+          ],
+          [
+            "1",
+            "400"
+          ],
+          [
+            "5",
+            "400"
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, score\nFROM customers\nORDER BY score DESC;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "score"
+          ],
+          [
+            "1",
+            "400"
+          ],
+          [
+            "5",
+            "400"
+          ],
+          [
+            "2",
+            "300"
+          ],
+          [
+            "4",
+            "200"
+          ],
+          [
+            "3",
+            "100"
+          ],
+          [
+            "6",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The NULL row is not numerically smaller than zero; MySQL applies its NULL ordering convention. Rows tied on score may appear in either order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. Write a query to sort all ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "customers by country.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sort the country column in ascending order. ASC can be included explicitly or omitted because it is the default. The classroom uses this example to demonstrate sorting character data.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT *\nFROM customers\nORDER BY country ASC;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expe",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "cted output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "first_name",
+            "country",
+            "score"
+          ],
+          [
+            "1",
+            "A",
+            "India",
+            "400"
+          ],
+          [
+            "6",
+            "F",
+            "India",
+            "NULL"
+          ],
+          [
+            "2",
+            "B",
+            "Sri Lanka",
+            "300"
+          ],
+          [
+            "4",
+            "D",
+            "UK",
+            "200"
+          ],
+          [
+            "3",
+            "C",
+            "USA",
+            "100"
+          ],
+          [
+            "5",
+            "E",
+            "USA",
+            "400"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Rows sharing a country have no specified relative order unless an additional sort expression is provided.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "What is multi-column sorting and how do we sort by country and then by highest score?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The instructor calls this nested sorting. SQL can sort by several comma-separated expressions in the same ORDER BY clause. The first expression has primary priority, and ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the next expression sorts rows that tie on the previous expression.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "To meet the requirement, sort countries in ascending order, then sort the scores within each country in descending order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT *\nFROM customers\nORDER BY country ASC, score DESC;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " output (practice data):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "first_name",
+            "country",
+            "score"
+          ],
+          [
+            "1",
+            "A",
+            "India",
+            "400"
+          ],
+          [
+            "6",
+            "F",
+            "India",
+            "NULL"
+          ],
+          [
+            "2",
+            "B",
+            "Sri Lanka",
+            "300"
+          ],
+          [
+            "4",
+            "D",
+            "UK",
+            "200"
+          ],
+          [
+            "5",
+            "E",
+            "USA",
+            "400"
+          ],
+          [
+            "3",
+            "C",
+            "USA",
+            "100"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Changing the expression order to ORDER BY score DESC, country ASC would prioritize scores across all countries ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rather than grouping the sorted output by country. If rows still tie on both expressions, their relative order is unspecified.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. What is the difference between SELECT, WHERE, GROUP BY and ORDER BY?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Each clause performs a specific operation on the data. T",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "he instructor concludes by comparing their purposes: SELECT chooses the output expressions, WHERE filters individual rows, GROUP BY forms groups, and ORDER BY sorts the result. FROM identifies the data source.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Clause",
+            "Purpose"
+          ],
+          [
+            "SELECT",
+            "Choose output columns or expressions"
+          ],
+          [
+            "FROM",
+            "Specify source table(s)"
+          ],
+          [
+            "WHERE",
+            "Filter input rows"
+          ],
+          [
+            "GROUP BY",
+            "Form groups with matching values"
+          ],
+          [
+            "ORDER BY",
+            "Sort returned rows"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The HAVING clause was mentioned but reserved for the following class. Revise the grouping rules, date functions ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and sorting queries before proceeding.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
