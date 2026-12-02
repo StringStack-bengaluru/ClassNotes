@@ -1,0 +1,111 @@
+{
+  "title": "Notes Sql Intro To Aggregate Functions",
+  "itemsPerPage": 2,
+  "source": "notes-sql-intro-to-aggregate-functions.docx",
+  "items": [
+    {
+      "question": "How are SQL functions classified based on their input?",
+      "answer": "Answer: SQL functions can be classified into single-row functions and multiple-row functions based on the number of rows used to calculate a result. A single-row function operates on the values of an individual row and returns a result for that row. String functions, numeric functions, date functions and NULL-handling functions discussed in previous classes belong to this category. A multiple-row function operates on values from a set of rows. Basic multiple-row functions are also called aggregate functions because they summarize a set of values into a single result for each group."
+    },
+    {
+      "question": "What is an aggregate function, and what is meant by aggregation?",
+      "answer": "Answer: An aggregate function summarizes values from multiple rows. Aggregation means condensing or combining detailed data to obtain useful summary information. Without grouping, an aggregate query returns one summary row for the entire input set. With grouping, it returns one summary row per group. For example, instead of viewing every individual customer score, we can calculate the total of all the scores. This provides the overall total, but the individual score values are not displayed in that summary result. The original rows are not deleted or changed."
+    },
+    {
+      "question": "What are the categories of multiple-row functions discussed in class?",
+      "answer": "Answer: The instructor introduced basic aggregate functions and window functions (described in the lecture as advanced multiple-row functions). The five basic aggregate functions are COUNT(), MIN(), MAX(), SUM() and AVG(). Window functions were introduced as a future topic. Aggregate functions can also be used as window functions with an OVER clause. Ranking functions and value functions were mentioned, but their syntax and execution were not taught in this session. Unlike a basic grouped aggregate, a window function can retain individual result rows."
+    },
+    {
+      "question": "How do the five basic aggregate functions work on a set of scores?",
+      "answer": "Answer: The classroom example uses the following five scores: 100, 200, 400, 500 and 600. Each function examines the values in the selected input set and returns a summary. Function Meaning Result SUM(score) Total of scores 1800 COUNT(score) Number of non-NULL scores 5 MIN(score) Smallest score 100 MAX(score) Largest score 600 AVG(score) Arithmetic mean 360 The total is 100 + 200 + 400 + 500 + 600 = 1800. The average is 1800 divided by 5 = 360. MIN and MAX identify the smallest and largest values respectively. COUNT counts the available non-NULL scores."
+    },
+    {
+      "question": "How can we understand the working of SUM() step by step?",
+      "answer": "Answer: The instructor explains SUM using a running total. Conceptually, begin with the first value and add each subsequent value to the running total. This is a useful way to visualize the operation; the database optimizer may use a different physical execution strategy. Input score Running total 100 100 200 300 400 700 500 1200 600 1800 After processing all five values, the final total is 1800. The function returns the final summary instead of returning five individual scores."
+    },
+    {
+      "question": "How do we retrieve the individual order IDs and sales values before aggregation?",
+      "answer": "Answer: The instructor demonstrates the aggregate functions on an orders table. The relevant columns are the order ID and sales amount. The table and column identifiers below are normalized as orders, order_id and sales. The full original table and actual aggregate results are not available in the transcription. SELECT order_id, salesFROM orders; This query returns both selected columns for each order. Use this query to inspect the individual sales values before applying an aggregate function."
+    },
+    {
+      "question": "How do we find the total sales of all orders using SUM()?",
+      "answer": "Answer: SUM(column_name) adds the non-NULL numeric values in the specified column. If the requirement is to find the total sales of all orders rather than the sale amount for each order, use SUM(sales).\n\n```java\nSELECT SUM(sales) AS total_salesFROM orders;\n```\n\nThe result contains one column named total_sales and one row for the ungrouped query. The total depends on the actual data stored in the orders table."
+    },
+    {
+      "question": "How do we calculate the average sales using AVG()?",
+      "answer": "Answer: AVG(column_name) calculates the arithmetic mean of the non-NULL values in a numeric column. It divides the sum of those values by the number of non-NULL values. It is not necessarily divided by the total number of rows when NULL values exist.\n\n```java\nSELECT AVG(sales) AS average_salesFROM orders;\n```\n\nAVG may return a decimal or fractional result even when the input values are whole numbers. The exact return type and displayed precision depend on the DBMS and input type; do not assume that the display always contains a decimal point."
+    },
+    {
+      "question": "How do we calculate the total number of orders using COUNT()?",
+      "answer": "Answer: COUNT is used to count rows or non-NULL expressions. To count the number of orders, we can use COUNT(order_id) when order_id is a non-NULL primary key. Counting the order IDs is different from adding their numeric values.\n\n```java\nSELECT COUNT(order_id) AS number_of_ordersFROM orders;\n```\n\nFor counting every order row, COUNT(*) is the clearest form because it counts the rows irrespective of NULL values in individual columns.\n\n```java\nSELECT COUNT(*) AS number_of_ordersFROM orders;\n```"
+    },
+    {
+      "question": "What is the difference between COUNT(*) and COUNT(column_name)?",
+      "answer": "Answer: COUNT(*) counts every row in the input set. COUNT(column_name) counts only rows in which the specified column is not NULL. Repeated non-NULL values are counted individually. A primary key is non-NULL, so counting a primary-key column gives the same row count as COUNT(*) for the table. The instructor mentions a possible NULL in the shipping address column. In that case, the two counts can differ. The following query makes that distinction clear.\n\n```java\nSELECT COUNT(*) AS total_orders,       COUNT(shipping_address) AS known_addressesFROM orders;\n```\n\nTechnical clarification: COUNT(*) does not count every column or count NULL values as separate items; it counts rows. COUNT(column_name) ignores NULL values. The classroom explanation about all counts being the same applies only when the counted columns have no NULL values."
+    },
+    {
+      "question": "How can we improve the readability of aggregate query results?",
+      "answer": "Answer: An aggregate expression may appear as a generated column heading such as SUM(sales). Use a column alias with AS to give the result a meaningful heading, such as total_sales, average_sales or number_of_orders. An alias changes the output column name, not the underlying table column.\n\n```java\nSELECT SUM(sales) AS total_sales,       AVG(sales) AS average_sales,       COUNT(*) AS number_of_ordersFROM orders;\n```\n\nThis query produces one result row with three summary columns. Each aggregate expression produces one value for the input set, so a single result row can contain several aggregate values."
+    },
+    {
+      "question": "How do we find the highest and lowest sales amounts using MAX() and MIN()?",
+      "answer": "Answer: MAX(column_name) returns the largest non-NULL value in the specified input set. MIN(column_name) returns the smallest non-NULL value. Conceptually, each value can be compared with the current largest or smallest value to obtain the final result. Highest sales:\n\n```java\nSELECT MAX(sales) AS highest_salesFROM orders;\n```\n\nLowest sales:\n\n```java\nSELECT MIN(sales) AS lowest_salesFROM orders;\n```\n\nMIN and MAX can also be used with dates and other comparable types. For dates, MIN returns the earliest date and MAX returns the latest date. The lecture asks students to write the MIN query as a practice exercise."
+    },
+    {
+      "question": "Does MAX(sales) also identify the order that generated the highest sales?",
+      "answer": "Answer: No. MAX(sales) returns the maximum sales value, not the order ID associated with that value. The instructor distinguishes the requirement of getting the highest sale amount from finding the order that generated it. Retrieving the matching order details is deferred to a future class. SQL Components and GROUP BY"
+    },
+    {
+      "question": "What are the important components of an SQL query?",
+      "answer": "Answer: The class revises keywords, clauses, identifiers, operators, values and functions. Keywords are reserved or recognized SQL words such as SELECT and FROM. A clause is a meaningful part of a statement, such as SELECT, FROM, WHERE or GROUP BY. Identifiers are names of database objects, including table and column names. Operators perform operations or comparisons, while literal values are constants used in expressions. Functions perform a specified operation.\n\n```java\nSELECT MAX(sales) AS highest_salesFROM ordersWHERE sales > 10;\n```\n\nComponent Example Keywords SELECT, AS, FROM, WHERE Clauses SELECT, FROM, WHERE Identifiers sales, orders, highest_sales Operator > Literal value 10 Function MAX() This example combines the lecture’s aggregate query with its earlier discussion of filtering. A query does not need to contain every possible component."
+    },
+    {
+      "question": "What is a clause, and what are SELECT, FROM and WHERE used for?",
+      "answer": "Answer: A clause is a part of an SQL statement that performs a specific role. SELECT specifies the columns or expressions to return. FROM identifies the input table. WHERE filters rows based on a condition, often involving comparison or logical operators. SELECT order_id, salesFROM ordersWHERE sales > 10; In the example, the output contains only the specified columns and only those rows whose sales value is greater than 10."
+    },
+    {
+      "question": "Why do we need the GROUP BY clause?",
+      "answer": "Answer: Suppose a customer table contains ID, name, country and score. The requirement is to obtain the total score for each country, such as the USA, UK and India, rather than one total for all customers. SUM(score) without grouping returns one overall total, which does not meet this requirement. GROUP BY groups rows that have the same value in one or more specified columns. An aggregate function can then be applied separately within each group. Thus, the total score can be calculated for every country."
+    },
+    {
+      "question": "How can we calculate the total score for each country using GROUP BY?",
+      "answer": "Answer: The classroom table was described verbally, but the full row-to-country mapping cannot be recovered reliably. The following small table reconstructs the country-and-score demonstration using the countries and score values mentioned in the class. It is an illustrative dataset, not a claim about the exact classroom table. id name country score 1 A USA 400 2 B UK 600 3 C India 300 4 D USA 400\n\n```java\nSELECT country, SUM(score) AS total_scoreFROM customersGROUP BY country;\n```\n\nThe rows are grouped by country. The two USA rows form a single group; the UK and India each form their own group. SUM(score) is calculated within each group. Expected result for the reconstructed dataset (order may vary): country total_score USA 800 UK 600 India 300 GROUP BY returns one row per country in this query. It does not guarantee the ordering of the result rows."
+    },
+    {
+      "question": "Is an aggregate function mandatory whenever GROUP BY is used?",
+      "answer": "Answer: The lecture emphasizes using GROUP BY with aggregate functions because its main purpose in the demonstrated task is to calculate a summary for each group. Technical clarification: SQL also permits GROUP BY without an aggregate function. For example, grouping by country and selecting only country produces one row per distinct country. SELECT countryFROM customersGROUP BY country; When writing grouped queries, select the grouping columns and aggregate expressions. Other selected columns generally need to be grouped or be functionally dependent on grouping columns where the DBMS permits that. Avoid selecting unrelated non-aggregated columns because their values may be ambiguous or rejected. SQL Query Writing Order and Logical Execution"
+    },
+    {
+      "question": "What is the difference between writing order and logical execution order?",
+      "answer": "Answer: The writing order is the syntax order in which the programmer writes the SQL clauses. The logical execution order is the conceptual order in which the database interprets the clauses to determine the result. They are not the same. For the four clauses taught in this lecture, SELECT is written first, but the logical processing starts with FROM. WHERE filters rows, GROUP BY forms groups, and SELECT produces the required output. Writing order Logical execution order 1. SELECT 1. FROM 2. FROM"
+    },
+    {
+      "question": "WHERE",
+      "answer": "Answer: 3. GROUP BY 4. GROUP BY 4. SELECT This is the logical order for the clauses covered in this class. It is not a guarantee of the physical execution plan, and additional clauses exist that are outside the scope of this session."
+    },
+    {
+      "question": "How is a basic SELECT query logically processed?",
+      "answer": "Answer: SELECT *FROM customers; Step 1 — FROM customers identifies the input table. Step 2 — SELECT * returns all its columns. Since there is no WHERE clause, there is no row filter in the query. SELECT countryFROM customers; If SELECT specifies only country, the result includes only the country column, while preserving the matching input rows. This is known as projection. It does not remove repeated country values automatically."
+    },
+    {
+      "question": "How does the WHERE clause filter the data before SELECT?",
+      "answer": "Answer: The instructor uses the condition score > 500. It means that only rows whose score is strictly greater than 500 should be included. A score of exactly 500 would not satisfy the condition. SELECT countryFROM customersWHERE score > 500; Using the reconstructed example, FROM identifies the customers table. WHERE examines the score condition and retains the UK row with score 600. The other rows do not satisfy the condition. SELECT then projects only the country column. The output is UK. WHERE performs row-level filtering, while SELECT determines which columns or expressions appear in the output. Neither operation changes the stored table data in a SELECT query."
+    },
+    {
+      "question": "Where should GROUP BY be written in a query, and how is it executed?",
+      "answer": "Answer: GROUP BY must be written after FROM and after WHERE if WHERE is present. WHERE is optional. The following query does not require a WHERE clause.\n\n```java\nSELECT country, SUM(score) AS total_scoreFROM customersGROUP BY country;\n```\n\nThe logical order is FROM → GROUP BY → SELECT. The table is identified, its rows are grouped by country, and the total score is calculated and displayed for each group. If WHERE is also needed, write it before GROUP BY. Writing WHERE after GROUP BY is not valid syntax for this query structure."
+    },
+    {
+      "question": "How do WHERE, GROUP BY and SELECT work together?",
+      "answer": "Answer: The lecture explains that filtering happens before grouping. The following query combines the demonstrated score condition with country-wise aggregation to show the logical execution sequence.\n\n```java\nSELECT country, SUM(score) AS total_scoreFROM customersWHERE score > 500GROUP BY country;\n```\n\nStep 1 — FROM identifies customers. Step 2 — WHERE keeps only rows with score greater than 500. Step 3 — GROUP BY groups the surviving rows by country. Step 4 — SELECT returns each group’s country and the sum of its scores. Expected result: country total_score UK 600 In the scope of the clauses covered, the order is FROM → WHERE → GROUP BY → SELECT. Other clauses, including filtering aggregate groups, are not explained in this lecture. Classroom Revision and Practice"
+    },
+    {
+      "question": "How can we practise the aggregate functions and verify the query results?",
+      "answer": "Answer: Use the orders table in the SQL environment to run the five queries demonstrated in class: calculate total sales, average sales, total number of orders, highest sales and lowest sales. Compare the results with the individual values returned by SELECT order_id, sales FROM orders. Then write the country-wise total score query using GROUP BY and trace its logical execution order. For self-contained practice, the following SQL creates small demonstration tables. Only the first three clearly stated sales values are used for the orders example; the shipping-address values and the customer row mapping are illustrative. Run this setup in a separate practice database, not over an existing classroom table.\n\n```java\nCREATE TABLE orders (    order_id INT PRIMARY KEY,    sales DECIMAL(10, 2),    shipping_address VARCHAR(100));INSERT INTO orders VALUES    (1, 10, 'Address A'),    (2, 15, NULL),    (3, 20, 'Address C');\nCREATE TABLE customers (    id INT PRIMARY KEY,    name VARCHAR(50),    country VARCHAR(30),    score INT);INSERT INTO customers VALUES    (1, 'A', 'USA', 400),    (2, 'B', 'UK', 600),    (3, 'C', 'India', 300),    (4, 'D', 'USA', 400);\n```\n\nExpected aggregate results on the practice orders table: Requirement Result Total sales 45 Average sales 15 Number of orders 3 Highest sales 20 Lowest sales 10 Non-NULL shipping addresses 2"
+    },
+    {
+      "question": "Which foundational interview questions were revisited in the class?",
+      "answer": "Answer: The instructor briefly revises SQL operators and database constraints, and also checks earlier Java topics. The following are concise answers to the identifiable revision prompts, rather than additional new lessons. An operator is a symbol or keyword that performs an operation on one or more operands. An operand is a value or expression on which the operator acts. A primary key uniquely identifies rows and cannot contain NULL. A foreign key references a primary or other eligible unique key in a referenced table and helps maintain referential integrity. A table has one primary-key constraint, but that key may contain multiple columns (a composite primary key). The class also revisited the BETWEEN operator. It tests an inclusive range: score BETWEEN 300 AND 500 is equivalent to score >= 300 AND score <= 500. In Java, constructor overloading means declaring multiple constructors in a class with different parameter lists. The this keyword can distinguish an instance field from a parameter with the same name; using different parameter names is another way to avoid shadowing. These are revision questions from earlier classes, not the main SQL topic."
+    }
+  ]
+}
