@@ -558,8 +558,14 @@ with zipfile.ZipFile(path) as z:
             re.I,
         ):
             return False
-        # "SELECT is a clause." / "INSERT INTO and the column list..."
-        if re.match(r"^(?:is|are|only|lists|clause|command)\\b", rest, re.I):
+        # "SELECT specifies..." / "DROP removes..." / "INSERT INTO adds..."
+        if re.match(
+            r"^(?:is|are|only|lists|specifies|restricts|removes|adds|changes|deletes|clause|command)\\b",
+            rest,
+            re.I,
+        ):
+            return False
+        if s.endswith(".") and len(s.split()) > 14:
             return False
         if re.match(r"^INTO\\s+and\\b", rest, re.I):
             return False
