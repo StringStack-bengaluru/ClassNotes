@@ -1,0 +1,3319 @@
+{
+  "title": "Notes Sql Views Continued Ddl Dml Commands On The Database Objects",
+  "mode": "document",
+  "source": "notes-sql-views-continued-ddl-dml-commands-on-the-database-objects.docx",
+  "pageCount": 8,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a view in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A view is a named database object defined by a SELECT query. It presents the query result like a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "table. An ordinary MySQL view stores the query definition rather than a separate permanent copy of its result rows. When it is queried, the database uses the underlying tables to produce the result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How does a view differ from a table, a subquery and a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "CTE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Object",
+          "Purpose and scope"
+        ],
+        [
+          "Table",
+          "Stores actual rows and column definitions."
+        ],
+        [
+          "Subquery",
+          "A query nested within another SQL statement."
+        ],
+        [
+          "CTE",
+          "A named result defined with WITH, available within one statement."
+        ],
+        [
+          "View",
+          "A saved query definition reusable across separate statements."
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A view is useful when multiple reports or teams repeatedly need the same query. A CTE can be referenced more than once in the statement that defines it. Recursive and non-recursive CTEs were mentioned as revision topics in the lecture",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ".",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why are views useful for sharing monthly reports across departments?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A shared view provides a consistent definition of a report, such as total sales, number of orders and quantity sold. Finance, sales and other authorized teams can use its name withou",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t rewriting the aggregation query. Reporting tools can also query the view or consume exported results.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An ordinary view reduces duplicated SQL, not necessarily the work performed by the database. The query optimizer still determines how to obtain the requ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ested results. Access depends on database permissions.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How is a view created in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CREATE VIEW is a DDL statement. The view name identifies the reusable database object, and AS introduces the SELECT statement ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "defining its result. A descriptive name ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "such as monthly_summary makes the purpose clear.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE VIEW view_name AS\nSELECT column_name\nFROM table_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. What sample sales data is used to explain a monthly summary view?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The classroom query uses order dates, sales, order counts and quantities. The",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " exact source table name and rows were not fully recoverable from the transcription. The following illustrative orders table reconstructs the same report using consistent column names and sample values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    order_date DATE NOT NULL,\n    sales DECIMAL(10,2),\n    quantity INT\n);\nINSERT INTO orders VALUES\n    (1, '2025-01-05', 100.00, 2),\n    (2, '2025-01-18', 150.00, 3),\n    (3, '2025-02-03', 200.00, 4),\n    (4, '2025-02-20', 80.00, 1);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How can monthly sa",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "les, order counts and quantities be summarized in a view?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DATE_FORMAT converts each order date into a year-month label. SUM(sales) gives the total sales, COUNT(order_id) counts orders with a non-NULL order ID, and SUM(quantity) gives the total units. GROUP",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " BY creates one summary row per month. The year is included to avoid combining the same month from different years.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE VIEW monthly_summary AS\nSELECT DATE_FORMAT(order_date, '%Y-%m') AS month,\n       SUM(sales) AS total_sales,\n       COUNT(order_id) AS total_orders,\n       SUM(quantity) AS total_quantity\nFROM orders\nGROUP BY DATE_FORMAT(order_date, '%Y-%m');"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How can a monthly summary view be accessed and what result does it return?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A view can be queried using SELECT, just like a table. The ORDER BY c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lause explicitly sorts the report by month.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT * FROM monthly_summary\nORDER BY month;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Month",
+          "Sales",
+          "Orders",
+          "Quantity"
+        ],
+        [
+          "2025-01",
+          "250",
+          "2",
+          "5"
+        ],
+        [
+          "2025-02",
+          "280",
+          "2",
+          "5"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "January has two orders worth 250 in total and five units. February has two orders worth 280 and",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " five units.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. Where does a created view appear in MySQL Workbench?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The selected schema in the Navigator contains a Views folder as well as a Tables folder. Refreshing the schema after CREATE VIEW displays monthly_summary under Views. Its result can be ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "inspected by executing SELECT * FROM monthly_summary. The external or view layer exposes relevant information without requiring the user to know the physical storage details.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Can a view be used in joins and modified using DML?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A view can be used in FROM",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " and JOIN clauses wherever a suitable table expression is permitted. However, whether INSERT, UPDATE or DELETE is allowed depends on its definition. Some simple MySQL views are updatable and pass changes to their underlying table. The monthly_summary view ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "contains GROUP BY and aggregate functions, so it is not updatable. A view does not have its own independently editable set of stored rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What are DDL, DML and DQL in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DDL (Data Definition Language) defines or ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "modifies database objects. DML (Data Manipulation Language) changes data stored in those objects. DQL (Data Query Language) retrieves data using SELECT. Some classifications include SELECT within DML; the lecture treats retrieval as a separate category.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Category",
+          "Commands discussed"
+        ],
+        [
+          "DDL",
+          "CREATE, ALTER, DROP"
+        ],
+        [
+          "DML",
+          "INSERT, UPDATE, DELETE"
+        ],
+        [
+          "DQL",
+          "SELECT"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What is the purpose of CREATE and how is a database selected?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CREATE DATABASE creates a schema, and USE selects the default schema for subsequent SQL ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "statements. CREATE TABLE defines columns, data types and constraints. CREATE VIEW defines a saved query. These commands create different types of database objects.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE DATABASE practice_db;\nUSE practice_db;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following table examples use practice_db a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s a dedicated learning schema. The names and sample values are reconstructed because the screen contents are not available in the transcript.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How can a persons table be created with suitable constraints?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The classroom example includes an ID, name, date",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " of birth and phone number. INT is appropriate for the ID, VARCHAR for text and DATE for the birth date. A phone number is stored as text to preserve leading zeros. PRIMARY KEY uniquely identifies each row, and NOT NULL requires a value.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE persons (\n    id INT PRIMARY KEY,\n    person_name VARCHAR(50) NOT NULL,\n    birth_date DATE,\n    phone_number VARCHAR(15)\n);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What is the difference between a PRIMARY KEY and a UNIQUE constraint?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A primary key uniquely identifies each row and does not allow ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "NULL values. A table can have only one primary key, which may contain multiple columns. A UNIQUE constraint prevents duplicate non-NULL values and a table can have multiple unique constraints. MySQL allows multiple NULL values in a nullable UNIQUE column. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "An ID is usually a primary key, while an email address can be a unique column.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How is a foreign key defined using REFERENCES?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A foreign key relates rows in one table to a referenced key in another table. For example, department_id can refer to a depart",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ment ID in a departments table. A non-NULL foreign key value must match an existing referenced value. Multiple people may belong to the same department, so the foreign key does not need to be unique.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following separate example reconstructs the departme",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nt relationship discussed in class.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE departments (\n    department_id INT PRIMARY KEY,\n    department_name VARCHAR(50) NOT NULL\n);\nCREATE TABLE department_persons (\n    id INT PRIMARY KEY,\n    person_name VARCHAR(50) NOT NULL,\n    department_id INT,\n    FOREIGN KEY (department_id)\n        REFERENCES departments(department_id)\n);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can primary and foreign key constraints be declared separately and named?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Constraints can be written within the column declaration or as separate table-level clau",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ses. The CONSTRAINT keyword supplies an optional name, which is especially useful for identifying foreign keys when inspecting or changing the schema. The following alternate definition is equivalent to the preceding department example.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE named_persons (\n    id INT NOT NULL,\n    person_name VARCHAR(50) NOT NULL,\n    department_id INT,\n    CONSTRAINT pk_named_persons PRIMARY KEY (id),\n    CONSTRAINT fk_person_department\n        FOREIGN KEY (department_id)\n        REFERENCES departments(department_id)\n);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In MySQL the primary key index is named PRIMARY, even when a constraint symbol is supplied. Foreign key names can be used to identify the foreign key constraint.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What is ALTER TABLE and how can an email column be added?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ALTER TABLE modifies the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "structure of an existing table. ADD COLUMN creates a new column without recreating the table. The following statement adds a nullable, unique email column of type VARCHAR(50). Existing rows would receive NULL for this column unless a different default is s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "pecified.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "ALTER TABLE persons\nADD COLUMN email VARCHAR(50) UNIQUE;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In MySQL, DESCRIBE persons displays the revised column structure. SELECT * FROM persons displays the new email column even if the table has no rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How can the definition of an existin",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "g column or a view be changed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In MySQL, ALTER TABLE can add, drop or modify a column. MODIFY COLUMN changes a column definition, whereas DROP COLUMN removes that column and its stored values. ALTER VIEW can replace the query defining a view. These are str",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uctural operations, not ordinary row updates.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "ALTER TABLE persons\nMODIFY COLUMN phone_number VARCHAR(20);\n\nALTER TABLE persons\nDROP COLUMN email;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These are alternative MySQL syntax examples; the following data-manipulation examples retain the email column.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is DROP and what happens after a table is dropped?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DROP removes a database object. DROP TABLE removes both a table definition and its rows; DROP VIEW removes a view definition without deleting its underlying tables; DROP DATABASE removes the sche",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ma and its contained objects. These commands are destructive and should be restricted to authorized, verified operations. MySQL DDL commonly causes implicit commits, so ordinary transaction rollback cannot be relied upon to recover a dropped table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "DROP TABLE IF EXISTS persons;\nDROP VIEW IF EXISTS monthly_summary;\nDROP DATABASE IF EXISTS practice_db;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These are independent syntax examples, not part of the following data sequence. IF EXISTS only avoids a missing-object error; it does not make the operation sa",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "fe. A subsequent SELECT from a dropped table fails because that table no longer exists. Recovery may require a backup or other recovery mechanism.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DML: Inserting, Updating and Deleting Data",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How can several rows be inserted into the persons table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "INSER",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "T INTO adds rows to a table. An explicit column list identifies which columns receive the supplied values. Dates are written in YYYY-MM-DD format and text values are enclosed in single quotes. The following reconstructed data uses the classroom IDs 1, 2 an",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d 3; names, dates and phone numbers are illustrative. The optional email column is omitted and receives NULL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "INSERT INTO persons\n    (id, person_name, birth_date, phone_number)\nVALUES\n    (1, 'Rahul', '2012-03-30', '44445678'),\n    (2, 'Ramesh', '2012-06-16', '55551234'),\n    (3, 'Ganesh', '2012-04-20', '66667890');\nSELECT id, person_name, birth_date, phone_number\nFROM persons ORDER BY id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "Name",
+          "Birth date",
+          "Phone"
+        ],
+        [
+          "1",
+          "Rahul",
+          "2012-03-30",
+          "44445678"
+        ],
+        [
+          "2",
+          "Ramesh",
+          "2012-06-16",
+          "55551234"
+        ],
+        [
+          "3",
+          "Ganesh",
+          "2012-04-20",
+          "66667890"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What is UPDATE and what is the purpose of SET and WHERE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "UPDATE modifies values in existing rows. SET specifies the column or columns and their new values. WHERE selects the rows to change. Without WHERE, the statement can update every row in",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " the table. For targeted changes, a unique ID is a reliable condition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "UPDATE table_name\nSET column_name = new_value\nWHERE condition;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can the name of the person with ID 2 be updated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The condition id = 2 selects the row for Ramesh. The SET clause r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eplaces the existing name with Ramesh Kumar, an illustrative reconstruction of the classroom name change. No other row is affected.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "UPDATE persons\nSET person_name = 'Ramesh Kumar'\nWHERE id = 2;\nSELECT id, person_name FROM persons\nORDER BY id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "Name"
+        ],
+        [
+          "1",
+          "Rahul"
+        ],
+        [
+          "2",
+          "Ramesh Kumar"
+        ],
+        [
+          "3",
+          "Ganesh"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can multiple columns be updated in a single statement?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Multiple assignments in the SET clause are separated by commas. A single WHERE condition applies to the entire update. The following statement changes the",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " birth date and phone number of ID 2, while preserving the other columns.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "UPDATE persons\nSET birth_date = '2012-01-01',\n    phone_number = '12345678'\nWHERE id = 2;\nSELECT id, person_name, birth_date, phone_number\nFROM persons WHERE id = 2;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "Name",
+          "Birth date",
+          "Phone"
+        ],
+        [
+          "2",
+          "Ramesh Kumar",
+          "2012-01-01",
+          "12345678"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is MySQL safe update mode?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The session variable sql_safe_updates controls a MySQL safeguard for UPDATE and DELETE. When enabled, statements without an appropriate key-based WHERE condition or ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "LIMIT may be rejected, often with error 1175 in Workbench. The current setting depends on ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the session and client configuration; it is not identical for every installation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT @@SESSION.sql_safe_updates;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A value of 1 means safe updates are enabled and 0",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " means disabled. A correctly targeted primary-key condition is usually preferable to disabling the protection. Other checks, such as authorization, reviewing affected rows and transaction control, are still important.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. Why should UPDATE and DELETE use c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "arefully chosen conditions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Conditions prevent unintended changes to unrelated rows. For example, two people may have the same birth date or phone number, whereas the primary key identifies one row. SQL does not universally require a primary key for UPDATE",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " or DELETE; a non-key filter can also be valid, but may affect multiple rows or be rejected by safe update mode.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In a real application, business validation and authorization should also be performed before changing sensitive information such as a person’s ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "name. A stored procedure can encapsulate such rules, but the detailed procedure syntax is reserved for the subsequent lecture.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. What is DELETE and how can the person with ID 2 be removed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DELETE removes rows while retaining the table structure. DELETE F",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ROM identifies the table and WHERE specifies which rows are removed. In the classroom example, the row with ID 2 is deleted.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "DELETE FROM persons\nWHERE id = 2;\nSELECT id, person_name FROM persons\nORDER BY id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "Name"
+        ],
+        [
+          "1",
+          "Rahul"
+        ],
+        [
+          "3",
+          "Ganesh"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The row with",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " ID 2 is no longer present. The persons table and its other rows remain available.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. What is the difference between ALTER and UPDATE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ALTER changes the structure of a database object, such as adding a new column. UPDATE changes existing values stored in ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rows without redefining the table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ALTER",
+          "UPDATE"
+        ],
+        [
+          "DDL",
+          "DML"
+        ],
+        [
+          "Changes schema or object definition",
+          "Changes existing row data"
+        ],
+        [
+          "ALTER TABLE persons ADD COLUMN city VARCHAR(30);",
+          "UPDATE persons SET person_name = 'Ravi' WHERE id = 1;"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What is the difference ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "between DROP and DELETE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DROP removes an object itself, while DELETE removes rows from an existing table. DELETE without a WHERE clause can remove all rows, but the table definition remains. DROP TABLE removes the definition as well as its data.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "DROP",
+          "DELETE"
+        ],
+        [
+          "DDL",
+          "DML"
+        ],
+        [
+          "Removes a database object",
+          "Removes selected or all rows"
+        ],
+        [
+          "DROP TABLE persons;",
+          "DELETE FROM persons WHERE id = 2;"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What is the final structure and data of the persons table after the demonstrated operations?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CREATE defines the table, ALTER adds",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " the email column, INSERT adds three people, UPDATE changes the second person’s values, and DELETE removes that second row. The remaining records are IDs 1 and 3. The structure still includes the added email column, which is NULL for both remaining people.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, person_name, email FROM persons\nORDER BY id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "Name",
+          "Email"
+        ],
+        [
+          "1",
+          "Rahul",
+          "NULL"
+        ],
+        [
+          "3",
+          "Ganesh",
+          "NULL"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a view in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A view is a named database object defined by a SELECT query. It presents the query result like a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "table. An ordinary MySQL view stores the query definition rather than a separate permanent copy of its result rows. When it is queried, the database uses the underlying tables to produce the result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How does a view differ from a table, a subquery and a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "CTE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Object",
+            "Purpose and scope"
+          ],
+          [
+            "Table",
+            "Stores actual rows and column definitions."
+          ],
+          [
+            "Subquery",
+            "A query nested within another SQL statement."
+          ],
+          [
+            "CTE",
+            "A named result defined with WITH, available within one statement."
+          ],
+          [
+            "View",
+            "A saved query definition reusable across separate statements."
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A view is useful when multiple reports or teams repeatedly need the same query. A CTE can be referenced more than once in the statement that defines it. Recursive and non-recursive CTEs were mentioned as revision topics in the lecture",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ".",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why are views useful for sharing monthly reports across departments?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A shared view provides a consistent definition of a report, such as total sales, number of orders and quantity sold. Finance, sales and other authorized teams can use its name withou",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t rewriting the aggregation query. Reporting tools can also query the view or consume exported results.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An ordinary view reduces duplicated SQL, not necessarily the work performed by the database. The query optimizer still determines how to obtain the requ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ested results. Access depends on database permissions.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How is a view created in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CREATE VIEW is a DDL statement. The view name identifies the reusable database object, and AS introduces the SELECT statement ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "defining its result. A descriptive name ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "such as monthly_summary makes the purpose clear.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE VIEW view_name AS\nSELECT column_name\nFROM table_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. What sample sales data is used to explain a monthly summary view?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The classroom query uses order dates, sales, order counts and quantities. The",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " exact source table name and rows were not fully recoverable from the transcription. The following illustrative orders table reconstructs the same report using consistent column names and sample values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    order_date DATE NOT NULL,\n    sales DECIMAL(10,2),\n    quantity INT\n);\nINSERT INTO orders VALUES\n    (1, '2025-01-05', 100.00, 2),\n    (2, '2025-01-18', 150.00, 3),\n    (3, '2025-02-03', 200.00, 4),\n    (4, '2025-02-20', 80.00, 1);"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How can monthly sa",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "les, order counts and quantities be summarized in a view?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DATE_FORMAT converts each order date into a year-month label. SUM(sales) gives the total sales, COUNT(order_id) counts orders with a non-NULL order ID, and SUM(quantity) gives the total units. GROUP",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " BY creates one summary row per month. The year is included to avoid combining the same month from different years.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE VIEW monthly_summary AS\nSELECT DATE_FORMAT(order_date, '%Y-%m') AS month,\n       SUM(sales) AS total_sales,\n       COUNT(order_id) AS total_orders,\n       SUM(quantity) AS total_quantity\nFROM orders\nGROUP BY DATE_FORMAT(order_date, '%Y-%m');"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How can a monthly summary view be accessed and what result does it return?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A view can be queried using SELECT, just like a table. The ORDER BY c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lause explicitly sorts the report by month.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT * FROM monthly_summary\nORDER BY month;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Month",
+            "Sales",
+            "Orders",
+            "Quantity"
+          ],
+          [
+            "2025-01",
+            "250",
+            "2",
+            "5"
+          ],
+          [
+            "2025-02",
+            "280",
+            "2",
+            "5"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "January has two orders worth 250 in total and five units. February has two orders worth 280 and",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " five units.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. Where does a created view appear in MySQL Workbench?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The selected schema in the Navigator contains a Views folder as well as a Tables folder. Refreshing the schema after CREATE VIEW displays monthly_summary under Views. Its result can be ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "inspected by executing SELECT * FROM monthly_summary. The external or view layer exposes relevant information without requiring the user to know the physical storage details.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Can a view be used in joins and modified using DML?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A view can be used in FROM",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " and JOIN clauses wherever a suitable table expression is permitted. However, whether INSERT, UPDATE or DELETE is allowed depends on its definition. Some simple MySQL views are updatable and pass changes to their underlying table. The monthly_summary view ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "contains GROUP BY and aggregate functions, so it is not updatable. A view does not have its own independently editable set of stored rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What are DDL, DML and DQL in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DDL (Data Definition Language) defines or ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "modifies database objects. DML (Data Manipulation Language) changes data stored in those objects. DQL (Data Query Language) retrieves data using SELECT. Some classifications include SELECT within DML; the lecture treats retrieval as a separate category.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Category",
+            "Commands discussed"
+          ],
+          [
+            "DDL",
+            "CREATE, ALTER, DROP"
+          ],
+          [
+            "DML",
+            "INSERT, UPDATE, DELETE"
+          ],
+          [
+            "DQL",
+            "SELECT"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What is the purpose of CREATE and how is a database selected?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CREATE DATABASE creates a schema, and USE selects the default schema for subsequent SQL ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "statements. CREATE TABLE defines columns, data types and constraints. CREATE VIEW defines a saved query. These commands create different types of database objects.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE DATABASE practice_db;\nUSE practice_db;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following table examples use practice_db a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s a dedicated learning schema. The names and sample values are reconstructed because the screen contents are not available in the transcript.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How can a persons table be created with suitable constraints?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The classroom example includes an ID, name, date",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " of birth and phone number. INT is appropriate for the ID, VARCHAR for text and DATE for the birth date. A phone number is stored as text to preserve leading zeros. PRIMARY KEY uniquely identifies each row, and NOT NULL requires a value.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE persons (\n    id INT PRIMARY KEY,\n    person_name VARCHAR(50) NOT NULL,\n    birth_date DATE,\n    phone_number VARCHAR(15)\n);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What is the difference between a PRIMARY KEY and a UNIQUE constraint?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A primary key uniquely identifies each row and does not allow ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "NULL values. A table can have only one primary key, which may contain multiple columns. A UNIQUE constraint prevents duplicate non-NULL values and a table can have multiple unique constraints. MySQL allows multiple NULL values in a nullable UNIQUE column. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "An ID is usually a primary key, while an email address can be a unique column.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How is a foreign key defined using REFERENCES?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A foreign key relates rows in one table to a referenced key in another table. For example, department_id can refer to a depart",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ment ID in a departments table. A non-NULL foreign key value must match an existing referenced value. Multiple people may belong to the same department, so the foreign key does not need to be unique.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following separate example reconstructs the departme",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nt relationship discussed in class.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE departments (\n    department_id INT PRIMARY KEY,\n    department_name VARCHAR(50) NOT NULL\n);\nCREATE TABLE department_persons (\n    id INT PRIMARY KEY,\n    person_name VARCHAR(50) NOT NULL,\n    department_id INT,\n    FOREIGN KEY (department_id)\n        REFERENCES departments(department_id)\n);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can primary and foreign key constraints be declared separately and named?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Constraints can be written within the column declaration or as separate table-level clau",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ses. The CONSTRAINT keyword supplies an optional name, which is especially useful for identifying foreign keys when inspecting or changing the schema. The following alternate definition is equivalent to the preceding department example.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE named_persons (\n    id INT NOT NULL,\n    person_name VARCHAR(50) NOT NULL,\n    department_id INT,\n    CONSTRAINT pk_named_persons PRIMARY KEY (id),\n    CONSTRAINT fk_person_department\n        FOREIGN KEY (department_id)\n        REFERENCES departments(department_id)\n);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In MySQL the primary key index is named PRIMARY, even when a constraint symbol is supplied. Foreign key names can be used to identify the foreign key constraint.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What is ALTER TABLE and how can an email column be added?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ALTER TABLE modifies the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "structure of an existing table. ADD COLUMN creates a new column without recreating the table. The following statement adds a nullable, unique email column of type VARCHAR(50). Existing rows would receive NULL for this column unless a different default is s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "pecified.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "ALTER TABLE persons\nADD COLUMN email VARCHAR(50) UNIQUE;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In MySQL, DESCRIBE persons displays the revised column structure. SELECT * FROM persons displays the new email column even if the table has no rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How can the definition of an existin",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "g column or a view be changed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In MySQL, ALTER TABLE can add, drop or modify a column. MODIFY COLUMN changes a column definition, whereas DROP COLUMN removes that column and its stored values. ALTER VIEW can replace the query defining a view. These are str",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uctural operations, not ordinary row updates.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "ALTER TABLE persons\nMODIFY COLUMN phone_number VARCHAR(20);\n\nALTER TABLE persons\nDROP COLUMN email;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These are alternative MySQL syntax examples; the following data-manipulation examples retain the email column.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is DROP and what happens after a table is dropped?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DROP removes a database object. DROP TABLE removes both a table definition and its rows; DROP VIEW removes a view definition without deleting its underlying tables; DROP DATABASE removes the sche",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ma and its contained objects. These commands are destructive and should be restricted to authorized, verified operations. MySQL DDL commonly causes implicit commits, so ordinary transaction rollback cannot be relied upon to recover a dropped table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "DROP TABLE IF EXISTS persons;\nDROP VIEW IF EXISTS monthly_summary;\nDROP DATABASE IF EXISTS practice_db;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These are independent syntax examples, not part of the following data sequence. IF EXISTS only avoids a missing-object error; it does not make the operation sa",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "fe. A subsequent SELECT from a dropped table fails because that table no longer exists. Recovery may require a backup or other recovery mechanism.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DML: Inserting, Updating and Deleting Data",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How can several rows be inserted into the persons table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "INSER",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "T INTO adds rows to a table. An explicit column list identifies which columns receive the supplied values. Dates are written in YYYY-MM-DD format and text values are enclosed in single quotes. The following reconstructed data uses the classroom IDs 1, 2 an",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d 3; names, dates and phone numbers are illustrative. The optional email column is omitted and receives NULL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "INSERT INTO persons\n    (id, person_name, birth_date, phone_number)\nVALUES\n    (1, 'Rahul', '2012-03-30', '44445678'),\n    (2, 'Ramesh', '2012-06-16', '55551234'),\n    (3, 'Ganesh', '2012-04-20', '66667890');\nSELECT id, person_name, birth_date, phone_number\nFROM persons ORDER BY id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "Name",
+            "Birth date",
+            "Phone"
+          ],
+          [
+            "1",
+            "Rahul",
+            "2012-03-30",
+            "44445678"
+          ],
+          [
+            "2",
+            "Ramesh",
+            "2012-06-16",
+            "55551234"
+          ],
+          [
+            "3",
+            "Ganesh",
+            "2012-04-20",
+            "66667890"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What is UPDATE and what is the purpose of SET and WHERE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "UPDATE modifies values in existing rows. SET specifies the column or columns and their new values. WHERE selects the rows to change. Without WHERE, the statement can update every row in",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " the table. For targeted changes, a unique ID is a reliable condition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "UPDATE table_name\nSET column_name = new_value\nWHERE condition;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can the name of the person with ID 2 be updated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The condition id = 2 selects the row for Ramesh. The SET clause r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eplaces the existing name with Ramesh Kumar, an illustrative reconstruction of the classroom name change. No other row is affected.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "UPDATE persons\nSET person_name = 'Ramesh Kumar'\nWHERE id = 2;\nSELECT id, person_name FROM persons\nORDER BY id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "Name"
+          ],
+          [
+            "1",
+            "Rahul"
+          ],
+          [
+            "2",
+            "Ramesh Kumar"
+          ],
+          [
+            "3",
+            "Ganesh"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can multiple columns be updated in a single statement?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Multiple assignments in the SET clause are separated by commas. A single WHERE condition applies to the entire update. The following statement changes the",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " birth date and phone number of ID 2, while preserving the other columns.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "UPDATE persons\nSET birth_date = '2012-01-01',\n    phone_number = '12345678'\nWHERE id = 2;\nSELECT id, person_name, birth_date, phone_number\nFROM persons WHERE id = 2;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "Name",
+            "Birth date",
+            "Phone"
+          ],
+          [
+            "2",
+            "Ramesh Kumar",
+            "2012-01-01",
+            "12345678"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is MySQL safe update mode?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The session variable sql_safe_updates controls a MySQL safeguard for UPDATE and DELETE. When enabled, statements without an appropriate key-based WHERE condition or ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "LIMIT may be rejected, often with error 1175 in Workbench. The current setting depends on ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the session and client configuration; it is not identical for every installation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT @@SESSION.sql_safe_updates;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A value of 1 means safe updates are enabled and 0",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " means disabled. A correctly targeted primary-key condition is usually preferable to disabling the protection. Other checks, such as authorization, reviewing affected rows and transaction control, are still important.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. Why should UPDATE and DELETE use c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "arefully chosen conditions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Conditions prevent unintended changes to unrelated rows. For example, two people may have the same birth date or phone number, whereas the primary key identifies one row. SQL does not universally require a primary key for UPDATE",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " or DELETE; a non-key filter can also be valid, but may affect multiple rows or be rejected by safe update mode.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In a real application, business validation and authorization should also be performed before changing sensitive information such as a person’s ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "name. A stored procedure can encapsulate such rules, but the detailed procedure syntax is reserved for the subsequent lecture.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. What is DELETE and how can the person with ID 2 be removed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DELETE removes rows while retaining the table structure. DELETE F",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ROM identifies the table and WHERE specifies which rows are removed. In the classroom example, the row with ID 2 is deleted.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "DELETE FROM persons\nWHERE id = 2;\nSELECT id, person_name FROM persons\nORDER BY id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "Name"
+          ],
+          [
+            "1",
+            "Rahul"
+          ],
+          [
+            "3",
+            "Ganesh"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The row with",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " ID 2 is no longer present. The persons table and its other rows remain available.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. What is the difference between ALTER and UPDATE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ALTER changes the structure of a database object, such as adding a new column. UPDATE changes existing values stored in ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rows without redefining the table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ALTER",
+            "UPDATE"
+          ],
+          [
+            "DDL",
+            "DML"
+          ],
+          [
+            "Changes schema or object definition",
+            "Changes existing row data"
+          ],
+          [
+            "ALTER TABLE persons ADD COLUMN city VARCHAR(30);",
+            "UPDATE persons SET person_name = 'Ravi' WHERE id = 1;"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What is the difference ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "between DROP and DELETE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DROP removes an object itself, while DELETE removes rows from an existing table. DELETE without a WHERE clause can remove all rows, but the table definition remains. DROP TABLE removes the definition as well as its data.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "DROP",
+            "DELETE"
+          ],
+          [
+            "DDL",
+            "DML"
+          ],
+          [
+            "Removes a database object",
+            "Removes selected or all rows"
+          ],
+          [
+            "DROP TABLE persons;",
+            "DELETE FROM persons WHERE id = 2;"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What is the final structure and data of the persons table after the demonstrated operations?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CREATE defines the table, ALTER adds",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " the email column, INSERT adds three people, UPDATE changes the second person’s values, and DELETE removes that second row. The remaining records are IDs 1 and 3. The structure still includes the added email column, which is NULL for both remaining people.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, person_name, email FROM persons\nORDER BY id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "Name",
+            "Email"
+          ],
+          [
+            "1",
+            "Rahul",
+            "NULL"
+          ],
+          [
+            "3",
+            "Ganesh",
+            "NULL"
+          ]
+        ]
+      }
+    ]
+  ]
+}
