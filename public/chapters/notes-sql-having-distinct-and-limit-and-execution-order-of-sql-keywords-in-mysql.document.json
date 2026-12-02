@@ -1,0 +1,4497 @@
+{
+  "title": "Notes Sql Having Distinct And Limit And Execution Order Of Sql Keywords In Mysql",
+  "mode": "document",
+  "source": "notes-sql-having-distinct-and-limit-and-execution-order-of-sql-keywords-in-mysql.docx",
+  "pageCount": 12,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What are clauses in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A clause is a part of an SQL statement that performs a particular task. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "SELECT specifies the output columns, FROM identifies the source, WHERE filters rows, GROUP BY groups rows, HAVING filters groups, ORDER BY sorts results and LIMIT restricts the number of returned rows. DISTINCT is a keyword used within SELECT to remove dup",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "licate result rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What dataset is used to explain country-wise average scores?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The lecture uses a customers table containing customer IDs, countries and scores. The following illustrative dataset reconstructs the clearly recoverable scores and country",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " averages from the transcript. First names are illustrative; the original screen data is not fully visible.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30),\n    country VARCHAR(30),\n    score INT\n);\n\nINSERT INTO customers VALUES\n    (1, 'Maria', 'Germany', 350),\n    (2, 'John', 'USA', 900),\n    (3, 'Georg', 'UK', 750),\n    (4, 'Martin', 'Germany', 500),\n    (5, 'Peter', 'USA', 0);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample data:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "First name",
+          "Country",
+          "Score"
+        ],
+        [
+          "1",
+          "Maria",
+          "Germany",
+          "350"
+        ],
+        [
+          "2",
+          "John",
+          "USA",
+          "900"
+        ],
+        [
+          "3",
+          "Georg",
+          "UK",
+          "750"
+        ],
+        [
+          "4",
+          "Martin",
+          "Germany",
+          "500"
+        ],
+        [
+          "5",
+          "Peter",
+          "USA",
+          "0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. How do SELECT and FROM retrieve data from a table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "FROM specifies the source table. SELECT * returns all columns, while selecting individual column names returns only those columns. Without a row filter, every r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ow is eligible for the result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT * FROM customers;\nSELECT customer_id, score FROM customers\nORDER BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "score"
+        ],
+        [
+          "1",
+          "350"
+        ],
+        [
+          "2",
+          "900"
+        ],
+        [
+          "3",
+          "750"
+        ],
+        [
+          "4",
+          "500"
+        ],
+        [
+          "5",
+          "0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How does the AVG() aggregate function work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "AVG() calculates the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "arithmetic mean of non-NULL values. Without GROUP BY, the entire qualifying dataset is treated as one group. For the five scores, the sum is 2500 and the average is 2500 / 5 = 500. A score of zero is a real value and is included; NULL is ignored.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT AVG(score) AS average_score\nFROM customers;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "average_score"
+        ],
+        [
+          "500.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can the average score of each country be calculated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "GROUP BY country divides the records into groups based on country. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "AVG(score) is then evaluated separately for each group. Selecting country alongside the average identifies which group each result belongs to.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nGROUP BY country\nORDER BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "Germany",
+          "425.0"
+        ],
+        [
+          "UK",
+          "750.0"
+        ],
+        [
+          "USA",
+          "450.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Germany: (350 + 500) / 2 = 425. USA: (900 + 0) / 2 = 450. UK: 750 / 1 = 750. The output contains one row per country, not one row per customer.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. Why does selecting country and AVG(score) without ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "grouping cause an error?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following query combines a non-aggregated country column with an aggregate over the entire table. It cannot identify a single country to represent the overall average. MySQL normally rejects this query when ONLY_FULL_GROUP_BY i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s enabled.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Invalid under normal MySQL grouping rules:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score)\nFROM customers;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The correct query uses GROUP BY country to obtain one average per country. If only the overall average is required, country can be omitted. MySQL configuration",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s that disable strict grouping may accept the invalid form and return an arbitrary country; that result does not represent a country-wise average.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is the HAVING clause?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "HAVING applies conditions to grouped or aggregated results. It is used when a c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ondition depends on an aggregate value such as AVG(score), SUM(sales) or COUNT(*). Unlike WHERE, HAVING is evaluated after grouping and aggregation in the logical query order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How can countries with an average score greater than 430 be retrieved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "group customers by country, then calculate each country's average score. HAVING AVG(score) > 430 retains only groups that satisfy the condition. Germany is excluded because its average is 425. USA and UK remain.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nGROUP BY country\nHAVING AVG(score) > 430\nORDER BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "UK",
+          "750.0"
+        ],
+        [
+          "USA",
+          "450.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why is WHERE AVG(score) > 430 not valid in this query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "WHERE evaluates individual rows before the groups and averages ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "are calculated. Therefore the grouped aggregate cannot be evaluated directly in WHERE at the same query level. HAVING is the correct clause for this aggregate condition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Invalid query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score)\nFROM customers\nWHERE AVG(score) > 430\nGROUP BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Is GROUP BY mandatory when using HAVING?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. Technical clarification: although the classroom country-wise report needs GROUP BY, HAVING can also filter a single implicit aggregate group without GROUP BY. The following query returns the over",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "all average only if it exceeds 430.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT AVG(score) AS average_score\nFROM customers\nHAVING AVG(score) > 430;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "average_score"
+        ],
+        [
+          "500.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. Must a GROUP BY column always appear in the SELECT list?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. A grouping column can be omitted from the",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " SELECT list. However, including country in this report is useful because it identifies each average. Non-aggregated selected expressions must satisfy the database's grouping rules; in MySQL, a functional dependency can also make such an expression valid.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT AVG(score) AS average_score\nFROM customers\nGROUP BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "average_score"
+        ],
+        [
+          "425.0"
+        ],
+        [
+          "750.0"
+        ],
+        [
+          "450.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These three averages are valid but their associated countries are not displayed. Without ORDER BY, their order is not guaranteed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is the difference between WHERE and HAVING?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "WHERE filters source rows before grouping. HAVING filters groups after the aggregate values have been calculated. Both may appear in a query because they operate at d",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ifferent logical stages.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Feature",
+          "WHERE",
+          "HAVING"
+        ],
+        [
+          "Filters",
+          "Individual rows",
+          "Groups / aggregate results"
+        ],
+        [
+          "Logical stage",
+          "Before GROUP BY",
+          "After GROUP BY"
+        ],
+        [
+          "Example",
+          "score > 200",
+          "AVG(score) > 430"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How can customers with scores greater than 200 be retrieved before ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "aggregation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The WHERE clause removes the customer with score 0 from the illustrative dataset. All four other customers satisfy the stated condition. A strict greater-than condition excludes the threshold itself.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, score\nFROM customers\nWHERE score > 200\nORDER BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "score"
+        ],
+        [
+          "1",
+          "350"
+        ],
+        [
+          "2",
+          "900"
+        ],
+        [
+          "3",
+          "750"
+        ],
+        [
+          "4",
+          "500"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How does filtering rows change the overall average?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "After applying WHERE score > 200, AVG() receives only 350, 900, 750 and 500. The new average is ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "2500 / 4 = 625. It increases from 500 because the zero score is no longer included.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT AVG(score) AS average_score\nFROM customers\nWHERE score > 200;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "average_score"
+        ],
+        [
+          "625.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can country averages be calculated using only customers ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "whose scores exceed 200?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "WHERE is applied first, and GROUP BY then groups the remaining rows. The USA average becomes 900 because the zero score is excluded. The Germany and UK averages remain 425 and 750 respectively.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nORDER BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "Germany",
+          "425.0"
+        ],
+        [
+          "UK",
+          "750.0"
+        ],
+        [
+          "USA",
+          "900.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How can both row-level and aggregate-level conditions be applied in one query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The classroom ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "requirement is to consider only customers above a specified score and then return countries whose average exceeds a second threshold. The transcript gives an initial customer threshold of 200 and later garbled references to a different threshold. This exam",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ple keeps the clearly stated 200 and the group threshold of 430.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 430\nORDER BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "UK",
+          "750.0"
+        ],
+        [
+          "USA",
+          "900.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "WHERE removes individual scores at or below 200. HAVING removes country groups with averages at or below 430. Germany is excluded at the group-filtering stage, not at the row-filtering stage.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How does excluding both the first and last customers ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "change the averages?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Later in the lecture, the instructor excludes the first customer and the zero-score customer, retaining scores of 900, 750 and 500. The spoken threshold is unclear. Using score > 400 with the reconstructed dataset reproduces that selec",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tion. The overall average becomes (900 + 750 + 500) / 3 = approximately 716.67.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 400\nGROUP BY country\nORDER BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "Germany",
+          "500.0"
+        ],
+        [
+          "UK",
+          "750.0"
+        ],
+        [
+          "USA",
+          "900.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What happens when the HAVING threshold is changed to 600?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "With the original row filter of score > 200, country averages are 425, 750 and 900. Only UK and USA exceed 600. Using the later illustrative row filter of score > 400 changes Germany",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " to 500, but the countries that pass HAVING > 600 remain the same.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "UK",
+          "750.0"
+        ],
+        [
+          "USA",
+          "900.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How does ORDER BY sort aggregated results?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ORDER BY sorts the result rows using a column, expression or output alias. ASC is ascending order and is the default. DESC is descending order. The aggregate alias av",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "erage_score can be used in ORDER BY.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY average_score ASC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "UK",
+          "750.0"
+        ],
+        [
+          "USA",
+          "900.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Replacing ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ASC with DESC puts USA first, followed by UK.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What is the purpose of LIMIT in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "LIMIT restricts the number of rows returned by a query. It does not select the highest or lowest values by itself. ORDER BY determines the desired ordering before LIMI",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "T selects the first N result rows. Without ORDER BY, the particular rows returned are not guaranteed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can the country with the highest average score be retrieved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sort the filtered country averages in descending order and use LIMIT 1. This returns ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the first row after sorting. A second sort key makes the choice deterministic if two countries have equal averages.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY average_score DESC, country ASC\nLIMIT 1;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "USA",
+          "900.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can the country with the lowest qualifying average score be retrieved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use ascending order followed by LIMIT 1. Among countries with averages greater than 600 after the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "row filter, the UK has the lowest qualifying average.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY average_score ASC, country ASC\nLIMIT 1;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "UK",
+          "750.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is the DISTINCT keyword in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DISTINCT is an optional keyword in the SELECT clause that removes duplicate rows from the selected result. It does not delete duplicate records from the underlying ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "table. It must be used as part of a valid SQL expression such as SELECT DISTINCT country FROM customers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How can the unique countries in the customers table be retrieved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Selecting country alone returns one country value for each customer, including re",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "peated values. SELECT DISTINCT country returns each distinct country value once.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country FROM customers\nORDER BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country"
+        ],
+        [
+          "Germany"
+        ],
+        [
+          "USA"
+        ],
+        [
+          "UK"
+        ],
+        [
+          "Germany"
+        ],
+        [
+          "USA"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "SELECT DISTINCT country\nFROM customers\nORDER BY country;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country"
+        ],
+        [
+          "Germany"
+        ],
+        [
+          "UK"
+        ],
+        [
+          "USA"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How does DISTINCT behave when multiple columns are selected?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DISTINCT evaluates the combination of all selected expressions, not each column independently. The following query returns unique country-score ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "combinations. Germany appears twice because its two scores differ; the USA also appears twice for the same reason.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT DISTINCT country, score\nFROM customers\nORDER BY country, score;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "score"
+        ],
+        [
+          "Germany",
+          "350"
+        ],
+        [
+          "Germany",
+          "500"
+        ],
+        [
+          "UK",
+          "750"
+        ],
+        [
+          "USA",
+          "0"
+        ],
+        [
+          "USA",
+          "900"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. Is SELECT DISTINCT * valid, and is DISTINCT useful on a primary key?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SELECT DISTINCT * is valid SQL. It removes rows only when all selected column values are identical. In the customers table, customer_id is a primary key, so every complete",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " row already differs. SELECT DISTINCT customer_id is also valid but redundant for this table because each ID is unique.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT DISTINCT * FROM customers\nORDER BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "First name",
+          "Country",
+          "Score"
+        ],
+        [
+          "1",
+          "Maria",
+          "Germany",
+          "350"
+        ],
+        [
+          "2",
+          "John",
+          "USA",
+          "900"
+        ],
+        [
+          "3",
+          "Georg",
+          "UK",
+          "750"
+        ],
+        [
+          "4",
+          "Martin",
+          "Germany",
+          "500"
+        ],
+        [
+          "5",
+          "Peter",
+          "USA",
+          "0"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "SELECT DISTINCT customer_id FROM customers\nORDER BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Writing Order and Logical Execution Order",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What is the correct writing order of the SQL clauses?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In a MySQL SELECT query, the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "clauses appear in the following syntactic order. DISTINCT belongs immediately after SELECT. Optional clauses can be omitted when they are not required, but the clauses that are present must appear in the appropriate order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT [DISTINCT] column_list\nFROM table_name\n[WHERE row_condition]\n[GROUP BY grouping_columns]\n[HAVING group_condition]\n[ORDER BY sort_expression ASC | DESC]\n[LIMIT row_count];"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Square brackets indicate optional parts of the syntax; they are not typed into the executable statement. The ve",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rtical bar indicates alternative choices.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What is the logical execution order of an SQL SELECT query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Logical processing order describes how a query result is defined, rather than the literal order in which the statement is written. For the clauses cov",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ered in this lecture, the standard conceptual sequence is as follows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Step",
+          "Clause",
+          "Operation"
+        ],
+        [
+          "1",
+          "FROM",
+          "Identify source rows"
+        ],
+        [
+          "2",
+          "WHERE",
+          "Filter source rows"
+        ],
+        [
+          "3",
+          "GROUP BY",
+          "Group rows and calculate aggregates"
+        ],
+        [
+          "4",
+          "HAVING",
+          "Filter groups"
+        ],
+        [
+          "5",
+          "SELECT",
+          "Produce output expressions"
+        ],
+        [
+          "6",
+          "DISTINCT",
+          "Remove duplicate output rows, if requested"
+        ],
+        [
+          "7",
+          "ORDER BY",
+          "Sort results"
+        ],
+        [
+          "8",
+          "LIMIT",
+          "Restrict returned rows"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: SELECT logically precedes ORDER BY whether or not DISTINCT is present. A database optimizer may choose a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "different physical execution plan while preserving the query semantics. DISTINCT does not reverse the logical order of SELECT and ORDER BY.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. Why can ORDER BY refer to a column that is not displayed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A simple non-DISTINCT query can sort by an available s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ource column without including it in the final output. This does not mean that SELECT must logically occur after ORDER BY. Database rules restrict certain ORDER BY expressions in DISTINCT or grouped queries.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name\nFROM customers\nORDER BY score DESC, customer_id ASC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name"
+        ],
+        [
+          "John"
+        ],
+        [
+          "Georg"
+        ],
+        [
+          "Martin"
+        ],
+        [
+          "Maria"
+        ],
+        [
+          "Peter"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. What is the difference between SELECT, WHERE, HAVING, DISTINCT and LIMIT?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SELECT specifies the output columns or expressions (projection). WHERE restricts the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "individual rows. HAVING restricts groups. DISTINCT removes duplicate output rows. LIMIT restricts the number of rows returned. GROUP BY creates groups and ORDER BY determines the result order; neither is a row filter by itself.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "31. How does a complete quer",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "y execute logically from beginning to end?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following query integrates the classroom concepts. FROM identifies the five customers. WHERE score > 200 leaves four customers. GROUP BY creates Germany, UK and USA groups; AVG(score) gives 425, 750 and 900. H",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "AVING retains UK and USA. SELECT returns country and average_score, ORDER BY places USA first, and LIMIT returns the first row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY average_score DESC, country ASC\nLIMIT 1;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "country",
+          "average_score"
+        ],
+        [
+          "USA",
+          "900.0"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What are clauses in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A clause is a part of an SQL statement that performs a particular task. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "SELECT specifies the output columns, FROM identifies the source, WHERE filters rows, GROUP BY groups rows, HAVING filters groups, ORDER BY sorts results and LIMIT restricts the number of returned rows. DISTINCT is a keyword used within SELECT to remove dup",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "licate result rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What dataset is used to explain country-wise average scores?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The lecture uses a customers table containing customer IDs, countries and scores. The following illustrative dataset reconstructs the clearly recoverable scores and country",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " averages from the transcript. First names are illustrative; the original screen data is not fully visible.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30),\n    country VARCHAR(30),\n    score INT\n);\n\nINSERT INTO customers VALUES\n    (1, 'Maria', 'Germany', 350),\n    (2, 'John', 'USA', 900),\n    (3, 'Georg', 'UK', 750),\n    (4, 'Martin', 'Germany', 500),\n    (5, 'Peter', 'USA', 0);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample data:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "First name",
+            "Country",
+            "Score"
+          ],
+          [
+            "1",
+            "Maria",
+            "Germany",
+            "350"
+          ],
+          [
+            "2",
+            "John",
+            "USA",
+            "900"
+          ],
+          [
+            "3",
+            "Georg",
+            "UK",
+            "750"
+          ],
+          [
+            "4",
+            "Martin",
+            "Germany",
+            "500"
+          ],
+          [
+            "5",
+            "Peter",
+            "USA",
+            "0"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. How do SELECT and FROM retrieve data from a table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "FROM specifies the source table. SELECT * returns all columns, while selecting individual column names returns only those columns. Without a row filter, every r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ow is eligible for the result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT * FROM customers;\nSELECT customer_id, score FROM customers\nORDER BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "score"
+          ],
+          [
+            "1",
+            "350"
+          ],
+          [
+            "2",
+            "900"
+          ],
+          [
+            "3",
+            "750"
+          ],
+          [
+            "4",
+            "500"
+          ],
+          [
+            "5",
+            "0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How does the AVG() aggregate function work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "AVG() calculates the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "arithmetic mean of non-NULL values. Without GROUP BY, the entire qualifying dataset is treated as one group. For the five scores, the sum is 2500 and the average is 2500 / 5 = 500. A score of zero is a real value and is included; NULL is ignored.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT AVG(score) AS average_score\nFROM customers;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "average_score"
+          ],
+          [
+            "500.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can the average score of each country be calculated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "GROUP BY country divides the records into groups based on country. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "AVG(score) is then evaluated separately for each group. Selecting country alongside the average identifies which group each result belongs to.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nGROUP BY country\nORDER BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "Germany",
+            "425.0"
+          ],
+          [
+            "UK",
+            "750.0"
+          ],
+          [
+            "USA",
+            "450.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Germany: (350 + 500) / 2 = 425. USA: (900 + 0) / 2 = 450. UK: 750 / 1 = 750. The output contains one row per country, not one row per customer.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. Why does selecting country and AVG(score) without ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "grouping cause an error?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following query combines a non-aggregated country column with an aggregate over the entire table. It cannot identify a single country to represent the overall average. MySQL normally rejects this query when ONLY_FULL_GROUP_BY i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s enabled.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Invalid under normal MySQL grouping rules:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score)\nFROM customers;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The correct query uses GROUP BY country to obtain one average per country. If only the overall average is required, country can be omitted. MySQL configuration",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s that disable strict grouping may accept the invalid form and return an arbitrary country; that result does not represent a country-wise average.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is the HAVING clause?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "HAVING applies conditions to grouped or aggregated results. It is used when a c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ondition depends on an aggregate value such as AVG(score), SUM(sales) or COUNT(*). Unlike WHERE, HAVING is evaluated after grouping and aggregation in the logical query order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How can countries with an average score greater than 430 be retrieved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "group customers by country, then calculate each country's average score. HAVING AVG(score) > 430 retains only groups that satisfy the condition. Germany is excluded because its average is 425. USA and UK remain.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nGROUP BY country\nHAVING AVG(score) > 430\nORDER BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "UK",
+            "750.0"
+          ],
+          [
+            "USA",
+            "450.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why is WHERE AVG(score) > 430 not valid in this query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "WHERE evaluates individual rows before the groups and averages ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "are calculated. Therefore the grouped aggregate cannot be evaluated directly in WHERE at the same query level. HAVING is the correct clause for this aggregate condition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Invalid query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score)\nFROM customers\nWHERE AVG(score) > 430\nGROUP BY country;"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Is GROUP BY mandatory when using HAVING?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. Technical clarification: although the classroom country-wise report needs GROUP BY, HAVING can also filter a single implicit aggregate group without GROUP BY. The following query returns the over",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "all average only if it exceeds 430.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT AVG(score) AS average_score\nFROM customers\nHAVING AVG(score) > 430;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "average_score"
+          ],
+          [
+            "500.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. Must a GROUP BY column always appear in the SELECT list?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. A grouping column can be omitted from the",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " SELECT list. However, including country in this report is useful because it identifies each average. Non-aggregated selected expressions must satisfy the database's grouping rules; in MySQL, a functional dependency can also make such an expression valid.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT AVG(score) AS average_score\nFROM customers\nGROUP BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "average_score"
+          ],
+          [
+            "425.0"
+          ],
+          [
+            "750.0"
+          ],
+          [
+            "450.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These three averages are valid but their associated countries are not displayed. Without ORDER BY, their order is not guaranteed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is the difference between WHERE and HAVING?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "WHERE filters source rows before grouping. HAVING filters groups after the aggregate values have been calculated. Both may appear in a query because they operate at d",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ifferent logical stages.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Feature",
+            "WHERE",
+            "HAVING"
+          ],
+          [
+            "Filters",
+            "Individual rows",
+            "Groups / aggregate results"
+          ],
+          [
+            "Logical stage",
+            "Before GROUP BY",
+            "After GROUP BY"
+          ],
+          [
+            "Example",
+            "score > 200",
+            "AVG(score) > 430"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How can customers with scores greater than 200 be retrieved before ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "aggregation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The WHERE clause removes the customer with score 0 from the illustrative dataset. All four other customers satisfy the stated condition. A strict greater-than condition excludes the threshold itself.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, score\nFROM customers\nWHERE score > 200\nORDER BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "score"
+          ],
+          [
+            "1",
+            "350"
+          ],
+          [
+            "2",
+            "900"
+          ],
+          [
+            "3",
+            "750"
+          ],
+          [
+            "4",
+            "500"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How does filtering rows change the overall average?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "After applying WHERE score > 200, AVG() receives only 350, 900, 750 and 500. The new average is ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "2500 / 4 = 625. It increases from 500 because the zero score is no longer included.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT AVG(score) AS average_score\nFROM customers\nWHERE score > 200;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "average_score"
+          ],
+          [
+            "625.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can country averages be calculated using only customers ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "whose scores exceed 200?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "WHERE is applied first, and GROUP BY then groups the remaining rows. The USA average becomes 900 because the zero score is excluded. The Germany and UK averages remain 425 and 750 respectively.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nORDER BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "Germany",
+            "425.0"
+          ],
+          [
+            "UK",
+            "750.0"
+          ],
+          [
+            "USA",
+            "900.0"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How can both row-level and aggregate-level conditions be applied in one query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The classroom ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "requirement is to consider only customers above a specified score and then return countries whose average exceeds a second threshold. The transcript gives an initial customer threshold of 200 and later garbled references to a different threshold. This exam",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ple keeps the clearly stated 200 and the group threshold of 430.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 430\nORDER BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "UK",
+            "750.0"
+          ],
+          [
+            "USA",
+            "900.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "WHERE removes individual scores at or below 200. HAVING removes country groups with averages at or below 430. Germany is excluded at the group-filtering stage, not at the row-filtering stage.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How does excluding both the first and last customers ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "change the averages?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Later in the lecture, the instructor excludes the first customer and the zero-score customer, retaining scores of 900, 750 and 500. The spoken threshold is unclear. Using score > 400 with the reconstructed dataset reproduces that selec",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tion. The overall average becomes (900 + 750 + 500) / 3 = approximately 716.67.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 400\nGROUP BY country\nORDER BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "Germany",
+            "500.0"
+          ],
+          [
+            "UK",
+            "750.0"
+          ],
+          [
+            "USA",
+            "900.0"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What happens when the HAVING threshold is changed to 600?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "With the original row filter of score > 200, country averages are 425, 750 and 900. Only UK and USA exceed 600. Using the later illustrative row filter of score > 400 changes Germany",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " to 500, but the countries that pass HAVING > 600 remain the same.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "UK",
+            "750.0"
+          ],
+          [
+            "USA",
+            "900.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How does ORDER BY sort aggregated results?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ORDER BY sorts the result rows using a column, expression or output alias. ASC is ascending order and is the default. DESC is descending order. The aggregate alias av",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "erage_score can be used in ORDER BY.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY average_score ASC;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "UK",
+            "750.0"
+          ],
+          [
+            "USA",
+            "900.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Replacing ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ASC with DESC puts USA first, followed by UK.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What is the purpose of LIMIT in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "LIMIT restricts the number of rows returned by a query. It does not select the highest or lowest values by itself. ORDER BY determines the desired ordering before LIMI",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "T selects the first N result rows. Without ORDER BY, the particular rows returned are not guaranteed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can the country with the highest average score be retrieved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sort the filtered country averages in descending order and use LIMIT 1. This returns ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the first row after sorting. A second sort key makes the choice deterministic if two countries have equal averages.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY average_score DESC, country ASC\nLIMIT 1;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "USA",
+            "900.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can the country with the lowest qualifying average score be retrieved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use ascending order followed by LIMIT 1. Among countries with averages greater than 600 after the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "row filter, the UK has the lowest qualifying average.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY average_score ASC, country ASC\nLIMIT 1;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "UK",
+            "750.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is the DISTINCT keyword in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DISTINCT is an optional keyword in the SELECT clause that removes duplicate rows from the selected result. It does not delete duplicate records from the underlying ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "table. It must be used as part of a valid SQL expression such as SELECT DISTINCT country FROM customers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How can the unique countries in the customers table be retrieved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Selecting country alone returns one country value for each customer, including re",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "peated values. SELECT DISTINCT country returns each distinct country value once.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country FROM customers\nORDER BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country"
+          ],
+          [
+            "Germany"
+          ],
+          [
+            "USA"
+          ],
+          [
+            "UK"
+          ],
+          [
+            "Germany"
+          ],
+          [
+            "USA"
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "SELECT DISTINCT country\nFROM customers\nORDER BY country;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country"
+          ],
+          [
+            "Germany"
+          ],
+          [
+            "UK"
+          ],
+          [
+            "USA"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How does DISTINCT behave when multiple columns are selected?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DISTINCT evaluates the combination of all selected expressions, not each column independently. The following query returns unique country-score ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "combinations. Germany appears twice because its two scores differ; the USA also appears twice for the same reason.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT DISTINCT country, score\nFROM customers\nORDER BY country, score;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "score"
+          ],
+          [
+            "Germany",
+            "350"
+          ],
+          [
+            "Germany",
+            "500"
+          ],
+          [
+            "UK",
+            "750"
+          ],
+          [
+            "USA",
+            "0"
+          ],
+          [
+            "USA",
+            "900"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. Is SELECT DISTINCT * valid, and is DISTINCT useful on a primary key?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SELECT DISTINCT * is valid SQL. It removes rows only when all selected column values are identical. In the customers table, customer_id is a primary key, so every complete",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " row already differs. SELECT DISTINCT customer_id is also valid but redundant for this table because each ID is unique.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT DISTINCT * FROM customers\nORDER BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "First name",
+            "Country",
+            "Score"
+          ],
+          [
+            "1",
+            "Maria",
+            "Germany",
+            "350"
+          ],
+          [
+            "2",
+            "John",
+            "USA",
+            "900"
+          ],
+          [
+            "3",
+            "Georg",
+            "UK",
+            "750"
+          ],
+          [
+            "4",
+            "Martin",
+            "Germany",
+            "500"
+          ],
+          [
+            "5",
+            "Peter",
+            "USA",
+            "0"
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "SELECT DISTINCT customer_id FROM customers\nORDER BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Writing Order and Logical Execution Order",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What is the correct writing order of the SQL clauses?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In a MySQL SELECT query, the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "clauses appear in the following syntactic order. DISTINCT belongs immediately after SELECT. Optional clauses can be omitted when they are not required, but the clauses that are present must appear in the appropriate order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT [DISTINCT] column_list\nFROM table_name\n[WHERE row_condition]\n[GROUP BY grouping_columns]\n[HAVING group_condition]\n[ORDER BY sort_expression ASC | DESC]\n[LIMIT row_count];"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Square brackets indicate optional parts of the syntax; they are not typed into the executable statement. The ve",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rtical bar indicates alternative choices.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What is the logical execution order of an SQL SELECT query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Logical processing order describes how a query result is defined, rather than the literal order in which the statement is written. For the clauses cov",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ered in this lecture, the standard conceptual sequence is as follows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Step",
+            "Clause",
+            "Operation"
+          ],
+          [
+            "1",
+            "FROM",
+            "Identify source rows"
+          ],
+          [
+            "2",
+            "WHERE",
+            "Filter source rows"
+          ],
+          [
+            "3",
+            "GROUP BY",
+            "Group rows and calculate aggregates"
+          ],
+          [
+            "4",
+            "HAVING",
+            "Filter groups"
+          ],
+          [
+            "5",
+            "SELECT",
+            "Produce output expressions"
+          ],
+          [
+            "6",
+            "DISTINCT",
+            "Remove duplicate output rows, if requested"
+          ],
+          [
+            "7",
+            "ORDER BY",
+            "Sort results"
+          ],
+          [
+            "8",
+            "LIMIT",
+            "Restrict returned rows"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: SELECT logically precedes ORDER BY whether or not DISTINCT is present. A database optimizer may choose a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "different physical execution plan while preserving the query semantics. DISTINCT does not reverse the logical order of SELECT and ORDER BY.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. Why can ORDER BY refer to a column that is not displayed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A simple non-DISTINCT query can sort by an available s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ource column without including it in the final output. This does not mean that SELECT must logically occur after ORDER BY. Database rules restrict certain ORDER BY expressions in DISTINCT or grouped queries.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name\nFROM customers\nORDER BY score DESC, customer_id ASC;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name"
+          ],
+          [
+            "John"
+          ],
+          [
+            "Georg"
+          ],
+          [
+            "Martin"
+          ],
+          [
+            "Maria"
+          ],
+          [
+            "Peter"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. What is the difference between SELECT, WHERE, HAVING, DISTINCT and LIMIT?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SELECT specifies the output columns or expressions (projection). WHERE restricts the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "individual rows. HAVING restricts groups. DISTINCT removes duplicate output rows. LIMIT restricts the number of rows returned. GROUP BY creates groups and ORDER BY determines the result order; neither is a row filter by itself.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "31. How does a complete quer",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "y execute logically from beginning to end?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following query integrates the classroom concepts. FROM identifies the five customers. WHERE score > 200 leaves four customers. GROUP BY creates Germany, UK and USA groups; AVG(score) gives 425, 750 and 900. H",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "AVING retains UK and USA. SELECT returns country and average_score, ORDER BY places USA first, and LIMIT returns the first row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT country, AVG(score) AS average_score\nFROM customers\nWHERE score > 200\nGROUP BY country\nHAVING AVG(score) > 600\nORDER BY average_score DESC, country ASC\nLIMIT 1;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "country",
+            "average_score"
+          ],
+          [
+            "USA",
+            "900.0"
+          ]
+        ]
+      }
+    ]
+  ]
+}

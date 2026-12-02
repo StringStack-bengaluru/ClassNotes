@@ -1,0 +1,131 @@
+{
+  "title": "Notes Sql Having Distinct And Limit And Execution Order Of Sql Keywords In Mysql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-having-distinct-and-limit-and-execution-order-of-sql-keywords-in-mysql.docx",
+  "items": [
+    {
+      "question": "What are clauses in SQL?",
+      "answer": "Answer: A clause is a part of an SQL statement that performs a particular task. SELECT specifies the output columns, FROM identifies the source, WHERE filters rows, GROUP BY groups rows, HAVING filters groups, ORDER BY sorts results and LIMIT restricts the number of returned rows. DISTINCT is a keyword used within SELECT to remove duplicate result rows."
+    },
+    {
+      "question": "What dataset is used to explain country-wise average scores?",
+      "answer": "Answer: The lecture uses a customers table containing customer IDs, countries and scores. The following illustrative dataset reconstructs the clearly recoverable scores and country averages from the transcript. First names are illustrative; the original screen data is not fully visible.\n\n```java\nCREATE TABLE customers (    customer_id INT PRIMARY KEY,    first_name VARCHAR(30),    country VARCHAR(30),    score INT);INSERT INTO customers VALUES    (1, 'Maria', 'Germany', 350),    (2, 'John', 'USA', 900),    (3, 'Georg', 'UK', 750),    (4, 'Martin', 'Germany', 500),    (5, 'Peter', 'USA', 0);\n```\n\nSample data: ID First name Country Score 1 Maria Germany 350 2 John USA 900 3 Georg UK 750 4 Martin Germany 500 5 Peter USA 0"
+    },
+    {
+      "question": "How do SELECT and FROM retrieve data from a table?",
+      "answer": "Answer: FROM specifies the source table. SELECT * returns all columns, while selecting individual column names returns only those columns. Without a row filter, every row is eligible for the result. SELECT * FROM customers; SELECT customer_id, score FROM customersORDER BY customer_id; Expected result: customer_id score 1 350 2 900 3 750 4 500 5 0"
+    },
+    {
+      "question": "How does the AVG() aggregate function work?",
+      "answer": "Answer: AVG() calculates the arithmetic mean of non-NULL values. Without GROUP BY, the entire qualifying dataset is treated as one group. For the five scores, the sum is 2500 and the average is 2500 / 5 = 500. A score of zero is a real value and is included; NULL is ignored.\n\n```java\nSELECT AVG(score) AS average_scoreFROM customers;\n```\n\nExpected result: average_score 500.0"
+    },
+    {
+      "question": "How can the average score of each country be calculated?",
+      "answer": "Answer: GROUP BY country divides the records into groups based on country. AVG(score) is then evaluated separately for each group. Selecting country alongside the average identifies which group each result belongs to.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersGROUP BY countryORDER BY country;\n```\n\nExpected result: country average_score Germany 425.0 UK 750.0 USA 450.0 Germany: (350 + 500) / 2 = 425. USA: (900 + 0) / 2 = 450. UK: 750 / 1 = 750. The output contains one row per country, not one row per customer."
+    },
+    {
+      "question": "Why does selecting country and AVG(score) without grouping cause an error?",
+      "answer": "Answer: The following query combines a non-aggregated country column with an aggregate over the entire table. It cannot identify a single country to represent the overall average. MySQL normally rejects this query when ONLY_FULL_GROUP_BY is enabled. Invalid under normal MySQL grouping rules:\n\n```java\nSELECT country, AVG(score)FROM customers;\n```\n\nThe correct query uses GROUP BY country to obtain one average per country. If only the overall average is required, country can be omitted. MySQL configurations that disable strict grouping may accept the invalid form and return an arbitrary country; that result does not represent a country-wise average."
+    },
+    {
+      "question": "What is the HAVING clause?",
+      "answer": "Answer: HAVING applies conditions to grouped or aggregated results. It is used when a condition depends on an aggregate value such as AVG(score), SUM(sales) or COUNT(*). Unlike WHERE, HAVING is evaluated after grouping and aggregation in the logical query order."
+    },
+    {
+      "question": "How can countries with an average score greater than 430 be retrieved?",
+      "answer": "Answer: First group customers by country, then calculate each country's average score. HAVING AVG(score) > 430 retains only groups that satisfy the condition. Germany is excluded because its average is 425. USA and UK remain.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersGROUP BY countryHAVING AVG(score) > 430ORDER BY country;\n```\n\nExpected result: country average_score UK 750.0 USA 450.0"
+    },
+    {
+      "question": "Why is WHERE AVG(score) > 430 not valid in this query?",
+      "answer": "Answer: WHERE evaluates individual rows before the groups and averages are calculated. Therefore the grouped aggregate cannot be evaluated directly in WHERE at the same query level. HAVING is the correct clause for this aggregate condition. Invalid query:\n\n```java\nSELECT country, AVG(score)FROM customersWHERE AVG(score) > 430GROUP BY country;\n```"
+    },
+    {
+      "question": "Is GROUP BY mandatory when using HAVING?",
+      "answer": "Answer: No. Technical clarification: although the classroom country-wise report needs GROUP BY, HAVING can also filter a single implicit aggregate group without GROUP BY. The following query returns the overall average only if it exceeds 430.\n\n```java\nSELECT AVG(score) AS average_scoreFROM customersHAVING AVG(score) > 430;\n```\n\nExpected result: average_score 500.0"
+    },
+    {
+      "question": "Must a GROUP BY column always appear in the SELECT list?",
+      "answer": "Answer: No. A grouping column can be omitted from the SELECT list. However, including country in this report is useful because it identifies each average. Non-aggregated selected expressions must satisfy the database's grouping rules; in MySQL, a functional dependency can also make such an expression valid.\n\n```java\nSELECT AVG(score) AS average_scoreFROM customersGROUP BY country;\n```\n\nExpected result: average_score 425.0 750.0 450.0 These three averages are valid but their associated countries are not displayed. Without ORDER BY, their order is not guaranteed."
+    },
+    {
+      "question": "What is the difference between WHERE and HAVING?",
+      "answer": "Answer: WHERE filters source rows before grouping. HAVING filters groups after the aggregate values have been calculated. Both may appear in a query because they operate at different logical stages. Feature WHERE HAVING Filters Individual rows Groups / aggregate results Logical stage Before GROUP BY After GROUP BY Example score > 200 AVG(score) > 430"
+    },
+    {
+      "question": "How can customers with scores greater than 200 be retrieved before aggregation?",
+      "answer": "Answer: The WHERE clause removes the customer with score 0 from the illustrative dataset. All four other customers satisfy the stated condition. A strict greater-than condition excludes the threshold itself. SELECT customer_id, scoreFROM customersWHERE score > 200ORDER BY customer_id; Expected result: customer_id score 1 350 2 900 3 750 4 500"
+    },
+    {
+      "question": "How does filtering rows change the overall average?",
+      "answer": "Answer: After applying WHERE score > 200, AVG() receives only 350, 900, 750 and 500. The new average is 2500 / 4 = 625. It increases from 500 because the zero score is no longer included.\n\n```java\nSELECT AVG(score) AS average_scoreFROM customersWHERE score > 200;\n```\n\nExpected result: average_score 625.0"
+    },
+    {
+      "question": "How can country averages be calculated using only customers whose scores exceed 200?",
+      "answer": "Answer: WHERE is applied first, and GROUP BY then groups the remaining rows. The USA average becomes 900 because the zero score is excluded. The Germany and UK averages remain 425 and 750 respectively.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersWHERE score > 200GROUP BY countryORDER BY country;\n```\n\nExpected result: country average_score Germany 425.0 UK 750.0 USA 900.0"
+    },
+    {
+      "question": "How can both row-level and aggregate-level conditions be applied in one query?",
+      "answer": "Answer: The classroom requirement is to consider only customers above a specified score and then return countries whose average exceeds a second threshold. The transcript gives an initial customer threshold of 200 and later garbled references to a different threshold. This example keeps the clearly stated 200 and the group threshold of 430.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersWHERE score > 200GROUP BY countryHAVING AVG(score) > 430ORDER BY country;\n```\n\nExpected result: country average_score UK 750.0 USA 900.0 WHERE removes individual scores at or below 200. HAVING removes country groups with averages at or below 430. Germany is excluded at the group-filtering stage, not at the row-filtering stage."
+    },
+    {
+      "question": "How does excluding both the first and last customers change the averages?",
+      "answer": "Answer: Later in the lecture, the instructor excludes the first customer and the zero-score customer, retaining scores of 900, 750 and 500. The spoken threshold is unclear. Using score > 400 with the reconstructed dataset reproduces that selection. The overall average becomes (900 + 750 + 500) / 3 = approximately 716.67.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersWHERE score > 400GROUP BY countryORDER BY country;\n```\n\nExpected result: country average_score Germany 500.0 UK 750.0 USA 900.0"
+    },
+    {
+      "question": "What happens when the HAVING threshold is changed to 600?",
+      "answer": "Answer: With the original row filter of score > 200, country averages are 425, 750 and 900. Only UK and USA exceed 600. Using the later illustrative row filter of score > 400 changes Germany to 500, but the countries that pass HAVING > 600 remain the same.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersWHERE score > 200GROUP BY countryHAVING AVG(score) > 600ORDER BY country;\n```\n\nExpected result: country average_score UK 750.0 USA 900.0"
+    },
+    {
+      "question": "How does ORDER BY sort aggregated results?",
+      "answer": "Answer: ORDER BY sorts the result rows using a column, expression or output alias. ASC is ascending order and is the default. DESC is descending order. The aggregate alias average_score can be used in ORDER BY.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersWHERE score > 200GROUP BY countryHAVING AVG(score) > 600ORDER BY average_score ASC;\n```\n\nExpected result: country average_score UK 750.0 USA 900.0 Replacing ASC with DESC puts USA first, followed by UK."
+    },
+    {
+      "question": "What is the purpose of LIMIT in MySQL?",
+      "answer": "Answer: LIMIT restricts the number of rows returned by a query. It does not select the highest or lowest values by itself. ORDER BY determines the desired ordering before LIMIT selects the first N result rows. Without ORDER BY, the particular rows returned are not guaranteed."
+    },
+    {
+      "question": "How can the country with the highest average score be retrieved?",
+      "answer": "Answer: Sort the filtered country averages in descending order and use LIMIT 1. This returns the first row after sorting. A second sort key makes the choice deterministic if two countries have equal averages.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersWHERE score > 200GROUP BY countryHAVING AVG(score) > 600ORDER BY average_score DESC, country ASCLIMIT 1;\n```\n\nExpected result: country average_score USA 900.0"
+    },
+    {
+      "question": "How can the country with the lowest qualifying average score be retrieved?",
+      "answer": "Answer: Use ascending order followed by LIMIT 1. Among countries with averages greater than 600 after the row filter, the UK has the lowest qualifying average.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersWHERE score > 200GROUP BY countryHAVING AVG(score) > 600ORDER BY average_score ASC, country ASCLIMIT 1;\n```\n\nExpected result: country average_score UK 750.0"
+    },
+    {
+      "question": "What is the DISTINCT keyword in SQL?",
+      "answer": "Answer: DISTINCT is an optional keyword in the SELECT clause that removes duplicate rows from the selected result. It does not delete duplicate records from the underlying table. It must be used as part of a valid SQL expression such as SELECT DISTINCT country FROM customers."
+    },
+    {
+      "question": "How can the unique countries in the customers table be retrieved?",
+      "answer": "Answer: Selecting country alone returns one country value for each customer, including repeated values. SELECT DISTINCT country returns each distinct country value once. SELECT country FROM customersORDER BY customer_id; Expected result: country Germany USA UK Germany USA SELECT DISTINCT countryFROM customersORDER BY country; Expected result: country Germany UK USA"
+    },
+    {
+      "question": "How does DISTINCT behave when multiple columns are selected?",
+      "answer": "Answer: DISTINCT evaluates the combination of all selected expressions, not each column independently. The following query returns unique country-score combinations. Germany appears twice because its two scores differ; the USA also appears twice for the same reason. SELECT DISTINCT country, scoreFROM customersORDER BY country, score; Expected result: country score Germany 350 Germany 500 UK 750 USA 0 USA 900"
+    },
+    {
+      "question": "Is SELECT DISTINCT * valid, and is DISTINCT useful on a primary key?",
+      "answer": "Answer: SELECT DISTINCT * is valid SQL. It removes rows only when all selected column values are identical. In the customers table, customer_id is a primary key, so every complete row already differs. SELECT DISTINCT customer_id is also valid but redundant for this table because each ID is unique. SELECT DISTINCT * FROM customersORDER BY customer_id; Expected result: ID First name Country Score 1 Maria Germany 350 2 John USA 900 3 Georg UK 750 4 Martin Germany 500 5 Peter USA 0 SELECT DISTINCT customer_id FROM customersORDER BY customer_id; SQL Writing Order and Logical Execution Order"
+    },
+    {
+      "question": "What is the correct writing order of the SQL clauses?",
+      "answer": "Answer: In a MySQL SELECT query, the clauses appear in the following syntactic order. DISTINCT belongs immediately after SELECT. Optional clauses can be omitted when they are not required, but the clauses that are present must appear in the appropriate order. SELECT [DISTINCT] column_listFROM table_name[WHERE row_condition][GROUP BY grouping_columns][HAVING group_condition][ORDER BY sort_expression ASC | DESC][LIMIT row_count]; Square brackets indicate optional parts of the syntax; they are not typed into the executable statement. The vertical bar indicates alternative choices."
+    },
+    {
+      "question": "What is the logical execution order of an SQL SELECT query?",
+      "answer": "Answer: Logical processing order describes how a query result is defined, rather than the literal order in which the statement is written. For the clauses covered in this lecture, the standard conceptual sequence is as follows. Step Clause Operation 1 FROM Identify source rows 2 WHERE Filter source rows 3 GROUP BY Group rows and calculate aggregates 4 HAVING Filter groups 5 SELECT Produce output expressions 6 DISTINCT Remove duplicate output rows, if requested 7 ORDER BY Sort results 8 LIMIT Restrict returned rows Technical clarification: SELECT logically precedes ORDER BY whether or not DISTINCT is present. A database optimizer may choose a different physical execution plan while preserving the query semantics. DISTINCT does not reverse the logical order of SELECT and ORDER BY."
+    },
+    {
+      "question": "Why can ORDER BY refer to a column that is not displayed?",
+      "answer": "Answer: A simple non-DISTINCT query can sort by an available source column without including it in the final output. This does not mean that SELECT must logically occur after ORDER BY. Database rules restrict certain ORDER BY expressions in DISTINCT or grouped queries. SELECT first_nameFROM customersORDER BY score DESC, customer_id ASC; Expected result: first_name John Georg Martin Maria Peter"
+    },
+    {
+      "question": "What is the difference between SELECT, WHERE, HAVING, DISTINCT and LIMIT?",
+      "answer": "Answer: SELECT specifies the output columns or expressions (projection). WHERE restricts the individual rows. HAVING restricts groups. DISTINCT removes duplicate output rows. LIMIT restricts the number of rows returned. GROUP BY creates groups and ORDER BY determines the result order; neither is a row filter by itself."
+    },
+    {
+      "question": "How does a complete query execute logically from beginning to end?",
+      "answer": "Answer: The following query integrates the classroom concepts. FROM identifies the five customers. WHERE score > 200 leaves four customers. GROUP BY creates Germany, UK and USA groups; AVG(score) gives 425, 750 and 900. HAVING retains UK and USA. SELECT returns country and average_score, ORDER BY places USA first, and LIMIT returns the first row.\n\n```java\nSELECT country, AVG(score) AS average_scoreFROM customersWHERE score > 200GROUP BY countryHAVING AVG(score) > 600ORDER BY average_score DESC, country ASCLIMIT 1;\n```\n\nExpected result: country average_score USA 900.0"
+    }
+  ]
+}
