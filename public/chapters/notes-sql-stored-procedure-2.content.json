@@ -1,0 +1,83 @@
+{
+  "title": "Notes Sql Stored Procedure 2",
+  "itemsPerPage": 2,
+  "source": "notes-sql-stored-procedure-2.docx",
+  "items": [
+    {
+      "question": "What is a stored procedure in SQL?",
+      "answer": "Answer: A stored procedure is a named set of SQL statements saved in a database. It can be invoked whenever the same database operation is required, without rewriting the entire set of statements in each application. For example, a procedure may retrieve employee details or generate a report. MySQL uses CREATE PROCEDURE to define a procedure and CALL to execute it."
+    },
+    {
+      "question": "What is the purpose of parameters in a stored procedure?",
+      "answer": "Answer: Parameters allow a procedure to receive values from the caller and, when required, communicate values back. An input parameter allows the same procedure to work with different records instead of using a hard-coded value. In MySQL, IN supplies a value, OUT returns a value through a parameter, and INOUT supplies a value that the procedure can modify and return. These modes are a syntax clarification of the lecture’s brief discussion of arguments."
+    },
+    {
+      "question": "How does a stored procedure differ from a trigger?",
+      "answer": "Answer: Both are database objects containing SQL logic, but a stored procedure is invoked explicitly, while a trigger executes automatically in response to a specified change to a table. A trigger cannot be invoked using CALL. Stored procedure Trigger Invoked using CALL in MySQL. Runs automatically on a matching event. Can accept parameters. Uses row values such as NEW and OLD. Used for reusable operations and reports. Used for automatic actions associated with data changes."
+    },
+    {
+      "question": "What is a trigger in SQL?",
+      "answer": "Answer: A trigger is a named database object associated with a table. It contains SQL statements that execute automatically when a specified event occurs on that table. For example, when an employee is added, a trigger can automatically insert a record into a separate log table. The application does not have to execute a second INSERT statement explicitly."
+    },
+    {
+      "question": "Why are triggers used in real-world applications?",
+      "answer": "Answer: Triggers automate database actions that must accompany a change in data. They are useful for recording changes, maintaining related information and enforcing suitable database-level rules. An audit log can record when a row is inserted, updated or deleted. Since the trigger is attached to the table, it can work regardless of which authorized application performs the matching operation. Trigger Events and Execution Timing"
+    },
+    {
+      "question": "What are the events that activate triggers in MySQL?",
+      "answer": "Answer: The three trigger events in MySQL are INSERT, UPDATE and DELETE. INSERT adds a row, UPDATE changes an existing row and DELETE removes a row. A trigger definition specifies one of these events. A normal SELECT query does not activate a MySQL trigger because SELECT retrieves data without performing one of these three row-changing events."
+    },
+    {
+      "question": "What is the difference between BEFORE and AFTER triggers?",
+      "answer": "Answer: A BEFORE trigger executes before the corresponding row operation. It is suitable for checking input or adjusting a new row where MySQL permits it. An AFTER trigger executes after the corresponding row operation has succeeded. It is suitable for recording the operation in a separate audit table. AFTER does not mean that the transaction has already committed."
+    },
+    {
+      "question": "What are the six types of triggers in MySQL?",
+      "answer": "Answer: Two possible execution timings can be combined with the three supported events, giving six timing/event combinations. Trigger type Purpose BEFORE INSERT Runs before a new row is inserted. AFTER INSERT Runs after a new row is inserted. BEFORE UPDATE Runs before an existing row is updated. AFTER UPDATE Runs after an existing row is updated. BEFORE DELETE Runs before an existing row is deleted. AFTER DELETE Runs after an existing row is deleted."
+    },
+    {
+      "question": "What is the syntax of a trigger in MySQL?",
+      "answer": "Answer: CREATE TRIGGER defines a trigger. The timing and event identify when it runs, ON identifies the associated table, and FOR EACH ROW specifies row-level execution. BEGIN and END enclose a compound body containing one or more SQL statements.\n\n```java\nDELIMITER $$CREATE TRIGGER trigger_nameAFTER INSERT ON table_nameFOR EACH ROWBEGIN    -- SQL statementsEND$$DELIMITER ;\n```\n\nThe syntax above is a template; the comment must be replaced with the required SQL statements. DELIMITER is a client command, not an SQL statement executed by the database server. It lets compatible MySQL clients send the compound definition as one statement."
+    },
+    {
+      "question": "What is the purpose of FOR EACH ROW in a MySQL trigger?",
+      "answer": "Answer: MySQL triggers operate at row level. FOR EACH ROW means that the trigger executes separately for every row affected by the specified event. If a single INSERT statement adds three rows, an AFTER INSERT trigger executes three times, once for each successfully inserted row. If an UPDATE or DELETE affects no rows, its row trigger does not execute."
+    },
+    {
+      "question": "What are NEW and OLD in a trigger?",
+      "answer": "Answer: NEW refers to the new row values available during an INSERT or UPDATE trigger. OLD refers to the existing row values available during an UPDATE or DELETE trigger. They allow the trigger to use the actual data involved in the operation. Event OLD NEW INSERT Not available Inserted row UPDATE Previous row Updated row DELETE Deleted row Not available For example, NEW.employee_id gives the employee ID being inserted; OLD.employee_id gives the ID of the row being deleted. These are row references, not separately created tables. Automatic Employee Audit Logging"
+    },
+    {
+      "question": "How can an employee table and a log table be created for automatic auditing?",
+      "answer": "Answer: The employee table stores employee records. A separate employee_logs table stores information about changes to those records. The following reconstructed example uses a simple employee ID and name, together with a unique log identifier, action and time.\n\n```java\nCREATE TABLE employee (    employee_id INT PRIMARY KEY,    employee_name VARCHAR(50) NOT NULL);\nCREATE TABLE employee_logs (    log_id INT AUTO_INCREMENT PRIMARY KEY,    employee_id INT NOT NULL,    log_message VARCHAR(100) NOT NULL,    log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n```\n\nAUTO_INCREMENT generates a new log ID when a log row is added without specifying that ID. A separate log ID allows multiple events to be recorded for the same employee. The log table deliberately has no foreign key to the employee table in this illustration, so it can retain historical records even after an employee is deleted."
+    },
+    {
+      "question": "How does an AFTER INSERT trigger automatically record a new employee?",
+      "answer": "Answer: An AFTER INSERT trigger is attached to employee. When an employee row is inserted, the trigger uses NEW.employee_id and NEW.employee_name to create the corresponding log record in employee_logs.\n\n```java\nDELIMITER $$CREATE TRIGGER after_employee_insertAFTER INSERT ON employeeFOR EACH ROWBEGIN    INSERT INTO employee_logs        (employee_id, log_message)    VALUES (NEW.employee_id,        CONCAT('Employee added: ',               NEW.employee_name));END$$DELIMITER ;\n```\n\nThe trigger does not explicitly insert log_id or log_time because the table supplies these values automatically. CONCAT joins the message text and employee name into a single string."
+    },
+    {
+      "question": "What is the output when a new employee is inserted?",
+      "answer": "Answer: When the following INSERT is executed, the employee row is stored and the trigger automatically creates the corresponding log row. No separate CALL is needed.\n\n```java\nINSERT INTO employee (employee_id, employee_name)VALUES (1, 'Ravi');SELECT employee_id, employee_name FROM employee;\n```\n\nEmployee table: employee_id employee_name 1 Ravi SELECT log_id, employee_id, log_messageFROM employee_logs ORDER BY log_id; Employee log table: log_id employee_id log_message 1 1 Employee added: Ravi The example omits log_time from the SELECT output because its value depends on the time at which the statement is executed. These results assume newly created empty tables."
+    },
+    {
+      "question": "What happens when multiple employee rows are inserted in one statement?",
+      "answer": "Answer: The same trigger is automatically executed for each inserted row. For example, the following two-row insertion adds two employee rows and two additional log records.\n\n```java\nINSERT INTO employee (employee_id, employee_name)VALUES (2, 'Asha'), (3, 'Kiran');SELECT log_id, employee_id, log_messageFROM employee_logs ORDER BY log_id;\n```\n\nExpected result: log_id employee_id log_message 1 1 Employee added: Ravi 2 2 Employee added: Asha 3 3 Employee added: Kiran"
+    },
+    {
+      "question": "How can an AFTER UPDATE trigger record a changed employee name?",
+      "answer": "Answer: An UPDATE trigger can access the previous and new versions of the affected row. The following illustrative trigger logs the old name and new name whenever the employee row is updated.\n\n```java\nDELIMITER $$CREATE TRIGGER after_employee_updateAFTER UPDATE ON employeeFOR EACH ROWBEGIN    INSERT INTO employee_logs        (employee_id, log_message)    VALUES (NEW.employee_id,        CONCAT('Updated: ', OLD.employee_name,               ' to ', NEW.employee_name));END$$DELIMITER ;\nUPDATE employee SET employee_name = 'Ramesh'WHERE employee_id = 1;SELECT employee_id, log_messageFROM employee_logs WHERE log_id = 4;\n```\n\nExpected additional log record: employee_id log_message 1 Updated: Ravi to Ramesh"
+    },
+    {
+      "question": "How can an AFTER DELETE trigger record the removal of an employee?",
+      "answer": "Answer: A DELETE trigger uses OLD because the removed row no longer has a NEW version. The following illustrative trigger records the name and ID of the deleted employee in the log table.\n\n```java\nDELIMITER $$CREATE TRIGGER after_employee_deleteAFTER DELETE ON employeeFOR EACH ROWBEGIN    INSERT INTO employee_logs        (employee_id, log_message)    VALUES (OLD.employee_id,        CONCAT('Employee removed: ',               OLD.employee_name));END$$DELIMITER ;\nDELETE FROM employee WHERE employee_id = 3;SELECT employee_id, log_messageFROM employee_logs WHERE log_id = 5;\n```\n\nExpected additional log record: employee_id log_message 3 Employee removed: Kiran The employee row is removed from employee, while the audit history is preserved in employee_logs. The previous log entry for employee 3 remains available."
+    },
+    {
+      "question": "What is the execution flow when a trigger is activated?",
+      "answer": "Answer: First, an application sends an INSERT, UPDATE or DELETE statement to the database. The database identifies the rows affected and executes any matching BEFORE triggers. It then performs the row operation and executes any matching AFTER triggers. In the employee example, the AFTER INSERT trigger writes a log record as part of the same database operation. With transactional InnoDB tables, a rollback of the operation also rolls back its trigger-generated log changes. A trigger is not a separate background process."
+    },
+    {
+      "question": "How can triggers reduce repeated SQL statements in an application?",
+      "answer": "Answer: Without a trigger, every application that inserts an employee must also include the logging statement. If one application forgets to perform the extra operation, the audit information may be incomplete. With a trigger, the logging logic is defined centrally in the database and executes automatically for each matching row operation. This reduces duplicated application logic. It does not eliminate the actual database work required to create the log record."
+    }
+  ]
+}
