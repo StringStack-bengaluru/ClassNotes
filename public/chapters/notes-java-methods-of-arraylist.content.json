@@ -1,0 +1,143 @@
+{
+  "title": "Notes Java Methods Of Arraylist",
+  "itemsPerPage": 2,
+  "source": "notes-java-methods-of-arraylist.docx",
+  "items": [
+    {
+      "question": "What is an ArrayList and when is it useful?",
+      "answer": "Answer: ArrayList is a class in java.util that implements the List interface. It stores an ordered sequence of elements in a resizable array. It is useful when insertion order must be preserved, duplicate values are allowed, and elements need to be accessed using their indices. For example, an application can maintain an ordered list of employees or restaurants."
+    },
+    {
+      "question": "What are the important features of ArrayList?",
+      "answer": "Answer: ArrayList preserves insertion order, allows duplicates and null elements, uses zero-based indexing and supports random access. Its internal array grows when necessary. It stores references to objects rather than primitive values directly; an int added to an ArrayList<Integer> is autoboxed into an Integer. The size of an ArrayList can change during program execution."
+    },
+    {
+      "question": "What is the internal data structure of ArrayList?",
+      "answer": "Answer: ArrayList uses a resizable backing array. Each occupied array position contains an element reference. Unlike a fixed-length Java array, the ArrayList can allocate a larger backing array and copy existing references when more capacity is needed. The actual objects referenced by those entries do not have to occupy consecutive memory locations."
+    },
+    {
+      "question": "How is an ArrayList object created using loose coupling?",
+      "answer": "Answer: An ArrayList can be created using new ArrayList<>(). Declaring the reference as List<Integer> instead of ArrayList<Integer> allows the program to depend on the List interface rather than a specific implementation. Both declarations create an ArrayList object; the reference type determines which methods are accessible at compile time.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>();        al.add(10);        al.add(20);        System.out.println(al);    }}\n```\n\nOutput: [10, 20]"
+    },
+    {
+      "question": "What are the three constructors of ArrayList?",
+      "answer": "Answer: ArrayList() creates an empty list with the documented default initial capacity of ten. ArrayList(int initialCapacity) allows a capacity to be specified. ArrayList(Collection<? extends E> c) creates a new list containing the elements of the supplied collection. The collection-based constructor was mentioned but not explained in detail in the lecture; its basic purpose is included here for completeness.\n\n```java\nArrayList<Integer> a = new ArrayList<>();ArrayList<Integer> b = new ArrayList<>(50);ArrayList<Integer> c = new ArrayList<>(a);\n```\n\nTechnical clarification: In OpenJDK 21, the no-argument constructor uses an empty backing array until the first insertion, which normally allocates capacity for ten elements. Capacity is not the same as size: both a and b are initially empty."
+    },
+    {
+      "question": "How does ArrayList increase its capacity?",
+      "answer": "Answer: When the backing array is full, ArrayList allocates a larger array and copies the existing references. In ordinary OpenJDK implementations, growth is approximately 1.5 times the old capacity, subject to the required minimum and implementation limits. Extending the classroom example using this growth rule gives capacities 10, 15, 22, 33, 49 and 73. This growth sequence is illustrative, not a guarantee in the Java API. If the required number of elements is known to be 50, specifying initial capacity 50 can avoid repeated growth during the first 50 insertions."
+    },
+    {
+      "question": "What are the four ways to traverse an ArrayList?",
+      "answer": "Answer: An index-based for loop uses get(i). An enhanced for loop visits elements directly. Iterator supports forward traversal using hasNext() and next(). ListIterator supports forward and backward traversal using hasNext(), next(), hasPrevious() and previous(). To start backward traversal from the end, use listIterator(list.size()).\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 40));        for (int i = 0; i < al.size(); i++) {            System.out.print(al.get(i) + \" \");        }        System.out.println();\nfor (int value : al) {            System.out.print(value + \" \");        }        System.out.println();\nIterator<Integer> it = al.iterator();        while (it.hasNext()) {            System.out.print(it.next() + \" \");        }        System.out.println();\n```\n\nListIterator<Integer> li = al.listIterator(al.size()); while (li.hasPrevious()) { System.out.print(li.previous() + \" \"); } System.out.println(); }} Output: 10 20 30 40 10 20 30 40 10 20 30 40 40 30 20 10"
+    },
+    {
+      "question": "What is the difference between Iterator and ListIterator?",
+      "answer": "Answer: Iterator traverses a collection forward and optionally supports removal of the last returned element. ListIterator is designed for lists and can traverse in both directions. It also supports index information and optional add(), set() and remove() operations. ArrayList supplies implementations of both interfaces."
+    },
+    {
+      "question": "How does the add(E element) method work?",
+      "answer": "Answer: The add(element) method appends an element at the end of the list. The element is placed at index size() before the size is increased. It returns true when the list changes. Appending normally takes constant time; occasional resizing takes linear time, so the amortized time complexity is O(1).\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>();        al.add(10);        al.add(20);        al.add(30);        al.add(40);        System.out.println(al);    }}\n```\n\nOutput: [10, 20, 30, 40]"
+    },
+    {
+      "question": "How does add(int index, E element) insert data at a specified index?",
+      "answer": "Answer: This overloaded add method inserts an element at a specified index. Existing elements from that index onward are shifted one position to the right. For the list [10, 20, 30, 40], inserting 1000 at index 1 shifts 20, 30 and 40. The valid insertion indices are 0 through size(), inclusive. Inserting near the beginning or middle has O(n) worst-case time complexity because shifting may be necessary.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 40));        al.add(1, 1000);        System.out.println(al);    }}\n```\n\nOutput: [10, 1000, 20, 30, 40]"
+    },
+    {
+      "question": "Why does ArrayList provide multiple methods with the name add?",
+      "answer": "Answer: ArrayList uses method overloading. The methods add(E element) and add(int index, E element) share a name but have different parameter lists. The first appends an element, while the second inserts it at a specified location. The compiler selects the overload based on the arguments passed. Java 21 also provides addFirst() and addLast() through the sequenced list API."
+    },
+    {
+      "question": "How does the get(int index) method work?",
+      "answer": "Answer: get(index) returns the element at the requested index without removing it or modifying the list. It uses zero-based indexing, so get(1) returns the second element. Random access in ArrayList takes O(1) time. An index less than zero or greater than or equal to size() causes IndexOutOfBoundsException.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 40));        System.out.println(al.get(1));        System.out.println(al.get(3));    }}\n```\n\nOutput: 2040"
+    },
+    {
+      "question": "How does the set(int index, E element) method work?",
+      "answer": "Answer: set(index, element) replaces the existing element at the specified index and returns the previous element. The size does not change, and the remaining elements do not shift. In the classroom employee-list analogy, replacing one employee with another at a fixed position is a set operation. The time complexity is O(1).\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 40));        int old = al.set(1, 50);        System.out.println(old);        System.out.println(al);    }}\n```\n\nOutput: 20[10, 50, 30, 40]"
+    },
+    {
+      "question": "What is the difference between add(index, element) and set(index, element)?",
+      "answer": "Answer: add(index, element) inserts a new element and increases the list size by one. set(index, element) replaces an existing element and leaves the size unchanged. For [10, 20, 30, 40], add(1, 50) produces [10, 50, 20, 30, 40], whereas set(1, 50) produces [10, 50, 30, 40]. Inserting at size() is allowed with add, but not with set."
+    },
+    {
+      "question": "How does remove(int index) work?",
+      "answer": "Answer: remove(index) removes the element at the given index and returns it. All later elements shift one position to the left, and the size decreases by one. For example, removing index 1 from [10, 20, 30, 40] removes 20. Removing from the middle has O(n) worst-case time complexity; removing the last element is O(1).\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 40));        System.out.println(al.remove(1));        System.out.println(al);    }}\n```\n\nOutput: 20[10, 30, 40]"
+    },
+    {
+      "question": "What is the difference between removing by index and removing by value?",
+      "answer": "Answer: Technical clarification: List provides remove(int index) and remove(Object value). The latter removes the first matching element, returns true if it was found, and returns false otherwise. With a List<Integer>, remove(1) removes the element at index 1, while remove(Integer.valueOf(1)) removes the first occurrence of the value 1. Explicit boxing avoids ambiguity.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 20));        System.out.println(al.remove(Integer.valueOf(20)));        System.out.println(al);        System.out.println(al.remove(1));        System.out.println(al);    }}\n```\n\nOutput: true[10, 30, 20]30[10, 20]"
+    },
+    {
+      "question": "What is the purpose of the size() method?",
+      "answer": "Answer: size() returns the number of elements currently stored, not the capacity of the backing array. An empty list has size zero. In ArrayList, size() is an O(1) operation. An application can use it to count the employees, restaurants or other records currently held in a list."
+    },
+    {
+      "question": "How does the isEmpty() method work?",
+      "answer": "Answer: isEmpty() returns true when a list contains no elements and false otherwise. It is equivalent to checking size() == 0, and takes O(1) time for ArrayList. It is useful when an application must determine whether records are available."
+    },
+    {
+      "question": "How does the contains(Object value) method work?",
+      "answer": "Answer: contains(value) checks whether at least one matching element is present. It returns a boolean and does not change the list. ArrayList compares elements using equality and may have to scan the entire list, giving O(n) worst-case time complexity.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 40));        System.out.println(al.size());        System.out.println(al.isEmpty());        System.out.println(al.contains(30));        System.out.println(al.contains(100));    }}\n```\n\nOutput: 4falsetruefalse"
+    },
+    {
+      "question": "How does indexOf(Object value) find an element?",
+      "answer": "Answer: indexOf(value) returns the index of the first occurrence of the given value. If the value is absent, it returns -1. ArrayList searches from the beginning, so the worst-case time complexity is O(n). In [10, 20, 30, 40], indexOf(30) returns 2."
+    },
+    {
+      "question": "How does lastIndexOf(Object value) differ from indexOf(Object value)?",
+      "answer": "Answer: lastIndexOf(value) returns the index of the last occurrence, while indexOf(value) returns the first occurrence. Both return -1 if the value is absent. ArrayList allows duplicates, so these methods are useful for identifying different positions of the same value.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 40, 20));        System.out.println(al.indexOf(20));        System.out.println(al.lastIndexOf(20));        System.out.println(al.indexOf(30));        System.out.println(al.lastIndexOf(99));    }}\n```\n\nOutput: 142-1"
+    },
+    {
+      "question": "What does the clear() method do?",
+      "answer": "Answer: clear() removes every element from the list. It does not destroy the ArrayList object, and in OpenJDK it does not automatically shrink the backing array. The list remains available for future insertions. For ArrayList, clearing takes O(n) time because the occupied references are cleared.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al = new ArrayList<>(                List.of(10, 20, 30, 40));        al.clear();        System.out.println(al);        System.out.println(al.size());        System.out.println(al.isEmpty());    }}\n```\n\nOutput: []0true"
+    },
+    {
+      "question": "How does addAll(Collection<? extends E> c) combine two lists?",
+      "answer": "Answer: addAll(c) appends all the elements of the supplied collection to the receiving list in their iteration order. The lecture uses al1 = [10, 20, 30, 40] and al2 = [30, 40, 300, 400]. Calling al1.addAll(al2) modifies al1, preserves duplicates, and leaves al2 unchanged. It returns true if the receiving list changed. This copies element references; it does not deep-copy the objects.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al1 = new ArrayList<>(                List.of(10, 20, 30, 40));        List<Integer> al2 = new ArrayList<>(                List.of(30, 40, 300, 400));        System.out.println(al1.addAll(al2));        System.out.println(al1);        System.out.println(al2);    }}\n```\n\nOutput: true[10, 20, 30, 40, 30, 40, 300, 400][30, 40, 300, 400]"
+    },
+    {
+      "question": "How does addAll(int index, Collection<? extends E> c) work?",
+      "answer": "Answer: This overload inserts the supplied collection at the specified index instead of appending it. The existing elements at and after the index are shifted right. The method returns true if the list changed. An index of 0 places the new collection before the existing elements.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al1 = new ArrayList<>(                List.of(10, 20, 30, 40));        List<Integer> al2 = new ArrayList<>(                List.of(30, 40, 300, 400));        al1.addAll(0, al2);        System.out.println(al1);        System.out.println(al2);    }}\n```\n\nOutput: [30, 40, 300, 400, 10, 20, 30, 40][30, 40, 300, 400]"
+    },
+    {
+      "question": "How does removeAll(Collection<?> c) work?",
+      "answer": "Answer: removeAll(c) removes every element from the receiving list that is also contained in the supplied collection. It does not remove elements merely because they occur more than once in the receiving list; matching is based on membership in c. It returns true if the receiving list changed. In the following independent classroom example, 30 and 40 are removed from al1.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al1 = new ArrayList<>(                List.of(10, 20, 30, 40));        List<Integer> al2 = new ArrayList<>(                List.of(30, 40, 300, 400));        System.out.println(al1.removeAll(al2));        System.out.println(al1);        System.out.println(al2);    }}\n```\n\nOutput: true[10, 20][30, 40, 300, 400]"
+    },
+    {
+      "question": "How does retainAll(Collection<?> c) work?",
+      "answer": "Answer: retainAll(c) keeps only those elements of the receiving list that are contained in the supplied collection. All other elements are removed. It returns true if the list changed. The supplied list remains unchanged. Starting from the original two lists, only 30 and 40 are retained in al1.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        List<Integer> al1 = new ArrayList<>(                List.of(10, 20, 30, 40));        List<Integer> al2 = new ArrayList<>(                List.of(30, 40, 300, 400));        System.out.println(al1.retainAll(al2));        System.out.println(al1);        System.out.println(al2);    }}\n```\n\nOutput: true[30, 40][30, 40, 300, 400]"
+    },
+    {
+      "question": "What is the difference between addAll(), removeAll() and retainAll()?",
+      "answer": "Answer: addAll() combines elements; removeAll() removes elements that occur in the other collection; retainAll() keeps elements that occur in the other collection. All three modify the receiver and report whether its contents changed. They accept collections, not only ArrayLists. These methods resemble combination, set difference and intersection respectively, but lists preserve order and can contain repeated values. For example, retaining 30 in [30, 30, 40] leaves both occurrences of 30, not just one. Python sets provide analogous union, difference, intersection and symmetric_difference operations, but set elements are unique."
+    },
+    {
+      "question": "Why does LinkedList expose queue and stack methods that ArrayList does not?",
+      "answer": "Answer: LinkedList implements both List and Deque. Therefore it supports list operations such as add(), get(), set() and size(), as well as queue and stack operations such as offer(), peek(), poll(), push() and pop(). ArrayList implements List, but does not implement Deque. Java 21 List provides some first/last operations through SequencedCollection, but does not supply the full Deque API. The exact number of methods depends on the Java version and whether inherited methods are counted.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        Deque<Integer> queue = new LinkedList<>();        queue.offer(10);        queue.offer(20);        System.out.println(queue.peek());        System.out.println(queue.poll());        queue.push(30);        System.out.println(queue.pop());        System.out.println(queue);    }}\n```\n\nOutput: 101030[20]"
+    },
+    {
+      "question": "What is the interface hierarchy of ArrayList in Java 21?",
+      "answer": "Answer: In Java 21, ArrayList implements List, List extends SequencedCollection, SequencedCollection extends Collection, and Collection extends Iterable. This is the interface relationship discussed in class. ArrayList also extends AbstractList, and implements RandomAccess, Cloneable and Serializable. SequencedCollection was introduced in Java 21; earlier Java versions had List extend Collection directly. Iterable<E> ^Collection<E> ^SequencedCollection<E> ^List<E> ^ implementsArrayList<E> The upward arrows represent interface extension or implementation. The separate class inheritance path is Object -> AbstractCollection -> AbstractList -> ArrayList."
+    },
+    {
+      "question": "What is the class and interface hierarchy of LinkedList?",
+      "answer": "Answer: LinkedList extends AbstractSequentialList and implements List, Deque, Cloneable and Serializable. Deque extends Queue and, in Java 21, SequencedCollection. LinkedList therefore implements the Collection interface through multiple interface paths. Unlike ArrayList, LinkedList does not implement RandomAccess. Its additional Deque methods explain why it supports queue and stack use cases."
+    },
+    {
+      "question": "Why do many collection classes provide the add() method?",
+      "answer": "Answer: The Collection interface declares add(E e), and List, Set and Queue inherit the collection contract. Implementations such as ArrayList, LinkedList and HashSet provide their own behavior for adding elements. A List may accept duplicates, while a Set does not. Some implementations are unmodifiable and throw UnsupportedOperationException for add()."
+    },
+    {
+      "question": "Why does HashMap provide put() rather than add()?",
+      "answer": "Answer: HashMap implements Map, which is a separate interface hierarchy from Collection. A map stores key-value mappings rather than a sequence of individual elements. Its put(key, value) method adds or replaces a mapping. Calling put() with an existing key replaces the associated value.\n\n```java\nimport java.util.*;public class Launch {    public static void main(String[] args) {        Map<Integer, String> map = new HashMap<>();        map.put(1, \"Employee A\");        map.put(1, \"Employee B\");        System.out.println(map.get(1));        System.out.println(map.size());    }}\n```\n\nOutput: Employee B1"
+    },
+    {
+      "question": "What determines the methods available through a collection reference?",
+      "answer": "Answer: The declared reference type determines which methods the compiler allows, while the runtime object determines the implementation of overridden methods. For example, List<Integer> list = new LinkedList<>(); allows List methods but does not expose offer() through list. A Deque<Integer> reference to a LinkedList exposes queue and stack methods. This is an example of programming to an interface and loose coupling."
+    },
+    {
+      "question": "What are the time complexities of the ArrayList operations discussed in the lecture?",
+      "answer": "Answer: get(), set(), size() and isEmpty() take O(1) time. Appending with add(element) takes amortized O(1) time and may take O(n) when resizing occurs. Insertion or deletion near the beginning or middle takes O(n) in the worst case because elements shift. contains(), indexOf(), lastIndexOf() and clear() have O(n) worst-case time complexity. The cost of bulk operations depends on the list sizes, shifting, resizing and the membership-check complexity of the supplied collection. Detailed trade-offs between ArrayList and LinkedList were deferred to the next class."
+    }
+  ]
+}
