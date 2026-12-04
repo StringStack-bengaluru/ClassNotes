@@ -1,0 +1,127 @@
+{
+  "title": "Notes Python Day 14",
+  "itemsPerPage": 2,
+  "source": "notes-python-day-14.docx",
+  "items": [
+    {
+      "question": "What is the difference between a parameter and an argument?",
+      "answer": "Answer: A parameter is a name declared in a function definition to receive a value. An argument is a value or expression supplied when the function is called. The parameters become local names bound to the supplied objects for that invocation. Multiple parameters are separated by commas. Program: def add(a, b): print(a + b)add(10, 20) Output: 30 Here, a and b are parameters, while 10 and 20 are arguments. The call binds a to 10 and b to 20, and the body calculates their sum."
+    },
+    {
+      "question": "What are positional arguments?",
+      "answer": "Answer: Positional arguments are matched to parameters according to their position in the call. The first argument binds to the first available positional parameter, the second to the next, and so on. Program: def add(a, b): print(a) print(b)add(10, 20) Output: 1020 The parameter a refers to 10, and b refers to 20. Although the function is named add, this version prints each value separately so that argument binding is visible."
+    },
+    {
+      "question": "What are keyword arguments, and how can they change the argument order?",
+      "answer": "Answer: Keyword arguments specify the parameter names explicitly using name=value. Python binds these arguments by name rather than by their position. For ordinary positional-or-keyword parameters, the order of keyword arguments does not affect which parameter receives each value. Program: def add(a, b): print(a) print(b)add(b=10, a=20) Output: 2010 Even though 10 appears first in the call, it is assigned to b. The second argument explicitly assigns 20 to a. If the body printed a + b instead, both positional and reversed keyword examples would print 30 because addition is commutative."
+    },
+    {
+      "question": "Why are keyword arguments useful in real-world Python applications?",
+      "answer": "Answer: Keyword arguments make calls easier to understand because each value is labeled by its parameter name. They are especially useful for functions with many optional settings in data analysis, data visualization, machine learning and web development. A developer can specify relevant named settings without relying on a long sequence of positional values, provided all required parameters are supplied."
+    },
+    {
+      "question": "Can positional and keyword arguments be used in the same function call?",
+      "answer": "Answer: Yes. In a normal call, positional arguments are written before explicit keyword arguments. Each parameter must receive at most one value. For example, the positional argument 10 binds to a, and b=20 explicitly binds the second parameter. Program: def add(a, b): print(a + b)add(10, b=20) Output: 30 A call such as add(a=10, 20) is invalid syntax. The call add(10, a=20) instead raises TypeError because it supplies two values for a. Invalid program: def add(a, b): print(a + b)add(a=10, 20) Error: SyntaxError: positional argument follows keyword argument"
+    },
+    {
+      "question": "What happens when a required argument is missing?",
+      "answer": "Answer: When a function is called without supplying all required parameters, Python raises TypeError before executing the function body. For an ordinary two-parameter function without defaults, calling it with no arguments leaves both a and b unbound. Invalid program: def add(a, b): print(a) print(b)add() Error: TypeError: add() missing 2 required positional arguments: 'a' and 'b' The error identifies the missing parameters. Both add(10, 20) and add(b=20, a=10) are valid corrections. The phrase “positional arguments” in this error does not mean those parameters must always be supplied positionally."
+    },
+    {
+      "question": "What are default parameter values?",
+      "answer": "Answer: A default parameter value is a value specified in the function definition using the assignment symbol. When an argument for that parameter is omitted, Python uses its default. Providing a default makes the argument optional, but the parameter still exists. Program: def add(a=10, b=20): print(a) print(b)add() Output: 1020 A default works like a regular meal available at a paying guest (PG) accommodation: if no alternative meal is provided, the regular meal is used. In the same way, a default is used when the caller does not supply a value for that parameter."
+    },
+    {
+      "question": "Do explicit arguments override default values?",
+      "answer": "Answer: Yes. The default value is a fallback, not a restriction. If the caller supplies an argument, Python binds the parameter to that argument instead of its default. This does not permanently change the default in the function definition. Program: def add(a=10, b=20): print(a, b)add(100, 200)add() Output: 100 20010 20 The first invocation uses the explicit values 100 and 200. The second invocation uses 10 and 20 again."
+    },
+    {
+      "question": "How does Python bind arguments when only some default parameters are overridden?",
+      "answer": "Answer: A positional argument fills the first available positional parameter. The remaining omitted parameters use their defaults. To override only the second parameter without supplying the first, use its keyword name. Program: def add(a=10, b=20): print(a, b)add(50)add(b=50)add(a=100, b=200) Output: 50 2010 50100 200 In add(50), a receives 50 and b retains its default 20. In add(b=50), a retains 10 and b receives 50."
+    },
+    {
+      "question": "Can a function contain both required and optional parameters?",
+      "answer": "Answer: Yes. An ordinary positional-or-keyword parameter without a default can be followed by a parameter with a default. The caller must provide the required parameter, while the optional one can be omitted. Program: def add(a, b=20): print(a, b)add(50)add(100, 200) Output: 50 20100 200 The call add() is invalid because a has no default. Only b can be omitted. Invalid program: def add(a, b=20): print(a, b)add() Error: TypeError: add() missing 1 required positional argument: 'a'"
+    },
+    {
+      "question": "Why must ordinary required positional parameters appear before default parameters?",
+      "answer": "Answer: Python requires non-default positional parameters to precede default positional parameters in a function definition. This is a syntax rule, not an error caused by a particular call. For example, a default for a followed by a required b is invalid even if the caller intends to supply both values. Invalid program: def add(a=10, b): print(a, b) Error: SyntaxError: parameter without a default follows parameter with a default Use def add(a, b=20): instead. A separate rule applies to keyword-only parameters, which may be required even after an optional parameter; the restriction above concerns the ordinary positional parameter list."
+    },
+    {
+      "question": "How can a function accept a variable number of positional arguments?",
+      "answer": "Answer: Use an asterisk before a parameter name, such as *args. Python collects all extra positional arguments into a tuple. This allows the function to accept different numbers of arguments without declaring a separate parameter for each value. Program: def add(*args): print(args)add(10, 20, 30, 40, 50, 60)add(10, 20)add() Output: (10, 20, 30, 40, 50, 60)(10, 20)() The name args refers to one tuple object containing the supplied elements. With no positional arguments, the tuple is empty. The asterisk is the syntax that enables collection; args is a conventional name, not a reserved keyword."
+    },
+    {
+      "question": "How are arguments stored and accessed inside *args?",
+      "answer": "Answer: A tuple is an ordered, immutable sequence. Its elements can be accessed with zero-based indexes or traversed using a loop. The sequence preserves the order of supplied positional arguments. It stores references to objects, rather than assigning a separate named local variable for every argument. Program: def show(*args): print(type(args).__name__) print(args[0]) print(args[2]) for value in args: print(value)show(10, 20, 30) Output: tuple1030102030 Tuple positions cannot be reassigned after creation. Indexing an empty tuple, or an index outside its length, raises IndexError."
+    },
+    {
+      "question": "How can a function collect an arbitrary number of keyword arguments?",
+      "answer": "Answer: Use two asterisks before a parameter name, conventionally **kwargs. Python collects extra keyword arguments into a dictionary. Each keyword becomes a string key, and its associated argument becomes the value. A key and its value form a key-value pair. Program: def show(**kwargs): print(kwargs)show(a=10, b=20, c=30, d=40, e=50, f=60)show() Output: {'a': 10, 'b': 20, 'c': 30, 'd': 40, 'e': 50, 'f': 60}{} The dictionary contains the supplied names and their values, in the order supplied. When no keyword arguments are provided, kwargs is an empty dictionary. The name kwargs is a naming convention; the double asterisk is what controls the collection behavior."
+    },
+    {
+      "question": "How can values in **kwargs be retrieved?",
+      "answer": "Answer: A dictionary provides access to values using keys. In this example, kwargs[\"a\"] retrieves 10, and kwargs[\"b\"] retrieves 20. The items() method allows iteration through key-value pairs. Python dictionaries and Java maps provide similar key-value associations, though their APIs and ordering rules differ. Program: def show(**kwargs): print(type(kwargs).__name__) print(kwargs[\"a\"]) for key, value in kwargs.items(): print(key, value)show(a=10, b=20, c=30) Output: dict10a 10b 20c 30"
+    },
+    {
+      "question": "What is the difference between *args and **kwargs?",
+      "answer": "Answer: ```java\n*args collects additional positional arguments into a tuple. **kwargs collects additional keyword arguments into a dictionary. The former is useful when values have a natural order, and the latter is useful when each value needs a name. Both can be included in one function definition.\n```\n\nProgram: def show(*args, **kwargs): print(args) print(kwargs)show(10, 20, a=30, b=40) Output: (10, 20){'a': 30, 'b': 40} Python binds declared named parameters first where applicable, then collects the remaining positional or keyword arguments into their respective containers. The collection parameters need not be named args and kwargs, but these names are widely used for readability."
+    },
+    {
+      "question": "How does a function return a calculated value to its caller?",
+      "answer": "Answer: The return statement sends a value back to the calling expression and ends normal execution of the function. The caller can store the returned value in a variable or use it directly in another expression. Program: def addition(): a = 10 b = 20 c = a + b return cresult = addition()print(result) Output: 30 The def statement creates the function. When addition() is called, the body binds a and b, calculates c, and returns 30. The assignment binds result to the returned integer, after which print(result) displays it."
+    },
+    {
+      "question": "Can an expression be returned directly without storing its result in a variable?",
+      "answer": "Answer: Yes. Python evaluates the expression after return and sends the resulting object to the caller. An intermediate variable is not required when it serves no further purpose. Both return c after c = a + b and return a + b produce the same value in this example. Program: def addition(): a = 10 b = 20 return a + bprint(addition()) Output: 30 Other valid expressions include a - b, a * b, a / b, a // b, a ** b and a % b, subject to the usual rules of each operator. A return statement may also return a literal, such as return 10, or a variable."
+    },
+    {
+      "question": "What is returned if a function has no explicit return statement?",
+      "answer": "Answer: When a normal function finishes without executing a return statement with a value, it implicitly returns the special object None. A calculation performed inside the function is not automatically returned. A bare return statement also returns None. Program: def addition(): a = 10 b = 20 c = a + bresult = addition()print(result)print(type(result).__name__) Output: NoneNoneType Although c is calculated as 30, it is not sent back to the caller. The variable result therefore refers to None. Adding return c would return the desired sum."
+    },
+    {
+      "question": "What is the difference between printing a value and returning it?",
+      "answer": "Answer: print() displays information on the console. return makes a value available to the calling code. A function can print the result without returning it, in which case the call still evaluates to None. Program: def add(a, b): print(a + b)result = add(10, 20)print(result) Output: 30None The first line is printed by the function body. The second line is printed by the caller because add() has no explicit return value. To reuse the sum in another calculation, return a + b instead."
+    },
+    {
+      "question": "How can a Python function return multiple values?",
+      "answer": "Answer: A function can return several comma-separated expressions. Python packs those expressions into a single tuple object. The caller may unpack the tuple into separate variables, preserving the order of the returned elements. Program: def add_sub(): a = 100 b = 200 add = a + b sub = a - b return add, subresult1, result2 = add_sub()print(result1)print(result2) Output: 300-100 The tuple contains the sum 300 and the difference -100. Tuple unpacking binds the first element to result1 and the second to result2. The function name add_sub follows the snake_case naming convention."
+    },
+    {
+      "question": "What happens if multiple returned values are collected in one variable?",
+      "answer": "Answer: The variable receives the entire tuple. The caller does not need a separate variable for each returned element unless it wants to unpack them. Program: def add_sub(): a = 100 b = 200 return a + b, a - bresult = add_sub()print(result)print(result[0])print(result[1]) Output: (300, -100)300-100 Unpacking into two variables works because there are two tuple elements. Ordinary unpacking into too few or too many variables raises ValueError. Returning several values is therefore different from executing several return statements: only one return path normally completes a call."
+    },
+    {
+      "question": "Does code written after an unconditional return statement execute?",
+      "answer": "Answer: No. In ordinary sequential execution, reaching return exits the function, so subsequent statements on that path are unreachable. Control resumes at the calling expression. A return does not have to be physically the last line of the function; different conditional branches can contain different return statements. Program: def add(): a = 10 b = 20 return a + b print(\"This statement will not execute\")result = add()print(result) Output: 30 The print statement inside add() is skipped because the function has already returned. The caller prints 30. As a technical exception to this ordinary control-flow rule, a finally block is executed when control leaves a try block, including through return."
+    },
+    {
+      "question": "How can a function return Positive or Negative based on its input?",
+      "answer": "Answer: The function accepts a number and checks whether it is greater than zero or less than zero. A conditional return makes the selected result available to the caller. The positive and negative conditions are mutually exclusive. Program: def positive_negative(number): if number > 0: return \"Positive\" if number < 0: return \"Negative\"print(positive_negative(10))print(positive_negative(-10)) Output: PositiveNegative For 10, the first condition succeeds and the function returns immediately. For -10, the first condition fails and the second condition succeeds. Separate if statements are valid because each successful branch exits the function."
+    },
+    {
+      "question": "Why does the positive_negative() function return None for zero?",
+      "answer": "Answer: Neither number > 0 nor number < 0 is true when number equals zero. Neither return statement executes, so the function reaches its end and implicitly returns None. This is possible even when a function definition contains explicit return statements. Program: def positive_negative(number): if number > 0: return \"Positive\" if number < 0: return \"Negative\"result = positive_negative(0)print(result) Output: None Replacing the second if with an unconditional else that returns \"Negative\" would incorrectly classify zero as negative. To cover all three cases, return a separate value for zero."
+    },
+    {
+      "question": "How can a function correctly classify positive numbers, negative numbers and zero?",
+      "answer": "Answer: Use if, elif and else to cover all three cases. The first condition checks for positive values, the second checks for negative values, and the final branch handles zero for ordinary real numbers. Each possible path has an explicit return value. Program: def positive_negative(number): if number > 0: return \"Positive\" elif number < 0: return \"Negative\" else: return \"Zero\"print(positive_negative(10))print(positive_negative(-10))print(positive_negative(0)) Output: PositiveNegativeZero This version covers the intended integer inputs, so none of these three calls implicitly returns None."
+    },
+    {
+      "question": "What is a type hint in Python, and how is a variable annotated?",
+      "answer": "Answer: A type hint describes the type of value a variable, parameter or function result is expected to have. A variable annotation is written using a colon followed by a type. For example, a: int = 10 indicates that a is intended to refer to an integer. The annotation improves code readability and supports static type checkers and IDEs. Program: a: int = 10print(a)print(type(a).__name__) Output: 10int Python is dynamically typed: the actual type belongs to the object bound to a, not to a fixed storage slot. The value 10 is an int whether or not the annotation is present."
+    },
+    {
+      "question": "Does Python enforce a variable annotation or automatically convert its value?",
+      "answer": "Answer: No. Ordinary Python annotations do not enforce the declared type during assignment. An annotation is not a type conversion. If a different type is assigned, Python normally retains the actual value and its type. A static type checker may report that the assignment is inconsistent with the annotation. Program: a: float = 10print(a)print(type(a).__name__)a = float(a)print(a)print(type(a).__name__) Output: 10int10.0float The float annotation alone does not transform 10 into 10.0. Static type checkers generally accept int values where float is expected, but that does not cause a runtime conversion. The explicit float() call performs that conversion. A type annotation can be useful even without runtime enforcement."
+    },
+    {
+      "question": "How are parameter types and return types annotated in a function?",
+      "answer": "Answer: A colon after a parameter name introduces its type annotation. The arrow notation -> followed by a type describes the expected return type. The actual return statement is still needed to return the calculated result. Program: def add(a: int, b: int) -> int: return a + bresult = add(10, 20)print(result) Output: 30 a: int and b: int indicate that integer arguments are expected. The -> int annotation indicates an integer return value. This is equivalent to the unannotated addition function for these arguments."
+    },
+    {
+      "question": "What happens if a function receives arguments that do not match its type hints?",
+      "answer": "Answer: Ordinary Python function annotations do not automatically reject or convert arguments. The operation performed inside the function determines whether the actual argument types are compatible. Type checkers can detect potential mismatches before the program is run. Program: def add(a: int, b: int) -> int: return a + bprint(add(10, 20))print(add(1.5, 2.5))print(add(\"Hello \", \"Python\")) Output: 304.0Hello Python The + operator adds numbers or concatenates strings, depending on the actual objects. The second and third calls do not follow the intended integer type contract. If the actual types do not support the operation together, the operation can raise TypeError. Annotations may be available as function metadata; they are not simply removed by the interpreter. Runtime validation requires separate code or a library that performs it."
+    }
+  ]
+}
