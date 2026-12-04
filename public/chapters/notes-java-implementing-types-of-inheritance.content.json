@@ -1,0 +1,107 @@
+{
+  "title": "Notes Java Implementing Types Of Inheritance",
+  "itemsPerPage": 2,
+  "source": "notes-java-implementing-types-of-inheritance.docx",
+  "items": [
+    {
+      "question": "What is inheritance in object-oriented programming?",
+      "answer": "Answer: Inheritance allows a class to acquire accessible members of another class and define additional members of its own. It supports code reuse and represents an Is-A relationship. For example, a Person can extend Human and reuse its age, eat() and sleep() members."
+    },
+    {
+      "question": "What are the alternative names for the parent and child classes?",
+      "answer": "Answer: The parent class is also called the superclass or base class. The child class is also called the subclass or derived class. The extends keyword establishes class inheritance in Java.\n\n```java\nclass Person extends Human {    // Additional members of Person}\n```"
+    },
+    {
+      "question": "What is a UML class diagram?",
+      "answer": "Answer: UML stands for Unified Modeling Language. A class diagram represents the structure of classes and their relationships. A class is usually drawn as a rectangle with three compartments: the class name, attributes (fields), and operations (methods)."
+    },
+    {
+      "question": "How are fields, methods and inheritance represented in UML?",
+      "answer": "Answer: A field is represented as name: Type. A method is represented as methodName(parameters): ReturnType. The + symbol denotes public access; - denotes private access, # denotes protected access, and ~ denotes package visibility. A solid line with a hollow triangular arrowhead points from the subclass to its superclass."
+    },
+    {
+      "question": "What is single inheritance?",
+      "answer": "Answer: Single inheritance is a relationship in which one child class extends one direct parent class. The child can use inherited accessible members without declaring them again."
+    },
+    {
+      "question": "How can Human and Person be represented using a UML class diagram?",
+      "answer": "Answer: Human declares a public integer age and the public methods eat() and sleep(). Person extends Human and declares its own public String name and introduce() method. The arrow points from Person to Human."
+    },
+    {
+      "question": "Which members can be accessed through a Person object?",
+      "answer": "Answer: The Person object has two example fields, age and name, and three example methods, eat(), sleep() and introduce(). The age field and the first two methods are inherited from Human. The name field and introduce() belong to Person. These counts refer to the members explicitly modeled here, not the inherited methods of Object."
+    },
+    {
+      "question": "How is single inheritance implemented in Java?",
+      "answer": "Answer: A Person object uses inherited age, eat() and sleep() members, together with its own name and introduce() method. Program: SingleInheritance.java\n\n```java\nclass Human {    public int age;    public void eat() {        System.out.println(\"Human is eating\");    }    public void sleep() {        System.out.println(\"Human is sleeping\");    }}class Person extends Human {    public String name;    public void introduce() {        System.out.println(\"Hello, my name is \" + name);    }}public class SingleInheritance {    public static void main(String[] args) {        Person p = new Person();        p.age = 21;        p.name = \"Ravi\";        System.out.println(p.age);        System.out.println(p.name);        p.eat();        p.sleep();        p.introduce();    }}\n```\n\nOutput: 21RaviHuman is eatingHuman is sleepingHello, my name is Ravi"
+    },
+    {
+      "question": "Can a Human object access members declared only in Person?",
+      "answer": "Answer: No. The inheritance relationship is directional: Person is a Human, but an arbitrary Human is not necessarily a Person. A Human reference cannot directly access the name or introduce() members declared only in Person. Invalid code:\n\n```java\nclass Human {    public void eat() { }}class Person extends Human {    public void introduce() { }}public class InvalidHuman {    public static void main(String[] args) {        Human h = new Human();        h.introduce();    }}\n```\n\nThe compiler reports a cannot find symbol error for introduce(). The Human class does not declare or inherit that method."
+    },
+    {
+      "question": "What is multilevel inheritance?",
+      "answer": "Answer: Multilevel inheritance occurs when classes form a chain. If class B extends class A and class C extends class B, C inherits accessible members through B, including members inherited from A. B is the direct superclass of C, and A is an indirect superclass of C.\n\n```java\nclass A { }class B extends A { }class C extends B { }\n```"
+    },
+    {
+      "question": "How does multilevel inheritance support code reuse?",
+      "answer": "Answer: A superclass defines common behavior once. Each successive subclass adds more specialized behavior. In a phone hierarchy, a basic phone can make calls, a mobile phone can also send messages, and a smartphone can add internet browsing. A smartphone can reuse the behaviors available at both preceding levels."
+    },
+    {
+      "question": "How can a phone hierarchy be represented in UML?",
+      "answer": "Answer: Phone is the base class, MobilePhone extends Phone, and Smartphone extends MobilePhone. The solid arrows point toward the respective superclasses."
+    },
+    {
+      "question": "What is the difference between direct and indirect inheritance in this hierarchy?",
+      "answer": "Answer: Smartphone directly extends MobilePhone. It indirectly inherits Phone members through MobilePhone. A Smartphone object can call makeCall(), sendMessage() and browseInternet(), while a Phone object has only the phone-specific behavior shown in the base class. Java permits a class to extend only one direct superclass, but the chain may contain several levels."
+    },
+    {
+      "question": "How is multilevel inheritance implemented in Java?",
+      "answer": "Answer: The following program demonstrates the three levels of a phone hierarchy using a single Smartphone object. Program: MultilevelInheritance.java\n\n```java\nclass Phone {    public void makeCall() {        System.out.println(\"Making a call\");    }}class MobilePhone extends Phone {    public void sendMessage() {        System.out.println(\"Sending a message\");    }}class Smartphone extends MobilePhone {    public void browseInternet() {        System.out.println(\"Browsing the internet\");    }}public class MultilevelInheritance {    public static void main(String[] args) {        Smartphone phone = new Smartphone();        phone.makeCall();        phone.sendMessage();        phone.browseInternet();    }}\n```\n\nOutput: Making a callSending a messageBrowsing the internet The Smartphone object uses makeCall() from Phone and sendMessage() from MobilePhone. Only browseInternet() is declared in Smartphone. There is no need to create a separate Phone or MobilePhone object to invoke these inherited instance methods."
+    },
+    {
+      "question": "What is hierarchical inheritance?",
+      "answer": "Answer: Hierarchical inheritance is a relationship in which multiple child classes extend the same parent class. Every subclass can reuse the common accessible members of the superclass and define its own specialized members."
+    },
+    {
+      "question": "How can hierarchical inheritance model employees in an organization?",
+      "answer": "Answer: An Employee class can define common data such as name and salary and a common displayDetails() method. Manager and Developer can independently extend Employee. A manager can have an additional approveProject() operation, while a developer can have a developSoftware() operation."
+    },
+    {
+      "question": "Do sibling classes inherit each other’s members?",
+      "answer": "Answer: No. Manager and Developer are sibling subclasses of Employee. Both inherit the common Employee members, but Manager does not inherit developSoftware() from Developer, and Developer does not inherit approveProject() from Manager. The inheritance arrows connect both subclasses to Employee, not to each other."
+    },
+    {
+      "question": "How is hierarchical inheritance implemented in Java?",
+      "answer": "Answer: Each object has its own name and salary, reuses displayDetails(), and invokes a specialized behavior. Program: HierarchicalInheritance.java\n\n```java\nclass Employee {    public String name;    public int salary;    public void displayDetails() {        System.out.println(name + \": \" + salary);    }}class Manager extends Employee {    public void approveProject() {        System.out.println(\"Project approved\");    }}class Developer extends Employee {    public void developSoftware() {        System.out.println(\"Developing software\");    }}public class HierarchicalInheritance {    public static void main(String[] args) {        Manager m = new Manager();        m.name = \"Ramesh\";        m.salary = 70000;        m.displayDetails();        m.approveProject();        Developer d = new Developer();        d.name = \"Asha\";        d.salary = 50000;        d.displayDetails();        d.developSoftware();    }}\n```\n\nOutput: Ramesh: 70000Project approvedAsha: 50000Developing software"
+    },
+    {
+      "question": "Can an Employee object call approveProject() or developSoftware()?",
+      "answer": "Answer: No. An Employee reference can access members declared in Employee or inherited by Employee, but it cannot directly access child-specific members. Invalid code:\n\n```java\nclass Employee { }class Manager extends Employee {    public void approveProject() { }}public class InvalidEmployee {    public static void main(String[] args) {        Employee e = new Employee();        e.approveProject();    }}\n```\n\nThe compiler rejects the call because approveProject() is not a member of Employee. Other inheritance structures"
+    },
+    {
+      "question": "What is hybrid inheritance?",
+      "answer": "Answer: Hybrid inheritance combines two or more inheritance structures. For example, A may have two subclasses B and C, while D extends B. This combines hierarchical and multilevel inheritance without giving any class more than one direct superclass.\n\n```java\nclass A { }class B extends A { }class C extends A { }class D extends B { }\n```"
+    },
+    {
+      "question": "Are all members of a superclass inherited by its subclass?",
+      "answer": "Answer: No. Private members and constructors are not inherited. Protected and package-private members follow Java access rules. A subclass constructor invokes a superclass constructor during initialization. A final class cannot be extended."
+    },
+    {
+      "question": "Why does Java not allow a class to extend multiple classes?",
+      "answer": "Answer: Java supports single direct class inheritance. Allowing two direct superclasses could create ambiguities, such as two parents defining the same method with different implementations. Java prohibits multiple class inheritance, but a class can implement multiple interfaces. Conflicting inherited interface default methods must be resolved explicitly. Invalid code:\n\n```java\nclass A { }class B { }class C extends A, B { }\n```"
+    },
+    {
+      "question": "Why is cyclic inheritance not permitted in Java?",
+      "answer": "Answer: Cyclic inheritance occurs when a class becomes its own ancestor, directly or indirectly. A cycle has no valid superclass hierarchy, so Java rejects it at compile time. Invalid code:\n\n```java\nclass A extends B { }class B extends A { }\n```"
+    },
+    {
+      "question": "What is the difference between single, multilevel, hierarchical, hybrid, multiple and cyclic inheritance?",
+      "answer": "Answer: These structures differ in the number of parent classes, the arrangement of subclasses, and whether the relationships form a valid hierarchy. Type Structure"
+    },
+    {
+      "question": "Supported in Java classes?",
+      "answer": "Answer: Single B extends A Yes Multilevel C extends B; B extends A Yes Hierarchical B and C extend A Yes Hybrid Combination of valid structures Yes, with one direct superclass per class Multiple C extends A and B No; multiple interfaces can be implemented Cyclic A extends B; B extends A No"
+    }
+  ]
+}
