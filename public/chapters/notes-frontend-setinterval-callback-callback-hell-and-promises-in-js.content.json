@@ -1,0 +1,123 @@
+{
+  "title": "Notes Frontend Setinterval Callback Callback Hell And Promises In Js",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-setinterval-callback-callback-hell-and-promises-in-js.docx",
+  "items": [
+    {
+      "question": "What is an HTTP request?",
+      "answer": "Answer: HTTP (Hypertext Transfer Protocol) is a protocol used to exchange messages between a client and a server. A browser is a client that sends a request when it needs a web page, image, stylesheet or data from an API. The server processes the request and normally sends a response. For example, when a user opens an online shopping page, the browser may request product details from a server. The server returns the requested information, and JavaScript can use it to update the page."
+    },
+    {
+      "question": "How do the frontend, backend and database communicate?",
+      "answer": "Answer: The frontend displays the interface and collects user actions. The backend receives HTTP requests, applies business logic and communicates with the database when necessary. The database stores application data. The backend returns a response, which the frontend uses to display or update the information. User action -> Frontend -> HTTP request -> Backend Backend <-> DatabaseFrontend <- HTTP response <- Backend A product search may retrieve matching product records. Creating an order may insert records and return a confirmation. A browser does not normally communicate directly with the application database."
+    },
+    {
+      "question": "What are the main parts of an HTTP request and response?",
+      "answer": "Answer: A request contains a method, a target URL and headers. Some requests also carry a body, such as JSON containing new or updated information. A response contains a status code and headers, and it may include a body containing data, HTML or an error message. Example request: GET /api/products HTTP/1.1Host: example.comAccept: application/json Example response: HTTP/1.1 200 OKContent-Type: application/json[{\"id\":1,\"name\":\"Phone\"}] The method describes the intended action; the status code describes its HTTP-level result."
+    },
+    {
+      "question": "What are the main HTTP methods used for CRUD operations?",
+      "answer": "Answer: CRUD stands for Create, Read, Update and Delete. HTTP methods express the intended operation on a resource. The backend defines the actual behavior of each endpoint. Method Typical purpose Example endpoint GET Retrieve information (Read) /api/products POST Submit or create data (Create) /api/products PUT Replace a resource (Update) /api/products/1 PATCH Partially update a resource /api/products/1 DELETE Delete a resource /api/products/1 GET is intended for retrieval without changing server state as its requested effect. POST commonly carries new data. PUT typically replaces a representation, while PATCH applies partial changes. DELETE requests removal. The response indicates whether the server accepted or completed the operation."
+    },
+    {
+      "question": "How do HTTP methods relate to actions in a shopping application?",
+      "answer": "Answer: Opening a product listing can send a GET request to retrieve products. Adding a new cart item may use POST; changing its quantity may use PUT or PATCH; removing it may use DELETE. These are examples of API design, not mandatory mappings for every website. One user action may trigger several requests."
+    },
+    {
+      "question": "What is the difference between an HTTP request and an HTTP response?",
+      "answer": "Answer: A request travels from the client to the server and specifies what the client wants. A response travels from the server to the client and communicates the outcome. A GET request can return product details, whereas a POST request can return the newly created item or a confirmation. An HTTP response may also indicate an error."
+    },
+    {
+      "question": "How can HTTP requests be inspected using browser developer tools?",
+      "answer": "Answer: The Network tab records resources and network requests made by a web page. When developer tools are open and a page is refreshed or an action is performed, the recorded requests can be inspected individually. The request details show the URL, HTTP method, headers, status, response and timing information. The resource-type filters help distinguish JavaScript files, CSS files, images and Fetch/XHR requests. Fetch/XHR is useful for examining requests made by JavaScript to retrieve or send application data. The Response or Preview panel shows the returned content, when available."
+    },
+    {
+      "question": "What is an HTTP status code, and what do the common status codes mean?",
+      "answer": "Answer: An HTTP status code is a three-digit number in the server response. It indicates the result of handling the request. The first digit identifies the response category: 1xx informational, 2xx successful, 3xx redirection, 4xx client error and 5xx server error. Status code Meaning 200 OK The request succeeded. 201 Created The request succeeded and created a resource. 204 No Content The request succeeded without a response body. 400 Bad Request The server cannot process the request as sent. 401 Unauthorized Valid authentication credentials are required. 403 Forbidden The server refuses the request. 404 Not Found The requested resource was not found. 500 Internal Server Error An unexpected server-side error occurred. For example, GET /api/products/1 may return 200 if the product exists, or 404 if it does not. A successful creation may return 201. Not every successful request returns 200, and an HTTP success code does not automatically prove that every business operation succeeded."
+    },
+    {
+      "question": "What does the time shown for a network request represent?",
+      "answer": "Answer: The Network tab displays timing information for an individual request. Its duration may include queuing, connection establishment, waiting for the server response and downloading the response. Some requests reuse existing connections or use cached responses. While a request is pending, an asynchronous application can continue processing other work, such as responding to user interaction. The actual delay depends on the network, server and runtime, rather than being a fixed duration."
+    },
+    {
+      "question": "How can JavaScript send HTTP requests?",
+      "answer": "Answer: JavaScript can make HTTP requests using the browser Fetch API or XMLHttpRequest (XHR). Fetch returns a Promise, while traditional XHR often uses event callbacks to handle completion. Libraries such as Axios also provide request APIs. A request for data is not the same as navigating to a new page; the result can be used to update the existing page. For example, a same-origin application can use fetch(\"/api/products\") to request a list of products. The endpoint must exist on the server; the browser may also enforce cross-origin access restrictions. Example (requires a working /api/products endpoint):\n\n```java\nfetch(\"/api/products\")  .then(response => {    if (!response.ok) {      throw new Error(`HTTP ${response.status}`);    }    return response.json();  })  .then(products => console.log(products))  .catch(error => console.error(error.message));\n```\n\nThe response is checked before parsing the JSON body. Fetch generally rejects on network failures, but an HTTP error such as 404 still produces a Response object, so checking response.ok is important. Function values and callbacks"
+    },
+    {
+      "question": "What is a first-class function in JavaScript?",
+      "answer": "Answer: Functions in JavaScript are first-class values. They can be assigned to variables, passed to other functions as arguments, and returned from functions. This allows behavior to be supplied dynamically, just as numbers or strings can be supplied as data. Program:\n\n```java\nfunction greet() {    console.log(\"Hello\");}const action = greet;action();\n```\n\nOutput: Hello The variable action refers to the same function as greet. Assigning greet does not execute it. Calling action() executes the function."
+    },
+    {
+      "question": "What is a higher-order function?",
+      "answer": "Answer: A higher-order function is a function that receives another function as an argument or returns a function. This is possible because functions are first-class values in JavaScript. A higher-order function can accept behavior that it will execute at an appropriate point. Program:\n\n```java\nfunction execute(action) {    action();}function greet() {    console.log(\"Hello\");}execute(greet);\n```\n\nOutput: Hello execute() is the higher-order function because it accepts another function. greet is the function passed as an argument."
+    },
+    {
+      "question": "What is a callback function?",
+      "answer": "Answer: A callback is a function supplied to another function so that it can be invoked by that function or by the surrounding runtime at an appropriate time. It is passed as a value rather than necessarily executed immediately. A callback can be a named function, an anonymous function or an arrow function. Callbacks are commonly used to respond to events, handle results and control the sequence of operations. A callback is not automatically asynchronous; its timing depends on how the receiving function invokes it. Program:\n\n```java\nfunction firstTask(callback) {    console.log(\"First task\");    callback();}function secondTask() {    console.log(\"Second task\");}firstTask(secondTask);\n```\n\nOutput: First taskSecond task firstTask receives secondTask as its callback, completes its own log statement, and invokes callback()."
+    },
+    {
+      "question": "What is the difference between passing a function and calling it?",
+      "answer": "Answer: Writing a function name without parentheses passes the function value. Writing the name with parentheses invokes the function and evaluates to its return value. If another function expects a callback, the callback function itself must normally be passed, rather than the result of calling it. Program:\n\n```java\nfunction greet() {    console.log(\"Hello\");    return \"Finished\";}function run(callback) {    console.log(\"Running\");    callback();}run(greet);const result = greet();console.log(result);\n```\n\nOutput: RunningHelloHelloFinished run(greet) supplies the function. greet() executes it immediately and returns the string Finished. Passing run(greet()) would pass that string, not the function, and run would throw a TypeError when it tries to invoke it."
+    },
+    {
+      "question": "Can a callback be defined directly inside a function call?",
+      "answer": "Answer: Yes. A callback may be written as an anonymous function expression or an arrow function directly inside the argument list. This avoids declaring a separate named function when the behavior is only needed in one place. Program:\n\n```java\nfunction run(callback) {    callback();}run(function () {    console.log(\"Anonymous callback\");});run(() => console.log(\"Arrow callback\"));\n```\n\nOutput: Anonymous callbackArrow callback Both forms supply a callable function value. They are invoked by run(), not merely because they appear in the argument list."
+    },
+    {
+      "question": "How can a callback receive data from another function?",
+      "answer": "Answer: A receiving function can call the supplied callback with arguments. The callback declares parameters to receive those values. This allows the result of one operation to be processed by another function. Program:\n\n```java\nfunction add(a, b, callback) {    const result = a + b;    callback(result);}add(100, 200, total => {    console.log(total);});\n```\n\nOutput: 300 The add function calculates the result and supplies it to the callback. The callback receives 300 in its total parameter."
+    },
+    {
+      "question": "What is the difference between synchronous and asynchronous execution?",
+      "answer": "Answer: In synchronous execution, the current operation completes before execution proceeds to the following statement in the same flow. In asynchronous execution, an operation can be initiated and its completion handled later. Other JavaScript work can continue while a timer or network operation is pending. An ordinary function call executes synchronously unless its implementation schedules asynchronous work or uses an asynchronous mechanism. A callback can be invoked either immediately or later. A network request or timer is not the same as a new JavaScript thread."
+    },
+    {
+      "question": "How does setTimeout() execute a callback?",
+      "answer": "Answer: setTimeout(callback, delay) schedules a callback to become eligible for execution after at least the specified delay in milliseconds. It returns immediately rather than blocking the program for that delay. The runtime arranges the timer; once the callback is ready, the event loop allows it to execute when the call stack is available. Program:\n\n```java\nconsole.log(\"Start\");setTimeout(() => {    console.log(\"Timer completed\");}, 1000);console.log(\"End\");\n```\n\nOutput: StartEndTimer completed Start and End are printed synchronously. The timer callback prints its message later, after approximately one second or longer. A delay of zero also does not execute the callback before the current synchronous code finishes."
+    },
+    {
+      "question": "How do synchronous and asynchronous callbacks differ?",
+      "answer": "Answer: A synchronous callback is called during the execution of the receiving function, before that call returns. An asynchronous callback is arranged for later execution, for example by setTimeout(). The word callback describes how a function is supplied, not whether it is asynchronous. Program:\n\n```java\nfunction run(callback) {    callback();}console.log(\"Start\");run(() => console.log(\"Synchronous\"));setTimeout(() => console.log(\"Asynchronous\"), 100);console.log(\"End\");\n```\n\nOutput: StartSynchronousEndAsynchronous"
+    },
+    {
+      "question": "Why are callbacks useful for tasks that depend on each other?",
+      "answer": "Answer: Some operations must be performed in a specific order. For example, a morning routine may involve waking up, drinking water, going to the gym and having breakfast. Each dependent step should start only when the preceding step is complete. In software, a subsequent request may need the result of an earlier request. When operations finish asynchronously, simply calling the functions one after another does not guarantee that their asynchronous parts will finish in that same order. A completion callback provides a way to start the next task at the right time."
+    },
+    {
+      "question": "How do four ordinary synchronous task functions execute?",
+      "answer": "Answer: If four functions contain only synchronous statements, calling them in order executes each function before the next function call. The following functions represent four steps in a dependent sequence. Program:\n\n```java\nfunction task1() { console.log(\"Task 1\"); }function task2() { console.log(\"Task 2\"); }function task3() { console.log(\"Task 3\"); }function task4() { console.log(\"Task 4\"); }task1();task2();task3();task4();\n```\n\nOutput: Task 1Task 2Task 3Task 4 Each function call completes its console.log() before control returns to the next statement."
+    },
+    {
+      "question": "Why can asynchronous tasks finish in a different order from their function calls?",
+      "answer": "Answer: When functions schedule independent timers, each call returns immediately after scheduling its timer. The functions may be called in one order while their scheduled work becomes ready in a different order. Shorter delays can allow later-started tasks to finish first. Program:\n\n```java\nfunction task1() {    setTimeout(() => console.log(\"Task 1\"), 300);}function task2() {    setTimeout(() => console.log(\"Task 2\"), 100);}function task3() {    setTimeout(() => console.log(\"Task 3\"), 400);}function task4() {    setTimeout(() => console.log(\"Task 4\"), 200);}task1();task2();task3();task4();\n```\n\nOutput: Task 2Task 4Task 1Task 3 The timers are scheduled almost together. In a normally responsive runtime, the 100 ms callback completes first, followed by the 200 ms, 300 ms and 400 ms callbacks. Actual timing can vary; timer delays are minimum waiting times, not exact execution guarantees."
+    },
+    {
+      "question": "How can a callback execute the next task only after the first task completes?",
+      "answer": "Answer: The first asynchronous function should accept a callback and invoke it inside its completion handler, after its own work is finished. Calling the next function outside that completion handler would allow it to start before the asynchronous work has completed. Program:\n\n```java\nfunction task1(callback) {    setTimeout(() => {        console.log(\"Task 1\");        callback();    }, 300);}function task2() {    setTimeout(() => {        console.log(\"Task 2\");    }, 100);}task1(task2);\n```\n\nOutput: Task 1Task 2 Task 1 starts its timer first. After Task 1 prints, it invokes task2. Only then is the timer for Task 2 scheduled. The shorter second delay cannot cause Task 2 to finish before Task 1."
+    },
+    {
+      "question": "How can four asynchronous tasks be executed sequentially using callbacks?",
+      "answer": "Answer: Each task except the last accepts a callback. When its timer completes, the task performs its own work and calls the callback. The callback starts the next task, so the sequence is preserved even if each task has a different delay. Program: function task1(callback) { setTimeout(() => { console.log(\"Task 1\"); callback(); }, 300);} function task2(callback) { setTimeout(() => { console.log(\"Task 2\"); callback(); }, 100);} function task3(callback) { setTimeout(() => { console.log(\"Task 3\"); callback(); }, 400);} function task4() { setTimeout(() => { console.log(\"Task 4\"); }, 200);}\n\n```java\ntask1(() => {    task2(() => {        task3(() => {            task4();        });    });});\n```\n\nOutput: Task 1Task 2Task 3Task 4 Task 1 invokes its callback after 300 ms. That callback starts Task 2. Task 2 starts Task 3 after its completion, and Task 3 starts Task 4. The approximate total delay is 300 + 100 + 400 + 200 = 1,000 ms, excluding scheduling overhead. The main JavaScript thread is not blocked while these timers are pending."
+    },
+    {
+      "question": "What is the difference between independent and dependent asynchronous tasks?",
+      "answer": "Answer: Independent tasks do not require each other’s results and can be initiated without waiting for earlier tasks. Dependent tasks must follow a defined sequence because a later task requires an earlier task to finish. The timing of individual tasks should not be used to enforce dependencies. Independent tasks Dependent tasks Start without waiting for one another. Start after a required preceding task completes. Completion order can vary. Completion order follows the dependency chain. Elapsed time may overlap. Elapsed time is generally cumulative for sequential tasks."
+    },
+    {
+      "question": "What is callback hell in JavaScript?",
+      "answer": "Answer: Callback hell is a situation in which multiple dependent operations are expressed using deeply nested callbacks. As the number of steps increases, the indentation becomes deeper and the code becomes harder to read, maintain, debug and extend. It is sometimes called the pyramid of doom. For example, a sequence of four tasks can be expressed as task1 calling task2, task2 calling task3, and task3 calling task4 through nested callback functions. The sequence is correct, but adding many more tasks makes the structure increasingly difficult to follow.\n\n```java\ntask1(() => {    task2(() => {        task3(() => {            task4();        });    });});\n```\n\nThis call structure corresponds to the four complete task definitions in the preceding example. Callback hell is a code-organization problem, not a JavaScript exception or a requirement of asynchronous execution."
+    },
+    {
+      "question": "Why can deeply nested callbacks be difficult to maintain?",
+      "answer": "Answer: The next step is declared inside the previous step, making the program grow horizontally with each additional dependency. Changing the order of operations, passing data between steps, or handling an error at every level becomes more complicated. For a dependent series of many tasks, developers must ensure that the correct callback is invoked only after successful completion. If a task fails and its completion callback is not called, subsequent operations may never start. Clear error handling and well-defined completion behavior are important."
+    },
+    {
+      "question": "How can callback hell be avoided?",
+      "answer": "Answer: One approach is to extract nested callbacks into named functions, which reduces visible nesting. JavaScript also provides Promises and async/await for expressing asynchronous dependencies more clearly. Promises became part of standard JavaScript in ECMAScript 2015 (ES6), and async/await was standardized in ECMAScript 2017. A Promise represents the eventual fulfillment or rejection of an operation. Promise chaining can express a series of dependent operations without deeply nesting callbacks. async/await provides a more linear-looking way to write Promise-based code. These mechanisms preserve asynchronous behavior; they do not make network requests or timers block the entire JavaScript thread."
+    },
+    {
+      "question": "How can Promise chaining express a sequence of asynchronous tasks?",
+      "answer": "Answer: A Promise can be fulfilled after the asynchronous task completes. Returning the next Promise from a .then() callback causes the following step to wait for that Promise to settle. This expresses the same dependency as nested callbacks with less indentation. Program:\n\n```java\nfunction task(name, delay) {    return new Promise(resolve => {        setTimeout(() => {            console.log(name);            resolve();        }, delay);    });}task(\"Task 1\", 300)    .then(() => task(\"Task 2\", 100))    .then(() => task(\"Task 3\", 400))    .then(() => task(\"Task 4\", 200));\n```\n\nOutput: Task 1Task 2Task 3Task 4 Each .then() returns the Promise for the next task. The next handler therefore waits for completion of the previous task. The code keeps the order without a deeply nested structure."
+    }
+  ]
+}
