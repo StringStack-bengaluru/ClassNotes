@@ -1,0 +1,3512 @@
+{
+  "title": "Notes Frontend Promises In Js And Intro To Fetch Api",
+  "mode": "document",
+  "source": "notes-frontend-promises-in-js-and-intro-to-fetch-api.docx",
+  "pageCount": 12,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. How do synchronous and asynchronous operations diffe",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r in JavaScript?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Synchronous statements execute in order, and a synchronous operation must finish before the next statement in that execution flow can continue. JavaScript executes a piece of ordinary synchronous code to completion on its current call stac",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "k. Asynchronous operations, such as timers or network requests, allow other code to continue while a result is pending. A callback or a Promise handler can process the result when it becomes available.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Asynchronous does not mean that all JavaScript functio",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ns run simultaneously on the same call stack. The host environment manages operations such as timers and network I/O, and the event loop schedules the corresponding callbacks.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How do DOM events and asynchronous operations work together?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The DOM allows J",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "avaScript to locate and update elements in an HTML page. An event listener can respond to a user action, such as clicking a button. That listener may start a network request or another asynchronous operation. The page can continue responding to other event",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s while it waits for the result. When the operation finishes, a handler can update the DOM with the received data or display an error. This is why asynchronous programming is important in web applications.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "User action -> Event handler -> Start asynchronous operation\n                                |\n                                v\n                         Result or error\n                                |\n                                v\n                           Update the DOM"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is a callback func",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tion?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A callback is a function passed as an argument to another function so that the receiving function can invoke it at the required time. The function receiving a callback is a higher-order function. A callback can be synchronous or asynchronous; passing",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " a function does not automatically make an operation asynchronous.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function performTask(callback) {\n    console.log(\"Task completed\");\n    callback();\n}\nperformTask(() => console.log(\"Next action\"));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Task completed\nNext action"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is callback h",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ell, and why is it difficult to maintain?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Callback hell occurs when dependent asynchronous operations are expressed using many callbacks nested inside other callbacks. The increasing indentation creates a pyramid-shaped structure, often called the pyramid ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "of doom. It becomes harder to determine the order of execution, understand which function calls which callback, handle failures consistently and modify or reuse individual tasks. Promises and async/await provide alternatives to deeply nested callback struc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tures. They do not eliminate callbacks entirely: Promise handlers are also functions passed as arguments.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. What is a Promise in JavaScript?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A Promise is an object representing the eventual completion or failure of an operation and ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "its resulting value or reason. It provides a standard way to attach handlers for an outcome that may not yet be available. For example, a network request may succeed, fail or remain pending while the server processes it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A function can immediately return a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " Promise object while the asynchronous work continues. The eventual fulfillment value is not available as the immediate return value of that function.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How does a food-delivery order illustrate a Promise?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Consider placing a food order through a delivery ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "application. The order is sent to the restaurant, accepted, prepared and packed. A delivery person is assigned, picks up the order, travels to the customer and hands over the food. In this simplified workflow, the requested result is the delivered food.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Wh",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ile preparation or delivery is in progress, the result is pending. The successful handover represents fulfillment. If the restaurant cannot prepare the dish because an ingredient is unavailable and cancels the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "order, the outcome represents rejection. The c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ustomer can continue other activities while waiting instead of continuously checking whether the food has arrived.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What are the three states of a Promise?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Pending: the Promise has not yet been fulfilled or rejected. Fulfilled: the operation has complete",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d successfully and the Promise has a fulfillment value, which may be undefined. Rejected: the Promise has a rejection reason, often an Error object. A fulfilled or rejected Promise is settled. Once settled, that Promise cannot change its state again.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "diagram",
+      "text": "            Pending\n           /       \\\nsuccess   /         \\  failure\n         v           v\n     Fulfilled     Rejected\n     (value)       (reason)\n         └--- Settled ---┘"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: resolved and fulfilled are not always identical. Resolving",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " with another pending Promise makes the first Promise adopt that outcome; it can still be pending until the adopted Promise settles.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How is a Promise object created using the Promise constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Promise constructor is called using new Promise(execu",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tor). The executor is a function that receives two arguments, conventionally named resolve and reject. The executor contains the logic that starts the work and reports its outcome. It is invoked synchronously when the Promise is constructed, even when it s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "chedules asynchronous work.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const promise = new Promise((resolve, reject) => {\n    // Start an operation.\n    // Call resolve(value) on success.\n    // Call reject(reason) on failure.\n});"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The example above shows the constructor structure; without either se",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ttlement call, this particular Promise stays pending. The names resolve and reject are ordinary parameter names, not JavaScript keywords. The constructor supplies the two functions automatically.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How do resolve() and reject() report the outcome of an op",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eration?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a simple value, resolve(value) fulfills the Promise with that value. reject(reason) rejects the Promise with the supplied reason. Only the first effective resolve or reject call determines the outcome; later attempts do not change it. These ca",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lls report the outcome; they do not automatically stop the remaining statements in the executor. A return statement can be used to exit a function when necessary.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const order = new Promise((resolve, reject) => {\n    const ingredientAvailable = true;\n    if (ingredientAvailable) {\n        resolve(\"Food delivered\");\n    } else {\n        reject(new Error(\"Ingredient unavailable\"));\n    }\n});\norder.then(message => console.log(message));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Food delivered"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What happens when neither resolve() nor reject()",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " is called?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If the executor completes without settling the Promise and no later callback settles it, the Promise remains pending. Even when a timer callback has printed a message, that does not itself fulfill a Promise. Its success handler will not execute",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " until fulfillment occurs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const task = new Promise((resolve, reject) => {\n    console.log(\"Work started\");\n});\ntask.then(() => console.log(\"Work completed\"));\nconsole.log(\"Other code\");"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Work started\nOther code"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A pending Promise alone does not keep",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " Node.js running. The example ends because no further work is scheduled. In a browser the Promise remains pending as long as it is retained.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. Does creating a Promise make its executor asynchronous?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. The executor starts immediately, and ordinary code ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "in the executor runs synchronously. Asynchronous work can be initiated inside it using setTimeout(), a network API or another asynchronous ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "mechanism. The handlers attached using then() run asynchronously as microtasks after the current synchronous code com",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "pletes.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "console.log(\"Start\");\nconst p = new Promise(resolve => {\n    console.log(\"Executor\");\n    resolve(\"Result\");\n});\np.then(value => console.log(value));\nconsole.log(\"End\");"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Start\nExecutor\nEnd\nResult"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "How can three household tasks be executed synchronously?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Suppose three tasks must be completed in a particular order before a trip to an amusement park: wash the clothes, clean the kitchen and take out the trash. Ordinary synchronous functions can demonstr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ate the intended sequence. In the following program each function prints its completion message immediately.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function washClothes() {\n    console.log(\"Washing the clothes\");\n}\nfunction cleanKitchen() {\n    console.log(\"Cleaning the kitchen\");\n}\nfunction throwTrash() {\n    console.log(\"Throwing the trash\");\n}\nwashClothes();\ncleanKitchen();\nthrowTrash();"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Washing the clothes\nCleaning the kitchen\nThrowing the trash"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. Why can independent asynchronous tasks complete in a different order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Calling three f",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "unctions that each schedule a timer does not wait for the previous timer to finish. For illustration, washing takes 3 seconds, cleaning takes 2 seconds and taking out the trash takes 0.5 seconds. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "All three timers are registered almost immediately, so the s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "hortest timer normally completes first.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function washClothes() {\n    setTimeout(() => {\n        console.log(\"Washing the clothes\");\n    }, 3000);\n}\nfunction cleanKitchen() {\n    setTimeout(() => {\n        console.log(\"Cleaning the kitchen\");\n    }, 2000);\n}\nfunction throwTrash() {\n    setTimeout(() => {\n        console.log(\"Throwing the trash\");\n    }, 500);\n}\nwashClothes();\ncleanKitchen();\nthrowTrash();"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Throwing the trash\nCleaning the kitchen\nWashing the clothes"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The output reflects the simulated co",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "mpletion order, not the order in which the functions were called. Timer delays are scheduling thresholds rather than exact execution guarantees.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can callbacks enforce the required order of asynchronous tasks?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Each function can accept a callback and",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " invoke it only after its asynchronous operation completes. The callback of the first task starts the second task; the callback of the second starts the third. The last callback prints the final completion message.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function washClothes(callback) {\n    setTimeout(() => {\n        console.log(\"Washing the clothes\");\n        callback();\n    }, 3000);\n}\nfunction cleanKitchen(callback) {\n    setTimeout(() => {\n        console.log(\"Cleaning the kitchen\");\n        callback();\n    }, 2000);\n}\nfunction throwTrash(callback) {\n    setTimeout(() => {\n        console.log(\"Throwing the trash\");\n        callback();\n    }, 500);\n}\nwashClothes(() => {\n    cleanKitchen(() => {\n        throwTrash(() => {\n            console.log(\"All tasks are completed\");\n        });\n    });\n});"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Washing the clothes\nCleaning the kitchen\nThrowing the trash\nAll tasks are completed"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The tasks are still asynchronous. Their completion is coordinated, not made blocking. The nested structure ensures the sequence but becomes harder to read as more",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " tasks are added.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can an asynchronous function return a Promise instead of accepting a completion callback?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A function can return a new Promise object. The timer callback calls resolve() when the task completes. The caller attaches a handler to the",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " returned Promise rather than passing a custom completion callback into the function.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function washClothes() {\n    return new Promise((resolve, reject) => {\n        setTimeout(() => {\n            resolve(\"Washing the clothes\");\n        }, 3000);\n    });\n}\nconst task = washClothes();\nconsole.log(task instanceof Promise);\ntask.then(message => console.log(message));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\nWashing the clothes"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The return statement immediately returns the Promise object. After approximately three seconds, resolve() supplie",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s the message. The caller can use then() to receive that message. The same idea of ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "returning an object appears in other languages: for example, a Java method declared to return String can return a String object. JavaScript is dynamically typed, so no decla",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "red return type is needed here.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What is the purpose and syntax of the then() method?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The then() method attaches handlers to a Promise. Its first argument is a fulfillment handler; its optional second argument is a rejection handler. The fulfillment han",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "dler receives the value produced when the Promise is fulfilled. It can log the value, transform it or start another operation. Calling then() returns a new Promise, which makes chaining possible.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "promise.then(onFulfilled, onRejected);\nconst p = new Promise(resolve => {\n    resolve(\"StringStack\");\n});\np.then(value => console.log(value));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "StringStack"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The value parameter can have any valid identifier name. JavaScript passes the fulfillment value to the handler automatically. If only the success handler",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " is supplied, a rejection propagates to the Promise returned by then().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. Why does calling multiple Promise-returning functions separately not guarantee sequential completion?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Starting two functions separately creates two independent Promises. Attaching ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "then() to each does not establish a dependency between them. In this example the kitchen is cleaned first because its timer is shorter, even though washing is started first.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function washClothes() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Washing the clothes\"),\n            3000);\n    });\n}\nfunction cleanKitchen() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Cleaning the kitchen\"),\n            2000);\n    });\n}\nwashClothes().then(value => console.log(value));\ncleanKitchen().then(value => console.log(value));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Cleaning the kitchen\nWashing the clothes"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The handler on cleanKitchen() belongs to its own Promise, not to the Promise returned by washClothes(). The second function must be called only after ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the first operation succeeds to guarantee the intended order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is method chaining in Promises?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Method chaining means calling a method on the result of a previous method call. The then() method returns a new Promise, so another then() can be attache",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d to it. Each handler can return a value to the next handler or return a Promise representing a new asynchronous operation. If a handler returns a Promise, the new Promise waits for that returned Promise to settle.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const p = Promise.resolve(10);\np.then(value => value + 20)\n    .then(result => console.log(result));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "30"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The first handler receives 10 and returns 30. The second handler receives 30. The handler callbacks are invoked in order, while the original Promise remains unchanged.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How can ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Promise chaining replace callback hell in the three-task program?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The three task functions return Promises. Each then() handler prints the fulfillment value from the preceding task and returns the Promise ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "for the next task. This ensures that the next task ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "starts only after the preceding task has fulfilled. Unlike a nested callback structure, the chain is read from top to bottom.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function washClothes() {\n    return new Promise(resolve => {\n        setTimeout(() => {\n            resolve(\"Washing the clothes\");\n        }, 3000);\n    });\n}\nfunction cleanKitchen() {\n    return new Promise(resolve => {\n        setTimeout(() => {\n            resolve(\"Cleaning the kitchen\");\n        }, 2000);\n    });\n}\nfunction throwTrash() {\n    return new Promise(resolve => {\n        setTimeout(() => {\n            resolve(\"Throwing the trash\");\n        }, 500);\n    });\n}\nwashClothes()\n    .then(message => {\n        console.log(message);\n        return cleanKitchen();\n    })\n    .then(message => {\n        console.log(message);\n        return throwTrash();\n    })\n    .then(message => {\n        console.log(message);\n        console.log(\"All tasks are completed\");\n    });"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Washing the clothes\nCleaning the kitchen\nThrowing the trash\nAll tasks are completed"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In the simulated workflow, washing finishes after about 3 seconds, cleaning after about 5 seconds from the start, and trash removal after about 5.5 seconds. The elapsed time is approximate. This complete chain is the corrected solution to",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " the independently started tasks.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. Why is returning the next Promise inside then() important?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If a handler starts another Promise-returning operation without returning it, the chain does not wait for that operation. A handler with no explicit return pro",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "duces undefined. In the following example the final message appears before cleaning has completed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function cleanKitchen() {\n    return new Promise(resolve => {\n        setTimeout(() => {\n            console.log(\"Kitchen cleaned\");\n            resolve();\n        }, 500);\n    });\n}\nPromise.resolve(\"Clothes washed\")\n    .then(message => {\n        console.log(message);\n        cleanKitchen(); // Missing return\n    })\n    .then(() => console.log(\"All tasks completed\"));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Clothes washed\nAll tasks completed\nKitchen cleaned"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The correction is to replace cleanKitchen(); inside the handler with return cleanKitchen();. Then the next handler waits for cleaning to finish. An arrow function with an expression body, such as .then(() => cleanKitchen()), returns the P",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "romise implicitly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What is the difference between then(cleanKitchen) and then(cleanKitchen())?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "then(cleanKitchen) passes the function itself to then(), allowing the Promise machinery to invoke it later on fulfillment. then(cleanKitchen()) calls the fun",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ction immediately and passes its return value to then(). If that value is a Promise rather than a function, then() ignores it as a handler. The next operation therefore starts too early. For tasks that need no arguments, then(() => cleanKitchen()) is also ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "a correct way to defer the call. The first form passes the previous fulfillment value as an argument, whereas the arrow wrapper can choose which arguments to pass.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can a rejected Promise be handl",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A rejection must be handled to avoid an unhandled Promise rejection. The optional second argument to then() can handle rejection. A common alternative is catch(), which attaches a rejection handler. These examples provide a concise technical clarificat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ion of the failure path.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const order = new Promise((resolve, reject) => {\n    const ingredientAvailable = false;\n    if (ingredientAvailable) {\n        resolve(\"Food delivered\");\n    } else {\n        reject(new Error(\"Ingredient unavailable\"));\n    }\n});\norder.then(message => console.log(message))\n    .catch(error => console.log(error.message));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Ingredient unavailable"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A rejection bypasses fulfillment-only handlers until a rejection handler is reached. In a dependent task sequence, this allows the re",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "maining successful-only tasks to be skipped when an earlier operation fails.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How can an action execute after either success or failure?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The finally() method attaches a handler that runs when the Promise settles, regardless of whether it was fulfilled o",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r rejected. It is useful for actions such as hiding a loading indicator after a network request. It does not represent a fourth Promise state and it normally preserves the previous outcome unless the finalizer throws or returns a rejected Promise.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Promise.reject(new Error(\"Order cancelled\"))\n    .catch(error => console.log(error.message))\n    .finally(() => console.log(\"Order process finished\"));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Order cancelled\nOrder process finished"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How can the Promise programs be connected to an HTML page?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "simple web page can load JavaScript from an external file. Place index.html and index.js in the same folder. For example, the following ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "HTML loads the task program from index.js. Its console.log() statements appear in the browser developer tools Console, r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ather than inside the heading.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Promises</title>\n</head>\n<body>\n    <h1>Promises</h1>\n    <script src=\"index.js\"></script>\n</body>\n</html>"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The JavaScript in the complete three-tas",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "k Promise chain can be saved as index.js. In VS Code, a local development server such as Live Server can serve the page. The browser Console can also display Promise objects and errors. The exact object display format is specific to the developer tools.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ". How do Promises help with asynchronous network requests, and what is async/await?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A browser request may return its result later. Promises allow the application to handle a response or failure without blocking while waiting. With Fetch, an HTTP error stat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "us does not automatically reject the Promise; check the response status when appropriate.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Async/await expresses Promise-based control flow. An async function returns a Promise. Await suspends that function until the awaited value settles, without blocking ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the entire environment. It offers an alternative to long then() chains without making the underlying operation synchronous.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. How do synchronous and asynchronous operations diffe",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r in JavaScript?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Synchronous statements execute in order, and a synchronous operation must finish before the next statement in that execution flow can continue. JavaScript executes a piece of ordinary synchronous code to completion on its current call stac",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "k. Asynchronous operations, such as timers or network requests, allow other code to continue while a result is pending. A callback or a Promise handler can process the result when it becomes available.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Asynchronous does not mean that all JavaScript functio",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ns run simultaneously on the same call stack. The host environment manages operations such as timers and network I/O, and the event loop schedules the corresponding callbacks.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How do DOM events and asynchronous operations work together?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The DOM allows J",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "avaScript to locate and update elements in an HTML page. An event listener can respond to a user action, such as clicking a button. That listener may start a network request or another asynchronous operation. The page can continue responding to other event",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s while it waits for the result. When the operation finishes, a handler can update the DOM with the received data or display an error. This is why asynchronous programming is important in web applications.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "User action -> Event handler -> Start asynchronous operation\n                                |\n                                v\n                         Result or error\n                                |\n                                v\n                           Update the DOM"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is a callback func",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tion?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A callback is a function passed as an argument to another function so that the receiving function can invoke it at the required time. The function receiving a callback is a higher-order function. A callback can be synchronous or asynchronous; passing",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " a function does not automatically make an operation asynchronous.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function performTask(callback) {\n    console.log(\"Task completed\");\n    callback();\n}\nperformTask(() => console.log(\"Next action\"));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Task completed\nNext action"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is callback h",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ell, and why is it difficult to maintain?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Callback hell occurs when dependent asynchronous operations are expressed using many callbacks nested inside other callbacks. The increasing indentation creates a pyramid-shaped structure, often called the pyramid ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "of doom. It becomes harder to determine the order of execution, understand which function calls which callback, handle failures consistently and modify or reuse individual tasks. Promises and async/await provide alternatives to deeply nested callback struc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tures. They do not eliminate callbacks entirely: Promise handlers are also functions passed as arguments.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. What is a Promise in JavaScript?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A Promise is an object representing the eventual completion or failure of an operation and ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "its resulting value or reason. It provides a standard way to attach handlers for an outcome that may not yet be available. For example, a network request may succeed, fail or remain pending while the server processes it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A function can immediately return a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " Promise object while the asynchronous work continues. The eventual fulfillment value is not available as the immediate return value of that function.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How does a food-delivery order illustrate a Promise?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Consider placing a food order through a delivery ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "application. The order is sent to the restaurant, accepted, prepared and packed. A delivery person is assigned, picks up the order, travels to the customer and hands over the food. In this simplified workflow, the requested result is the delivered food.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Wh",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ile preparation or delivery is in progress, the result is pending. The successful handover represents fulfillment. If the restaurant cannot prepare the dish because an ingredient is unavailable and cancels the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "order, the outcome represents rejection. The c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ustomer can continue other activities while waiting instead of continuously checking whether the food has arrived.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What are the three states of a Promise?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Pending: the Promise has not yet been fulfilled or rejected. Fulfilled: the operation has complete",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d successfully and the Promise has a fulfillment value, which may be undefined. Rejected: the Promise has a rejection reason, often an Error object. A fulfilled or rejected Promise is settled. Once settled, that Promise cannot change its state again.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "diagram",
+        "text": "            Pending\n           /       \\\nsuccess   /         \\  failure\n         v           v\n     Fulfilled     Rejected\n     (value)       (reason)\n         └--- Settled ---┘"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: resolved and fulfilled are not always identical. Resolving",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " with another pending Promise makes the first Promise adopt that outcome; it can still be pending until the adopted Promise settles.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How is a Promise object created using the Promise constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Promise constructor is called using new Promise(execu",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tor). The executor is a function that receives two arguments, conventionally named resolve and reject. The executor contains the logic that starts the work and reports its outcome. It is invoked synchronously when the Promise is constructed, even when it s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "chedules asynchronous work.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const promise = new Promise((resolve, reject) => {\n    // Start an operation.\n    // Call resolve(value) on success.\n    // Call reject(reason) on failure.\n});"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The example above shows the constructor structure; without either se",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ttlement call, this particular Promise stays pending. The names resolve and reject are ordinary parameter names, not JavaScript keywords. The constructor supplies the two functions automatically.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How do resolve() and reject() report the outcome of an op",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eration?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a simple value, resolve(value) fulfills the Promise with that value. reject(reason) rejects the Promise with the supplied reason. Only the first effective resolve or reject call determines the outcome; later attempts do not change it. These ca",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lls report the outcome; they do not automatically stop the remaining statements in the executor. A return statement can be used to exit a function when necessary.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const order = new Promise((resolve, reject) => {\n    const ingredientAvailable = true;\n    if (ingredientAvailable) {\n        resolve(\"Food delivered\");\n    } else {\n        reject(new Error(\"Ingredient unavailable\"));\n    }\n});\norder.then(message => console.log(message));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Food delivered"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What happens when neither resolve() nor reject()",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " is called?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If the executor completes without settling the Promise and no later callback settles it, the Promise remains pending. Even when a timer callback has printed a message, that does not itself fulfill a Promise. Its success handler will not execute",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " until fulfillment occurs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const task = new Promise((resolve, reject) => {\n    console.log(\"Work started\");\n});\ntask.then(() => console.log(\"Work completed\"));\nconsole.log(\"Other code\");"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Work started\nOther code"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A pending Promise alone does not keep",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " Node.js running. The example ends because no further work is scheduled. In a browser the Promise remains pending as long as it is retained.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. Does creating a Promise make its executor asynchronous?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. The executor starts immediately, and ordinary code ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "in the executor runs synchronously. Asynchronous work can be initiated inside it using setTimeout(), a network API or another asynchronous ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "mechanism. The handlers attached using then() run asynchronously as microtasks after the current synchronous code com",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "pletes.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "console.log(\"Start\");\nconst p = new Promise(resolve => {\n    console.log(\"Executor\");\n    resolve(\"Result\");\n});\np.then(value => console.log(value));\nconsole.log(\"End\");"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Start\nExecutor\nEnd\nResult"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "How can three household tasks be executed synchronously?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Suppose three tasks must be completed in a particular order before a trip to an amusement park: wash the clothes, clean the kitchen and take out the trash. Ordinary synchronous functions can demonstr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ate the intended sequence. In the following program each function prints its completion message immediately.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function washClothes() {\n    console.log(\"Washing the clothes\");\n}\nfunction cleanKitchen() {\n    console.log(\"Cleaning the kitchen\");\n}\nfunction throwTrash() {\n    console.log(\"Throwing the trash\");\n}\nwashClothes();\ncleanKitchen();\nthrowTrash();"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Washing the clothes\nCleaning the kitchen\nThrowing the trash"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. Why can independent asynchronous tasks complete in a different order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Calling three f",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "unctions that each schedule a timer does not wait for the previous timer to finish. For illustration, washing takes 3 seconds, cleaning takes 2 seconds and taking out the trash takes 0.5 seconds. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "All three timers are registered almost immediately, so the s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "hortest timer normally completes first.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function washClothes() {\n    setTimeout(() => {\n        console.log(\"Washing the clothes\");\n    }, 3000);\n}\nfunction cleanKitchen() {\n    setTimeout(() => {\n        console.log(\"Cleaning the kitchen\");\n    }, 2000);\n}\nfunction throwTrash() {\n    setTimeout(() => {\n        console.log(\"Throwing the trash\");\n    }, 500);\n}\nwashClothes();\ncleanKitchen();\nthrowTrash();"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Throwing the trash\nCleaning the kitchen\nWashing the clothes"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The output reflects the simulated co",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "mpletion order, not the order in which the functions were called. Timer delays are scheduling thresholds rather than exact execution guarantees.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can callbacks enforce the required order of asynchronous tasks?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Each function can accept a callback and",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " invoke it only after its asynchronous operation completes. The callback of the first task starts the second task; the callback of the second starts the third. The last callback prints the final completion message.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function washClothes(callback) {\n    setTimeout(() => {\n        console.log(\"Washing the clothes\");\n        callback();\n    }, 3000);\n}\nfunction cleanKitchen(callback) {\n    setTimeout(() => {\n        console.log(\"Cleaning the kitchen\");\n        callback();\n    }, 2000);\n}\nfunction throwTrash(callback) {\n    setTimeout(() => {\n        console.log(\"Throwing the trash\");\n        callback();\n    }, 500);\n}\nwashClothes(() => {\n    cleanKitchen(() => {\n        throwTrash(() => {\n            console.log(\"All tasks are completed\");\n        });\n    });\n});"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Washing the clothes\nCleaning the kitchen\nThrowing the trash\nAll tasks are completed"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The tasks are still asynchronous. Their completion is coordinated, not made blocking. The nested structure ensures the sequence but becomes harder to read as more",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " tasks are added.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can an asynchronous function return a Promise instead of accepting a completion callback?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A function can return a new Promise object. The timer callback calls resolve() when the task completes. The caller attaches a handler to the",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " returned Promise rather than passing a custom completion callback into the function.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function washClothes() {\n    return new Promise((resolve, reject) => {\n        setTimeout(() => {\n            resolve(\"Washing the clothes\");\n        }, 3000);\n    });\n}\nconst task = washClothes();\nconsole.log(task instanceof Promise);\ntask.then(message => console.log(message));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\nWashing the clothes"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The return statement immediately returns the Promise object. After approximately three seconds, resolve() supplie",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s the message. The caller can use then() to receive that message. The same idea of ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "returning an object appears in other languages: for example, a Java method declared to return String can return a String object. JavaScript is dynamically typed, so no decla",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "red return type is needed here.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What is the purpose and syntax of the then() method?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The then() method attaches handlers to a Promise. Its first argument is a fulfillment handler; its optional second argument is a rejection handler. The fulfillment han",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "dler receives the value produced when the Promise is fulfilled. It can log the value, transform it or start another operation. Calling then() returns a new Promise, which makes chaining possible.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "promise.then(onFulfilled, onRejected);\nconst p = new Promise(resolve => {\n    resolve(\"StringStack\");\n});\np.then(value => console.log(value));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "StringStack"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The value parameter can have any valid identifier name. JavaScript passes the fulfillment value to the handler automatically. If only the success handler",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " is supplied, a rejection propagates to the Promise returned by then().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. Why does calling multiple Promise-returning functions separately not guarantee sequential completion?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Starting two functions separately creates two independent Promises. Attaching ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "then() to each does not establish a dependency between them. In this example the kitchen is cleaned first because its timer is shorter, even though washing is started first.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function washClothes() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Washing the clothes\"),\n            3000);\n    });\n}\nfunction cleanKitchen() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Cleaning the kitchen\"),\n            2000);\n    });\n}\nwashClothes().then(value => console.log(value));\ncleanKitchen().then(value => console.log(value));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Cleaning the kitchen\nWashing the clothes"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The handler on cleanKitchen() belongs to its own Promise, not to the Promise returned by washClothes(). The second function must be called only after ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the first operation succeeds to guarantee the intended order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is method chaining in Promises?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Method chaining means calling a method on the result of a previous method call. The then() method returns a new Promise, so another then() can be attache",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d to it. Each handler can return a value to the next handler or return a Promise representing a new asynchronous operation. If a handler returns a Promise, the new Promise waits for that returned Promise to settle.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const p = Promise.resolve(10);\np.then(value => value + 20)\n    .then(result => console.log(result));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "30"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The first handler receives 10 and returns 30. The second handler receives 30. The handler callbacks are invoked in order, while the original Promise remains unchanged.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How can ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Promise chaining replace callback hell in the three-task program?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The three task functions return Promises. Each then() handler prints the fulfillment value from the preceding task and returns the Promise ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "for the next task. This ensures that the next task ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "starts only after the preceding task has fulfilled. Unlike a nested callback structure, the chain is read from top to bottom.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function washClothes() {\n    return new Promise(resolve => {\n        setTimeout(() => {\n            resolve(\"Washing the clothes\");\n        }, 3000);\n    });\n}\nfunction cleanKitchen() {\n    return new Promise(resolve => {\n        setTimeout(() => {\n            resolve(\"Cleaning the kitchen\");\n        }, 2000);\n    });\n}\nfunction throwTrash() {\n    return new Promise(resolve => {\n        setTimeout(() => {\n            resolve(\"Throwing the trash\");\n        }, 500);\n    });\n}\nwashClothes()\n    .then(message => {\n        console.log(message);\n        return cleanKitchen();\n    })\n    .then(message => {\n        console.log(message);\n        return throwTrash();\n    })\n    .then(message => {\n        console.log(message);\n        console.log(\"All tasks are completed\");\n    });"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Washing the clothes\nCleaning the kitchen\nThrowing the trash\nAll tasks are completed"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In the simulated workflow, washing finishes after about 3 seconds, cleaning after about 5 seconds from the start, and trash removal after about 5.5 seconds. The elapsed time is approximate. This complete chain is the corrected solution to",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " the independently started tasks.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. Why is returning the next Promise inside then() important?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If a handler starts another Promise-returning operation without returning it, the chain does not wait for that operation. A handler with no explicit return pro",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "duces undefined. In the following example the final message appears before cleaning has completed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function cleanKitchen() {\n    return new Promise(resolve => {\n        setTimeout(() => {\n            console.log(\"Kitchen cleaned\");\n            resolve();\n        }, 500);\n    });\n}\nPromise.resolve(\"Clothes washed\")\n    .then(message => {\n        console.log(message);\n        cleanKitchen(); // Missing return\n    })\n    .then(() => console.log(\"All tasks completed\"));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Clothes washed\nAll tasks completed\nKitchen cleaned"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The correction is to replace cleanKitchen(); inside the handler with return cleanKitchen();. Then the next handler waits for cleaning to finish. An arrow function with an expression body, such as .then(() => cleanKitchen()), returns the P",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "romise implicitly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What is the difference between then(cleanKitchen) and then(cleanKitchen())?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "then(cleanKitchen) passes the function itself to then(), allowing the Promise machinery to invoke it later on fulfillment. then(cleanKitchen()) calls the fun",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ction immediately and passes its return value to then(). If that value is a Promise rather than a function, then() ignores it as a handler. The next operation therefore starts too early. For tasks that need no arguments, then(() => cleanKitchen()) is also ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "a correct way to defer the call. The first form passes the previous fulfillment value as an argument, whereas the arrow wrapper can choose which arguments to pass.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can a rejected Promise be handl",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A rejection must be handled to avoid an unhandled Promise rejection. The optional second argument to then() can handle rejection. A common alternative is catch(), which attaches a rejection handler. These examples provide a concise technical clarificat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ion of the failure path.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const order = new Promise((resolve, reject) => {\n    const ingredientAvailable = false;\n    if (ingredientAvailable) {\n        resolve(\"Food delivered\");\n    } else {\n        reject(new Error(\"Ingredient unavailable\"));\n    }\n});\norder.then(message => console.log(message))\n    .catch(error => console.log(error.message));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Ingredient unavailable"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A rejection bypasses fulfillment-only handlers until a rejection handler is reached. In a dependent task sequence, this allows the re",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "maining successful-only tasks to be skipped when an earlier operation fails.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How can an action execute after either success or failure?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The finally() method attaches a handler that runs when the Promise settles, regardless of whether it was fulfilled o",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r rejected. It is useful for actions such as hiding a loading indicator after a network request. It does not represent a fourth Promise state and it normally preserves the previous outcome unless the finalizer throws or returns a rejected Promise.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Promise.reject(new Error(\"Order cancelled\"))\n    .catch(error => console.log(error.message))\n    .finally(() => console.log(\"Order process finished\"));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Order cancelled\nOrder process finished"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How can the Promise programs be connected to an HTML page?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "simple web page can load JavaScript from an external file. Place index.html and index.js in the same folder. For example, the following ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "HTML loads the task program from index.js. Its console.log() statements appear in the browser developer tools Console, r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ather than inside the heading.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Promises</title>\n</head>\n<body>\n    <h1>Promises</h1>\n    <script src=\"index.js\"></script>\n</body>\n</html>"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The JavaScript in the complete three-tas",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "k Promise chain can be saved as index.js. In VS Code, a local development server such as Live Server can serve the page. The browser Console can also display Promise objects and errors. The exact object display format is specific to the developer tools.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ". How do Promises help with asynchronous network requests, and what is async/await?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A browser request may return its result later. Promises allow the application to handle a response or failure without blocking while waiting. With Fetch, an HTTP error stat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "us does not automatically reject the Promise; check the response status when appropriate.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Async/await expresses Promise-based control flow. An async function returns a Promise. Await suspends that function until the awaited value settles, without blocking ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the entire environment. It offers an alternative to long then() chains without making the underlying operation synchronous.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
