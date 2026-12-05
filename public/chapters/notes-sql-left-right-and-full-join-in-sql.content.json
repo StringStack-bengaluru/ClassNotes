@@ -1,0 +1,127 @@
+{
+  "title": "Notes Sql Left Right And Full Join In Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-left-right-and-full-join-in-sql.docx",
+  "items": [
+    {
+      "question": "What is the difference between joins and set operators?",
+      "answer": "Answer: Joins combine related rows from two or more tables using a join condition and can return columns from both tables. Set operators combine compatible SELECT results vertically. For example, UNION can append the results of two SELECT statements, whereas a JOIN can attach order information to customer information."
+    },
+    {
+      "question": "How do INNER JOIN and outer joins differ?",
+      "answer": "Answer: INNER JOIN returns only pairs of rows satisfying the ON condition. An outer join also preserves unmatched rows from one or both sides and fills the missing side with NULL. LEFT JOIN preserves the left input; RIGHT JOIN preserves the right input; FULL OUTER JOIN preserves both inputs. The shaded regions represent matching and unmatched keys, not exact output row counts. Multiple rows with the same matching key can produce multiple result rows."
+    },
+    {
+      "question": "How do we decide which table must be preserved?",
+      "answer": "Answer: Read the complete requirement and identify the records that must appear even if a match is absent. For example, a report requiring every customer including customers without orders must preserve customers. A report requiring every order even without customer details must preserve orders. If both must be retained, use a full outer join or its equivalent. The preserved table is the main source of the report; this is a query-design role, not a primary-key designation."
+    },
+    {
+      "question": "Which tables and columns can be used to demonstrate customer and order joins?",
+      "answer": "Answer: Use a customers table containing customer_id and first_name, and an orders table containing order_id, customer_id and sales. One customer may place multiple orders. The following sample dataset contains five customers and ten orders. Sales amounts are illustrative. customers customer_id first_name 1 Joseph 2 Kevin 3 Maria 4 Mark 5 Anna orders order_id customer_id sales 1 2 100 2 3 200 3 1 150 4 1 250 5 2 300 6 3 120 7 1 180 8 4 400 9 2 90 10 3 220"
+    },
+    {
+      "question": "How can these two tables be created and populated?",
+      "answer": "Answer: customer_id uniquely identifies a customer; order_id uniquely identifies an order. The foreign key connects orders to existing customers when a non-NULL customer_id is supplied. A nullable foreign key permits an order whose customer is not yet assigned. Joins require a suitable matching condition, not a declared primary-key/foreign-key relationship. The following SQL statements create and populate the two tables in a fresh database.\n\n```java\nCREATE TABLE customers (    customer_id INT PRIMARY KEY NOT NULL,    first_name VARCHAR(50) NOT NULL);CREATE TABLE orders (    order_id INT PRIMARY KEY NOT NULL,    customer_id INT,    sales DECIMAL(10, 2),    FOREIGN KEY (customer_id)        REFERENCES customers(customer_id));INSERT INTO customers VALUES    (1, 'Joseph'), (2, 'Kevin'),    (3, 'Maria'), (4, 'Mark'), (5, 'Anna');INSERT INTO orders VALUES    (1, 2, 100), (2, 3, 200), (3, 1, 150),    (4, 1, 250), (5, 2, 300), (6, 3, 120),    (7, 1, 180), (8, 4, 400), (9, 2, 90),    (10, 3, 220);\n```"
+    },
+    {
+      "question": "How do we retrieve related customer and order details using an INNER JOIN?",
+      "answer": "Answer: An INNER JOIN returns orders that have a matching customer. Customer 5 (Anna) has no order and therefore does not appear. The aliases c and o make it clear which table supplies each column.\n\n```java\nSELECT c.customer_id, c.first_name,       o.order_id, o.salesFROM customers AS cINNER JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY c.customer_id, o.order_id;\n```\n\nResult: customer_id first_name order_id sales 1 Joseph 3 150 1 Joseph 4 250 1 Joseph 7 180 2 Kevin 1 100 2 Kevin 5 300 2 Kevin 9 90 3 Maria 2 200 3 Maria 6 120 3 Maria 10 220 4 Mark 8 400"
+    },
+    {
+      "question": "What is LEFT JOIN and what is its syntax?",
+      "answer": "Answer: LEFT JOIN returns all rows from the table written before LEFT JOIN, together with every matching row from the table after it. If no match exists, the columns from the right table are NULL. LEFT OUTER JOIN and LEFT JOIN are equivalent.\n\n```java\nSELECT A.*, B.*FROM table_a AS ALEFT JOIN table_b AS B    ON A.key_column = B.key_column;\n```"
+    },
+    {
+      "question": "How can we retrieve all customers along with their orders, including customers without orders?",
+      "answer": "Answer: Customers is the preserved table. Place customers before LEFT JOIN and orders after it. Select the customer identifier and name from customers, and the order identifier and sales from orders.\n\n```java\nSELECT c.customer_id, c.first_name,       o.order_id, o.salesFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY c.customer_id, o.order_id;\n```\n\nResult: customer_id first_name order_id sales 1 Joseph 3 150 1 Joseph 4 250 1 Joseph 7 180 2 Kevin 1 100 2 Kevin 5 300 2 Kevin 9 90 3 Maria 2 200 3 Maria 6 120 3 Maria 10 220 4 Mark 8 400 5 Anna NULL NULL All five customers are represented. Joseph, Kevin and Maria each appear three times, Mark once, and Anna once with NULL order details. NULL indicates that no matching order exists; it does not represent zero sales or an empty string."
+    },
+    {
+      "question": "Why can a LEFT JOIN return more rows than the number of rows in the left table?",
+      "answer": "Answer: The join returns one row for each matching pair. Joseph has three orders (3, 4 and 7), so Joseph appears three times. Anna has no matching order, so one NULL-extended row is produced. For each customer, the number of result rows is the greater of one and the number of matching orders. Therefore five customers produce eleven rows here."
+    },
+    {
+      "question": "Does SELECT * determine which rows a LEFT JOIN preserves?",
+      "answer": "Answer: No. SELECT controls the columns returned, while FROM, JOIN and ON determine which rows are combined or preserved before any WHERE filtering. Selecting only four columns still retains the eleven rows in the previous result. SELECT * returns columns from both tables, including duplicate column names such as customer_id, so explicitly qualifying the required columns improves readability."
+    },
+    {
+      "question": "What happens if the order of the tables in a LEFT JOIN is reversed?",
+      "answer": "Answer: The preserved input changes. When orders appears before LEFT JOIN, every order is kept, but a customer without an order is no longer retained. In this dataset there are ten orders, all with matching customers.\n\n```java\nSELECT o.order_id, o.customer_id,       c.first_name, o.salesFROM orders AS oLEFT JOIN customers AS c    ON o.customer_id = c.customer_idORDER BY o.order_id;\n```\n\nResult: ten rows, one per order (order IDs 1–10), sorted by order_id. The matching customer and sales values are shown in the INNER JOIN result. Anna is absent."
+    },
+    {
+      "question": "What is RIGHT JOIN and how is it written?",
+      "answer": "Answer: RIGHT JOIN returns all rows from the table written after RIGHT JOIN, together with every matching row from the table before it. If no match exists, columns from the left table are NULL. RIGHT JOIN is equivalent to RIGHT OUTER JOIN.\n\n```java\nSELECT A.*, B.*FROM table_a AS ARIGHT JOIN table_b AS B    ON A.key_column = B.key_column;\n```"
+    },
+    {
+      "question": "How can we retrieve all customers and their orders using RIGHT JOIN?",
+      "answer": "Answer: To preserve customers with RIGHT JOIN, write orders first and customers second. Use the same selected columns and join condition as the customer-based LEFT JOIN.\n\n```java\nSELECT c.customer_id, c.first_name,       o.order_id, o.salesFROM orders AS oRIGHT JOIN customers AS c    ON o.customer_id = c.customer_idORDER BY c.customer_id, o.order_id;\n```\n\nThe result is identical to the customer-based LEFT JOIN, including Anna with NULL order details."
+    },
+    {
+      "question": "How can all orders be retained even if their customer details are unavailable?",
+      "answer": "Answer: Use orders as the preserved input. The first ten orders all match customers, so add one illustrative order with customer_id NULL to demonstrate an unmatched order without violating the nullable foreign-key constraint. The remaining examples use this extended dataset.\n\n```java\nINSERT INTO orders (order_id, customer_id, sales)VALUES (11, NULL, 75);\n```\n\nUsing LEFT JOIN:\n\n```java\nSELECT o.order_id, o.customer_id,       c.first_name, o.salesFROM orders AS oLEFT JOIN customers AS c    ON o.customer_id = c.customer_idORDER BY o.order_id;\n```\n\nResult: order_id customer_id first_name sales 1 2 Kevin 100 2 3 Maria 200 3 1 Joseph 150 4 1 Joseph 250 5 2 Kevin 300 6 3 Maria 120 7 1 Joseph 180 8 4 Mark 400 9 2 Kevin 90 10 3 Maria 220 11 NULL NULL 75 Order 11 remains visible, with NULL for the customer name. Anna is excluded because the report preserves orders, not customers."
+    },
+    {
+      "question": "How can the same order-based report be written using RIGHT JOIN?",
+      "answer": "Answer: Write customers before RIGHT JOIN and orders after it. Orders is now the preserved input, so every order is returned even without matching customer details.\n\n```java\nSELECT o.order_id, o.customer_id,       c.first_name, o.salesFROM customers AS cRIGHT JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY o.order_id;\n```\n\nThe output is the same eleven orders as in the preceding LEFT JOIN result, including order 11."
+    },
+    {
+      "question": "Does changing the order of operands in the ON condition change the result?",
+      "answer": "Answer: For a simple equality comparison, c.customer_id = o.customer_id and o.customer_id = c.customer_id are equivalent. However, exchanging the tables around a LEFT or RIGHT JOIN changes the preserved side unless the join direction is also reversed. Qualify both column names to avoid ambiguity."
+    },
+    {
+      "question": "How can LEFT JOIN and RIGHT JOIN be interchanged correctly?",
+      "answer": "Answer: A LEFT JOIN B ON condition and B RIGHT JOIN A ON condition preserve the same rows. A RIGHT JOIN B ON condition and B LEFT JOIN A ON condition are also equivalent. Select the same columns in the same order when comparing results. With SELECT *, swapping tables can change column order. SQL does not guarantee result ordering without ORDER BY. Required records LEFT JOIN form RIGHT JOIN form Every customer customers LEFT JOIN orders orders RIGHT JOIN customers Every order orders LEFT JOIN customers customers RIGHT JOIN orders"
+    },
+    {
+      "question": "Which join should be preferred for a report requiring all records from one table?",
+      "answer": "Answer: Either LEFT JOIN or RIGHT JOIN is valid when it preserves the intended input. Using LEFT JOIN consistently can make reports easier to read because the main table comes first. RIGHT JOIN remains useful and valid; there is no universal rule requiring one over the other. A query should satisfy the requirement clearly rather than relying only on keyword memorization."
+    },
+    {
+      "question": "What is FULL OUTER JOIN?",
+      "answer": "Answer: FULL OUTER JOIN returns every matching pair, every unmatched row from the left input and every unmatched row from the right input. Missing columns are filled with NULL. For customer and order data, it retains both customers without orders and orders without customers. Unlike LEFT or RIGHT JOIN, neither side is excluded merely because it lacks a match."
+    },
+    {
+      "question": "What is the syntax of FULL OUTER JOIN in databases that support it?",
+      "answer": "Answer: SQL Server and PostgreSQL support FULL OUTER JOIN directly. Select the required columns and specify the matching condition. MySQL does not provide a native FULL OUTER JOIN operator, so the following direct syntax is not a MySQL query.\n\n```java\nSELECT c.customer_id AS customer_id, c.first_name,       o.order_id AS order_id, o.customer_id AS order_cust_id,       o.salesFROM customers AS cFULL OUTER JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY o.order_id, c.customer_id;\n```\n\nResult: customer_id first_name order_id order_cust_id sales 5 Anna NULL NULL NULL 2 Kevin 1 2 100 3 Maria 2 3 200 1 Joseph 3 1 150 1 Joseph 4 1 250 2 Kevin 5 2 300 3 Maria 6 3 120 1 Joseph 7 1 180 4 Mark 8 4 400 2 Kevin 9 2 90 3 Maria 10 3 220 NULL NULL 11 NULL 75 Ten matched order rows, one unmatched customer and one unmatched order produce twelve result rows."
+    },
+    {
+      "question": "Why can a full outer join be constructed from a left join and a right join?",
+      "answer": "Answer: A left join includes all matching pairs plus unmatched left rows; a right join includes all matching pairs plus unmatched right rows. Combining the two therefore covers both inputs, but each matching pair occurs in both results. A correct combination must prevent those pairs from being included twice without discarding legitimate duplicate rows."
+    },
+    {
+      "question": "How can FULL OUTER JOIN be emulated in MySQL using UNION?",
+      "answer": "Answer: Combine a LEFT JOIN and a RIGHT JOIN using UNION, selecting identical columns in the same order from both queries. UNION removes duplicate result rows. In this example, the selected customer and order identifiers uniquely identify each output row, so UNION returns the intended twelve rows. This shortcut is not generally equivalent if the selected columns contain legitimate identical rows.\n\n```java\nSELECT c.customer_id AS customer_id, c.first_name,       o.order_id AS order_id, o.customer_id AS order_cust_id,       o.salesFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idUNIONSELECT c.customer_id AS customer_id, c.first_name,       o.order_id AS order_id, o.customer_id AS order_cust_id,       o.salesFROM customers AS cRIGHT JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY order_id, customer_id;\n```\n\nResult: the same twelve rows shown for FULL OUTER JOIN above."
+    },
+    {
+      "question": "What is the difference between UNION and UNION ALL when combining the two outer joins?",
+      "answer": "Answer: UNION removes identical result rows across all selected columns. UNION ALL retains every row returned by each SELECT. Because the matched pairs occur in both the left and right join results, using UNION ALL without a filter repeats the ten matched pairs. The unmatched customer and unmatched order each appear once.\n\n```java\nSELECT c.customer_id AS customer_id, c.first_name,       o.order_id AS order_id, o.customer_id AS order_cust_id,       o.salesFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idUNION ALLSELECT c.customer_id AS customer_id, c.first_name,       o.order_id AS order_id, o.customer_id AS order_cust_id,       o.salesFROM customers AS cRIGHT JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY order_id, customer_id;\n```\n\nResult summary: Query Matched rows Unmatched rows Total LEFT JOIN 10 1 11 RIGHT JOIN 10 1 11 UNION 10 2 12 UNION ALL 20 2 22 UNION ALL alone does not implement full outer join semantics. It also does not remove genuine duplicates, which can be desirable when combined with the correct filter."
+    },
+    {
+      "question": "How can FULL OUTER JOIN be emulated safely in MySQL without losing duplicate rows?",
+      "answer": "Answer: Return all rows from the LEFT JOIN. Append only the unmatched orders from the RIGHT JOIN using UNION ALL and WHERE c.customer_id IS NULL. Because customers.customer_id is a non-NULL primary key, the NULL test identifies rows for which no customer matched, not matched rows whose other columns happen to contain NULL.\n\n```java\nSELECT c.customer_id AS customer_id, c.first_name,       o.order_id AS order_id, o.customer_id AS order_cust_id,       o.salesFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idUNION ALLSELECT c.customer_id AS customer_id, c.first_name,       o.order_id AS order_id, o.customer_id AS order_cust_id,       o.salesFROM customers AS cRIGHT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE c.customer_id IS NULLORDER BY order_id, customer_id;\n```\n\nResult: twelve rows, identical to the native FULL OUTER JOIN result above."
+    },
+    {
+      "question": "Why must corresponding columns have compatible data types in a UNION?",
+      "answer": "Answer: A set operator combines result rows by column position, not by column name. Both SELECT statements must return the same number of columns, and corresponding values must have compatible types. Selecting the same explicitly qualified columns in both branches avoids accidental misalignment. SELECT * can be valid if both projections match, but explicit columns are clearer and more reliable when the schema changes."
+    },
+    {
+      "question": "Does exchanging the tables in a FULL OUTER JOIN change the rows returned?",
+      "answer": "Answer: For a FULL OUTER JOIN, exchanging the two inputs while keeping the same equality condition and selected columns preserves the same matching pairs and unmatched rows. Similarly, an INNER JOIN returns the same matching pairs when its inputs are swapped. It can change the order of columns when SELECT * is used. A final ORDER BY is required to guarantee a particular row order."
+    },
+    {
+      "question": "How can we retrieve only customers who have not placed any orders?",
+      "answer": "Answer: Use LEFT JOIN to preserve customers, then filter on the non-NULL order identifier. After the join, a NULL order_id identifies a customer for whom no order matches. This is often called a left anti-join.\n\n```java\nSELECT c.customer_id, c.first_nameFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE o.order_id IS NULLORDER BY c.customer_id;\n```\n\nResult: customer_id first_name 5 Anna"
+    },
+    {
+      "question": "How can we retrieve only orders that do not have a matching customer?",
+      "answer": "Answer: Preserve orders and filter on the customer primary key. A NULL customer identifier on the customers side indicates that no customer row matched. This is the unmatched-right region when customers is the left input.\n\n```java\nSELECT o.order_id, o.customer_id, o.salesFROM customers AS cRIGHT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE c.customer_id IS NULLORDER BY o.order_id;\n```\n\nResult: order_id customer_id sales 11 NULL 75"
+    },
+    {
+      "question": "How can we retrieve unmatched rows from both tables while excluding all matches?",
+      "answer": "Answer: Combine the two anti-join results with UNION ALL. Each branch returns only unmatched rows, so the matched region is excluded entirely. Choose compatible result columns and use aliases to distinguish customer and order identifiers.\n\n```java\nSELECT c.customer_id AS customer_id, c.first_name,       o.order_id AS order_id, o.salesFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE o.order_id IS NULLUNION ALLSELECT c.customer_id, c.first_name,       o.order_id, o.salesFROM customers AS cRIGHT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE c.customer_id IS NULLORDER BY order_id;\n```\n\nResult: customer_id first_name order_id sales 5 Anna NULL NULL NULL NULL 11 75"
+    },
+    {
+      "question": "How do the main join and unmatched-record requirements compare?",
+      "answer": "Answer: Choose the query based on which records must remain. The following comparison uses the extended dataset with five customers and eleven orders. These are common matching patterns, not an exhaustive list of SQL join types; CROSS JOIN, self-joins and NATURAL JOIN are other concepts. Requirement SQL approach Rows Matching pairs only INNER JOIN 10 All customers LEFT JOIN 11 All orders RIGHT JOIN 11 Both sides, including unmatched FULL OUTER JOIN or equivalent 12 Customers without orders LEFT JOIN + WHERE o.order_id IS NULL 1 Orders without customers RIGHT JOIN + WHERE c.customer_id IS NULL 1 Unmatched on both sides Combine both anti-joins 2"
+    }
+  ]
+}

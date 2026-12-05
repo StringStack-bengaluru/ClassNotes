@@ -1,0 +1,4249 @@
+{
+  "title": "Notes Sql Left Right And Full Join In Sql",
+  "mode": "document",
+  "source": "notes-sql-left-right-and-full-join-in-sql.docx",
+  "pageCount": 14,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is the difference between joins and set operators?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Joins combine related rows from two or more tables ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "using a join condition and can return columns from both tables. Set operators combine compatible SELECT results vertically. For example, UNION can append the results of two SELECT statements, whereas a JOIN can attach order information to customer informat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ion.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How do INNER JOIN and outer joins differ?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "INNER JOIN returns only pairs of rows satisfying the ON condition. An outer join also preserves unmatched rows from one or both sides and fills the missing side with NULL. LEFT JOIN preserves the left input",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "; RIGHT JOIN preserves the right input; FULL OUTER JOIN preserves both inputs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "image",
+      "src": "/chapters/media/notes-sql-left-right-and-full-join-in-sql/img-d67314fac303.png",
+      "alt": ""
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The shaded regions represent matching and unmatched keys, not exact output row counts. Multiple rows with the same matching key can produce multiple result rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. How do we ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "decide which table must be preserved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Read the complete requirement and identify the records that must appear even if a match is absent. For example, a report requiring every customer including customers without orders must preserve customers. A report req",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uiring every order even without customer details must preserve orders. If both must be retained, use a full outer join or its equivalent. The preserved table is the main source of the report; this is a query-design role, not a primary-key designation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. W",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "hich tables and columns can be used to demonstrate customer and order joins?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use a customers table containing customer_id and first_name, and an orders table containing order_id, customer_id and sales. One customer may place multiple orders. The following ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "sample dataset contains five customers and ten orders. Sales amounts are illustrative.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "customers",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name"
+        ],
+        [
+          "1",
+          "Joseph"
+        ],
+        [
+          "2",
+          "Kevin"
+        ],
+        [
+          "3",
+          "Maria"
+        ],
+        [
+          "4",
+          "Mark"
+        ],
+        [
+          "5",
+          "Anna"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "orders",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "sales"
+        ],
+        [
+          "1",
+          "2",
+          "100"
+        ],
+        [
+          "2",
+          "3",
+          "200"
+        ],
+        [
+          "3",
+          "1",
+          "150"
+        ],
+        [
+          "4",
+          "1",
+          "250"
+        ],
+        [
+          "5",
+          "2",
+          "300"
+        ],
+        [
+          "6",
+          "3",
+          "120"
+        ],
+        [
+          "7",
+          "1",
+          "180"
+        ],
+        [
+          "8",
+          "4",
+          "400"
+        ],
+        [
+          "9",
+          "2",
+          "90"
+        ],
+        [
+          "10",
+          "3",
+          "220"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can these two tables be created and populated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "customer_id uniquely identifies a customer; order_id uniquely identifies an order. The foreign key connects orders to existing customers when a non-NULL customer_id is ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "supplied. A nullable foreign key permits an order whose customer is not yet assigned. Joins require a suitable matching condition, not a declared primary-key/foreign-key relationship. The following SQL statements create and populate the two tables in a fre",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "sh database.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY NOT NULL,\n    first_name VARCHAR(50) NOT NULL\n);\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY NOT NULL,\n    customer_id INT,\n    sales DECIMAL(10, 2),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\nINSERT INTO customers VALUES\n    (1, 'Joseph'), (2, 'Kevin'),\n    (3, 'Maria'), (4, 'Mark'), (5, 'Anna');\nINSERT INTO orders VALUES\n    (1, 2, 100), (2, 3, 200), (3, 1, 150),\n    (4, 1, 250), (5, 2, 300), (6, 3, 120),\n    (7, 1, 180), (8, 4, 400), (9, 2, 90),\n    (10, 3, 220);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How do we retrieve related customer and order details using an INNER JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An INNER JOIN returns orders that have a matching customer. Customer 5 (Anna) has no order and therefore does ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "not appear. The aliases c and o make it clear which table supplies each column.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nINNER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id",
+          "sales"
+        ],
+        [
+          "1",
+          "Joseph",
+          "3",
+          "150"
+        ],
+        [
+          "1",
+          "Joseph",
+          "4",
+          "250"
+        ],
+        [
+          "1",
+          "Joseph",
+          "7",
+          "180"
+        ],
+        [
+          "2",
+          "Kevin",
+          "1",
+          "100"
+        ],
+        [
+          "2",
+          "Kevin",
+          "5",
+          "300"
+        ],
+        [
+          "2",
+          "Kevin",
+          "9",
+          "90"
+        ],
+        [
+          "3",
+          "Maria",
+          "2",
+          "200"
+        ],
+        [
+          "3",
+          "Maria",
+          "6",
+          "120"
+        ],
+        [
+          "3",
+          "Maria",
+          "10",
+          "220"
+        ],
+        [
+          "4",
+          "Mark",
+          "8",
+          "400"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is LEFT JOIN and what is its syntax?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "LEFT JOIN returns all rows from the table written before LEFT JOIN, together with every matching row from the table after it. If no match exists, the columns from the right table are NULL. LEFT OUTER JOIN and LEFT JOIN are equivalent.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT A.*, B.*\nFROM table_a AS A\nLEFT JOIN table_b AS B\n    ON A.key_column = B.key_column;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How can we retrieve all customers along with their orders, including customers without orders?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Customers is the preserved table. Place customers before LEFT JOIN and orders after i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t. Select the customer identifier and name from customers, and the order identifier and sales from orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id",
+          "sales"
+        ],
+        [
+          "1",
+          "Joseph",
+          "3",
+          "150"
+        ],
+        [
+          "1",
+          "Joseph",
+          "4",
+          "250"
+        ],
+        [
+          "1",
+          "Joseph",
+          "7",
+          "180"
+        ],
+        [
+          "2",
+          "Kevin",
+          "1",
+          "100"
+        ],
+        [
+          "2",
+          "Kevin",
+          "5",
+          "300"
+        ],
+        [
+          "2",
+          "Kevin",
+          "9",
+          "90"
+        ],
+        [
+          "3",
+          "Maria",
+          "2",
+          "200"
+        ],
+        [
+          "3",
+          "Maria",
+          "6",
+          "120"
+        ],
+        [
+          "3",
+          "Maria",
+          "10",
+          "220"
+        ],
+        [
+          "4",
+          "Mark",
+          "8",
+          "400"
+        ],
+        [
+          "5",
+          "Anna",
+          "NULL",
+          "NULL"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "All five ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "customers are represented. Joseph, Kevin and Maria each appear three times, Mark once, and Anna once with NULL order details. NULL indicates that no matching order exists; it does not represent zero sales or an empty string.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why can a LEFT JOIN return m",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ore rows than the number of rows in the left table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The join returns one row for each matching pair. Joseph has three orders (3, 4 and 7), so Joseph appears three times. Anna has no matching order, so one NULL-extended row is produced. For each customer, t",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "he number of result rows is the greater of one and the number of matching orders. Therefore five customers produce eleven rows here.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Does SELECT * determine which rows a LEFT JOIN preserves?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. SELECT controls the columns returned, while FROM, JOIN an",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d ON determine which rows are combined or preserved before any WHERE filtering. Selecting only four columns still retains the eleven rows in the previous result. SELECT * returns columns from both tables, including duplicate column names such as customer_i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d, so explicitly qualifying the required columns improves readability.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What happens if the order of the tables in a LEFT JOIN is reversed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The preserved input changes. When orders appears before LEFT JOIN, every order is kept, but a customer without an",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " order is no longer retained. In this dataset there are ten orders, all with matching customers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, o.customer_id,\n       c.first_name, o.sales\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: ten rows, one per order (order IDs 1–10), sorted by order_id. The matching customer and sales values are shown in the INNER JOIN result. Anna is absent.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is RIGHT JOIN and how is it written?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "RIGHT JOIN ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "returns all rows from the table written after RIGHT JOIN, together with every matching row from the table before it. If no match exists, columns from the left table are NULL. RIGHT JOIN is equivalent to RIGHT OUTER JOIN.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT A.*, B.*\nFROM table_a AS A\nRIGHT JOIN table_b AS B\n    ON A.key_column = B.key_column;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How can we retrieve all customers and their orders using RIGHT JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "To preserve customers with RIGHT JOIN, write orders first and customers second. Use the same selected columns and join condi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tion as the customer-based LEFT JOIN.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM orders AS o\nRIGHT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nORDER BY c.customer_id, o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The result is identical to the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "customer-based LEFT JOIN, including Anna with NULL order details.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can all orders be retained even if their customer details are unavailable?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use orders as the preserved input. The first ten orders all match customers, so add one illustrative order ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "with customer_id NULL to demonstrate an unmatched order without violating the nullable foreign-key constraint. The remaining examples use this extended dataset.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "INSERT INTO orders (order_id, customer_id, sales)\nVALUES (11, NULL, 75);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Using LEFT JOIN:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, o.customer_id,\n       c.first_name, o.sales\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "first_name",
+          "sales"
+        ],
+        [
+          "1",
+          "2",
+          "Kevin",
+          "100"
+        ],
+        [
+          "2",
+          "3",
+          "Maria",
+          "200"
+        ],
+        [
+          "3",
+          "1",
+          "Joseph",
+          "150"
+        ],
+        [
+          "4",
+          "1",
+          "Joseph",
+          "250"
+        ],
+        [
+          "5",
+          "2",
+          "Kevin",
+          "300"
+        ],
+        [
+          "6",
+          "3",
+          "Maria",
+          "120"
+        ],
+        [
+          "7",
+          "1",
+          "Joseph",
+          "180"
+        ],
+        [
+          "8",
+          "4",
+          "Mark",
+          "400"
+        ],
+        [
+          "9",
+          "2",
+          "Kevin",
+          "90"
+        ],
+        [
+          "10",
+          "3",
+          "Maria",
+          "220"
+        ],
+        [
+          "11",
+          "NULL",
+          "NULL",
+          "75"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Order 11 remains visible, with NULL for the customer name. Anna is excluded because the report preserves orders, not customers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "can the same order-based report be written using RIGHT JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Write customers before RIGHT JOIN and orders after it. Orders is now the preserved input, so every order is returned even without matching customer details.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, o.customer_id,\n       c.first_name, o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The output is the same eleven orders as in the preceding LEFT JOIN result, including order 11.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Does changing the order of oper",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ands in the ON condition change the result?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a simple equality comparison, c.customer_id = o.customer_id and o.customer_id = c.customer_id are equivalent. However, exchanging the tables around a LEFT or RIGHT JOIN changes the preserved side unless the j",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "oin direction is also reversed. Qualify both column names to avoid ambiguity.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How can LEFT JOIN and RIGHT JOIN be interchanged correctly?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A LEFT JOIN B ON condition and B RIGHT JOIN A ON condition preserve the same rows. A RIGHT JOIN B ON condition and",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " B LEFT JOIN A ON condition are also equivalent. Select the same columns in the same order when comparing results. With SELECT *, swapping tables can change column order. SQL does not guarantee result ordering without ORDER BY.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Required records",
+          "LEFT JOIN form",
+          "RIGHT JOIN form"
+        ],
+        [
+          "Every customer",
+          "customers LEFT JOIN orders",
+          "orders RIGHT JOIN customers"
+        ],
+        [
+          "Every order",
+          "orders LEFT JOIN customers",
+          "customers RIGHT JOIN orders"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. Which join should be preferred for a report requiring all records from one table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Either ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "LEFT JOIN or RIGHT JOIN is valid when it preserves the intended input. Using LEFT JOIN consistently can make reports easier to read because the main table comes first. RIGHT JOIN remains useful and valid; there is no universal rule requiring one over the o",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ther. A query should satisfy the requirement clearly rather than relying only on keyword memorization.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What is FULL OUTER JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "FULL OUTER JOIN returns every matching pair, every unmatched row from the left input and every unmatched row",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " from the right input. Missing columns are filled with NULL. For customer and order data, it retains both customers without orders and orders without customers. Unlike LEFT or RIGHT JOIN, neither side is excluded merely because it lacks a match.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s the syntax of FULL OUTER JOIN in databases that support it?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Server and PostgreSQL support FULL OUTER JOIN directly. Select the required columns and specify the matching condition. MySQL does not provide a native FULL OUTER JOIN operator, so the follo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "wing direct syntax is not a MySQL query.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nFULL OUTER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY o.order_id, c.customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id",
+          "order_cust_id",
+          "sales"
+        ],
+        [
+          "5",
+          "Anna",
+          "NULL",
+          "NULL",
+          "NULL"
+        ],
+        [
+          "2",
+          "Kevin",
+          "1",
+          "2",
+          "100"
+        ],
+        [
+          "3",
+          "Maria",
+          "2",
+          "3",
+          "200"
+        ],
+        [
+          "1",
+          "Joseph",
+          "3",
+          "1",
+          "150"
+        ],
+        [
+          "1",
+          "Joseph",
+          "4",
+          "1",
+          "250"
+        ],
+        [
+          "2",
+          "Kevin",
+          "5",
+          "2",
+          "300"
+        ],
+        [
+          "3",
+          "Maria",
+          "6",
+          "3",
+          "120"
+        ],
+        [
+          "1",
+          "Joseph",
+          "7",
+          "1",
+          "180"
+        ],
+        [
+          "4",
+          "Mark",
+          "8",
+          "4",
+          "400"
+        ],
+        [
+          "2",
+          "Kevin",
+          "9",
+          "2",
+          "90"
+        ],
+        [
+          "3",
+          "Maria",
+          "10",
+          "3",
+          "220"
+        ],
+        [
+          "NULL",
+          "NULL",
+          "11",
+          "NULL",
+          "75"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Ten matched order rows, one unmatched customer and one unmatched order produce twelve result rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. Why can a full outer join be constructed from a left join and a right join?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A left join includes",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " all matching pairs plus unmatched left rows; a right join includes all matching pairs plus unmatched right rows. Combining the two therefore covers both inputs, but each matching pair occurs in both results. A correct combination must prevent those pairs ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "from being included twice without discarding legitimate duplicate rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can FULL OUTER JOIN be emulated in MySQL using UNION?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Combine a LEFT JOIN and a RIGHT JOIN using UNION, selecting identical columns in the same order from both queries. UNION r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "emoves duplicate result rows. In this example, the selected customer and order identifiers uniquely identify each output row, so UNION returns the intended twelve rows. This shortcut is not generally equivalent if the selected columns contain legitimate id",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "entical rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nUNION\nSELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY order_id, customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: the same twelve rows shown for FULL",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " OUTER JOIN above.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is the difference between UNION and UNION ALL when combining the two outer joins?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "UNION removes identical result rows across all selected columns. UNION ALL retains every row returned by each SELECT. Because the matched pairs oc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "cur in both the left and right join results, using UNION ALL without a filter repeats the ten matched pairs. The unmatched customer and unmatched order each appear once.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nUNION ALL\nSELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY order_id, customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result summary:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Query",
+          "Matched rows",
+          "Unmatched rows",
+          "Total"
+        ],
+        [
+          "LEFT JOIN",
+          "10",
+          "1",
+          "11"
+        ],
+        [
+          "RIGHT JOIN",
+          "10",
+          "1",
+          "11"
+        ],
+        [
+          "UNION",
+          "10",
+          "2",
+          "12"
+        ],
+        [
+          "UNION ALL",
+          "20",
+          "2",
+          "22"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "UNION ALL",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " alone does not implement full outer join semantics. It also does not remove genuine duplicates, which can be desirable when combined with the correct filter.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How can FULL OUTER JOIN be emulated safely in MySQL without losing duplicate rows?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Return all",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " rows from the LEFT JOIN. Append only the unmatched orders from the RIGHT JOIN using UNION ALL and WHERE c.customer_id IS NULL. Because customers.customer_id is a non-",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "NULL primary key, the NULL test identifies rows for which no customer matched, not matche",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d rows whose other columns happen to contain NULL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nUNION ALL\nSELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY order_id, customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: twelve rows, identical to the native FULL OUTER JOIN result above.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. Why must corresponding columns have compatible data types in a UNION?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A set operator combines result rows by column position, not by column name. Both ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "SELECT statements must return the same number of columns, and corresponding values must have compatible types. Selecting the same explicitly qualified columns in both branches avoids accidental misalignment. SELECT * can be valid if both projections match,",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " but explicit columns are clearer and more reliable when the schema changes.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. Does exchanging the tables in a FULL OUTER JOIN change the rows returned?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a FULL OUTER JOIN, exchanging the two inputs while keeping the same equality condition and select",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ed columns preserves the same matching pairs and unmatched rows. Similarly, an INNER JOIN returns the same matching pairs when its inputs are swapped. It can change the order of columns when SELECT * is used. A final ORDER BY is required to guarantee a par",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ticular row order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. How can we retrieve only customers who have not placed any orders?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use LEFT JOIN to preserve customers, then filter on the non-NULL order identifier. After the join, a NULL order_id identifi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "es a customer for whom no order matches. This is often called a left anti-join.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name"
+        ],
+        [
+          "5",
+          "Anna"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. How can we retrieve only orders that do not have a matching customer?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Preserve orders and filter on the customer primary key. A NULL customer identifier on the customers side indicates that no customer row matched. This is ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the unmatched-right region when customers is the left input.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, o.customer_id, o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "sales"
+        ],
+        [
+          "11",
+          "NULL",
+          "75"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. How can we retrieve unmatched rows from both tables while excluding all matches?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Combine the two anti-join results with UNION ALL. Each branch returns only unmatched rows, so the matched region is excluded entirely. Choose ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "compatible result columns and use aliases to distinguish customer and order identifiers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nUNION ALL\nSELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id",
+          "sales"
+        ],
+        [
+          "5",
+          "Anna",
+          "NULL",
+          "NULL"
+        ],
+        [
+          "NULL",
+          "NULL",
+          "11",
+          "75"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. How do the main join and unmatched-record requirements compare?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Choose the query based on which records must remain. The following comparison uses the extended dataset with five customers and eleven ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "orders. These are common matching patterns, not an exhaustive list of SQL join types; CROSS JOIN, self-joins and NATURAL JOIN are other concepts.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Requirement",
+          "SQL approach",
+          "Rows"
+        ],
+        [
+          "Matching pairs only",
+          "INNER JOIN",
+          "10"
+        ],
+        [
+          "All customers",
+          "LEFT JOIN",
+          "11"
+        ],
+        [
+          "All orders",
+          "RIGHT JOIN",
+          "11"
+        ],
+        [
+          "Both sides, including unmatched",
+          "FULL OUTER JOIN or equivalent",
+          "12"
+        ],
+        [
+          "Customers without orders",
+          "LEFT JOIN + WHERE o.order_id IS NULL",
+          "1"
+        ],
+        [
+          "Orders without customers",
+          "RIGHT JOIN + WHERE c.customer_id IS NULL",
+          "1"
+        ],
+        [
+          "Unmatched on both sides",
+          "Combine both anti-joins",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is the difference between joins and set operators?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Joins combine related rows from two or more tables ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "using a join condition and can return columns from both tables. Set operators combine compatible SELECT results vertically. For example, UNION can append the results of two SELECT statements, whereas a JOIN can attach order information to customer informat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ion.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How do INNER JOIN and outer joins differ?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "INNER JOIN returns only pairs of rows satisfying the ON condition. An outer join also preserves unmatched rows from one or both sides and fills the missing side with NULL. LEFT JOIN preserves the left input",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "; RIGHT JOIN preserves the right input; FULL OUTER JOIN preserves both inputs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "image",
+        "src": "/chapters/media/notes-sql-left-right-and-full-join-in-sql/img-d67314fac303.png",
+        "alt": ""
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The shaded regions represent matching and unmatched keys, not exact output row counts. Multiple rows with the same matching key can produce multiple result rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. How do we ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "decide which table must be preserved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Read the complete requirement and identify the records that must appear even if a match is absent. For example, a report requiring every customer including customers without orders must preserve customers. A report req",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uiring every order even without customer details must preserve orders. If both must be retained, use a full outer join or its equivalent. The preserved table is the main source of the report; this is a query-design role, not a primary-key designation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. W",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "hich tables and columns can be used to demonstrate customer and order joins?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use a customers table containing customer_id and first_name, and an orders table containing order_id, customer_id and sales. One customer may place multiple orders. The following ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "sample dataset contains five customers and ten orders. Sales amounts are illustrative.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "customers",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name"
+          ],
+          [
+            "1",
+            "Joseph"
+          ],
+          [
+            "2",
+            "Kevin"
+          ],
+          [
+            "3",
+            "Maria"
+          ],
+          [
+            "4",
+            "Mark"
+          ],
+          [
+            "5",
+            "Anna"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "orders",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "sales"
+          ],
+          [
+            "1",
+            "2",
+            "100"
+          ],
+          [
+            "2",
+            "3",
+            "200"
+          ],
+          [
+            "3",
+            "1",
+            "150"
+          ],
+          [
+            "4",
+            "1",
+            "250"
+          ],
+          [
+            "5",
+            "2",
+            "300"
+          ],
+          [
+            "6",
+            "3",
+            "120"
+          ],
+          [
+            "7",
+            "1",
+            "180"
+          ],
+          [
+            "8",
+            "4",
+            "400"
+          ],
+          [
+            "9",
+            "2",
+            "90"
+          ],
+          [
+            "10",
+            "3",
+            "220"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can these two tables be created and populated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "customer_id uniquely identifies a customer; order_id uniquely identifies an order. The foreign key connects orders to existing customers when a non-NULL customer_id is ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "supplied. A nullable foreign key permits an order whose customer is not yet assigned. Joins require a suitable matching condition, not a declared primary-key/foreign-key relationship. The following SQL statements create and populate the two tables in a fre",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "sh database.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY NOT NULL,\n    first_name VARCHAR(50) NOT NULL\n);\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY NOT NULL,\n    customer_id INT,\n    sales DECIMAL(10, 2),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\nINSERT INTO customers VALUES\n    (1, 'Joseph'), (2, 'Kevin'),\n    (3, 'Maria'), (4, 'Mark'), (5, 'Anna');\nINSERT INTO orders VALUES\n    (1, 2, 100), (2, 3, 200), (3, 1, 150),\n    (4, 1, 250), (5, 2, 300), (6, 3, 120),\n    (7, 1, 180), (8, 4, 400), (9, 2, 90),\n    (10, 3, 220);"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How do we retrieve related customer and order details using an INNER JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An INNER JOIN returns orders that have a matching customer. Customer 5 (Anna) has no order and therefore does ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "not appear. The aliases c and o make it clear which table supplies each column.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nINNER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id",
+            "sales"
+          ],
+          [
+            "1",
+            "Joseph",
+            "3",
+            "150"
+          ],
+          [
+            "1",
+            "Joseph",
+            "4",
+            "250"
+          ],
+          [
+            "1",
+            "Joseph",
+            "7",
+            "180"
+          ],
+          [
+            "2",
+            "Kevin",
+            "1",
+            "100"
+          ],
+          [
+            "2",
+            "Kevin",
+            "5",
+            "300"
+          ],
+          [
+            "2",
+            "Kevin",
+            "9",
+            "90"
+          ],
+          [
+            "3",
+            "Maria",
+            "2",
+            "200"
+          ],
+          [
+            "3",
+            "Maria",
+            "6",
+            "120"
+          ],
+          [
+            "3",
+            "Maria",
+            "10",
+            "220"
+          ],
+          [
+            "4",
+            "Mark",
+            "8",
+            "400"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is LEFT JOIN and what is its syntax?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "LEFT JOIN returns all rows from the table written before LEFT JOIN, together with every matching row from the table after it. If no match exists, the columns from the right table are NULL. LEFT OUTER JOIN and LEFT JOIN are equivalent.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT A.*, B.*\nFROM table_a AS A\nLEFT JOIN table_b AS B\n    ON A.key_column = B.key_column;"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How can we retrieve all customers along with their orders, including customers without orders?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Customers is the preserved table. Place customers before LEFT JOIN and orders after i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t. Select the customer identifier and name from customers, and the order identifier and sales from orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id",
+            "sales"
+          ],
+          [
+            "1",
+            "Joseph",
+            "3",
+            "150"
+          ],
+          [
+            "1",
+            "Joseph",
+            "4",
+            "250"
+          ],
+          [
+            "1",
+            "Joseph",
+            "7",
+            "180"
+          ],
+          [
+            "2",
+            "Kevin",
+            "1",
+            "100"
+          ],
+          [
+            "2",
+            "Kevin",
+            "5",
+            "300"
+          ],
+          [
+            "2",
+            "Kevin",
+            "9",
+            "90"
+          ],
+          [
+            "3",
+            "Maria",
+            "2",
+            "200"
+          ],
+          [
+            "3",
+            "Maria",
+            "6",
+            "120"
+          ],
+          [
+            "3",
+            "Maria",
+            "10",
+            "220"
+          ],
+          [
+            "4",
+            "Mark",
+            "8",
+            "400"
+          ],
+          [
+            "5",
+            "Anna",
+            "NULL",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "All five ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "customers are represented. Joseph, Kevin and Maria each appear three times, Mark once, and Anna once with NULL order details. NULL indicates that no matching order exists; it does not represent zero sales or an empty string.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why can a LEFT JOIN return m",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ore rows than the number of rows in the left table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The join returns one row for each matching pair. Joseph has three orders (3, 4 and 7), so Joseph appears three times. Anna has no matching order, so one NULL-extended row is produced. For each customer, t",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "he number of result rows is the greater of one and the number of matching orders. Therefore five customers produce eleven rows here.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Does SELECT * determine which rows a LEFT JOIN preserves?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. SELECT controls the columns returned, while FROM, JOIN an",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d ON determine which rows are combined or preserved before any WHERE filtering. Selecting only four columns still retains the eleven rows in the previous result. SELECT * returns columns from both tables, including duplicate column names such as customer_i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d, so explicitly qualifying the required columns improves readability.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What happens if the order of the tables in a LEFT JOIN is reversed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The preserved input changes. When orders appears before LEFT JOIN, every order is kept, but a customer without an",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " order is no longer retained. In this dataset there are ten orders, all with matching customers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, o.customer_id,\n       c.first_name, o.sales\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: ten rows, one per order (order IDs 1–10), sorted by order_id. The matching customer and sales values are shown in the INNER JOIN result. Anna is absent.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is RIGHT JOIN and how is it written?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "RIGHT JOIN ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "returns all rows from the table written after RIGHT JOIN, together with every matching row from the table before it. If no match exists, columns from the left table are NULL. RIGHT JOIN is equivalent to RIGHT OUTER JOIN.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT A.*, B.*\nFROM table_a AS A\nRIGHT JOIN table_b AS B\n    ON A.key_column = B.key_column;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How can we retrieve all customers and their orders using RIGHT JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "To preserve customers with RIGHT JOIN, write orders first and customers second. Use the same selected columns and join condi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tion as the customer-based LEFT JOIN.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM orders AS o\nRIGHT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nORDER BY c.customer_id, o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The result is identical to the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "customer-based LEFT JOIN, including Anna with NULL order details.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can all orders be retained even if their customer details are unavailable?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use orders as the preserved input. The first ten orders all match customers, so add one illustrative order ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "with customer_id NULL to demonstrate an unmatched order without violating the nullable foreign-key constraint. The remaining examples use this extended dataset.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "INSERT INTO orders (order_id, customer_id, sales)\nVALUES (11, NULL, 75);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Using LEFT JOIN:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, o.customer_id,\n       c.first_name, o.sales\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "first_name",
+            "sales"
+          ],
+          [
+            "1",
+            "2",
+            "Kevin",
+            "100"
+          ],
+          [
+            "2",
+            "3",
+            "Maria",
+            "200"
+          ],
+          [
+            "3",
+            "1",
+            "Joseph",
+            "150"
+          ],
+          [
+            "4",
+            "1",
+            "Joseph",
+            "250"
+          ],
+          [
+            "5",
+            "2",
+            "Kevin",
+            "300"
+          ],
+          [
+            "6",
+            "3",
+            "Maria",
+            "120"
+          ],
+          [
+            "7",
+            "1",
+            "Joseph",
+            "180"
+          ],
+          [
+            "8",
+            "4",
+            "Mark",
+            "400"
+          ],
+          [
+            "9",
+            "2",
+            "Kevin",
+            "90"
+          ],
+          [
+            "10",
+            "3",
+            "Maria",
+            "220"
+          ],
+          [
+            "11",
+            "NULL",
+            "NULL",
+            "75"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Order 11 remains visible, with NULL for the customer name. Anna is excluded because the report preserves orders, not customers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "can the same order-based report be written using RIGHT JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Write customers before RIGHT JOIN and orders after it. Orders is now the preserved input, so every order is returned even without matching customer details.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, o.customer_id,\n       c.first_name, o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The output is the same eleven orders as in the preceding LEFT JOIN result, including order 11.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Does changing the order of oper",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ands in the ON condition change the result?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a simple equality comparison, c.customer_id = o.customer_id and o.customer_id = c.customer_id are equivalent. However, exchanging the tables around a LEFT or RIGHT JOIN changes the preserved side unless the j",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "oin direction is also reversed. Qualify both column names to avoid ambiguity.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How can LEFT JOIN and RIGHT JOIN be interchanged correctly?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A LEFT JOIN B ON condition and B RIGHT JOIN A ON condition preserve the same rows. A RIGHT JOIN B ON condition and",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " B LEFT JOIN A ON condition are also equivalent. Select the same columns in the same order when comparing results. With SELECT *, swapping tables can change column order. SQL does not guarantee result ordering without ORDER BY.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Required records",
+            "LEFT JOIN form",
+            "RIGHT JOIN form"
+          ],
+          [
+            "Every customer",
+            "customers LEFT JOIN orders",
+            "orders RIGHT JOIN customers"
+          ],
+          [
+            "Every order",
+            "orders LEFT JOIN customers",
+            "customers RIGHT JOIN orders"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. Which join should be preferred for a report requiring all records from one table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Either ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "LEFT JOIN or RIGHT JOIN is valid when it preserves the intended input. Using LEFT JOIN consistently can make reports easier to read because the main table comes first. RIGHT JOIN remains useful and valid; there is no universal rule requiring one over the o",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ther. A query should satisfy the requirement clearly rather than relying only on keyword memorization.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What is FULL OUTER JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "FULL OUTER JOIN returns every matching pair, every unmatched row from the left input and every unmatched row",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " from the right input. Missing columns are filled with NULL. For customer and order data, it retains both customers without orders and orders without customers. Unlike LEFT or RIGHT JOIN, neither side is excluded merely because it lacks a match.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s the syntax of FULL OUTER JOIN in databases that support it?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Server and PostgreSQL support FULL OUTER JOIN directly. Select the required columns and specify the matching condition. MySQL does not provide a native FULL OUTER JOIN operator, so the follo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "wing direct syntax is not a MySQL query.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nFULL OUTER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY o.order_id, c.customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id",
+            "order_cust_id",
+            "sales"
+          ],
+          [
+            "5",
+            "Anna",
+            "NULL",
+            "NULL",
+            "NULL"
+          ],
+          [
+            "2",
+            "Kevin",
+            "1",
+            "2",
+            "100"
+          ],
+          [
+            "3",
+            "Maria",
+            "2",
+            "3",
+            "200"
+          ],
+          [
+            "1",
+            "Joseph",
+            "3",
+            "1",
+            "150"
+          ],
+          [
+            "1",
+            "Joseph",
+            "4",
+            "1",
+            "250"
+          ],
+          [
+            "2",
+            "Kevin",
+            "5",
+            "2",
+            "300"
+          ],
+          [
+            "3",
+            "Maria",
+            "6",
+            "3",
+            "120"
+          ],
+          [
+            "1",
+            "Joseph",
+            "7",
+            "1",
+            "180"
+          ],
+          [
+            "4",
+            "Mark",
+            "8",
+            "4",
+            "400"
+          ],
+          [
+            "2",
+            "Kevin",
+            "9",
+            "2",
+            "90"
+          ],
+          [
+            "3",
+            "Maria",
+            "10",
+            "3",
+            "220"
+          ],
+          [
+            "NULL",
+            "NULL",
+            "11",
+            "NULL",
+            "75"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Ten matched order rows, one unmatched customer and one unmatched order produce twelve result rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. Why can a full outer join be constructed from a left join and a right join?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A left join includes",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " all matching pairs plus unmatched left rows; a right join includes all matching pairs plus unmatched right rows. Combining the two therefore covers both inputs, but each matching pair occurs in both results. A correct combination must prevent those pairs ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "from being included twice without discarding legitimate duplicate rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can FULL OUTER JOIN be emulated in MySQL using UNION?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Combine a LEFT JOIN and a RIGHT JOIN using UNION, selecting identical columns in the same order from both queries. UNION r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "emoves duplicate result rows. In this example, the selected customer and order identifiers uniquely identify each output row, so UNION returns the intended twelve rows. This shortcut is not generally equivalent if the selected columns contain legitimate id",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "entical rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nUNION\nSELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY order_id, customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: the same twelve rows shown for FULL",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " OUTER JOIN above.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is the difference between UNION and UNION ALL when combining the two outer joins?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "UNION removes identical result rows across all selected columns. UNION ALL retains every row returned by each SELECT. Because the matched pairs oc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "cur in both the left and right join results, using UNION ALL without a filter repeats the ten matched pairs. The unmatched customer and unmatched order each appear once.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nUNION ALL\nSELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY order_id, customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result summary:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Query",
+            "Matched rows",
+            "Unmatched rows",
+            "Total"
+          ],
+          [
+            "LEFT JOIN",
+            "10",
+            "1",
+            "11"
+          ],
+          [
+            "RIGHT JOIN",
+            "10",
+            "1",
+            "11"
+          ],
+          [
+            "UNION",
+            "10",
+            "2",
+            "12"
+          ],
+          [
+            "UNION ALL",
+            "20",
+            "2",
+            "22"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "UNION ALL",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " alone does not implement full outer join semantics. It also does not remove genuine duplicates, which can be desirable when combined with the correct filter.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How can FULL OUTER JOIN be emulated safely in MySQL without losing duplicate rows?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Return all",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " rows from the LEFT JOIN. Append only the unmatched orders from the RIGHT JOIN using UNION ALL and WHERE c.customer_id IS NULL. Because customers.customer_id is a non-",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "NULL primary key, the NULL test identifies rows for which no customer matched, not matche",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d rows whose other columns happen to contain NULL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nUNION ALL\nSELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.customer_id AS order_cust_id,\n       o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY order_id, customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: twelve rows, identical to the native FULL OUTER JOIN result above.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. Why must corresponding columns have compatible data types in a UNION?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A set operator combines result rows by column position, not by column name. Both ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "SELECT statements must return the same number of columns, and corresponding values must have compatible types. Selecting the same explicitly qualified columns in both branches avoids accidental misalignment. SELECT * can be valid if both projections match,",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " but explicit columns are clearer and more reliable when the schema changes.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. Does exchanging the tables in a FULL OUTER JOIN change the rows returned?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a FULL OUTER JOIN, exchanging the two inputs while keeping the same equality condition and select",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ed columns preserves the same matching pairs and unmatched rows. Similarly, an INNER JOIN returns the same matching pairs when its inputs are swapped. It can change the order of columns when SELECT * is used. A final ORDER BY is required to guarantee a par",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ticular row order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. How can we retrieve only customers who have not placed any orders?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use LEFT JOIN to preserve customers, then filter on the non-NULL order identifier. After the join, a NULL order_id identifi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "es a customer for whom no order matches. This is often called a left anti-join.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name"
+          ],
+          [
+            "5",
+            "Anna"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. How can we retrieve only orders that do not have a matching customer?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Preserve orders and filter on the customer primary key. A NULL customer identifier on the customers side indicates that no customer row matched. This is ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the unmatched-right region when customers is the left input.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, o.customer_id, o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "sales"
+          ],
+          [
+            "11",
+            "NULL",
+            "75"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. How can we retrieve unmatched rows from both tables while excluding all matches?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Combine the two anti-join results with UNION ALL. Each branch returns only unmatched rows, so the matched region is excluded entirely. Choose ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "compatible result columns and use aliases to distinguish customer and order identifiers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id AS customer_id, c.first_name,\n       o.order_id AS order_id, o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nUNION ALL\nSELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id",
+            "sales"
+          ],
+          [
+            "5",
+            "Anna",
+            "NULL",
+            "NULL"
+          ],
+          [
+            "NULL",
+            "NULL",
+            "11",
+            "75"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. How do the main join and unmatched-record requirements compare?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Choose the query based on which records must remain. The following comparison uses the extended dataset with five customers and eleven ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "orders. These are common matching patterns, not an exhaustive list of SQL join types; CROSS JOIN, self-joins and NATURAL JOIN are other concepts.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Requirement",
+            "SQL approach",
+            "Rows"
+          ],
+          [
+            "Matching pairs only",
+            "INNER JOIN",
+            "10"
+          ],
+          [
+            "All customers",
+            "LEFT JOIN",
+            "11"
+          ],
+          [
+            "All orders",
+            "RIGHT JOIN",
+            "11"
+          ],
+          [
+            "Both sides, including unmatched",
+            "FULL OUTER JOIN or equivalent",
+            "12"
+          ],
+          [
+            "Customers without orders",
+            "LEFT JOIN + WHERE o.order_id IS NULL",
+            "1"
+          ],
+          [
+            "Orders without customers",
+            "RIGHT JOIN + WHERE c.customer_id IS NULL",
+            "1"
+          ],
+          [
+            "Unmatched on both sides",
+            "Combine both anti-joins",
+            "2"
+          ]
+        ]
+      }
+    ]
+  ]
+}
