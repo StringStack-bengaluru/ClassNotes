@@ -1,0 +1,135 @@
+{
+  "title": "Notes Java Boxing And Unboxing",
+  "itemsPerPage": 2,
+  "source": "notes-java-boxing-and-unboxing.docx",
+  "items": [
+    {
+      "question": "How does the storage capacity of an array differ from that of an ArrayList?",
+      "answer": "Answer: An array has a fixed length decided when it is created. An ArrayList is a resizable list backed by an array of references. It can add more elements than its initial capacity by allocating a larger backing array and copying existing references. The list object remains the same while its internal array may change.\n\n```java\nimport java.util.ArrayList;public class Demo {    public static void main(String[] args) {        int[] a = {10, 20, 30, 40, 50};        ArrayList<Integer> list = new ArrayList<>();        for (int value : a) {            list.add(value);        }        list.add(60);        System.out.println(a.length);        System.out.println(list);    }}\n```\n\nOutput: 5[10, 20, 30, 40, 50, 60] Assigning a[5] in this array would throw ArrayIndexOutOfBoundsException because its valid indexes are 0 through 4. To enlarge an array, create another array and copy the elements."
+    },
+    {
+      "question": "How does an ArrayList grow when its backing array becomes full?",
+      "answer": "Answer: In the usual OpenJDK implementation, a list constructed with new ArrayList<>() starts with an empty backing array and commonly allocates capacity for ten elements on the first insertion. When full, ordinary growth is approximately 1.5 times the existing capacity, subject to the required minimum capacity and implementation limits. This growth policy is an implementation detail, not a Java API guarantee. Illustrative capacity sequence:10 -> 15 -> 22 -> 33 -> 49 -> 73 A resizing operation copies references, not the objects themselves. Most appends are constant time, but a resize takes linear time. Consequently append is amortized O(1)."
+    },
+    {
+      "question": "Can an array store primitive values as well as objects?",
+      "answer": "Answer: Yes. An int[] stores primitive int values directly in its elements. A String[] or Dog[] stores references to objects, with null as the default value for unassigned elements. Both primitive arrays and reference arrays are themselves objects in Java. The element type determines what each array accepts.\n\n```java\npublic class Demo {    public static void main(String[] args) {        int[] numbers = {10, 20, 30};        String[] names = {\"StringStack\", \"Java\"};        System.out.println(numbers[1]);        System.out.println(names[0]);    }}\n```\n\nOutput: 20StringStack"
+    },
+    {
+      "question": "How can an array store instances of a user-defined class?",
+      "answer": "Answer: Declare an array whose component type is the class. Creating new Dog[2] allocates an array of two reference slots, not two Dog instances. Create each Dog separately and assign its reference to a slot. The two objects retain their own state and methods.\n\n```java\nclass Dog {    String name;    Dog(String name) {        this.name = name;    }}public class Demo {    public static void main(String[] args) {        Dog[] dogs = new Dog[2];        System.out.println(dogs[0]);        dogs[0] = new Dog(\"Maxi\");        dogs[1] = new Dog(\"Kia\");        System.out.println(dogs[0].name);        System.out.println(dogs[1].name);    }}\n```\n\nOutput: nullMaxiKia Conceptual memory representation:\n\n```java\ndogs --> [ ref 0 | ref 1 ]              |       |              v       v          Dog(Maxi)  Dog(Kia)\n```"
+    },
+    {
+      "question": "Why does ArrayList use object references instead of primitive elements?",
+      "answer": "Answer: Java generics accept reference types, not primitive types. ArrayList<E> stores references to instances compatible with E (or null). Therefore ArrayList<Integer> stores Integer references, while ArrayList<Dog> stores Dog references. A primitive int can be inserted only because Java automatically boxes it into an Integer. An ArrayList<int> declaration is not legal. Invalid program:\n\n```java\nimport java.util.ArrayList;public class Demo {    public static void main(String[] args) {        ArrayList<int> list = new ArrayList<>();    }}\n```\n\nCompilation fails because int is a primitive type, not a valid generic type argument. Use ArrayList<Integer> instead."
+    },
+    {
+      "question": "What are wrapper classes in Java?",
+      "answer": "Answer: Wrapper classes are reference types corresponding to the eight primitive types. They allow primitive values to be represented as objects so that they can be passed to APIs requiring references, including generic collections. Wrapper objects are immutable: their represented value cannot be changed after construction. Primitive type Wrapper class byte Byte short Short int Integer long Long float Float\n\n```java\ndouble\n```\n\nDouble char Character boolean Boolean These classes are in java.lang, so no explicit import is needed. They also provide useful operations such as conversion, comparison and parsing. A primitive value is not an object; an instance of its corresponding wrapper is."
+    },
+    {
+      "question": "What is boxing and how is it performed explicitly?",
+      "answer": "Answer: Boxing converts a primitive value to a reference to the corresponding wrapper object. For example, Integer.valueOf(100) returns an Integer representing 100. The primitive value itself is not modified. Calling valueOf may reuse an existing wrapper object rather than allocating a fresh one.\n\n```java\npublic class Demo {    public static void main(String[] args) {        int a = 100;        Integer boxed = Integer.valueOf(a);        Float f = Float.valueOf(10.0f);        Double d = Double.valueOf(99.9);        System.out.println(boxed);        System.out.println(f);        System.out.println(d);    }}\n```\n\nOutput: 10010.099.9"
+    },
+    {
+      "question": "Why is Integer.valueOf() preferred over new Integer()?",
+      "answer": "Answer: The constructor new Integer(int) was deprecated for removal in Java 9 and should not be used in new code. On versions where it is available, it creates a separate object. Integer.valueOf(int) may reuse cached instances, and autoboxing is a convenient alternative. Integer.valueOf guarantees caching for values from -128 through 127 and may cache additional values.\n\n```java\npublic class Demo {    public static void main(String[] args) {        Integer first = Integer.valueOf(100);        Integer second = Integer.valueOf(100);        System.out.println(first == second);        System.out.println(first.equals(second));    }}\n```\n\nOutput: truetrue Use equals() for wrapper value comparison. The == operator between two wrapper references tests reference identity, so it is not a reliable general test of numeric equality."
+    },
+    {
+      "question": "What is autoboxing in Java?",
+      "answer": "Answer: Autoboxing is the automatic conversion of a primitive value to its corresponding wrapper type when a reference is required. For example, Integer a = 100 and list.add(100) for an ArrayList<Integer> both cause boxing. The compiler normally implements integer boxing using Integer.valueOf().\n\n```java\nimport java.util.ArrayList;public class Demo {    public static void main(String[] args) {        Integer a = 100;        ArrayList<Integer> list = new ArrayList<>();        list.add(Integer.valueOf(100));        list.add(200);        System.out.println(a);        System.out.println(list);    }}\n```\n\nOutput: 100[100, 200]"
+    },
+    {
+      "question": "What is unboxing and how can it be performed explicitly?",
+      "answer": "Answer: Unboxing obtains a primitive value from a wrapper reference. Integer.intValue() returns the int represented by an Integer; Float.floatValue() and Double.doubleValue() return their corresponding primitive values. Unboxing does not delete or destroy the original object. The reference can still be used afterward.\n\n```java\npublic class Demo {    public static void main(String[] args) {        Integer obj = Integer.valueOf(100);        int value = obj.intValue();        System.out.println(value);        System.out.println(obj);    }}\n```\n\nOutput: 100100"
+    },
+    {
+      "question": "How does automatic unboxing work with ArrayList elements?",
+      "answer": "Answer: When an Integer is assigned to an int variable, Java automatically unboxes it. Likewise, arithmetic on wrapper values can cause unboxing. A generic list returns a reference from get(); the primitive value is extracted if the target type requires it.\n\n```java\nimport java.util.ArrayList;public class Demo {    public static void main(String[] args) {        ArrayList<Integer> list = new ArrayList<>();        list.add(100);        list.add(200);        int first = list.get(0);        int total = list.get(0) + list.get(1);        System.out.println(first);        System.out.println(total);    }}\n```\n\nOutput: 100300"
+    },
+    {
+      "question": "What happens if a null wrapper reference is unboxed?",
+      "answer": "Answer: A null reference does not represent a primitive value. Attempting to unbox it throws NullPointerException. This matters because an ArrayList<Integer> may contain null even though an int variable cannot.\n\n```java\npublic class Demo {    public static void main(String[] args) {        Integer number = null;        try {            int value = number;            System.out.println(value);        } catch (NullPointerException e) {            System.out.println(\"Cannot unbox null\");        }    }}\n```\n\nOutput: Cannot unbox null"
+    },
+    {
+      "question": "How do Java primitive values and wrapper objects differ in memory usage?",
+      "answer": "Answer: An int represents a 32-bit signed integer. A wrapper object contains its represented value plus implementation-dependent object overhead, and a collection also stores references and its own internal state. For example, three int values have a raw payload of 12 bytes. On a common 64-bit HotSpot layout, three distinct Integer objects may occupy about 48 bytes before counting references and list overhead. Actual memory depends on JVM configuration, alignment, object sharing and optimization. Cached wrappers may be shared. Python integers are objects rather than Java-style primitive int values; for example, a small int may occupy 28 bytes in a particular 64-bit CPython build. That is an implementation-dependent measurement, not a fixed requirement for all Python runtimes. Floating-point numbers also have implementation-dependent object overhead in addition to their numeric representation. Array and ArrayList Operations"
+    },
+    {
+      "question": "How are the length of an array and the size of an ArrayList obtained?",
+      "answer": "Answer: Use the length field for an array and the size() method for an ArrayList. An array length counts all allocated element slots, including default-valued elements. A list size counts elements currently stored, including null entries if present. The backing array capacity may be larger than the list size.\n\n```java\nimport java.util.ArrayList;public class Demo {    public static void main(String[] args) {        int[] a = new int[5];        a[0] = 10;        a[1] = 20;        ArrayList<Integer> list = new ArrayList<>(10);        list.add(10);        list.add(20);        System.out.println(a.length);        System.out.println(list.size());    }}\n```\n\nOutput: 52"
+    },
+    {
+      "question": "How are elements accessed and updated in arrays and ArrayLists?",
+      "answer": "Answer: Use an index in square brackets for an array and get(index) or set(index, element) for an ArrayList. Both use zero-based indexing. ArrayList.add(index, element) inserts and shifts elements instead of replacing the existing element.\n\n```java\nimport java.util.ArrayList;public class Demo {    public static void main(String[] args) {        int[] a = {10, 20, 30};        ArrayList<Integer> list = new ArrayList<>();        list.add(10);        list.add(20);        list.add(30);        System.out.println(a[2]);        System.out.println(list.get(2));        a[1] = 50;        list.set(1, 50);        System.out.println(a[1]);        System.out.println(list);    }}\n```\n\nOutput: 303050[10, 50, 30]"
+    },
+    {
+      "question": "Why does ArrayList provide more collection operations than an array?",
+      "answer": "Answer: An array is a special Java reference type with a length field, indexed access and an accessible clone method, as well as inherited Object methods. It does not provide collection methods such as add(), remove() or contains(). ArrayList implements the List API and provides these operations. Arrays can also be manipulated using utility methods in java.util.Arrays, such as sort() and copyOf()."
+    },
+    {
+      "question": "How are arrays and ArrayLists declared, and when is an import needed?",
+      "answer": "Answer: Array types are part of the Java language and require no import. ArrayList is a class in java.util; use an import declaration or its fully qualified name. Integer is in java.lang and is imported automatically. Generic type arguments define which reference type can be stored.\n\n```java\npublic class Demo {    public static void main(String[] args) {        int[] a = new int[3];        java.util.ArrayList<Integer> list =                new java.util.ArrayList<>();        list.add(10);        System.out.println(a.length);        System.out.println(list.size());    }}\n```\n\nOutput: 31"
+    },
+    {
+      "question": "What are the major differences between arrays and ArrayLists?",
+      "answer": "Answer: Arrays are appropriate for fixed-size data and can efficiently store primitive values directly. ArrayList is useful when the number of elements can change and convenient list operations are needed. Both offer constant-time indexed access, but the choice depends on the data and required operations. Feature Array ArrayList Length Fixed Resizable Element types Primitive or reference Reference; primitives boxed Size access a.length list.size() Read / write a[i] / a[i] = x get(i) / set(i, x) Insert / delete Manual shifting / copying add() / remove() Package Language feature java.util Memory Often lower for primitive data References, wrappers, spare capacity Indexed access O(1) O(1) LinkedList and Linked Data Structures"
+    },
+    {
+      "question": "Why does Java provide LinkedList in addition to ArrayList?",
+      "answer": "Answer: Different data structures suit different operations. ArrayList uses a resizable array of references, while java.util.LinkedList uses a doubly linked chain of nodes. A linked list can efficiently add or remove elements at its ends and can relink nodes without shifting a whole array. ArrayList generally performs better for indexed reads and often for ordinary iteration. Neither is universally better."
+    },
+    {
+      "question": "What is a node in a doubly linked list?",
+      "answer": "Answer: A node is a small object containing an element reference, a reference to the previous node and a reference to the next node. The list maintains references to its first and last nodes. In a non-circular doubly linked list, the first node has no previous node and the last node has no next node. Nodes need not occupy adjacent memory locations. first last | | v v[100] <----> [200] <----> [300] prev=null next=nullNode fields:previous | element | next The arrows represent Java references, not exposed numerical memory addresses. An empty LinkedList has no element nodes."
+    },
+    {
+      "question": "How is an element added to the end of a doubly linked list?",
+      "answer": "Answer: A new node is created with its element, its previous reference set to the old last node and its next reference set to null. The old last node’s next reference is updated, and the list’s last reference is changed to the new node. For an empty list, the first reference is also set to the new node. The size increases by one. Before adding 300:first -> [100] <-> [200] <- lastAfter adding 300:first -> [100] <-> [200] <-> [300] <- last"
+    },
+    {
+      "question": "How does a doubly linked list allow forward and backward traversal?",
+      "answer": "Answer: Starting at the first node, following next references visits elements in insertion order. Starting at the last node, following previous references visits them in reverse order. Java LinkedList exposes this behavior through iterators such as iterator() and descendingIterator(), without exposing its internal nodes.\n\n```java\nimport java.util.LinkedList;import java.util.Iterator;public class Demo {    public static void main(String[] args) {        LinkedList<Integer> list = new LinkedList<>();        list.add(100);        list.add(200);        list.add(300);        System.out.println(list);        Iterator<Integer> it = list.descendingIterator();        while (it.hasNext()) {            System.out.println(it.next());        }    }}\n```\n\nOutput: [100, 200, 300]300200100"
+    },
+    {
+      "question": "What is the difference between singly and doubly linked lists?",
+      "answer": "Answer: A singly linked list has one link from each node to the next node. A doubly linked list also has a previous link, so it supports efficient traversal in either direction. The additional link generally requires more space per node. Java’s standard LinkedList class implements a doubly linked list, not a singly linked list. Singly linked:head -> [100] -> [200] -> [300] -> nullDoubly linked:null <- [100] <-> [200] <-> [300] -> null"
+    },
+    {
+      "question": "How can a simple singly linked list be implemented in Java?",
+      "answer": "Answer: Java does not provide a separate general-purpose singly linked List class in its standard collections framework. A custom implementation can define a Node with one next reference and maintain head and tail references. The following example stores Integer references, appends elements, accesses an index and removes the first element.\n\n```java\npublic class Demo {    static class Node {        Integer data;        Node next;        Node(Integer data) {            this.data = data;        }    }\nstatic class SinglyList {        Node head, tail;        int size;\n```\n\nvoid add(Integer value) { Node node = new Node(value); if (head == null) { head = node; } else { tail.next = node; } tail = node; size++; } Integer get(int index) { if (index < 0 || index >= size) { throw new IndexOutOfBoundsException(); } Node current = head; for (int i = 0; i < index; i++) { current = current.next; } return current.data; } Integer removeFirst() { if (head == null) { throw new java.util.NoSuchElementException(); } Integer value = head.data; head = head.next; if (head == null) tail = null; size--; return value; } }\n\n```java\npublic static void main(String[] args) {        SinglyList list = new SinglyList();        list.add(100);        list.add(200);        list.add(300);        System.out.println(list.get(1));        System.out.println(list.removeFirst());        System.out.println(list.get(0));    }}\n```\n\nOutput: 200100200 This is a minimal custom data structure, not a complete implementation of java.util.List. Maintaining a tail allows O(1) append; get(index) must traverse nodes and is O(n) in the worst case. LinkedList Constructors and Collection Interoperability"
+    },
+    {
+      "question": "How is a LinkedList created, and what constructors does it provide?",
+      "answer": "Answer: LinkedList provides two public constructors: LinkedList() creates an empty list, and LinkedList(Collection<? extends E> c) creates a list containing elements of the supplied collection in its iteration order. Unlike ArrayList, LinkedList has no initial-capacity constructor because it allocates a node as each element is added.\n\n```java\nimport java.util.LinkedList;public class Demo {    public static void main(String[] args) {        LinkedList<Integer> list = new LinkedList<>();        System.out.println(list.size());        list.add(100);        list.add(200);        list.add(100);        System.out.println(list);        System.out.println(list.size());    }}\n```\n\nOutput: 0[100, 200, 100]3"
+    },
+    {
+      "question": "Why does LinkedList preserve insertion order and allow duplicate elements?",
+      "answer": "Answer: LinkedList implements List, which defines an ordered sequence of elements. Appending elements with add(E) places them at the end in insertion order. Multiple nodes may contain equal elements or even reference the same object. LinkedList also permits null elements. Inserting at a specified index changes the sequence according to that position.\n\n```java\nimport java.util.LinkedList;public class Demo {    public static void main(String[] args) {        LinkedList<Integer> list = new LinkedList<>();        list.add(100);        list.add(200);        list.add(100);        list.add(null);        System.out.println(list);    }}\n```\n\nOutput: [100, 200, 100, null]"
+    },
+    {
+      "question": "How can an ArrayList be converted to a LinkedList?",
+      "answer": "Answer: Pass the ArrayList to the LinkedList collection constructor. The new list receives its own nodes containing the same element references in the original iteration order. Changes to the list structure do not change the other list structure; however, mutable element objects can still be shared.\n\n```java\nimport java.util.ArrayList;import java.util.LinkedList;public class Demo {    public static void main(String[] args) {        ArrayList<Integer> a = new ArrayList<>();        a.add(100);        a.add(200);        a.add(300);        LinkedList<Integer> b = new LinkedList<>(a);        b.add(400);        System.out.println(a);        System.out.println(b);    }}\n```\n\nOutput: [100, 200, 300][100, 200, 300, 400]"
+    },
+    {
+      "question": "How can a LinkedList be converted to an ArrayList?",
+      "answer": "Answer: Pass the LinkedList to the ArrayList constructor accepting a Collection. ArrayList copies the element references into its own backing array. This creates a new list rather than changing the original object’s class.\n\n```java\nimport java.util.ArrayList;import java.util.LinkedList;public class Demo {    public static void main(String[] args) {        LinkedList<Integer> linked = new LinkedList<>();        linked.add(100);        linked.add(200);        linked.add(300);        ArrayList<Integer> array = new ArrayList<>(linked);        array.remove(0);        System.out.println(linked);        System.out.println(array);    }}\n```\n\nOutput: [100, 200, 300][200, 300]"
+    },
+    {
+      "question": "Why can the constructors accept another collection implementation?",
+      "answer": "Answer: ArrayList and LinkedList implement List, which is a subtype of Collection. In Java 21, List extends SequencedCollection, which extends Collection. A constructor parameter of type Collection<? extends E> can accept a compatible implementation containing elements of type E or a subtype of E. This uses interface-based polymorphism and avoids requiring one specific list implementation. Iterable<E> |Collection<E> |SequencedCollection<E> (Java 21+) |List<E> |-----------------|ArrayList<E> LinkedList<E>LinkedList also implements Deque<E>.\n\n```java\nimport java.util.ArrayList;import java.util.Collection;import java.util.LinkedList;import java.util.List;public class Demo {    public static void main(String[] args) {        Collection<Integer> values = new ArrayList<>();        values.add(100);        values.add(200);        List<Integer> linked = new LinkedList<>(values);        System.out.println(linked);    }}\n```\n\nOutput: [100, 200]"
+    },
+    {
+      "question": "What are the constructors of ArrayList compared with LinkedList?",
+      "answer": "Answer: Both classes provide an empty constructor and a constructor accepting an existing compatible collection. Only ArrayList provides an initial-capacity constructor. An initial capacity is a storage allocation hint, not a number of elements already present. ArrayList<E> LinkedList<E> ArrayList() LinkedList() ArrayList(int initialCapacity) No initial-capacity constructor ArrayList(Collection<? extends E> c) LinkedList(Collection<? extends E> c) Invalid program:\n\n```java\nimport java.util.LinkedList;public class Demo {    public static void main(String[] args) {        LinkedList<Integer> list = new LinkedList<>(10);    }}\n```\n\nCompilation fails: LinkedList has no constructor accepting an integer initial capacity. Choosing the Appropriate List"
+    },
+    {
+      "question": "How do ArrayList and LinkedList differ in time complexity?",
+      "answer": "Answer: ArrayList uses indexed storage, so get() and set() are O(1). LinkedList must walk from the nearer end for an indexed operation; worst-case lookup is O(n). Once a node or insertion position has been located, linked-list relinking is O(1), but locating an arbitrary index is not. End insertion and removal are efficient in LinkedList. Operation ArrayList LinkedList get(i), set(i, x) O(1) O(n) worst case Append Amortized O(1) O(1) Insert / remove at front O(n) O(1) Insert / remove at arbitrary index O(n) O(n) worst case Remove last O(1) O(1) Search by value O(n) O(n) Iterate through all elements O(n) O(n) An ArrayList resize is O(n) even though appends are amortized O(1). A LinkedList iterator already positioned at the relevant node can insert or remove in constant time; repeated indexed access while traversing a linked list may be inefficient."
+    },
+    {
+      "question": "When should arrays, ArrayList and LinkedList be used?",
+      "answer": "Answer: Choose a primitive array for known-size numeric data and low storage overhead. Choose ArrayList for variable-sized lists with frequent indexed access, appends and iteration. Consider LinkedList when operations frequently occur at both ends or when a ListIterator is used to edit elements at a known position. For pure queue or stack behavior, ArrayDeque is often a more efficient choice. Select the data structure based on actual operation patterns, memory cost and performance measurements."
+    }
+  ]
+}
