@@ -1,0 +1,87 @@
+{
+  "title": "Notes Java Constructor Execution In Inheritance",
+  "itemsPerPage": 2,
+  "source": "notes-java-constructor-execution-in-inheritance.docx",
+  "items": [
+    {
+      "question": "Which members of a class can be inherited in Java?",
+      "answer": "Answer: A subclass can inherit accessible fields, methods and member types from its superclass. Public and protected members can generally be inherited. Members with package access can be inherited by a subclass in the same package. Private members and constructors are not inherited. A subclass may declare additional members of its own."
+    },
+    {
+      "question": "How does inheritance allow a subclass to reuse fields and methods?",
+      "answer": "Answer: The extends keyword establishes a superclass-subclass relationship. In this example, SavingsAccount inherits the public accountNumber field and displayAccount() method from BankAccount and adds an interestRate field. The object is created from SavingsAccount, but the inherited members can be used through its reference.\n\n```java\nclass BankAccount {    public int accountNumber = 101;    public void displayAccount() {        System.out.println(accountNumber);    }}\nclass SavingsAccount extends BankAccount {    double interestRate = 4.5;}\npublic class Demo {    public static void main(String[] args) {        SavingsAccount account = new SavingsAccount();        account.displayAccount();        System.out.println(account.interestRate);    }}\n```\n\nOutput: 1014.5 The public field illustrates accessibility. Actual banking systems should restrict direct access to sensitive and mutable account data."
+    },
+    {
+      "question": "Why are private members not inherited by a subclass?",
+      "answer": "Answer: A private member belongs to the declaring class and is not inherited as an accessible subclass member. However, a subclass object still contains the instance state declared by its superclass, including private fields. The superclass can access that state through its own methods and constructors. A separately declared subclass cannot directly use a private superclass field by name.\n\n```java\nclass BankAccount {    private double balance = 5000;}\nclass SavingsAccount extends BankAccount {    void displayBalance() {        System.out.println(balance);    }}\n```\n\nResult: Compilation error. The compiler rejects access to balance because it is private in BankAccount. Changing the reference type or writing super.balance does not bypass private access."
+    },
+    {
+      "question": "How can a subclass use private data safely through inherited methods?",
+      "answer": "Answer: The superclass can expose a suitable public or protected method. The subclass calls that method instead of directly reading the private field. This preserves encapsulation and allows the superclass to control how its state is accessed. For example, a read-only getBalance() method provides the value without allowing callers to change balance directly.\n\n```java\nclass BankAccount {    private double balance = 5000;    public double getBalance() {        return balance;    }}\nclass SavingsAccount extends BankAccount {    double calculateInterest() {        return getBalance() * 4.5 / 100;    }}\npublic class Demo {    public static void main(String[] args) {        SavingsAccount account = new SavingsAccount();        System.out.println(account.getBalance());        System.out.println(account.calculateInterest());    }}\n```\n\nOutput: 5000.0225.0 The example uses a simplified annual interest calculation at 4.5%. A real banking application must apply its actual interest rules, authorization and monetary precision requirements."
+    },
+    {
+      "question": "Are constructors inherited in Java?",
+      "answer": "Answer: No. A constructor initializes an instance of its declaring class as part of object construction. It is not a method that a subclass inherits, even if it is public. The subclass can declare its own constructors, and each construction path must eventually invoke an accessible constructor of its direct superclass. A superclass constructor can initialize private fields without exposing those fields to its subclass."
+    },
+    {
+      "question": "What is the purpose of the super keyword in a constructor?",
+      "answer": "Answer: The statement super(...) is an explicit superclass constructor invocation. It selects a constructor in the direct superclass according to the arguments supplied. This lets a subclass pass the values needed to initialize the superclass portion of its object. In Java 21, an explicit super(...) call must be the first statement of the constructor."
+    },
+    {
+      "question": "How can a SavingsAccount constructor initialize the BankAccount portion of an object?",
+      "answer": "Answer: The SavingsAccount constructor receives account details and passes the account number and opening balance to the BankAccount constructor through super(...). The superclass initializes its own fields, while the subclass initializes its interest rate. Each constructor is responsible for the state declared by its own class.\n\n```java\nclass BankAccount {    private int accountNumber;    private double balance;    BankAccount(int accountNumber, double balance) {        this.accountNumber = accountNumber;        this.balance = balance;    }    public int getAccountNumber() {        return accountNumber;    }    public double getBalance() {        return balance;    }}\nclass SavingsAccount extends BankAccount {    private double interestRate;    SavingsAccount(int number, double balance,                   double rate) {        super(number, balance);        this.interestRate = rate;    }    void display() {        System.out.println(getAccountNumber());        System.out.println(getBalance());        System.out.println(interestRate);    }}\npublic class Demo {    public static void main(String[] args) {        SavingsAccount account =            new SavingsAccount(101, 5000, 4.5);        account.display();    }}\n```\n\nOutput: 1015000.04.5 The call super(number, balance) invokes the two-argument BankAccount constructor. It does not create a separate BankAccount object. The private account fields are initialized within that same SavingsAccount object."
+    },
+    {
+      "question": "What is constructor chaining in inheritance?",
+      "answer": "Answer: Constructor chaining is the sequence of constructor invocations that occurs during object initialization. When a subclass constructor invokes its direct superclass constructor, that superclass constructor in turn invokes its own superclass constructor. The chain continues to java.lang.Object. After superclass initialization completes, control returns to the subclass constructor."
+    },
+    {
+      "question": "What happens if a subclass constructor does not explicitly call super()?",
+      "answer": "Answer: In Java 21, if a constructor starts with neither this(...) nor super(...), the compiler treats it as beginning with super(). That implicit call requires an accessible no-argument constructor in the direct superclass. The following program shows an implicit call to the Dog constructor before the PetDog constructor executes its body.\n\n```java\nclass Dog {    Dog() {        System.out.println(\"Dog constructor\");    }}\nclass PetDog extends Dog {    PetDog() {        System.out.println(\"PetDog constructor\");    }}\npublic class Demo {    public static void main(String[] args) {        new PetDog();    }}\n```\n\nOutput: Dog constructorPetDog constructor"
+    },
+    {
+      "question": "What is the relationship between a class and java.lang.Object?",
+      "answer": "Answer: Every ordinary Java class other than Object has a superclass. When a class declaration does not specify extends, its direct superclass is java.lang.Object. Thus, if Dog does not explicitly extend a class and PetDog extends Dog, the construction chain reaches Object through Dog. Object provides common methods such as toString(), equals() and hashCode(). Object ^ | Dog ^ |PetDog The arrows point towards the superclass. A new PetDog object contains superclass and subclass instance state; it is not three separate objects."
+    },
+    {
+      "question": "In what order are superclass and subclass instance members initialized?",
+      "answer": "Answer: For ordinary Java 21 constructors, memory for the new object is allocated and its instance fields receive default values. The selected constructor invokes a superclass constructor, which continues the chain. After the superclass constructor returns, the current class executes its instance field initializers and instance initializer blocks in textual order, then the remaining constructor body. This repeats as control returns down the chain.\n\n```java\nclass Dog {    String name = \"Dog\";    {        System.out.println(\"Dog instance block\");    }    Dog() {        System.out.println(\"Dog constructor\");    }}\nclass PetDog extends Dog {    String breed = \"Labrador\";    {        System.out.println(\"PetDog instance block\");    }    PetDog() {        System.out.println(\"PetDog constructor\");    }}\npublic class Demo {    public static void main(String[] args) {        PetDog dog = new PetDog();        System.out.println(dog.name + \": \" + dog.breed);    }}\n```\n\nOutput: Dog instance blockDog constructorPetDog instance blockPetDog constructorDog: Labrador Static initialization is a separate process associated with class initialization, not with each object creation. It is not repeated for every instance."
+    },
+    {
+      "question": "When does Java supply a default constructor?",
+      "answer": "Answer: For an ordinary class that declares no constructors, the compiler supplies a default no-argument constructor. It invokes the superclass no-argument constructor. If the class declares any constructor, including a parameterized constructor, Java does not automatically provide another no-argument constructor. A programmer-written no-argument constructor is not the compiler-generated default constructor.\n\n```java\nclass Dog {    String name = \"Buddy\";}\nclass PetDog extends Dog {    String breed = \"Labrador\";}\npublic class Demo {    public static void main(String[] args) {        PetDog dog = new PetDog();        System.out.println(dog.name);        System.out.println(dog.breed);    }}\n```\n\nOutput: BuddyLabrador"
+    },
+    {
+      "question": "Why does a subclass fail to compile when its superclass has only a parameterized constructor?",
+      "answer": "Answer: If the subclass has no declared constructor or its constructor omits an explicit superclass invocation, an implicit super() is required. A superclass that declares only a parameterized constructor has no matching no-argument constructor. Java cannot invent the missing argument values, so compilation fails.\n\n```java\nclass Dog {    Dog(String breed) {        System.out.println(breed);    }}\nclass PetDog extends Dog {    // Implicit default constructor calls super().}\n```\n\nResult: Compilation error. The error occurs at compile time, even before an object of PetDog is created. The compiler cannot resolve Dog()."
+    },
+    {
+      "question": "How can a subclass call a parameterized superclass constructor correctly?",
+      "answer": "Answer: Declare a subclass constructor and explicitly pass the required values using super(...). The subclass can take those values from its own parameters and forward them. It can also supply a fixed value when that value is appropriate for every instance of that subclass.\n\n```java\nclass Dog {    private String breed;    Dog(String breed) {        this.breed = breed;    }    String getBreed() {        return breed;    }}\nclass PetDog extends Dog {    private String name;    PetDog(String name, String breed) {        super(breed);        this.name = name;    }    void display() {        System.out.println(name + \": \" + getBreed());    }}\npublic class Demo {    public static void main(String[] args) {        PetDog dog = new PetDog(\"Buddy\", \"Labrador\");        dog.display();    }}\n```\n\nOutput: Buddy: Labrador"
+    },
+    {
+      "question": "Can a no-argument subclass constructor call a parameterized superclass constructor?",
+      "answer": "Answer: Yes. The number of parameters in a subclass constructor does not have to match the number in the superclass constructor. A no-argument subclass constructor can explicitly pass suitable fixed arguments. For example, a Labrador class can always initialize the Dog breed field to Labrador.\n\n```java\nclass Dog {    Dog(String breed) {        System.out.println(breed);    }}\nclass Labrador extends Dog {    Labrador() {        super(\"Labrador\");    }}\npublic class Demo {    public static void main(String[] args) {        new Labrador();    }}\n```\n\nOutput: Labrador"
+    },
+    {
+      "question": "How does constructor overloading affect superclass constructor selection?",
+      "answer": "Answer: A superclass can declare multiple constructors with different parameter lists. The subclass selects an applicable constructor using the number and types of arguments in its explicit super(...) call. If it omits that call, the implicit super() selects an accessible no-argument constructor, if available. Only the selected construction path runs for a particular object, not every overloaded constructor.\n\n```java\nclass Vehicle {    Vehicle() {        System.out.println(\"Default vehicle\");    }    Vehicle(String brand) {        System.out.println(brand);    }}\nclass Car extends Vehicle {    Car() {        super();    }    Car(String brand) {        super(brand);    }}\npublic class Demo {    public static void main(String[] args) {        new Car();        new Car(\"Example Motors\");    }}\n```\n\nOutput: Default vehicleExample Motors"
+    },
+    {
+      "question": "Can a subclass directly invoke a constructor of its grandparent class?",
+      "answer": "Answer: No. An explicit super(...) constructor invocation selects a constructor of the direct superclass, not an arbitrary ancestor. In multilevel inheritance, the direct superclass must continue the chain to its own superclass. A subclass can forward arguments through multiple levels, but each level invokes its immediate parent constructor.\n\n```java\nclass A {    A(int value) {        System.out.println(\"A: \" + value);    }}\nclass B extends A {    B(int value) {        super(value);        System.out.println(\"B\");    }}\nclass C extends B {    C(int value) {        super(value);        System.out.println(\"C\");    }}\npublic class Demo {    public static void main(String[] args) {        new C(10);    }}\n```\n\nOutput: A: 10BC"
+    },
+    {
+      "question": "Can a subclass invoke a private superclass constructor?",
+      "answer": "Answer: A separately declared subclass cannot directly invoke a private superclass constructor. If the superclass offers no accessible constructor, normal subclass construction is impossible. This differs from private fields: the superclass may still have private fields that it initializes through an accessible constructor.\n\n```java\nclass Parent {    private Parent() {    }}\nclass Child extends Parent {    Child() {        super();    }}\n```\n\nResult: Compilation error. The compiler rejects super() because Parent() is private. A suitable accessible superclass constructor is required. Java has special private-access rules for classes nested within the same enclosing top-level class."
+    },
+    {
+      "question": "What is the difference between this(...) and super(...) in a constructor?",
+      "answer": "Answer: The invocation this(...) delegates to another constructor of the same class. The invocation super(...) delegates to a constructor of the direct superclass. A chain using this(...) must eventually reach a constructor that invokes the superclass. In Java 21, a constructor cannot explicitly use both invocations; the chosen one must appear first.\n\n```java\nclass Dog {    Dog(String breed) {        System.out.println(breed);    }}\nclass PetDog extends Dog {    PetDog() {        this(\"Labrador\");    }    PetDog(String breed) {        super(breed);        System.out.println(\"PetDog initialized\");    }}\npublic class Demo {    public static void main(String[] args) {        new PetDog();    }}\n```\n\nOutput: LabradorPetDog initialized"
+    },
+    {
+      "question": "Why is it necessary to place super(...) correctly in a constructor?",
+      "answer": "Answer: Superclass initialization must be coordinated with initialization of the subclass. In Java 21, writing a normal statement before an explicit superclass constructor invocation is illegal. The superclass constructor invocation is not an ordinary method call that can be placed anywhere in the constructor body. Java 25 allows certain restricted statements before the invocation; these examples use Java"
+    }
+  ]
+}

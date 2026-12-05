@@ -1,0 +1,2500 @@
+{
+  "title": "Notes Java Constructor Execution In Inheritance",
+  "mode": "document",
+  "source": "notes-java-constructor-execution-in-inheritance.docx",
+  "pageCount": 14,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. Which members of a class can be inherited in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A subclass can inherit accessible fields, methods and member types from its s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uperclass. Public and protected members can generally be inherited. Members with package access can be inherited by a subclass in the same package. Private members and constructors are not inherited. A subclass may declare additional members of its own.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " How does inheritance allow a subclass to reuse fields and methods?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The extends keyword establishes a superclass-subclass relationship. In this example, SavingsAccount inherits the public accountNumber field and displayAccount() method from BankAccount and",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " adds an interestRate field. The object is created from SavingsAccount, but the inherited members can be used through its reference.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class BankAccount {\n    public int accountNumber = 101;\n\n    public void displayAccount() {\n        System.out.println(accountNumber);\n    }\n}\nclass SavingsAccount extends BankAccount {\n    double interestRate = 4.5;\n}\npublic class Demo {\n    public static void main(String[] args) {\n        SavingsAccount account = new SavingsAccount();\n        account.displayAccount();\n        System.out.println(account.interestRate);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "101\n4.5"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The public field illustrates accessibility. Actual banking systems should restrict direct access to sensitive and mutable account data.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why are private members not inherited by a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "subclass?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A private member belongs to the declaring class and is not inherited as an accessible subclass member. However, a subclass object still contains the instance state declared by its superclass, including private fields. The superclass can access th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "at state through its own methods and constructors. A separately declared subclass cannot directly use a private superclass field by name.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class BankAccount {\n    private double balance = 5000;\n}\nclass SavingsAccount extends BankAccount {\n    void displayBalance() {\n        System.out.println(balance);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: Compilation error.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The compiler rejects access to balance because it is private in BankAccount. Changing the reference type or writing super.balance does not bypass private access.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How can a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " subclass use private data safely through inherited methods?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The superclass can expose a suitable public or protected method. The subclass calls that method instead of directly reading the private field. This preserves encapsulation and allows the supercla",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ss to control how its state is accessed. For example, a read-only getBalance() method provides the value without allowing callers to change balance directly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class BankAccount {\n    private double balance = 5000;\n\n    public double getBalance() {\n        return balance;\n    }\n}\nclass SavingsAccount extends BankAccount {\n    double calculateInterest() {\n        return getBalance() * 4.5 / 100;\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        SavingsAccount account = new SavingsAccount();\n        System.out.println(account.getBalance());\n        System.out.println(account.calculateInterest());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "5000.0\n225.0"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The example uses a simplified annual interest calculation at 4.5%. A real banking application must apply its",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " actual interest rules, authorization and monetary precision requirements.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Are constructors inherited in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. A constructor initializes an instance of its declaring class as part of object construction. It is not a method that a subclass inherits, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "even if it is public. The subclass can declare its own constructors, and each construction path must eventually invoke an accessible constructor of its direct superclass. A superclass constructor can initialize private fields without exposing those fields ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "to its subclass.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What is the purpose of the super keyword in a constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The statement super(...) is an explicit superclass constructor invocation. It selects a constructor in the direct superclass accord",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ing to the arguments supplied. This lets a subclass pass the values needed to initialize the superclass portion of its object. In Java 21, an explicit super(...) call must be the first statement of the constructor.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How can a SavingsAccount constructor i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nitialize the BankAccount portion of an object?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The SavingsAccount constructor receives account details and passes the account number and opening balance to the BankAccount constructor through super(...). The superclass initializes its own fields, while ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the subclass initializes its interest rate. Each constructor is responsible for the state declared by its own class.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class BankAccount {\n    private int accountNumber;\n    private double balance;\n\n    BankAccount(int accountNumber, double balance) {\n        this.accountNumber = accountNumber;\n        this.balance = balance;\n    }\n\n    public int getAccountNumber() {\n        return accountNumber;\n    }\n\n    public double getBalance() {\n        return balance;\n    }\n}\nclass SavingsAccount extends BankAccount {\n    private double interestRate;\n\n    SavingsAccount(int number, double balance,\n                   double rate) {\n        super(number, balance);\n        this.interestRate = rate;\n    }\n\n    void display() {\n        System.out.println(getAccountNumber());\n        System.out.println(getBalance());\n        System.out.println(interestRate);\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        SavingsAccount account =\n            new SavingsAccount(101, 5000, 4.5);\n        account.display();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "101\n5000.0\n4.5"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The call super(number, balance) invokes the two-argument BankAccount constructor. It does not create a separate BankAccount object. The private account fields are initialized within that same SavingsAccount object",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ".",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. What is constructor chaining in inheritance?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Constructor chaining is the sequence of constructor invocations that occurs during object initialization. When a subclass constructor invokes its direct superclass constructor, that superclass constructor i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n turn invokes its own superclass constructor. The chain continues to java.lang.Object. After superclass initialization completes, control returns to the subclass constructor.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. What happens if a subclass constructor does not explicitly call super()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In J",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ava 21, if a constructor starts with neither this(...) nor super(...), the compiler treats it as beginning with super(). That implicit call requires an accessible no-argument constructor in the direct superclass. The following program shows an implicit cal",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "l to the Dog constructor before the PetDog constructor executes its body.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Dog {\n    Dog() {\n        System.out.println(\"Dog constructor\");\n    }\n}\nclass PetDog extends Dog {\n    PetDog() {\n        System.out.println(\"PetDog constructor\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new PetDog();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Dog constructor\nPetDog constructor"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is the relationship between a class and java.lang.Object?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Every ordinary Java class other than Object has a s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uperclass. When a class declaration does not specify extends, its direct superclass is java.lang.Object. Thus, if Dog does not explicitly extend a class and PetDog extends Dog, the construction chain reaches Object through Dog. Object provides common metho",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ds such as toString(), equals() and hashCode().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Object\n  ^\n  |\n Dog\n  ^\n  |\nPetDog"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The arrows point towards the superclass. A new PetDog object contains superclass and subclass instance state; it is not three separate objects.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. In what order are supercl",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ass and subclass instance members initialized?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For ordinary Java 21 constructors, memory for the new object is allocated and its instance fields receive default values. The selected constructor invokes a superclass constructor, which continues the chain. A",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "fter the superclass constructor returns, the current class executes its instance field initializers and instance initializer blocks in textual order, then the remaining constructor body. This repeats as control returns down the chain.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Dog {\n    String name = \"Dog\";\n    {\n        System.out.println(\"Dog instance block\");\n    }\n    Dog() {\n        System.out.println(\"Dog constructor\");\n    }\n}\nclass PetDog extends Dog {\n    String breed = \"Labrador\";\n    {\n        System.out.println(\"PetDog instance block\");\n    }\n    PetDog() {\n        System.out.println(\"PetDog constructor\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        PetDog dog = new PetDog();\n        System.out.println(dog.name + \": \" + dog.breed);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Dog instance block\nDog constructor\nPetDog instance block\nPetDog constructor\nDog: Labrador"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Static initialization is a separate process associated with class initialization, not with each object creation. It is not repeated for every instance.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. When does Java supply a default constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For an ordinary class that declares no constructors, the compiler supplies a default no-argument constructor. It invokes the superclass no-argument constructor. If the cla",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ss declares any constructor, including a parameterized constructor, Java does not automatically provide another no-argument constructor. A programmer-written no-argument constructor is not the compiler-generated default constructor.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Dog {\n    String name = \"Buddy\";\n}\nclass PetDog extends Dog {\n    String breed = \"Labrador\";\n}\npublic class Demo {\n    public static void main(String[] args) {\n        PetDog dog = new PetDog();\n        System.out.println(dog.name);\n        System.out.println(dog.breed);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Buddy\nLabrador"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. Why does a subclass fail to compile when its superclass has only a parameterized constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If the subclass has no declared constructor or its constructor omits an explicit superclass invocation, an implicit super() is r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "equired. A superclass that declares only a parameterized constructor has no matching no-argument constructor. Java cannot invent the missing argument values, so compilation fails.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Dog {\n    Dog(String breed) {\n        System.out.println(breed);\n    }\n}\nclass PetDog extends Dog {\n    // Implicit default constructor calls super().\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: Compilation error.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The error occurs at compile time, even before an object of PetDog is created. The compiler cannot resolve Dog().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can a subclass call a par",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ameterized superclass constructor correctly?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Declare a subclass constructor and explicitly pass the required values using super(...). The subclass can take those values from its own parameters and forward them. It can also supply a fixed value when that ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "value is appropriate for every instance of that subclass.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Dog {\n    private String breed;\n\n    Dog(String breed) {\n        this.breed = breed;\n    }\n\n    String getBreed() {\n        return breed;\n    }\n}\nclass PetDog extends Dog {\n    private String name;\n\n    PetDog(String name, String breed) {\n        super(breed);\n        this.name = name;\n    }\n\n    void display() {\n        System.out.println(name + \": \" + getBreed());\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        PetDog dog = new PetDog(\"Buddy\", \"Labrador\");\n        dog.display();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Buddy: Labrador"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. Can a no-argument subclass constructor call a parameterized superclass constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. The number of parameters in a subclass constructor does not ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "have to match the number in the superclass constructor. A no-argument subclass constructor can explicitly pass suitable fixed arguments. For example, a Labrador class can always initialize the Dog breed field to Labrador.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Dog {\n    Dog(String breed) {\n        System.out.println(breed);\n    }\n}\nclass Labrador extends Dog {\n    Labrador() {\n        super(\"Labrador\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new Labrador();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Labrador"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How does con",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "structor overloading affect superclass constructor selection?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A superclass can declare multiple constructors with different parameter lists. The subclass selects an applicable constructor using the number and types of arguments in its explicit super(...) c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "all. If it omits that call, the implicit super() selects an accessible no-argument constructor, if available. Only the selected construction path runs for a particular object, not every overloaded constructor.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Vehicle {\n    Vehicle() {\n        System.out.println(\"Default vehicle\");\n    }\n    Vehicle(String brand) {\n        System.out.println(brand);\n    }\n}\nclass Car extends Vehicle {\n    Car() {\n        super();\n    }\n    Car(String brand) {\n        super(brand);\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new Car();\n        new Car(\"Example Motors\");\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Default vehicle\nExample Motors"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. Can a subclass directly invoke a constructor of its grandparent class?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. An explicit super(...) construc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tor invocation selects a constructor of the direct superclass, not an arbitrary ancestor. In multilevel inheritance, the direct superclass must continue the chain to its own superclass. A subclass can forward arguments through multiple levels, but each lev",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "el invokes its immediate parent constructor.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class A {\n    A(int value) {\n        System.out.println(\"A: \" + value);\n    }\n}\nclass B extends A {\n    B(int value) {\n        super(value);\n        System.out.println(\"B\");\n    }\n}\nclass C extends B {\n    C(int value) {\n        super(value);\n        System.out.println(\"C\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new C(10);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "A: 10\nB\nC"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. Can a subclass invoke a private superclass constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A se",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "parately declared subclass cannot directly invoke a private superclass constructor. If the superclass offers no accessible constructor, normal subclass construction is impossible. This differs from private fields: the superclass may still have private fiel",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ds that it initializes through an accessible constructor.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Parent {\n    private Parent() {\n    }\n}\nclass Child extends Parent {\n    Child() {\n        super();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: Compilation error.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The compiler rejects super() because Parent() is private.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " A suitable accessible superclass constructor is required. Java has special private-access rules for classes nested within the same enclosing top-level class.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What is the difference between this(...) and super(...) in a constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The invocation this",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "(...) delegates to another constructor of the same class. The invocation super(...) delegates to a constructor of the direct superclass. A chain using this(...) must eventually reach a constructor that invokes the superclass. In Java 21, a constructor cann",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ot explicitly use both invocations; the chosen one must appear first.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Dog {\n    Dog(String breed) {\n        System.out.println(breed);\n    }\n}\nclass PetDog extends Dog {\n    PetDog() {\n        this(\"Labrador\");\n    }\n    PetDog(String breed) {\n        super(breed);\n        System.out.println(\"PetDog initialized\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new PetDog();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Labrador\nPetDog initialized"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. Why is it necessary to place super(...) correct",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ly in a constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Superclass initialization must be coordinated with initialization of the subclass. In Java 21, writing a normal statement before an explicit superclass constructor invocation is illegal. The superclass constructor invocation is not an ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ordinary method call that can be placed anywhere in the constructor body. Java 25 allows certain restricted statements before the invocation; these examples use Java ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. Which members of a class can be inherited in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A subclass can inherit accessible fields, methods and member types from its s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uperclass. Public and protected members can generally be inherited. Members with package access can be inherited by a subclass in the same package. Private members and constructors are not inherited. A subclass may declare additional members of its own.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " How does inheritance allow a subclass to reuse fields and methods?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The extends keyword establishes a superclass-subclass relationship. In this example, SavingsAccount inherits the public accountNumber field and displayAccount() method from BankAccount and",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " adds an interestRate field. The object is created from SavingsAccount, but the inherited members can be used through its reference.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class BankAccount {\n    public int accountNumber = 101;\n\n    public void displayAccount() {\n        System.out.println(accountNumber);\n    }\n}\nclass SavingsAccount extends BankAccount {\n    double interestRate = 4.5;\n}\npublic class Demo {\n    public static void main(String[] args) {\n        SavingsAccount account = new SavingsAccount();\n        account.displayAccount();\n        System.out.println(account.interestRate);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "101\n4.5"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The public field illustrates accessibility. Actual banking systems should restrict direct access to sensitive and mutable account data.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why are private members not inherited by a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "subclass?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A private member belongs to the declaring class and is not inherited as an accessible subclass member. However, a subclass object still contains the instance state declared by its superclass, including private fields. The superclass can access th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "at state through its own methods and constructors. A separately declared subclass cannot directly use a private superclass field by name.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class BankAccount {\n    private double balance = 5000;\n}\nclass SavingsAccount extends BankAccount {\n    void displayBalance() {\n        System.out.println(balance);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: Compilation error.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The compiler rejects access to balance because it is private in BankAccount. Changing the reference type or writing super.balance does not bypass private access.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How can a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " subclass use private data safely through inherited methods?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The superclass can expose a suitable public or protected method. The subclass calls that method instead of directly reading the private field. This preserves encapsulation and allows the supercla",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ss to control how its state is accessed. For example, a read-only getBalance() method provides the value without allowing callers to change balance directly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class BankAccount {\n    private double balance = 5000;\n\n    public double getBalance() {\n        return balance;\n    }\n}\nclass SavingsAccount extends BankAccount {\n    double calculateInterest() {\n        return getBalance() * 4.5 / 100;\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        SavingsAccount account = new SavingsAccount();\n        System.out.println(account.getBalance());\n        System.out.println(account.calculateInterest());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "5000.0\n225.0"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The example uses a simplified annual interest calculation at 4.5%. A real banking application must apply its",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " actual interest rules, authorization and monetary precision requirements.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Are constructors inherited in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. A constructor initializes an instance of its declaring class as part of object construction. It is not a method that a subclass inherits, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "even if it is public. The subclass can declare its own constructors, and each construction path must eventually invoke an accessible constructor of its direct superclass. A superclass constructor can initialize private fields without exposing those fields ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "to its subclass.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What is the purpose of the super keyword in a constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The statement super(...) is an explicit superclass constructor invocation. It selects a constructor in the direct superclass accord",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ing to the arguments supplied. This lets a subclass pass the values needed to initialize the superclass portion of its object. In Java 21, an explicit super(...) call must be the first statement of the constructor.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How can a SavingsAccount constructor i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nitialize the BankAccount portion of an object?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The SavingsAccount constructor receives account details and passes the account number and opening balance to the BankAccount constructor through super(...). The superclass initializes its own fields, while ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the subclass initializes its interest rate. Each constructor is responsible for the state declared by its own class.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class BankAccount {\n    private int accountNumber;\n    private double balance;\n\n    BankAccount(int accountNumber, double balance) {\n        this.accountNumber = accountNumber;\n        this.balance = balance;\n    }\n\n    public int getAccountNumber() {\n        return accountNumber;\n    }\n\n    public double getBalance() {\n        return balance;\n    }\n}\nclass SavingsAccount extends BankAccount {\n    private double interestRate;\n\n    SavingsAccount(int number, double balance,\n                   double rate) {\n        super(number, balance);\n        this.interestRate = rate;\n    }\n\n    void display() {\n        System.out.println(getAccountNumber());\n        System.out.println(getBalance());\n        System.out.println(interestRate);\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        SavingsAccount account =\n            new SavingsAccount(101, 5000, 4.5);\n        account.display();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "code",
+        "text": "101\n5000.0\n4.5"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The call super(number, balance) invokes the two-argument BankAccount constructor. It does not create a separate BankAccount object. The private account fields are initialized within that same SavingsAccount object",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ".",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. What is constructor chaining in inheritance?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Constructor chaining is the sequence of constructor invocations that occurs during object initialization. When a subclass constructor invokes its direct superclass constructor, that superclass constructor i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n turn invokes its own superclass constructor. The chain continues to java.lang.Object. After superclass initialization completes, control returns to the subclass constructor.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. What happens if a subclass constructor does not explicitly call super()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In J",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ava 21, if a constructor starts with neither this(...) nor super(...), the compiler treats it as beginning with super(). That implicit call requires an accessible no-argument constructor in the direct superclass. The following program shows an implicit cal",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "l to the Dog constructor before the PetDog constructor executes its body.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Dog {\n    Dog() {\n        System.out.println(\"Dog constructor\");\n    }\n}\nclass PetDog extends Dog {\n    PetDog() {\n        System.out.println(\"PetDog constructor\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new PetDog();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Dog constructor\nPetDog constructor"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is the relationship between a class and java.lang.Object?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Every ordinary Java class other than Object has a s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uperclass. When a class declaration does not specify extends, its direct superclass is java.lang.Object. Thus, if Dog does not explicitly extend a class and PetDog extends Dog, the construction chain reaches Object through Dog. Object provides common metho",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ds such as toString(), equals() and hashCode().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Object\n  ^\n  |\n Dog\n  ^\n  |\nPetDog"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The arrows point towards the superclass. A new PetDog object contains superclass and subclass instance state; it is not three separate objects.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. In what order are supercl",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ass and subclass instance members initialized?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For ordinary Java 21 constructors, memory for the new object is allocated and its instance fields receive default values. The selected constructor invokes a superclass constructor, which continues the chain. A",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "fter the superclass constructor returns, the current class executes its instance field initializers and instance initializer blocks in textual order, then the remaining constructor body. This repeats as control returns down the chain.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Dog {\n    String name = \"Dog\";\n    {\n        System.out.println(\"Dog instance block\");\n    }\n    Dog() {\n        System.out.println(\"Dog constructor\");\n    }\n}\nclass PetDog extends Dog {\n    String breed = \"Labrador\";\n    {\n        System.out.println(\"PetDog instance block\");\n    }\n    PetDog() {\n        System.out.println(\"PetDog constructor\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        PetDog dog = new PetDog();\n        System.out.println(dog.name + \": \" + dog.breed);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Dog instance block\nDog constructor\nPetDog instance block\nPetDog constructor\nDog: Labrador"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Static initialization is a separate process associated with class initialization, not with each object creation. It is not repeated for every instance.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. When does Java supply a default constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For an ordinary class that declares no constructors, the compiler supplies a default no-argument constructor. It invokes the superclass no-argument constructor. If the cla",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ss declares any constructor, including a parameterized constructor, Java does not automatically provide another no-argument constructor. A programmer-written no-argument constructor is not the compiler-generated default constructor.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Dog {\n    String name = \"Buddy\";\n}\nclass PetDog extends Dog {\n    String breed = \"Labrador\";\n}\npublic class Demo {\n    public static void main(String[] args) {\n        PetDog dog = new PetDog();\n        System.out.println(dog.name);\n        System.out.println(dog.breed);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Buddy\nLabrador"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. Why does a subclass fail to compile when its superclass has only a parameterized constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If the subclass has no declared constructor or its constructor omits an explicit superclass invocation, an implicit super() is r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "equired. A superclass that declares only a parameterized constructor has no matching no-argument constructor. Java cannot invent the missing argument values, so compilation fails.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Dog {\n    Dog(String breed) {\n        System.out.println(breed);\n    }\n}\nclass PetDog extends Dog {\n    // Implicit default constructor calls super().\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: Compilation error.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The error occurs at compile time, even before an object of PetDog is created. The compiler cannot resolve Dog().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can a subclass call a par",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ameterized superclass constructor correctly?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Declare a subclass constructor and explicitly pass the required values using super(...). The subclass can take those values from its own parameters and forward them. It can also supply a fixed value when that ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "value is appropriate for every instance of that subclass.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Dog {\n    private String breed;\n\n    Dog(String breed) {\n        this.breed = breed;\n    }\n\n    String getBreed() {\n        return breed;\n    }\n}\nclass PetDog extends Dog {\n    private String name;\n\n    PetDog(String name, String breed) {\n        super(breed);\n        this.name = name;\n    }\n\n    void display() {\n        System.out.println(name + \": \" + getBreed());\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        PetDog dog = new PetDog(\"Buddy\", \"Labrador\");\n        dog.display();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Buddy: Labrador"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. Can a no-argument subclass constructor call a parameterized superclass constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. The number of parameters in a subclass constructor does not ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "have to match the number in the superclass constructor. A no-argument subclass constructor can explicitly pass suitable fixed arguments. For example, a Labrador class can always initialize the Dog breed field to Labrador.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Dog {\n    Dog(String breed) {\n        System.out.println(breed);\n    }\n}\nclass Labrador extends Dog {\n    Labrador() {\n        super(\"Labrador\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new Labrador();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Labrador"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How does con",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "structor overloading affect superclass constructor selection?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A superclass can declare multiple constructors with different parameter lists. The subclass selects an applicable constructor using the number and types of arguments in its explicit super(...) c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "all. If it omits that call, the implicit super() selects an accessible no-argument constructor, if available. Only the selected construction path runs for a particular object, not every overloaded constructor.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Vehicle {\n    Vehicle() {\n        System.out.println(\"Default vehicle\");\n    }\n    Vehicle(String brand) {\n        System.out.println(brand);\n    }\n}\nclass Car extends Vehicle {\n    Car() {\n        super();\n    }\n    Car(String brand) {\n        super(brand);\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new Car();\n        new Car(\"Example Motors\");\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Default vehicle\nExample Motors"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. Can a subclass directly invoke a constructor of its grandparent class?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. An explicit super(...) construc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tor invocation selects a constructor of the direct superclass, not an arbitrary ancestor. In multilevel inheritance, the direct superclass must continue the chain to its own superclass. A subclass can forward arguments through multiple levels, but each lev",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "el invokes its immediate parent constructor.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class A {\n    A(int value) {\n        System.out.println(\"A: \" + value);\n    }\n}\nclass B extends A {\n    B(int value) {\n        super(value);\n        System.out.println(\"B\");\n    }\n}\nclass C extends B {\n    C(int value) {\n        super(value);\n        System.out.println(\"C\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new C(10);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "A: 10\nB\nC"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. Can a subclass invoke a private superclass constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A se",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "parately declared subclass cannot directly invoke a private superclass constructor. If the superclass offers no accessible constructor, normal subclass construction is impossible. This differs from private fields: the superclass may still have private fiel",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ds that it initializes through an accessible constructor.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Parent {\n    private Parent() {\n    }\n}\nclass Child extends Parent {\n    Child() {\n        super();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: Compilation error.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The compiler rejects super() because Parent() is private.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " A suitable accessible superclass constructor is required. Java has special private-access rules for classes nested within the same enclosing top-level class.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What is the difference between this(...) and super(...) in a constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The invocation this",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "(...) delegates to another constructor of the same class. The invocation super(...) delegates to a constructor of the direct superclass. A chain using this(...) must eventually reach a constructor that invokes the superclass. In Java 21, a constructor cann",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ot explicitly use both invocations; the chosen one must appear first.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Dog {\n    Dog(String breed) {\n        System.out.println(breed);\n    }\n}\nclass PetDog extends Dog {\n    PetDog() {\n        this(\"Labrador\");\n    }\n    PetDog(String breed) {\n        super(breed);\n        System.out.println(\"PetDog initialized\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        new PetDog();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Labrador\nPetDog initialized"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. Why is it necessary to place super(...) correct",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ly in a constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Superclass initialization must be coordinated with initialization of the subclass. In Java 21, writing a normal statement before an explicit superclass constructor invocation is illegal. The superclass constructor invocation is not an ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ordinary method call that can be placed anywhere in the constructor body. Java 25 allows certain restricted statements before the invocation; these examples use Java ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
