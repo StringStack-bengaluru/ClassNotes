@@ -1,0 +1,123 @@
+{
+  "title": "Notes Sql Anti Joins In Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-anti-joins-in-sql.docx",
+  "items": [
+    {
+      "question": "Why do we use joins and set operators in SQL?",
+      "answer": "Answer: Related information is often stored in different tables. Joins combine rows according to a condition and can return columns from multiple tables. Set operators combine compatible SELECT results vertically. For example, customer details and order details can be combined through a common customer ID."
+    },
+    {
+      "question": "How do we choose a join based on the required records?",
+      "answer": "Answer: First identify which rows must be included: matching pairs, unmatched rows from one table, or unmatched rows from both tables. LEFT and RIGHT JOIN preserve one side; INNER JOIN keeps matching pairs; FULL OUTER JOIN preserves both sides. An anti join returns rows for which a match does not exist. The shaded regions show matching and unmatched keys conceptually. They do not represent exact SQL row counts; a key may match several rows."
+    },
+    {
+      "question": "Which sample tables can demonstrate the different join requirements?",
+      "answer": "Answer: The customers table stores customer IDs and names. The orders table stores order IDs, the associated customer ID and sales amounts. The sample data below reuses the previous outer-join dataset: customer 5 has no order, and order 11 has a NULL customer ID. These values are illustrative. customers customer_id first_name 1 Joseph 2 Kevin 3 Maria 4 Mark 5 Anna orders order_id customer_id sales 1 2 100 2 3 200 3 1 150 4 1 250 5 2 300 6 3 120 7 1 180 8 4 400 9 2 90 10 3 220 11 NULL 75 The first ten orders belong to customers 1–4. Anna (customer 5) has never placed an order in this dataset. Order 11 has no associated customer. The foreign key can be NULL when the column is nullable."
+    },
+    {
+      "question": "How can we create and populate the sample tables in MySQL?",
+      "answer": "Answer: ```java\nCREATE TABLE customers (    customer_id INT PRIMARY KEY,    first_name VARCHAR(30) NOT NULL);CREATE TABLE orders (    order_id INT PRIMARY KEY,    customer_id INT,    sales DECIMAL(10,2),    FOREIGN KEY (customer_id)        REFERENCES customers(customer_id));INSERT INTO customers VALUES(1, 'Joseph'), (2, 'Kevin'), (3, 'Maria'),(4, 'Mark'), (5, 'Anna');INSERT INTO orders VALUES(1, 2, 100), (2, 3, 200), (3, 1, 150),(4, 1, 250), (5, 2, 300), (6, 3, 120),(7, 1, 180), (8, 4, 400), (9, 2, 90),(10, 3, 220), (11, NULL, 75);\n```\n\nCreate the tables in a selected practice database using MySQL Workbench. Create customers before orders because the foreign key refers to customers. Insert customer records before inserting their orders."
+    },
+    {
+      "question": "What is a left anti join?",
+      "answer": "Answer: A left anti join returns only rows from the left table that have no matching row in the right table. It differs from LEFT JOIN because matching pairs are excluded. MySQL does not require a separate LEFT ANTI JOIN keyword: use LEFT JOIN followed by a NULL test on a reliable right-side match indicator."
+    },
+    {
+      "question": "How does a LEFT JOIN identify customers who have no orders?",
+      "answer": "Answer: The ON condition matches customers.customer_id with orders.customer_id. When a customer has no matching order, the LEFT JOIN still returns the customer, but the columns from orders become NULL.\n\n```java\nSELECT c.customer_id, c.first_name, o.order_idFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY c.customer_id, o.order_id;\n```\n\nResult: customer_id first_name order_id 1 Joseph 3 1 Joseph 4 1 Joseph 7 2 Kevin 1 2 Kevin 5 2 Kevin 9 3 Maria 2 3 Maria 6 3 Maria 10 4 Mark 8 5 Anna NULL There are 11 rows, including ten matching orders and the single unmatched customer. The NULL order ID in the last row is the indicator that no order matched."
+    },
+    {
+      "question": "How can we retrieve all details of customers who have not placed any orders?",
+      "answer": "Answer: Preserve the customers table using LEFT JOIN. Filter the joined result with WHERE o.order_id IS NULL. Because order_id is a primary key, it cannot be NULL in a real order. Its NULL value in the joined result indicates that no order matched.\n\n```java\nSELECT c.*FROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE o.order_id IS NULLORDER BY c.customer_id;\n```\n\nResult: customer_id first_name 5 Anna Only Anna appears. SELECT c.* returns all customer columns without adding the NULL-filled order columns."
+    },
+    {
+      "question": "Can we use the joined customer ID instead of the order ID in the NULL test?",
+      "answer": "Answer: Yes, for this equality join. A matched row must have a non-NULL orders.customer_id equal to the non-NULL customer primary key. Therefore, testing o.customer_id IS NULL also identifies unmatched customers. The right-side primary key is a reliable general match indicator.\n\n```java\nSELECT c.*FROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE o.customer_id IS NULLORDER BY c.customer_id;\n```\n\nResult: customer_id first_name 5 Anna"
+    },
+    {
+      "question": "Why is the NULL test applied to the orders table rather than customers?",
+      "answer": "Answer: The customers table is preserved, so its primary key is present even when no order matches. A condition such as WHERE c.customer_id IS NULL returns no rows in this LEFT JOIN. The non-preserved side contains the NULL-extended columns that reveal missing matches."
+    },
+    {
+      "question": "What is the difference between IS NULL and IS NOT NULL?",
+      "answer": "Answer: IS NULL checks whether an expression contains a NULL value. IS NOT NULL checks whether a value is present. These are SQL predicates, not replacement functions. In MySQL they evaluate to true or false, represented numerically as 1 or 0 when selected as expressions. SELECT NULL IS NULL AS a, NULL IS NOT NULL AS b, 0 IS NULL AS c, '' IS NULL AS d; Result: a b c d 1 0 0 0 NULL is not zero or an empty string. Both zero and an empty string are existing values."
+    },
+    {
+      "question": "Why should we use IS NULL instead of = NULL?",
+      "answer": "Answer: Comparing a value with NULL using = or <> produces UNKNOWN, not TRUE. WHERE keeps only rows where its condition is TRUE. IS NULL explicitly tests for the absence of a value.\n\n```java\nSELECT NULL = NULL AS comparison_result;\n```\n\nResult: comparison_result NULL"
+    },
+    {
+      "question": "How do NULL-checking predicates differ from NULL-handling functions?",
+      "answer": "Answer: IS NULL and IS NOT NULL test for NULL. IFNULL() and COALESCE() return replacement values for NULL. NULLIF(a, b) returns NULL when its arguments compare equal; otherwise it returns a. They can be used with joins, subqueries and other SQL expressions as needed.\n\n```java\nSELECT IFNULL(NULL, 0) AS a,       COALESCE(NULL, 10, 20) AS b,       NULLIF(5, 5) AS c;\n```\n\nResult: a b c 0 10 NULL"
+    },
+    {
+      "question": "Why does the placement of a filter in ON or WHERE matter for outer joins?",
+      "answer": "Answer: ON determines which pairs of rows match. WHERE filters the result after the join logically. To find customers without any matching order, perform the LEFT JOIN first and then test the right-side match indicator in WHERE. Moving that test into ON changes the matching condition.\n\n```java\nSELECT c.customer_id, c.first_name, o.order_idFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_id    AND o.order_id IS NULLORDER BY c.customer_id;\n```\n\nResult: customer_id first_name order_id 1 Joseph NULL 2 Kevin NULL 3 Maria NULL 4 Mark NULL 5 Anna NULL No real order has a NULL primary key, so this ON condition matches nothing. Every customer is still preserved. It is not equivalent to a left anti join."
+    },
+    {
+      "question": "How can we retrieve customers who have no orders with sales above 250?",
+      "answer": "Answer: This is a different requirement from having no orders at all. Restrict eligible matching orders in ON, then use WHERE to identify customers for whom no such order matched.\n\n```java\nSELECT c.*FROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_id    AND o.sales > 250WHERE o.order_id IS NULLORDER BY c.customer_id;\n```\n\nResult: customer_id first_name 1 Joseph 3 Maria 5 Anna Kevin and Mark have at least one order above 250. Joseph, Maria and Anna have no qualifying order. This additional example illustrates filter placement."
+    },
+    {
+      "question": "How can we retrieve orders that do not have a matching customer using RIGHT JOIN?",
+      "answer": "Answer: A right anti join preserves the right-side rows with no matching left-side row. Keep orders on the right, then test the primary key of customers for NULL.\n\n```java\nSELECT o.*FROM customers AS cRIGHT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE c.customer_id IS NULLORDER BY o.order_id;\n```\n\nResult: order_id customer_id sales 11 NULL 75 Order 11 is returned because its customer ID is NULL. It has no customer match. With a mandatory and enforced foreign key, this kind of unmatched order would normally not exist."
+    },
+    {
+      "question": "How can we obtain the same right anti-join result using LEFT JOIN?",
+      "answer": "Answer: Swap the input tables and preserve orders as the left table. Test the non-preserved customers table for NULL. The selected columns and matching condition remain the same.\n\n```java\nSELECT o.*FROM orders AS oLEFT JOIN customers AS c    ON c.customer_id = o.customer_idWHERE c.customer_id IS NULLORDER BY o.order_id;\n```\n\nResult: order_id customer_id sales 11 NULL 75 Table order matters for outer joins. Either formulation is valid when the preserved table and NULL test are chosen correctly."
+    },
+    {
+      "question": "How can we retrieve customers along with their orders, but only when they have placed an order?",
+      "answer": "Answer: Use LEFT JOIN with WHERE o.order_id IS NOT NULL. This removes the NULL-extended customer row and preserves all matching customer-order pairs.\n\n```java\nSELECT c.customer_id, c.first_name, o.order_id, o.salesFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE o.order_id IS NOT NULLORDER BY c.customer_id, o.order_id;\n```\n\nResult: customer_id first_name order_id sales 1 Joseph 3 150 1 Joseph 4 250 1 Joseph 7 180 2 Kevin 1 100 2 Kevin 5 300 2 Kevin 9 90 3 Maria 2 200 3 Maria 6 120 3 Maria 10 220 4 Mark 8 400 Anna is excluded. Each matching order is returned separately, so customers with multiple orders occur more than once."
+    },
+    {
+      "question": "Is a LEFT JOIN followed by IS NOT NULL equivalent to an INNER JOIN?",
+      "answer": "Answer: Yes, when the NULL check uses a column that cannot be NULL for a matched row, such as the right-side primary key. The INNER JOIN is usually the clearer choice when only matching pairs are required.\n\n```java\nSELECT c.customer_id, c.first_name, o.order_id, o.salesFROM customers AS cINNER JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY c.customer_id, o.order_id;\n```\n\nThe result is identical to the preceding table: ten matching rows."
+    },
+    {
+      "question": "How can we return each customer who has placed an order only once?",
+      "answer": "Answer: Selecting only customer columns from a join still returns one row per matching order. Use DISTINCT on the customer columns to obtain each unique customer record once.\n\n```java\nSELECT DISTINCT c.customer_id, c.first_nameFROM customers AS cINNER JOIN orders AS o    ON c.customer_id = o.customer_idORDER BY c.customer_id;\n```\n\nResult: customer_id first_name 1 Joseph 2 Kevin 3 Maria 4 Mark The DISTINCT operation removes repeated customer result rows, not the underlying orders. Selecting order_id as well would keep separate orders distinct."
+    },
+    {
+      "question": "What is a full anti join?",
+      "answer": "Answer: A full anti join returns unmatched rows from both tables and excludes all matching pairs. It is the combination of the left-only and right-only regions. For the customer and order dataset, the result contains Anna and order 11."
+    },
+    {
+      "question": "How can we implement a full anti join in MySQL?",
+      "answer": "Answer: Combine a left anti join and a right anti join using UNION ALL. Both SELECT statements must return the same number of columns with compatible types. The result uses NULL for the missing side.\n\n```java\nSELECT c.customer_id, c.first_name,       o.order_id, o.salesFROM customers AS cLEFT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE o.order_id IS NULLUNION ALLSELECT c.customer_id, c.first_name,       o.order_id, o.salesFROM customers AS cRIGHT JOIN orders AS o    ON c.customer_id = o.customer_idWHERE c.customer_id IS NULL;\n```\n\nResult: customer_id first_name order_id sales 5 Anna NULL NULL NULL NULL 11 75"
+    },
+    {
+      "question": "How can we obtain a full anti join by filtering a FULL OUTER JOIN?",
+      "answer": "Answer: A FULL OUTER JOIN includes matched and unmatched rows from both sides. In SQL databases supporting it, apply WHERE c.customer_id IS NULL OR o.order_id IS NULL to keep only rows with a missing side. The OR condition is essential; using AND would require both sides to be missing.\n\n```java\nSELECT c.customer_id, c.first_name,       o.order_id, o.salesFROM customers AS cFULL OUTER JOIN orders AS o    ON c.customer_id = o.customer_idWHERE c.customer_id IS NULL   OR o.order_id IS NULL;\n```\n\nMySQL does not support native FULL OUTER JOIN syntax. Use the UNION ALL implementation from the preceding answer in MySQL. Both return the same two unmatched records."
+    },
+    {
+      "question": "Why is UNION ALL appropriate for combining two anti joins?",
+      "answer": "Answer: The left anti join excludes every match and returns only unmatched left rows. The right anti join excludes every match and returns only unmatched right rows. Their preserved sides are disjoint, so no matched pairs are duplicated. UNION removes identical selected rows, whereas UNION ALL preserves all qualifying rows. This matters if a projection hides unique IDs."
+    },
+    {
+      "question": "How do the seven join patterns differ in their results?",
+      "answer": "Answer: For the sample data, the ten orders with a known customer match ten customer-order pairs. The unmatched customer and unmatched order each contribute one additional row where applicable. Join pattern Rows retained Row count INNER Matching pairs 10 LEFT Matches + unmatched customers 11 RIGHT Matches + unmatched orders 11 FULL OUTER Matches + both unmatched sides 12 LEFT ANTI Unmatched customers 1 RIGHT ANTI Unmatched orders 1 FULL ANTI Both unmatched sides 2"
+    },
+    {
+      "question": "Why might a sales report require more than two tables?",
+      "answer": "Answer: Suppose a report needs the employee who made a sale greater than 50, the product sold, and the customer who purchased it. Employee information belongs in employees, transaction information in sales, product information in products, and buyer information in customers. The sales table can connect all four tables through their IDs. Illustrative table structure: Table Columns employees employee_id, employee_name sales sale_id, employee_id, product_id, customer_id, amount products product_id, product_name customers customer_id, first_name Relationship: sales.employee_id refers to employees.employee_id; sales.product_id refers to products.product_id; sales.customer_id refers to customers.customer_id. The following worked example extends the introductory multi-table scenario with sample values."
+    },
+    {
+      "question": "How can we retrieve the employee, product and customer for sales greater than 50?",
+      "answer": "Answer: Start with sales, then join the employee, product and customer records using their corresponding keys. Filter sales.amount using WHERE. INNER JOIN is appropriate here because the report requires all three associated records. Create the additional tables and insert the sample sales data:\n\n```java\nCREATE TABLE employees (    employee_id INT PRIMARY KEY,    employee_name VARCHAR(30));CREATE TABLE products (    product_id INT PRIMARY KEY,    product_name VARCHAR(50));CREATE TABLE sales (    sale_id INT PRIMARY KEY,    employee_id INT,    product_id INT,    customer_id INT,    amount DECIMAL(10,2),    FOREIGN KEY (employee_id)        REFERENCES employees(employee_id),    FOREIGN KEY (product_id)        REFERENCES products(product_id),    FOREIGN KEY (customer_id)        REFERENCES customers(customer_id));INSERT INTO employees VALUES (1,'Ravi'),(2,'Asha');INSERT INTO products VALUES (1,'Mouse'),(2,'Keyboard');INSERT INTO sales VALUES(1,1,1,1,80),(2,2,2,2,40),(3,2,2,3,120);\n```\n\nExample records: Ravi sold a Mouse to Joseph for 80. Asha sold a Keyboard to Kevin for 40 and to Maria for 120.\n\n```java\nSELECT e.employee_name, p.product_name,       c.first_name, s.amountFROM sales AS sINNER JOIN employees AS e    ON s.employee_id = e.employee_idINNER JOIN products AS p    ON s.product_id = p.product_idINNER JOIN customers AS c    ON s.customer_id = c.customer_idWHERE s.amount > 50ORDER BY s.sale_id;\n```\n\nResult: employee_name product_name first_name amount Ravi Mouse Joseph 80 Asha Keyboard Maria 120"
+    },
+    {
+      "question": "What is a NATURAL JOIN?",
+      "answer": "Answer: A NATURAL JOIN automatically matches columns with the same names in both inputs. By default it is an inner join. In these sample tables, the only shared column name is customer_id, so NATURAL JOIN returns the matching customer-order pairs. Explicit ON conditions are often clearer and avoid accidental changes when new same-named columns are added.\n\n```java\nSELECT customer_id, first_name, order_idFROM customersNATURAL JOIN ordersWHERE customer_id = 1ORDER BY order_id;\n```\n\nResult: customer_id first_name order_id 1 Joseph 3 1 Joseph 4 1 Joseph 7"
+    },
+    {
+      "question": "What is a self join?",
+      "answer": "Answer: A self join joins a table to itself using different aliases. For example, orders can be compared with other orders placed by the same customer. The condition a.order_id < b.order_id avoids comparing an order with itself and prevents reversing the same pair.\n\n```java\nSELECT a.order_id AS first_order,       b.order_id AS second_orderFROM orders AS aINNER JOIN orders AS b    ON a.customer_id = b.customer_id    AND a.order_id < b.order_idWHERE a.customer_id = 1ORDER BY a.order_id, b.order_id;\n```\n\nResult: first_order second_order 3 4 3 7 4 7 A self join is useful for relationships within one table, such as employees and managers. It is not a separate join keyword."
+    },
+    {
+      "question": "What is a CROSS JOIN?",
+      "answer": "Answer: A CROSS JOIN returns every possible pair of rows from its two inputs, also called the Cartesian product. With five customers and eleven orders, the result contains 5 × 11 = 55 rows. A matching condition is not required.\n\n```java\nSELECT COUNT(*) AS total_pairsFROM customersCROSS JOIN orders;\n```\n\nResult: total_pairs 55 Unlike the matching-key regions in the earlier Venn diagrams, CROSS JOIN is defined by all row combinations. NATURAL JOIN and self joins also describe how tables are matched or used rather than a separate Venn region."
+    }
+  ]
+}

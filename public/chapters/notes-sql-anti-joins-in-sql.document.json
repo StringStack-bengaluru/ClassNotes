@@ -1,0 +1,4722 @@
+{
+  "title": "Notes Sql Anti Joins In Sql",
+  "mode": "document",
+  "source": "notes-sql-anti-joins-in-sql.docx",
+  "pageCount": 15,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. Why do we use joins and set operators in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Related information is often stored in different tables. Joins ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "combine rows according to a condition and can return columns from multiple tables. Set operators combine compatible SELECT results vertically. For example, customer details and order details can be combined through a common customer ID.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How do we choose",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " a join based on the required records?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First identify which rows must be included: matching pairs, unmatched rows from one table, or unmatched rows from both tables. LEFT and RIGHT JOIN preserve one side; INNER JOIN keeps matching pairs; FULL OUTER JOIN pr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eserves both sides. An anti join returns rows for which a match does not exist.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "image",
+      "src": "/chapters/media/notes-sql-anti-joins-in-sql/img-7570d7bc1ca4.png",
+      "alt": ""
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The shaded regions show matching and unmatched keys conceptually. They do not represent exact SQL row counts; a key may match several rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Which sample tables can demon",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "strate the different join requirements?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The customers table stores customer IDs and names. The orders table stores order IDs, the associated customer ID and sales amounts. The sample data below reuses the previous outer-join dataset: customer 5 has no orde",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r, and order 11 has a NULL customer ID. These values are illustrative.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "customers",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name"
+        ],
+        [
+          "1",
+          "Joseph"
+        ],
+        [
+          "2",
+          "Kevin"
+        ],
+        [
+          "3",
+          "Maria"
+        ],
+        [
+          "4",
+          "Mark"
+        ],
+        [
+          "5",
+          "Anna"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "orders",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "sales"
+        ],
+        [
+          "1",
+          "2",
+          "100"
+        ],
+        [
+          "2",
+          "3",
+          "200"
+        ],
+        [
+          "3",
+          "1",
+          "150"
+        ],
+        [
+          "4",
+          "1",
+          "250"
+        ],
+        [
+          "5",
+          "2",
+          "300"
+        ],
+        [
+          "6",
+          "3",
+          "120"
+        ],
+        [
+          "7",
+          "1",
+          "180"
+        ],
+        [
+          "8",
+          "4",
+          "400"
+        ],
+        [
+          "9",
+          "2",
+          "90"
+        ],
+        [
+          "10",
+          "3",
+          "220"
+        ],
+        [
+          "11",
+          "NULL",
+          "75"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The first ten orders belong to customers 1–4. Anna (customer 5) has never placed an order in this dataset. Order 11 has no associated customer. The foreign key can be NULL when the column is nullable.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How can we create and ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "populate the sample tables in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL\n);\n\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    sales DECIMAL(10,2),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\n\nINSERT INTO customers VALUES\n(1, 'Joseph'), (2, 'Kevin'), (3, 'Maria'),\n(4, 'Mark'), (5, 'Anna');\n\nINSERT INTO orders VALUES\n(1, 2, 100), (2, 3, 200), (3, 1, 150),\n(4, 1, 250), (5, 2, 300), (6, 3, 120),\n(7, 1, 180), (8, 4, 400), (9, 2, 90),\n(10, 3, 220), (11, NULL, 75);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create the tables in a selected practice database using MySQL Workbench. Create customers before orders because the foreign key refers to customers. Insert customer records before insertin",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "g their orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. What is a left anti join?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A left anti join returns only rows from the left table that have no matching row in the right table. It differs from LEFT JOIN because matching pairs are excluded. MySQL does not require a separate LEFT ANTI JOI",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "N keyword: use LEFT JOIN followed by a NULL test on a reliable right-side match indicator.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How does a LEFT JOIN identify customers who have no orders?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The ON condition matches customers.customer_id with orders.customer_id. When a custom",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "er has no matching order, the LEFT JOIN still returns the customer, but the columns from orders become NULL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name, o.order_id\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id"
+        ],
+        [
+          "1",
+          "Joseph",
+          "3"
+        ],
+        [
+          "1",
+          "Joseph",
+          "4"
+        ],
+        [
+          "1",
+          "Joseph",
+          "7"
+        ],
+        [
+          "2",
+          "Kevin",
+          "1"
+        ],
+        [
+          "2",
+          "Kevin",
+          "5"
+        ],
+        [
+          "2",
+          "Kevin",
+          "9"
+        ],
+        [
+          "3",
+          "Maria",
+          "2"
+        ],
+        [
+          "3",
+          "Maria",
+          "6"
+        ],
+        [
+          "3",
+          "Maria",
+          "10"
+        ],
+        [
+          "4",
+          "Mark",
+          "8"
+        ],
+        [
+          "5",
+          "Anna",
+          "NULL"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "There are 11 rows, including ten matching orders and the single unmatched ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "customer. The NULL order ID in the last row is the indicator that no order matched.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How can we retrieve all details of customers who have not placed any orders?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Preserve the customers table using LEFT JOIN. Filter the joined result with WHERE o.order_id",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " IS NULL. Because order_id is a primary key, it cannot be NULL in a real order. Its NULL value in the joined result indicates that no order matched.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.*\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name"
+        ],
+        [
+          "5",
+          "Anna"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Only Anna appears. SELECT c.* returns all customer columns without adding the NULL-filled order columns.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. Can we use the joined customer ID instead of the order ID in the NULL test?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes, for this equality join. A matched row must have a non-NULL orders.customer_id equal to the non-NULL customer primary key. Therefore, testing o.customer_id IS NULL also identifies unmatched customers. The right-side primary key is a reliable general ma",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tch indicator.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.*\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.customer_id IS NULL\nORDER BY c.customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name"
+        ],
+        [
+          "5",
+          "Anna"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why is the NULL test applied to the orders table rather ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "than customers?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The customers table is preserved, so its primary key is present even when no order matches. A condition such as WHERE c.customer_id IS NULL returns no rows in this LEFT JOIN. The non-preserved side contains the NULL-extended columns that ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "reveal missing matches.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is the difference between IS NULL and IS NOT NULL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "IS NULL checks whether an expression contains a NULL value. IS NOT NULL checks whether a value is present. These are SQL predicates, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "not replacement ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "functions. In MySQL they evaluate to true or false, represented numerically as 1 or 0 when selected as expressions.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT NULL IS NULL AS a,\n       NULL IS NOT NULL AS b,\n       0 IS NULL AS c,\n       '' IS NULL AS d;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          "1",
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "NULL is not",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " zero or an empty string. Both zero and an empty string are existing values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. Why should we use IS NULL instead of = NULL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Comparing a value with NULL using = or <> produces UNKNOWN, not TRUE. WHERE keeps only rows where its condition is TRUE. IS NULL e",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "xplicitly tests for the absence of a value.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT NULL = NULL AS comparison_result;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "comparison_result"
+        ],
+        [
+          "NULL"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How do NULL-checking predicates differ from NULL-handling functions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "IS NULL and IS NOT NULL test for NULL. IFNULL() and COALESCE() ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "return replacement values for NULL. NULLIF(a, b) returns NULL when its arguments compare equal; otherwise it returns a. They can be used with joins, subqueries and other SQL expressions as needed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT IFNULL(NULL, 0) AS a,\n       COALESCE(NULL, 10, 20) AS b,\n       NULLIF(5, 5) AS c;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        [
+          "0",
+          "10",
+          "NULL"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. Why does the placement of a filter in ON or WHERE matter for outer joins?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ON determines which pairs of rows match. WHERE filters the result after the join logically. To find customers without ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "any matching order, perform the LEFT JOIN first and then test the right-side match indicator in WHERE. Moving that test into ON changes the matching condition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name, o.order_id\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\n    AND o.order_id IS NULL\nORDER BY c.customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id"
+        ],
+        [
+          "1",
+          "Joseph",
+          "NULL"
+        ],
+        [
+          "2",
+          "Kevin",
+          "NULL"
+        ],
+        [
+          "3",
+          "Maria",
+          "NULL"
+        ],
+        [
+          "4",
+          "Mark",
+          "NULL"
+        ],
+        [
+          "5",
+          "Anna",
+          "NULL"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No real order has a NULL primary key, so this ON condition ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "matches nothing. Every customer is still preserved. It is not equivalent to a left anti join.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can we retrieve customers who have no orders with sales above 250?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a different requirement from having no orders at all. Restrict eligible matchin",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "g orders in ON, then use WHERE to identify customers for whom no such order matched.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.*\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\n    AND o.sales > 250\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name"
+        ],
+        [
+          "1",
+          "Joseph"
+        ],
+        [
+          "3",
+          "Maria"
+        ],
+        [
+          "5",
+          "Anna"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Kevin and Mark have at least one order above 250. Joseph, Maria and Anna have no qualifying order. This additional example illustrates filter placement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can we retrieve orders that do",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " not have a matching customer using RIGHT JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A right anti join preserves the right-side rows with no matching left-side row. Keep orders on the right, then test the primary key of customers for NULL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.*\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "sales"
+        ],
+        [
+          "11",
+          "NULL",
+          "75"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Order 11 is returned because its customer ID is NULL. It has no customer match. With a mandatory and enforced foreign ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "key, this kind of unmatched order would normally not exist.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How can we obtain the same right anti-join result using LEFT JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Swap the input tables and preserve orders as the left table. Test the non-preserved customers table for NULL. The selected co",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lumns and matching condition remain the same.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.*\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "sales"
+        ],
+        [
+          "11",
+          "NULL",
+          "75"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Table order matters for",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " outer joins. Either formulation is valid when the preserved table and NULL test are chosen correctly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How can we retrieve customers along with their orders, but only when they have placed an order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use LEFT JOIN with WHERE o.o",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rder_id IS NOT NULL. This removes the NULL-extended customer row and preserves all matching customer-order pairs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name, o.order_id, o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NOT NULL\nORDER BY c.customer_id, o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id",
+          "sales"
+        ],
+        [
+          "1",
+          "Joseph",
+          "3",
+          "150"
+        ],
+        [
+          "1",
+          "Joseph",
+          "4",
+          "250"
+        ],
+        [
+          "1",
+          "Joseph",
+          "7",
+          "180"
+        ],
+        [
+          "2",
+          "Kevin",
+          "1",
+          "100"
+        ],
+        [
+          "2",
+          "Kevin",
+          "5",
+          "300"
+        ],
+        [
+          "2",
+          "Kevin",
+          "9",
+          "90"
+        ],
+        [
+          "3",
+          "Maria",
+          "2",
+          "200"
+        ],
+        [
+          "3",
+          "Maria",
+          "6",
+          "120"
+        ],
+        [
+          "3",
+          "Maria",
+          "10",
+          "220"
+        ],
+        [
+          "4",
+          "Mark",
+          "8",
+          "400"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Anna is excluded. Each matching order is returned separately, so customers with multiple orders occur more than once.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. Is a LEFT JOIN followed by IS NOT NULL equivalent to an INNER JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes, when the NULL check uses a column that cannot be NULL for a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " matched row, such as the right-side primary key. The INNER JOIN is usually the clearer choice when only matching pairs are required.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name, o.order_id, o.sales\nFROM customers AS c\nINNER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The result is identical to the preceding table: ten matching rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How can we return each customer who has placed an order only once?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Selecting only customer columns from a join still returns one row pe",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r matching order. Use DISTINCT on the customer columns to obtain each unique customer record once.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT DISTINCT c.customer_id, c.first_name\nFROM customers AS c\nINNER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name"
+        ],
+        [
+          "1",
+          "Joseph"
+        ],
+        [
+          "2",
+          "Kevin"
+        ],
+        [
+          "3",
+          "Maria"
+        ],
+        [
+          "4",
+          "Mark"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The DISTINCT operation removes repeated customer result rows, not the underlying orders. Selecting order_id as well would keep separate orders distinct.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What is a full anti join?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A full anti ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "join returns unmatched rows from both tables and excludes all matching pairs. It is the combination of the left-only and right-only regions. For the customer and order dataset, the result contains Anna and order 11.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can we implement a full anti joi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Combine a left anti join and a right anti join using UNION ALL. Both SELECT statements must return the same number of columns with compatible types. The result uses NULL for the missing side.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nUNION ALL\nSELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id",
+          "sales"
+        ],
+        [
+          "5",
+          "Anna",
+          "NULL",
+          "NULL"
+        ],
+        [
+          "NULL",
+          "NULL",
+          "11",
+          "75"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can we obtain a full anti join by filtering a FULL OUTER JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A FULL OUTER JOIN includes matched and unmatched rows from ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "both sides. In SQL databases supporting it, apply WHERE c.customer_id IS NULL OR o.order_id IS NULL to keep only rows with a missing side. The OR condition is essential; using AND would require both sides to be missing.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nFULL OUTER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\n   OR o.order_id IS NULL;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MySQL does not support native FULL OUTER JOIN syntax. Use the UNION ALL implementation fro",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "m the preceding answer in MySQL. Both return the same two unmatched records.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. Why is UNION ALL appropriate for combining two anti joins?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The left anti join excludes every match and returns only unmatched left rows. The right anti join excludes every mat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ch and returns only unmatched right rows. Their preserved sides are disjoint, so no matched pairs are duplicated. UNION removes identical selected ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rows, whereas UNION ALL preserves all qualifying rows. This matters if a projection hides unique IDs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " do the seven join patterns differ in their results?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For the sample data, the ten orders with a known customer match ten customer-order pairs. The unmatched customer and unmatched order each contribute one additional row where applicable.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Join pattern",
+          "Rows retained",
+          "Row count"
+        ],
+        [
+          "INNER",
+          "Matching pairs",
+          "10"
+        ],
+        [
+          "LEFT",
+          "Matches + unmatched customers",
+          "11"
+        ],
+        [
+          "RIGHT",
+          "Matches + unmatched orders",
+          "11"
+        ],
+        [
+          "FULL OUTER",
+          "Matches + both unmatched sides",
+          "12"
+        ],
+        [
+          "LEFT ANTI",
+          "Unmatched customers",
+          "1"
+        ],
+        [
+          "RIGHT ANTI",
+          "Unmatched orders",
+          "1"
+        ],
+        [
+          "FULL ANTI",
+          "Both unmatched sides",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. Why might a sales report require more than two tables?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Suppose a report needs the employee who made a sale greater than 50, the product sold, and the customer who purchased it. Employee information belongs in",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " employees, transaction information in sales, product information in products, and buyer information in customers. The sales table can connect all four tables through their IDs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative table structure:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Table",
+          "Columns"
+        ],
+        [
+          "employees",
+          "employee_id, employee_name"
+        ],
+        [
+          "sales",
+          "sale_id, employee_id, product_id, customer_id, amount"
+        ],
+        [
+          "products",
+          "product_id, product_name"
+        ],
+        [
+          "customers",
+          "customer_id, first_name"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Relationship: sales.employee_id refers to employees.employee_id; sales.product_id refers to products.product_id; ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "sales.customer_id refers to customers.customer_id. The following worked example extends the introductory multi-table scenario with sample values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How can we retrieve the employee, product and customer for sales greater than 50?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Start with sales, then j",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "oin the employee, product and customer records using their corresponding keys. Filter sales.amount using WHERE. INNER JOIN is appropriate here because the report requires all three associated records.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create the additional tables and insert the sample sale",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s data:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    employee_name VARCHAR(30)\n);\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(50)\n);\nCREATE TABLE sales (\n    sale_id INT PRIMARY KEY,\n    employee_id INT,\n    product_id INT,\n    customer_id INT,\n    amount DECIMAL(10,2),\n    FOREIGN KEY (employee_id)\n        REFERENCES employees(employee_id),\n    FOREIGN KEY (product_id)\n        REFERENCES products(product_id),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\nINSERT INTO employees VALUES (1,'Ravi'),(2,'Asha');\nINSERT INTO products VALUES (1,'Mouse'),(2,'Keyboard');\nINSERT INTO sales VALUES\n(1,1,1,1,80),(2,2,2,2,40),(3,2,2,3,120);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example records: Ravi sold a Mouse to Joseph for ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "80. Asha sold a Keyboard to Kevin for 40 and to Maria for 120.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT e.employee_name, p.product_name,\n       c.first_name, s.amount\nFROM sales AS s\nINNER JOIN employees AS e\n    ON s.employee_id = e.employee_id\nINNER JOIN products AS p\n    ON s.product_id = p.product_id\nINNER JOIN customers AS c\n    ON s.customer_id = c.customer_id\nWHERE s.amount > 50\nORDER BY s.sale_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "employee_name",
+          "product_name",
+          "first_name",
+          "amount"
+        ],
+        [
+          "Ravi",
+          "Mouse",
+          "Joseph",
+          "80"
+        ],
+        [
+          "Asha",
+          "Keyboard",
+          "Maria",
+          "120"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What is a NATURAL JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A NATURAL JOIN automatically matches columns with the same names in both inputs. By default it is an inner join. In these sample tables, the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "only shared column name is customer_id, so NATURAL JOIN returns the matching customer-order pairs. Explicit ON conditions are often clearer and avoid accidental changes when new same-named columns are added.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, first_name, order_id\nFROM customers\nNATURAL JOIN orders\nWHERE customer_id = 1\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name",
+          "order_id"
+        ],
+        [
+          "1",
+          "Joseph",
+          "3"
+        ],
+        [
+          "1",
+          "Joseph",
+          "4"
+        ],
+        [
+          "1",
+          "Joseph",
+          "7"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What is a self join?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A self join joins a table to itself using different aliases. For example, orders can ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "be compared with other orders placed by the same customer. The condition a.order_id < b.order_id avoids comparing an order with itself and prevents reversing the same pair.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT a.order_id AS first_order,\n       b.order_id AS second_order\nFROM orders AS a\nINNER JOIN orders AS b\n    ON a.customer_id = b.customer_id\n    AND a.order_id < b.order_id\nWHERE a.customer_id = 1\nORDER BY a.order_id, b.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_order",
+          "second_order"
+        ],
+        [
+          "3",
+          "4"
+        ],
+        [
+          "3",
+          "7"
+        ],
+        [
+          "4",
+          "7"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A self join is useful for relationships within one ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "table, such as employees and managers. It is not a separate join keyword.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. What is a CROSS JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A CROSS JOIN returns every possible pair of rows from its two inputs, also called the Cartesian product. With five customers and eleven orders, the result c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ontains 5 × 11 = 55 rows. A matching condition is not required.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT COUNT(*) AS total_pairs\nFROM customers\nCROSS JOIN orders;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "total_pairs"
+        ],
+        [
+          "55"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Unlike the matching-key regions in the earlier Venn diagrams, CROSS JOIN is defined by all row ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "combinations. NATURAL JOIN and self joins also describe how tables are matched or used rather than a separate Venn region.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. Why do we use joins and set operators in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Related information is often stored in different tables. Joins ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "combine rows according to a condition and can return columns from multiple tables. Set operators combine compatible SELECT results vertically. For example, customer details and order details can be combined through a common customer ID.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How do we choose",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " a join based on the required records?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First identify which rows must be included: matching pairs, unmatched rows from one table, or unmatched rows from both tables. LEFT and RIGHT JOIN preserve one side; INNER JOIN keeps matching pairs; FULL OUTER JOIN pr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eserves both sides. An anti join returns rows for which a match does not exist.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "image",
+        "src": "/chapters/media/notes-sql-anti-joins-in-sql/img-7570d7bc1ca4.png",
+        "alt": ""
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The shaded regions show matching and unmatched keys conceptually. They do not represent exact SQL row counts; a key may match several rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Which sample tables can demon",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "strate the different join requirements?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The customers table stores customer IDs and names. The orders table stores order IDs, the associated customer ID and sales amounts. The sample data below reuses the previous outer-join dataset: customer 5 has no orde",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r, and order 11 has a NULL customer ID. These values are illustrative.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "customers",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name"
+          ],
+          [
+            "1",
+            "Joseph"
+          ],
+          [
+            "2",
+            "Kevin"
+          ],
+          [
+            "3",
+            "Maria"
+          ],
+          [
+            "4",
+            "Mark"
+          ],
+          [
+            "5",
+            "Anna"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "orders",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "sales"
+          ],
+          [
+            "1",
+            "2",
+            "100"
+          ],
+          [
+            "2",
+            "3",
+            "200"
+          ],
+          [
+            "3",
+            "1",
+            "150"
+          ],
+          [
+            "4",
+            "1",
+            "250"
+          ],
+          [
+            "5",
+            "2",
+            "300"
+          ],
+          [
+            "6",
+            "3",
+            "120"
+          ],
+          [
+            "7",
+            "1",
+            "180"
+          ],
+          [
+            "8",
+            "4",
+            "400"
+          ],
+          [
+            "9",
+            "2",
+            "90"
+          ],
+          [
+            "10",
+            "3",
+            "220"
+          ],
+          [
+            "11",
+            "NULL",
+            "75"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The first ten orders belong to customers 1–4. Anna (customer 5) has never placed an order in this dataset. Order 11 has no associated customer. The foreign key can be NULL when the column is nullable.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How can we create and ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "populate the sample tables in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL\n);\n\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    sales DECIMAL(10,2),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\n\nINSERT INTO customers VALUES\n(1, 'Joseph'), (2, 'Kevin'), (3, 'Maria'),\n(4, 'Mark'), (5, 'Anna');\n\nINSERT INTO orders VALUES\n(1, 2, 100), (2, 3, 200), (3, 1, 150),\n(4, 1, 250), (5, 2, 300), (6, 3, 120),\n(7, 1, 180), (8, 4, 400), (9, 2, 90),\n(10, 3, 220), (11, NULL, 75);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create the tables in a selected practice database using MySQL Workbench. Create customers before orders because the foreign key refers to customers. Insert customer records before insertin",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "g their orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. What is a left anti join?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A left anti join returns only rows from the left table that have no matching row in the right table. It differs from LEFT JOIN because matching pairs are excluded. MySQL does not require a separate LEFT ANTI JOI",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "N keyword: use LEFT JOIN followed by a NULL test on a reliable right-side match indicator.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How does a LEFT JOIN identify customers who have no orders?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The ON condition matches customers.customer_id with orders.customer_id. When a custom",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "er has no matching order, the LEFT JOIN still returns the customer, but the columns from orders become NULL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name, o.order_id\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id"
+          ],
+          [
+            "1",
+            "Joseph",
+            "3"
+          ],
+          [
+            "1",
+            "Joseph",
+            "4"
+          ],
+          [
+            "1",
+            "Joseph",
+            "7"
+          ],
+          [
+            "2",
+            "Kevin",
+            "1"
+          ],
+          [
+            "2",
+            "Kevin",
+            "5"
+          ],
+          [
+            "2",
+            "Kevin",
+            "9"
+          ],
+          [
+            "3",
+            "Maria",
+            "2"
+          ],
+          [
+            "3",
+            "Maria",
+            "6"
+          ],
+          [
+            "3",
+            "Maria",
+            "10"
+          ],
+          [
+            "4",
+            "Mark",
+            "8"
+          ],
+          [
+            "5",
+            "Anna",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "There are 11 rows, including ten matching orders and the single unmatched ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "customer. The NULL order ID in the last row is the indicator that no order matched.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How can we retrieve all details of customers who have not placed any orders?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Preserve the customers table using LEFT JOIN. Filter the joined result with WHERE o.order_id",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " IS NULL. Because order_id is a primary key, it cannot be NULL in a real order. Its NULL value in the joined result indicates that no order matched.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.*\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name"
+          ],
+          [
+            "5",
+            "Anna"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Only Anna appears. SELECT c.* returns all customer columns without adding the NULL-filled order columns.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. Can we use the joined customer ID instead of the order ID in the NULL test?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes, for this equality join. A matched row must have a non-NULL orders.customer_id equal to the non-NULL customer primary key. Therefore, testing o.customer_id IS NULL also identifies unmatched customers. The right-side primary key is a reliable general ma",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tch indicator.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.*\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.customer_id IS NULL\nORDER BY c.customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name"
+          ],
+          [
+            "5",
+            "Anna"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why is the NULL test applied to the orders table rather ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "than customers?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The customers table is preserved, so its primary key is present even when no order matches. A condition such as WHERE c.customer_id IS NULL returns no rows in this LEFT JOIN. The non-preserved side contains the NULL-extended columns that ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "reveal missing matches.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is the difference between IS NULL and IS NOT NULL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "IS NULL checks whether an expression contains a NULL value. IS NOT NULL checks whether a value is present. These are SQL predicates, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "not replacement ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "functions. In MySQL they evaluate to true or false, represented numerically as 1 or 0 when selected as expressions.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT NULL IS NULL AS a,\n       NULL IS NOT NULL AS b,\n       0 IS NULL AS c,\n       '' IS NULL AS d;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "NULL is not",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " zero or an empty string. Both zero and an empty string are existing values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. Why should we use IS NULL instead of = NULL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Comparing a value with NULL using = or <> produces UNKNOWN, not TRUE. WHERE keeps only rows where its condition is TRUE. IS NULL e",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "xplicitly tests for the absence of a value.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT NULL = NULL AS comparison_result;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "comparison_result"
+          ],
+          [
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How do NULL-checking predicates differ from NULL-handling functions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "IS NULL and IS NOT NULL test for NULL. IFNULL() and COALESCE() ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "return replacement values for NULL. NULLIF(a, b) returns NULL when its arguments compare equal; otherwise it returns a. They can be used with joins, subqueries and other SQL expressions as needed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT IFNULL(NULL, 0) AS a,\n       COALESCE(NULL, 10, 20) AS b,\n       NULLIF(5, 5) AS c;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "0",
+            "10",
+            "NULL"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. Why does the placement of a filter in ON or WHERE matter for outer joins?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ON determines which pairs of rows match. WHERE filters the result after the join logically. To find customers without ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "any matching order, perform the LEFT JOIN first and then test the right-side match indicator in WHERE. Moving that test into ON changes the matching condition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name, o.order_id\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\n    AND o.order_id IS NULL\nORDER BY c.customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id"
+          ],
+          [
+            "1",
+            "Joseph",
+            "NULL"
+          ],
+          [
+            "2",
+            "Kevin",
+            "NULL"
+          ],
+          [
+            "3",
+            "Maria",
+            "NULL"
+          ],
+          [
+            "4",
+            "Mark",
+            "NULL"
+          ],
+          [
+            "5",
+            "Anna",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No real order has a NULL primary key, so this ON condition ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "matches nothing. Every customer is still preserved. It is not equivalent to a left anti join.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can we retrieve customers who have no orders with sales above 250?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a different requirement from having no orders at all. Restrict eligible matchin",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "g orders in ON, then use WHERE to identify customers for whom no such order matched.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.*\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\n    AND o.sales > 250\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name"
+          ],
+          [
+            "1",
+            "Joseph"
+          ],
+          [
+            "3",
+            "Maria"
+          ],
+          [
+            "5",
+            "Anna"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Kevin and Mark have at least one order above 250. Joseph, Maria and Anna have no qualifying order. This additional example illustrates filter placement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can we retrieve orders that do",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " not have a matching customer using RIGHT JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A right anti join preserves the right-side rows with no matching left-side row. Keep orders on the right, then test the primary key of customers for NULL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.*\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "sales"
+          ],
+          [
+            "11",
+            "NULL",
+            "75"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Order 11 is returned because its customer ID is NULL. It has no customer match. With a mandatory and enforced foreign ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "key, this kind of unmatched order would normally not exist.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How can we obtain the same right anti-join result using LEFT JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Swap the input tables and preserve orders as the left table. Test the non-preserved customers table for NULL. The selected co",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lumns and matching condition remain the same.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.*\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "sales"
+          ],
+          [
+            "11",
+            "NULL",
+            "75"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Table order matters for",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " outer joins. Either formulation is valid when the preserved table and NULL test are chosen correctly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How can we retrieve customers along with their orders, but only when they have placed an order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use LEFT JOIN with WHERE o.o",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rder_id IS NOT NULL. This removes the NULL-extended customer row and preserves all matching customer-order pairs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name, o.order_id, o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NOT NULL\nORDER BY c.customer_id, o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id",
+            "sales"
+          ],
+          [
+            "1",
+            "Joseph",
+            "3",
+            "150"
+          ],
+          [
+            "1",
+            "Joseph",
+            "4",
+            "250"
+          ],
+          [
+            "1",
+            "Joseph",
+            "7",
+            "180"
+          ],
+          [
+            "2",
+            "Kevin",
+            "1",
+            "100"
+          ],
+          [
+            "2",
+            "Kevin",
+            "5",
+            "300"
+          ],
+          [
+            "2",
+            "Kevin",
+            "9",
+            "90"
+          ],
+          [
+            "3",
+            "Maria",
+            "2",
+            "200"
+          ],
+          [
+            "3",
+            "Maria",
+            "6",
+            "120"
+          ],
+          [
+            "3",
+            "Maria",
+            "10",
+            "220"
+          ],
+          [
+            "4",
+            "Mark",
+            "8",
+            "400"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Anna is excluded. Each matching order is returned separately, so customers with multiple orders occur more than once.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. Is a LEFT JOIN followed by IS NOT NULL equivalent to an INNER JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes, when the NULL check uses a column that cannot be NULL for a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " matched row, such as the right-side primary key. The INNER JOIN is usually the clearer choice when only matching pairs are required.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name, o.order_id, o.sales\nFROM customers AS c\nINNER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The result is identical to the preceding table: ten matching rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How can we return each customer who has placed an order only once?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Selecting only customer columns from a join still returns one row pe",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r matching order. Use DISTINCT on the customer columns to obtain each unique customer record once.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT DISTINCT c.customer_id, c.first_name\nFROM customers AS c\nINNER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nORDER BY c.customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name"
+          ],
+          [
+            "1",
+            "Joseph"
+          ],
+          [
+            "2",
+            "Kevin"
+          ],
+          [
+            "3",
+            "Maria"
+          ],
+          [
+            "4",
+            "Mark"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The DISTINCT operation removes repeated customer result rows, not the underlying orders. Selecting order_id as well would keep separate orders distinct.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What is a full anti join?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A full anti ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "join returns unmatched rows from both tables and excludes all matching pairs. It is the combination of the left-only and right-only regions. For the customer and order dataset, the result contains Anna and order 11.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can we implement a full anti joi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Combine a left anti join and a right anti join using UNION ALL. Both SELECT statements must return the same number of columns with compatible types. The result uses NULL for the missing side.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nLEFT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nUNION ALL\nSELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nRIGHT JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id",
+            "sales"
+          ],
+          [
+            "5",
+            "Anna",
+            "NULL",
+            "NULL"
+          ],
+          [
+            "NULL",
+            "NULL",
+            "11",
+            "75"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can we obtain a full anti join by filtering a FULL OUTER JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A FULL OUTER JOIN includes matched and unmatched rows from ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "both sides. In SQL databases supporting it, apply WHERE c.customer_id IS NULL OR o.order_id IS NULL to keep only rows with a missing side. The OR condition is essential; using AND would require both sides to be missing.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, c.first_name,\n       o.order_id, o.sales\nFROM customers AS c\nFULL OUTER JOIN orders AS o\n    ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\n   OR o.order_id IS NULL;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MySQL does not support native FULL OUTER JOIN syntax. Use the UNION ALL implementation fro",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "m the preceding answer in MySQL. Both return the same two unmatched records.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. Why is UNION ALL appropriate for combining two anti joins?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The left anti join excludes every match and returns only unmatched left rows. The right anti join excludes every mat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ch and returns only unmatched right rows. Their preserved sides are disjoint, so no matched pairs are duplicated. UNION removes identical selected ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rows, whereas UNION ALL preserves all qualifying rows. This matters if a projection hides unique IDs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " do the seven join patterns differ in their results?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For the sample data, the ten orders with a known customer match ten customer-order pairs. The unmatched customer and unmatched order each contribute one additional row where applicable.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Join pattern",
+            "Rows retained",
+            "Row count"
+          ],
+          [
+            "INNER",
+            "Matching pairs",
+            "10"
+          ],
+          [
+            "LEFT",
+            "Matches + unmatched customers",
+            "11"
+          ],
+          [
+            "RIGHT",
+            "Matches + unmatched orders",
+            "11"
+          ],
+          [
+            "FULL OUTER",
+            "Matches + both unmatched sides",
+            "12"
+          ],
+          [
+            "LEFT ANTI",
+            "Unmatched customers",
+            "1"
+          ],
+          [
+            "RIGHT ANTI",
+            "Unmatched orders",
+            "1"
+          ],
+          [
+            "FULL ANTI",
+            "Both unmatched sides",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. Why might a sales report require more than two tables?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Suppose a report needs the employee who made a sale greater than 50, the product sold, and the customer who purchased it. Employee information belongs in",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " employees, transaction information in sales, product information in products, and buyer information in customers. The sales table can connect all four tables through their IDs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative table structure:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Table",
+            "Columns"
+          ],
+          [
+            "employees",
+            "employee_id, employee_name"
+          ],
+          [
+            "sales",
+            "sale_id, employee_id, product_id, customer_id, amount"
+          ],
+          [
+            "products",
+            "product_id, product_name"
+          ],
+          [
+            "customers",
+            "customer_id, first_name"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Relationship: sales.employee_id refers to employees.employee_id; sales.product_id refers to products.product_id; ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "sales.customer_id refers to customers.customer_id. The following worked example extends the introductory multi-table scenario with sample values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How can we retrieve the employee, product and customer for sales greater than 50?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Start with sales, then j",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "oin the employee, product and customer records using their corresponding keys. Filter sales.amount using WHERE. INNER JOIN is appropriate here because the report requires all three associated records.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create the additional tables and insert the sample sale",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s data:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    employee_name VARCHAR(30)\n);\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(50)\n);\nCREATE TABLE sales (\n    sale_id INT PRIMARY KEY,\n    employee_id INT,\n    product_id INT,\n    customer_id INT,\n    amount DECIMAL(10,2),\n    FOREIGN KEY (employee_id)\n        REFERENCES employees(employee_id),\n    FOREIGN KEY (product_id)\n        REFERENCES products(product_id),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\nINSERT INTO employees VALUES (1,'Ravi'),(2,'Asha');\nINSERT INTO products VALUES (1,'Mouse'),(2,'Keyboard');\nINSERT INTO sales VALUES\n(1,1,1,1,80),(2,2,2,2,40),(3,2,2,3,120);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example records: Ravi sold a Mouse to Joseph for ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "80. Asha sold a Keyboard to Kevin for 40 and to Maria for 120.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT e.employee_name, p.product_name,\n       c.first_name, s.amount\nFROM sales AS s\nINNER JOIN employees AS e\n    ON s.employee_id = e.employee_id\nINNER JOIN products AS p\n    ON s.product_id = p.product_id\nINNER JOIN customers AS c\n    ON s.customer_id = c.customer_id\nWHERE s.amount > 50\nORDER BY s.sale_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "table",
+        "rows": [
+          [
+            "employee_name",
+            "product_name",
+            "first_name",
+            "amount"
+          ],
+          [
+            "Ravi",
+            "Mouse",
+            "Joseph",
+            "80"
+          ],
+          [
+            "Asha",
+            "Keyboard",
+            "Maria",
+            "120"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What is a NATURAL JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A NATURAL JOIN automatically matches columns with the same names in both inputs. By default it is an inner join. In these sample tables, the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "only shared column name is customer_id, so NATURAL JOIN returns the matching customer-order pairs. Explicit ON conditions are often clearer and avoid accidental changes when new same-named columns are added.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, first_name, order_id\nFROM customers\nNATURAL JOIN orders\nWHERE customer_id = 1\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name",
+            "order_id"
+          ],
+          [
+            "1",
+            "Joseph",
+            "3"
+          ],
+          [
+            "1",
+            "Joseph",
+            "4"
+          ],
+          [
+            "1",
+            "Joseph",
+            "7"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What is a self join?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A self join joins a table to itself using different aliases. For example, orders can ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "be compared with other orders placed by the same customer. The condition a.order_id < b.order_id avoids comparing an order with itself and prevents reversing the same pair.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT a.order_id AS first_order,\n       b.order_id AS second_order\nFROM orders AS a\nINNER JOIN orders AS b\n    ON a.customer_id = b.customer_id\n    AND a.order_id < b.order_id\nWHERE a.customer_id = 1\nORDER BY a.order_id, b.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_order",
+            "second_order"
+          ],
+          [
+            "3",
+            "4"
+          ],
+          [
+            "3",
+            "7"
+          ],
+          [
+            "4",
+            "7"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A self join is useful for relationships within one ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "table, such as employees and managers. It is not a separate join keyword.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. What is a CROSS JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A CROSS JOIN returns every possible pair of rows from its two inputs, also called the Cartesian product. With five customers and eleven orders, the result c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ontains 5 × 11 = 55 rows. A matching condition is not required.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT COUNT(*) AS total_pairs\nFROM customers\nCROSS JOIN orders;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "total_pairs"
+          ],
+          [
+            "55"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Unlike the matching-key regions in the earlier Venn diagrams, CROSS JOIN is defined by all row ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "combinations. NATURAL JOIN and self joins also describe how tables are matched or used rather than a separate Venn region.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
