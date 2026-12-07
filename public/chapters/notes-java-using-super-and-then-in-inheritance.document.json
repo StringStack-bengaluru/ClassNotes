@@ -1,0 +1,2800 @@
+{
+  "title": "Notes Java Using Super And Then In Inheritance",
+  "mode": "document",
+  "source": "notes-java-using-super-and-then-in-inheritance.docx",
+  "pageCount": 14,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is inheritance in Java, and why is it used?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Inheritance allows a subclass to reuse accessible members of an existing superclass. The extends keyword creates an Is-A relationship between classes. It reduces duplicated code and development effort by placing common behavior in the superclass and allowing subclasses to add or customize behavior. Constructors are not inherited. Private members are not inherited as accessible subclass members, although the superclass state remains part of a subclass object. Package-private access also depends on the package.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. Which inheritance structures are supported in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Java permits a class to extend only one direct superclass. Consequently, single, multilevel, hierarchical and compatible hybrid structures are possible. Multiple inheritance of classes and cyclic inheritance are not allowed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Type",
+          "Structure",
+          "Supported for classes?"
+        ],
+        [
+          "Single",
+          "B extends A",
+          "Yes"
+        ],
+        [
+          "Multilevel",
+          "C extends B; B extends A",
+          "Yes"
+        ],
+        [
+          "Hierarchical",
+          "B and C extend A",
+          "Yes"
+        ],
+        [
+          "Hybrid",
+          "B and C extend A; D extends B",
+          "Yes"
+        ],
+        [
+          "Multiple",
+          "C extends A and B",
+          "No"
+        ],
+        [
+          "Cyclic",
+          "A extends B; B extends A",
+          "No"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Hybrid inheritance is possible only when every class has at most one direct superclass and no cycle is formed. A class may implement multiple interfaces.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is cyclic inheritance?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Cyclic inheritance occurs when a class becomes its own ancestor, directly or indirectly. In the following example, Demo2 extends Demo1 and Demo1 extends Demo2. Each depends on the other as a superclass, so neither can have a valid acyclic inheritance hierarchy.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 extends Demo2 {\n}\nclass Demo2 extends Demo1 {\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected compiler error:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "cyclic inheritance involving Demo1"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. Can cyclic inheritance occur across three or more classes?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes, a longer cycle is equally invalid. Demo2 extends Demo1, Demo3 extends Demo2, and Demo1 extends Demo3. Following the superclass links returns to Demo1. The compiler rejects this relationship, even if no object is created.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 extends Demo3 {\n}\nclass Demo2 extends Demo1 {\n}\nclass Demo3 extends Demo2 {\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected compiler error:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "cyclic inheritance involving Demo1"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Why does Java prohibit cyclic inheritance?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Every ordinary class hierarchy must ultimately reach java.lang.Object. A cycle prevents a finite superclass ordering. If such a hierarchy were hypothetically permitted, superclass constructor calls could repeatedly delegate around the cycle, with no root at which to finish initialization. This illustrates why a well-defined hierarchy is necessary. In real Java, however, compilation fails before object creation or constructor execution; there is no runtime infinite constructor chain for the rejected program.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Hypothetical invalid constructor chain:\nDemo2() -> Demo1() -> Demo2() -> ...\n\nValid constructor chain:\nChild() -> Parent() -> Object()"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What is multiple inheritance of classes?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Multiple inheritance of classes means a single subclass directly extends more than one class. Consider Demo1 with an integer field a initialized to 10, and Demo2 with an integer field a initialized to 20. Each field declaration is legal in its own class. A hypothetical subclass extending both could have an ambiguous unqualified reference to a. Java rejects the multiple-superclass declaration itself.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 {\n    int a = 10;\n}\nclass Demo2 {\n    int a = 20;\n}\nclass Demo extends Demo1, Demo2 {\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected compiler error:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Compilation fails: a class cannot extend two classes."
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How does a single superclass avoid ambiguity in the Demo example?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If Demo extends only Demo1, the inherited field a refers to Demo1.a. Demo2 is a separate class and does not contribute members to Demo. The value printed by display() is therefore 10, not 20.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 {\n    int a = 10;\n}\nclass Demo2 {\n    int a = 20;\n}\npublic class Demo extends Demo1 {\n    void display() {\n        System.out.println(a);\n    }\n    public static void main(String[] args) {\n        new Demo().display();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "10"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. What is the diamond-shaped problem in inheritance?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The diamond problem describes an ambiguity that may arise when a class inherits from two classes that share a common ancestor. For example, Demo1 and Demo2 both implicitly extend Object, and a hypothetical Demo extends both. The shape is a diamond. If both intermediate classes provide competing implementations of the same inherited behavior, the language would need rules for deciding which implementation or shared state to use. Java avoids multiple inheritance of class implementation by permitting only one direct superclass.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "     Object\n    /      \\\n Demo1    Demo2\n    \\      /\n      Demo\n(not legal for classes)"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The common ancestor alone does not guarantee an ambiguity. The problem concerns competing inherited members and potentially duplicated ancestor state. Java disallows multiple direct class inheritance even if the two classes declare no conflicting fields or methods.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Can Java achieve multiple inheritance through interfaces?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. A class may implement more than one interface. This allows it to fulfill multiple contracts without extending multiple classes. If two unrelated interfaces supply conflicting default methods with the same signature, the implementing class must resolve the conflict by overriding that method. The following example is an additional clarification of the class-inheritance restriction.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "interface A {\n    default void show() {\n        System.out.println(\"A\");\n    }\n}\ninterface B {\n    default void show() {\n        System.out.println(\"B\");\n    }\n}\npublic class Demo implements A, B {\n    @Override\n    public void show() {\n        A.super.show();\n    }\n    public static void main(String[] args) {\n        new Demo().show();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "A"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Constructor overloading and chaining",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is constructor chaining, and how do this() and super() work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Constructor chaining means invoking another constructor during initialization of the same object. this(arguments) delegates to another constructor of the same class, whereas super(arguments) invokes a constructor of the direct superclass. A superclass constructor can in turn invoke its own superclass constructor. The delegation eventually reaches Object. Constructors are selected by the number and types of arguments, just as overloaded methods are selected.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Invocation",
+          "Purpose"
+        ],
+        [
+          "this() / this(args)",
+          "Invoke a constructor in the current class."
+        ],
+        [
+          "super() / super(args)",
+          "Invoke a constructor in the direct superclass."
+        ],
+        [
+          "No explicit invocation",
+          "The compiler inserts super() in Java 21, except in Object."
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can overloaded Vehicle constructors initialize brand, color and wheels?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Vehicle class has three instance fields: brand and color of type String, and wheels of type int. Four overloaded constructors accept zero, one, two or three arguments. The shorter constructors delegate to the three-argument constructor, supplying default values as needed. This avoids repeating assignments.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Vehicle {\n    String brand;\n    String color;\n    int wheels;\n    Vehicle(String brand, String color, int wheels) {\n        this.brand = brand;\n        this.color = color;\n        this.wheels = wheels;\n        System.out.println(\"Vehicle: 3 parameters\");\n    }\n    Vehicle(String brand, String color) {\n        this(brand, color, 4);\n        System.out.println(\"Vehicle: 2 parameters\");\n    }\n    Vehicle(String brand) {\n        this(brand, \"White\");\n        System.out.println(\"Vehicle: 1 parameter\");\n    }\n    Vehicle() {\n        this(\"Unknown\");\n        System.out.println(\"Vehicle: 0 parameters\");\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For new Vehicle(), the no-argument constructor supplies \"Unknown\", the one-argument constructor supplies \"White\", and the two-argument constructor supplies 4. The three-argument constructor initializes the fields. Its implicit super() invokes Object() before its body executes.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How does the Car subclass extend Vehicle and overload its constructors?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Car extends Vehicle, reusing brand, color and wheels, and declares three additional instance fields: model, seats and ac. It has four overloaded constructors, with the no-argument constructor supplying Sedan, the one-argument constructor supplying 5 seats and the two-argument constructor supplying true for air conditioning. The three-argument constructor calls the no-argument Vehicle constructor using super().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Car extends Vehicle {\n    String model;\n    int seats;\n    boolean ac;\n    Car(String model, int seats, boolean ac) {\n        super();\n        this.model = model;\n        this.seats = seats;\n        this.ac = ac;\n        System.out.println(\"Car: 3 parameters\");\n    }\n    Car(String model, int seats) {\n        this(model, seats, true);\n        System.out.println(\"Car: 2 parameters\");\n    }\n    Car(String model) {\n        this(model, 5);\n        System.out.println(\"Car: 1 parameter\");\n    }\n    Car() {\n        this(\"Sedan\");\n        System.out.println(\"Car: 0 parameters\");\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Together, the Vehicle and Car definitions form one program with the following Demo class. Values and printed constructor labels are reconstructed from the recoverable example; they are not Java-supplied default values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What is the complete output when a Car is created using its no-argument constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use both class definitions above in Demo.java with this public Demo class. The constructor chain first initializes the Vehicle portion of the Car object, then initializes the Car-specific fields. Finally, main() prints the six field values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "public class Demo {\n    public static void main(String[] args) {\n        Car c = new Car();\n        System.out.println(c.brand);\n        System.out.println(c.color);\n        System.out.println(c.wheels);\n        System.out.println(c.model);\n        System.out.println(c.seats);\n        System.out.println(c.ac);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Vehicle: 3 parameters\nVehicle: 2 parameters\nVehicle: 1 parameter\nVehicle: 0 parameters\nCar: 3 parameters\nCar: 2 parameters\nCar: 1 parameter\nCar: 0 parameters\nUnknown\nWhite\n4\nSedan\n5\ntrue"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Object() does not print a message. Although eight constructor messages are displayed, nine constructor invocations take place, including Object(). The variable c receives the reference only after the new expression completes successfully.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. In what order are constructors invoked and their remaining bodies executed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "When main() evaluates new Car(), it enters the no-argument Car constructor first. Each this() or super() call delegates to another constructor. In these Java 21 examples, the code after each delegation executes only when the called constructor returns. The deepest constructor invocation is Object(), so the remaining bodies complete in reverse order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Invocation order:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Car()\n  -> Car(\"Sedan\")\n  -> Car(\"Sedan\", 5)\n  -> Car(\"Sedan\", 5, true)\n  -> Vehicle()\n  -> Vehicle(\"Unknown\")\n  -> Vehicle(\"Unknown\", \"White\")\n  -> Vehicle(\"Unknown\", \"White\", 4)\n  -> Object()"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Completion order:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Object()\nVehicle(String, String, int)\nVehicle(String, String)\nVehicle(String)\nVehicle()\nCar(String, int, boolean)\nCar(String, int)\nCar(String)\nCar()"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a nested call sequence, not the creation of nine objects. All eight application constructors and Object() initialize the same Car instance.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. What changes if Car calls super(\"Toyota\") instead of super()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Replace the super() statement in the three-argument Car constructor with super(\"Toyota\"). The Vehicle() constructor is skipped because overload resolution selects Vehicle(String). That constructor supplies White, and the two-argument constructor supplies 4. All four Car constructors still participate when new Car() is evaluated.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "// In Car(String model, int seats, boolean ac):\nsuper(\"Toyota\");"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Vehicle: 3 parameters\nVehicle: 2 parameters\nVehicle: 1 parameter\nCar: 3 parameters\nCar: 2 parameters\nCar: 1 parameter\nCar: 0 parameters\nToyota\nWhite\n4\nSedan\n5\ntrue"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Eight constructors are invoked: four Car constructors, three Vehicle constructors and Object().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What happens if Car directly calls super(\"Toyota\", \"Blue\", 4)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The call selects the three-argument Vehicle constructor directly. Vehicle(), Vehicle(String), and Vehicle(String, String) are skipped. This ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "time the superclass fields are explicitly initialized to Toyota, Blue and 4.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "// In Car(String model, int seats, boolean ac):\nsuper(\"Toyota\", \"Blue\", 4);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Vehicle: 3 parameters\nCar: 3 parameters\nCar: 2 parameters\nCar: 1 parameter\nCar: 0 parameters\nToyota\nBlue\n4\nSedan\n5\ntrue"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Six constructors are invoked: four Car constructors, one Vehicle constructor and Object().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. Why must a chain of this() calls eventually invoke a superclass constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Delegation to another constructor of the same class cannot continue in a cycle. In an ordinary subclass, every valid constructor chain eventually invokes a direct superclass constructor, either explicitly using super(arguments) or implicitly using super(). If Car() delegates to Car(String) and Car(String) delegates back to Car(), the compiler detects recursive constructor invocation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Car {\n    Car() {\n        this(\"Sedan\");\n    }\n    Car(String model) {\n        this();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected compiler error:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "recursive constructor invocation"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is different from cyclic inheritance: the class hierarchy is valid, but the constructor delegation graph is not.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is the rule for placing this() or super() inside a constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In Java 21, an explicit this(...) or super(...) must be the first statement of a constructor body. Both cannot appear as separate constructor invocations in the same body. If neither is present, the compiler inserts an implicit super() for a class other than Object. The no-argument superclass constructor must exist and be accessible for that invocation to succeed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Parent {\n    Parent() {\n    }\n}\nclass Child extends Parent {\n    Child() {\n        System.out.println(\"Child\");\n        super();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected compiler error:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "call to super must be first statement in constructor"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Version clarification: Java 25 introduced flexible constructor bodies (JEP 513), permitting certain statements before an explicit constructor invocation under restrictions. The first-statement rule and the compilation test here apply specifically to Java 21. See Java Language Specification, Java SE 25, sections 8.8.7 and 8.8.7.1.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What is the difference between this() and this.field?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "this(...) invokes another overloaded constructor of the same class. In contrast, this.field accesses an instance field of the current object, often to distinguish it from a parameter with the same name. For example, this.model = model assigns the parameter value to the Car object’s model field. It does not invoke another constructor.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Car(String model) {\n    this(model, 5);    // Constructor delegation\n}\n// Inside the three-argument constructor:\nthis.model = model;   // Field assignment"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What are inherited, overridden and specialized members?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A subclass can use accessible superclass members unchanged, provide a different implementation of an inheritable instance ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "method, or declare members that are specific to itself. These categories describe how a subclass relates to its superclass. In Java, method overriding and field hiding are distinct mechanisms; changing the value of an inherited field does not override it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Category",
+          "Meaning"
+        ],
+        [
+          "Inherited member used unchanged",
+          "An accessible superclass member is reused without redeclaration."
+        ],
+        [
+          "Overridden method",
+          "A subclass supplies its own implementation of an inheritable instance method."
+        ],
+        [
+          "Specialized member",
+          "A new field or method is declared specifically in the subclass."
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can a subclass use inherited properties without redefining them?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Suppose Parent declares a height field and a displayHeight() method. Child extends Parent and does not declare either member again. Both are available through the Child object. The example illustrates reuse of a declaration, not a requirement that real people have identical physical traits.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Parent {\n    double height = 5.5;\n    void displayHeight() {\n        System.out.println(height);\n    }\n}\nclass Child extends Parent {\n}\npublic class Demo {\n    public static void main(String[] args) {\n        Child c = new Child();\n        c.displayHeight();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "5.5"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. What is an overridden method in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An overridden method is an instance method declared in a subclass that provides a different implementation of an inherited superclass method with a compatible signature and return type. For example, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Parent describes a behavior, while Child supplies its own version. Java chooses the overridden implementation according to the runtime type of the object. @Override helps the compiler check that the declaration actually overrides a method.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Parent {\n    void describe() {\n        System.out.println(\"Parent behavior\");\n    }\n}\nclass Child extends Parent {\n    @Override\n    void describe() {\n        System.out.println(\"Child behavior\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        Parent p = new Child();\n        p.describe();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Child behavior"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. Does modifying an inherited field count as overriding?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. An inherited field can have a different value in different objects. Assigning a new value modifies the existing field of that object. Declaring a field with the same name in a subclass is field hiding, not method overriding. Field access depends on the reference type, unlike overridden instance method calls.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Parent {\n    String hairColor = \"Black\";\n}\nclass Child extends Parent {\n    String hairColor = \"Brown\";\n}\npublic class Demo {\n    public static void main(String[] args) {\n        Child c = new Child();\n        Parent p = c;\n        System.out.println(c.hairColor);\n        System.out.println(p.hairColor);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Brown\nBlack"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The two declarations represent distinct fields within the Child object. If Child instead assigns a new value to the inherited field without redeclaring it, only one such field exists.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What are specialized properties in a subclass?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Specialized properties are fields or methods declared by the subclass that are not declared as members of its superclass. For example, Child can declare javaKnowledge and learnJava() even though Parent has neither. These members describe the subclass’s additional state and behavior.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Parent {\n    void eat() {\n        System.out.println(\"Eating\");\n    }\n}\nclass Child extends Parent {\n    String javaKnowledge = \"Inheritance\";\n    void learnJava() {\n        System.out.println(javaKnowledge);\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        Child c = new Child();\n        c.eat();\n        c.learnJava();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Eating\nInheritance"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. Why must member classification be relative to a particular superclass?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A property that is specialized in one class can become an inherited member in a later subclass. For example, a height field first declared by Parent is specialized relative to Object, because Object has no height field. When Child extends Parent and uses that field unchanged, it is inherited relative to Parent. In a multilevel hierarchy, always identify the class whose members are being compared.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Object\n  |\nParent: height, displayHeight()\n  |\nChild: inherits height, displayHeight()"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How do inherited, overridden and specialized members help organize a Java application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Inherited members support code reuse. Overridden instance methods allow subclasses to adapt common behavior to their own requirements, while specialized fields and methods express additional functionality. For example, Car inherits Vehicle’s brand, color and wheels, adds model, seats and ac, and could override an inherited start() method to implement a Car-specific starting process. This organizes common behavior in the parent class and specific behavior in the child class without duplicating the entire parent class.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: deeper rules of method overriding and polymorphism build on these categories. Field hiding is not runtime method dispatch, and constructors are not inherited or overridden.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is inheritance in Java, and why is it used?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Inheritance allows a subclass to reuse accessible members of an existing superclass. The extends keyword creates an Is-A relationship between classes. It reduces duplicated code and development effort by placing common behavior in the superclass and allowing subclasses to add or customize behavior. Constructors are not inherited. Private members are not inherited as accessible subclass members, although the superclass state remains part of a subclass object. Package-private access also depends on the package.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. Which inheritance structures are supported in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Java permits a class to extend only one direct superclass. Consequently, single, multilevel, hierarchical and compatible hybrid structures are possible. Multiple inheritance of classes and cyclic inheritance are not allowed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Type",
+            "Structure",
+            "Supported for classes?"
+          ],
+          [
+            "Single",
+            "B extends A",
+            "Yes"
+          ],
+          [
+            "Multilevel",
+            "C extends B; B extends A",
+            "Yes"
+          ],
+          [
+            "Hierarchical",
+            "B and C extend A",
+            "Yes"
+          ],
+          [
+            "Hybrid",
+            "B and C extend A; D extends B",
+            "Yes"
+          ],
+          [
+            "Multiple",
+            "C extends A and B",
+            "No"
+          ],
+          [
+            "Cyclic",
+            "A extends B; B extends A",
+            "No"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Hybrid inheritance is possible only when every class has at most one direct superclass and no cycle is formed. A class may implement multiple interfaces.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is cyclic inheritance?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Cyclic inheritance occurs when a class becomes its own ancestor, directly or indirectly. In the following example, Demo2 extends Demo1 and Demo1 extends Demo2. Each depends on the other as a superclass, so neither can have a valid acyclic inheritance hierarchy.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 extends Demo2 {\n}\nclass Demo2 extends Demo1 {\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected compiler error:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "cyclic inheritance involving Demo1"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. Can cyclic inheritance occur across three or more classes?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes, a longer cycle is equally invalid. Demo2 extends Demo1, Demo3 extends Demo2, and Demo1 extends Demo3. Following the superclass links returns to Demo1. The compiler rejects this relationship, even if no object is created.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 extends Demo3 {\n}\nclass Demo2 extends Demo1 {\n}\nclass Demo3 extends Demo2 {\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected compiler error:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "cyclic inheritance involving Demo1"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Why does Java prohibit cyclic inheritance?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Every ordinary class hierarchy must ultimately reach java.lang.Object. A cycle prevents a finite superclass ordering. If such a hierarchy were hypothetically permitted, superclass constructor calls could repeatedly delegate around the cycle, with no root at which to finish initialization. This illustrates why a well-defined hierarchy is necessary. In real Java, however, compilation fails before object creation or constructor execution; there is no runtime infinite constructor chain for the rejected program.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Hypothetical invalid constructor chain:\nDemo2() -> Demo1() -> Demo2() -> ...\n\nValid constructor chain:\nChild() -> Parent() -> Object()"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What is multiple inheritance of classes?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Multiple inheritance of classes means a single subclass directly extends more than one class. Consider Demo1 with an integer field a initialized to 10, and Demo2 with an integer field a initialized to 20. Each field declaration is legal in its own class. A hypothetical subclass extending both could have an ambiguous unqualified reference to a. Java rejects the multiple-superclass declaration itself.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 {\n    int a = 10;\n}\nclass Demo2 {\n    int a = 20;\n}\nclass Demo extends Demo1, Demo2 {\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected compiler error:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Compilation fails: a class cannot extend two classes."
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How does a single superclass avoid ambiguity in the Demo example?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If Demo extends only Demo1, the inherited field a refers to Demo1.a. Demo2 is a separate class and does not contribute members to Demo. The value printed by display() is therefore 10, not 20.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 {\n    int a = 10;\n}\nclass Demo2 {\n    int a = 20;\n}\npublic class Demo extends Demo1 {\n    void display() {\n        System.out.println(a);\n    }\n    public static void main(String[] args) {\n        new Demo().display();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "10"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. What is the diamond-shaped problem in inheritance?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The diamond problem describes an ambiguity that may arise when a class inherits from two classes that share a common ancestor. For example, Demo1 and Demo2 both implicitly extend Object, and a hypothetical Demo extends both. The shape is a diamond. If both intermediate classes provide competing implementations of the same inherited behavior, the language would need rules for deciding which implementation or shared state to use. Java avoids multiple inheritance of class implementation by permitting only one direct superclass.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "     Object\n    /      \\\n Demo1    Demo2\n    \\      /\n      Demo\n(not legal for classes)"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The common ancestor alone does not guarantee an ambiguity. The problem concerns competing inherited members and potentially duplicated ancestor state. Java disallows multiple direct class inheritance even if the two classes declare no conflicting fields or methods.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Can Java achieve multiple inheritance through interfaces?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. A class may implement more than one interface. This allows it to fulfill multiple contracts without extending multiple classes. If two unrelated interfaces supply conflicting default methods with the same signature, the implementing class must resolve the conflict by overriding that method. The following example is an additional clarification of the class-inheritance restriction.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "interface A {\n    default void show() {\n        System.out.println(\"A\");\n    }\n}\ninterface B {\n    default void show() {\n        System.out.println(\"B\");\n    }\n}\npublic class Demo implements A, B {\n    @Override\n    public void show() {\n        A.super.show();\n    }\n    public static void main(String[] args) {\n        new Demo().show();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "A"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Constructor overloading and chaining",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is constructor chaining, and how do this() and super() work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Constructor chaining means invoking another constructor during initialization of the same object. this(arguments) delegates to another constructor of the same class, whereas super(arguments) invokes a constructor of the direct superclass. A superclass constructor can in turn invoke its own superclass constructor. The delegation eventually reaches Object. Constructors are selected by the number and types of arguments, just as overloaded methods are selected.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Invocation",
+            "Purpose"
+          ],
+          [
+            "this() / this(args)",
+            "Invoke a constructor in the current class."
+          ],
+          [
+            "super() / super(args)",
+            "Invoke a constructor in the direct superclass."
+          ],
+          [
+            "No explicit invocation",
+            "The compiler inserts super() in Java 21, except in Object."
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can overloaded Vehicle constructors initialize brand, color and wheels?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Vehicle class has three instance fields: brand and color of type String, and wheels of type int. Four overloaded constructors accept zero, one, two or three arguments. The shorter constructors delegate to the three-argument constructor, supplying default values as needed. This avoids repeating assignments.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Vehicle {\n    String brand;\n    String color;\n    int wheels;\n    Vehicle(String brand, String color, int wheels) {\n        this.brand = brand;\n        this.color = color;\n        this.wheels = wheels;\n        System.out.println(\"Vehicle: 3 parameters\");\n    }\n    Vehicle(String brand, String color) {\n        this(brand, color, 4);\n        System.out.println(\"Vehicle: 2 parameters\");\n    }\n    Vehicle(String brand) {\n        this(brand, \"White\");\n        System.out.println(\"Vehicle: 1 parameter\");\n    }\n    Vehicle() {\n        this(\"Unknown\");\n        System.out.println(\"Vehicle: 0 parameters\");\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For new Vehicle(), the no-argument constructor supplies \"Unknown\", the one-argument constructor supplies \"White\", and the two-argument constructor supplies 4. The three-argument constructor initializes the fields. Its implicit super() invokes Object() before its body executes.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How does the Car subclass extend Vehicle and overload its constructors?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Car extends Vehicle, reusing brand, color and wheels, and declares three additional instance fields: model, seats and ac. It has four overloaded constructors, with the no-argument constructor supplying Sedan, the one-argument constructor supplying 5 seats and the two-argument constructor supplying true for air conditioning. The three-argument constructor calls the no-argument Vehicle constructor using super().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Car extends Vehicle {\n    String model;\n    int seats;\n    boolean ac;\n    Car(String model, int seats, boolean ac) {\n        super();\n        this.model = model;\n        this.seats = seats;\n        this.ac = ac;\n        System.out.println(\"Car: 3 parameters\");\n    }\n    Car(String model, int seats) {\n        this(model, seats, true);\n        System.out.println(\"Car: 2 parameters\");\n    }\n    Car(String model) {\n        this(model, 5);\n        System.out.println(\"Car: 1 parameter\");\n    }\n    Car() {\n        this(\"Sedan\");\n        System.out.println(\"Car: 0 parameters\");\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Together, the Vehicle and Car definitions form one program with the following Demo class. Values and printed constructor labels are reconstructed from the recoverable example; they are not Java-supplied default values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What is the complete output when a Car is created using its no-argument constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use both class definitions above in Demo.java with this public Demo class. The constructor chain first initializes the Vehicle portion of the Car object, then initializes the Car-specific fields. Finally, main() prints the six field values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "public class Demo {\n    public static void main(String[] args) {\n        Car c = new Car();\n        System.out.println(c.brand);\n        System.out.println(c.color);\n        System.out.println(c.wheels);\n        System.out.println(c.model);\n        System.out.println(c.seats);\n        System.out.println(c.ac);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Vehicle: 3 parameters\nVehicle: 2 parameters\nVehicle: 1 parameter\nVehicle: 0 parameters\nCar: 3 parameters\nCar: 2 parameters\nCar: 1 parameter\nCar: 0 parameters\nUnknown\nWhite\n4\nSedan\n5\ntrue"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Object() does not print a message. Although eight constructor messages are displayed, nine constructor invocations take place, including Object(). The variable c receives the reference only after the new expression completes successfully.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. In what order are constructors invoked and their remaining bodies executed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "When main() evaluates new Car(), it enters the no-argument Car constructor first. Each this() or super() call delegates to another constructor. In these Java 21 examples, the code after each delegation executes only when the called constructor returns. The deepest constructor invocation is Object(), so the remaining bodies complete in reverse order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Invocation order:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Car()\n  -> Car(\"Sedan\")\n  -> Car(\"Sedan\", 5)\n  -> Car(\"Sedan\", 5, true)\n  -> Vehicle()\n  -> Vehicle(\"Unknown\")\n  -> Vehicle(\"Unknown\", \"White\")\n  -> Vehicle(\"Unknown\", \"White\", 4)\n  -> Object()"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Completion order:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Object()\nVehicle(String, String, int)\nVehicle(String, String)\nVehicle(String)\nVehicle()\nCar(String, int, boolean)\nCar(String, int)\nCar(String)\nCar()"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a nested call sequence, not the creation of nine objects. All eight application constructors and Object() initialize the same Car instance.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. What changes if Car calls super(\"Toyota\") instead of super()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Replace the super() statement in the three-argument Car constructor with super(\"Toyota\"). The Vehicle() constructor is skipped because overload resolution selects Vehicle(String). That constructor supplies White, and the two-argument constructor supplies 4. All four Car constructors still participate when new Car() is evaluated.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "// In Car(String model, int seats, boolean ac):\nsuper(\"Toyota\");"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Vehicle: 3 parameters\nVehicle: 2 parameters\nVehicle: 1 parameter\nCar: 3 parameters\nCar: 2 parameters\nCar: 1 parameter\nCar: 0 parameters\nToyota\nWhite\n4\nSedan\n5\ntrue"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Eight constructors are invoked: four Car constructors, three Vehicle constructors and Object().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What happens if Car directly calls super(\"Toyota\", \"Blue\", 4)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The call selects the three-argument Vehicle constructor directly. Vehicle(), Vehicle(String), and Vehicle(String, String) are skipped. This ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "time the superclass fields are explicitly initialized to Toyota, Blue and 4.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "// In Car(String model, int seats, boolean ac):\nsuper(\"Toyota\", \"Blue\", 4);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Vehicle: 3 parameters\nCar: 3 parameters\nCar: 2 parameters\nCar: 1 parameter\nCar: 0 parameters\nToyota\nBlue\n4\nSedan\n5\ntrue"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Six constructors are invoked: four Car constructors, one Vehicle constructor and Object().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. Why must a chain of this() calls eventually invoke a superclass constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Delegation to another constructor of the same class cannot continue in a cycle. In an ordinary subclass, every valid constructor chain eventually invokes a direct superclass constructor, either explicitly using super(arguments) or implicitly using super(). If Car() delegates to Car(String) and Car(String) delegates back to Car(), the compiler detects recursive constructor invocation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Car {\n    Car() {\n        this(\"Sedan\");\n    }\n    Car(String model) {\n        this();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected compiler error:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "recursive constructor invocation"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is different from cyclic inheritance: the class hierarchy is valid, but the constructor delegation graph is not.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is the rule for placing this() or super() inside a constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In Java 21, an explicit this(...) or super(...) must be the first statement of a constructor body. Both cannot appear as separate constructor invocations in the same body. If neither is present, the compiler inserts an implicit super() for a class other than Object. The no-argument superclass constructor must exist and be accessible for that invocation to succeed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Parent {\n    Parent() {\n    }\n}\nclass Child extends Parent {\n    Child() {\n        System.out.println(\"Child\");\n        super();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected compiler error:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "call to super must be first statement in constructor"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Version clarification: Java 25 introduced flexible constructor bodies (JEP 513), permitting certain statements before an explicit constructor invocation under restrictions. The first-statement rule and the compilation test here apply specifically to Java 21. See Java Language Specification, Java SE 25, sections 8.8.7 and 8.8.7.1.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What is the difference between this() and this.field?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "this(...) invokes another overloaded constructor of the same class. In contrast, this.field accesses an instance field of the current object, often to distinguish it from a parameter with the same name. For example, this.model = model assigns the parameter value to the Car object’s model field. It does not invoke another constructor.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Car(String model) {\n    this(model, 5);    // Constructor delegation\n}\n// Inside the three-argument constructor:\nthis.model = model;   // Field assignment"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What are inherited, overridden and specialized members?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A subclass can use accessible superclass members unchanged, provide a different implementation of an inheritable instance ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "method, or declare members that are specific to itself. These categories describe how a subclass relates to its superclass. In Java, method overriding and field hiding are distinct mechanisms; changing the value of an inherited field does not override it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Category",
+            "Meaning"
+          ],
+          [
+            "Inherited member used unchanged",
+            "An accessible superclass member is reused without redeclaration."
+          ],
+          [
+            "Overridden method",
+            "A subclass supplies its own implementation of an inheritable instance method."
+          ],
+          [
+            "Specialized member",
+            "A new field or method is declared specifically in the subclass."
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can a subclass use inherited properties without redefining them?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Suppose Parent declares a height field and a displayHeight() method. Child extends Parent and does not declare either member again. Both are available through the Child object. The example illustrates reuse of a declaration, not a requirement that real people have identical physical traits.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Parent {\n    double height = 5.5;\n    void displayHeight() {\n        System.out.println(height);\n    }\n}\nclass Child extends Parent {\n}\npublic class Demo {\n    public static void main(String[] args) {\n        Child c = new Child();\n        c.displayHeight();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "5.5"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. What is an overridden method in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An overridden method is an instance method declared in a subclass that provides a different implementation of an inherited superclass method with a compatible signature and return type. For example, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Parent describes a behavior, while Child supplies its own version. Java chooses the overridden implementation according to the runtime type of the object. @Override helps the compiler check that the declaration actually overrides a method.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Parent {\n    void describe() {\n        System.out.println(\"Parent behavior\");\n    }\n}\nclass Child extends Parent {\n    @Override\n    void describe() {\n        System.out.println(\"Child behavior\");\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        Parent p = new Child();\n        p.describe();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Child behavior"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. Does modifying an inherited field count as overriding?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. An inherited field can have a different value in different objects. Assigning a new value modifies the existing field of that object. Declaring a field with the same name in a subclass is field hiding, not method overriding. Field access depends on the reference type, unlike overridden instance method calls.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Parent {\n    String hairColor = \"Black\";\n}\nclass Child extends Parent {\n    String hairColor = \"Brown\";\n}\npublic class Demo {\n    public static void main(String[] args) {\n        Child c = new Child();\n        Parent p = c;\n        System.out.println(c.hairColor);\n        System.out.println(p.hairColor);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Brown\nBlack"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The two declarations represent distinct fields within the Child object. If Child instead assigns a new value to the inherited field without redeclaring it, only one such field exists.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What are specialized properties in a subclass?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Specialized properties are fields or methods declared by the subclass that are not declared as members of its superclass. For example, Child can declare javaKnowledge and learnJava() even though Parent has neither. These members describe the subclass’s additional state and behavior.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Parent {\n    void eat() {\n        System.out.println(\"Eating\");\n    }\n}\nclass Child extends Parent {\n    String javaKnowledge = \"Inheritance\";\n    void learnJava() {\n        System.out.println(javaKnowledge);\n    }\n}\npublic class Demo {\n    public static void main(String[] args) {\n        Child c = new Child();\n        c.eat();\n        c.learnJava();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Eating\nInheritance"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. Why must member classification be relative to a particular superclass?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A property that is specialized in one class can become an inherited member in a later subclass. For example, a height field first declared by Parent is specialized relative to Object, because Object has no height field. When Child extends Parent and uses that field unchanged, it is inherited relative to Parent. In a multilevel hierarchy, always identify the class whose members are being compared.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Object\n  |\nParent: height, displayHeight()\n  |\nChild: inherits height, displayHeight()"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How do inherited, overridden and specialized members help organize a Java application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Inherited members support code reuse. Overridden instance methods allow subclasses to adapt common behavior to their own requirements, while specialized fields and methods express additional functionality. For example, Car inherits Vehicle’s brand, color and wheels, adds model, seats and ac, and could override an inherited start() method to implement a Car-specific starting process. This organizes common behavior in the parent class and specific behavior in the child class without duplicating the entire parent class.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: deeper rules of method overriding and polymorphism build on these categories. Field hiding is not runtime method dispatch, and constructors are not inherited or overridden.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

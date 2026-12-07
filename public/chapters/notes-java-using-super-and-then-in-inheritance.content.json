@@ -1,0 +1,115 @@
+{
+  "title": "Notes Java Using Super And Then In Inheritance",
+  "itemsPerPage": 2,
+  "source": "notes-java-using-super-and-then-in-inheritance.docx",
+  "items": [
+    {
+      "question": "What is inheritance in Java, and why is it used?",
+      "answer": "Answer: Inheritance allows a subclass to reuse accessible members of an existing superclass. The extends keyword creates an Is-A relationship between classes. It reduces duplicated code and development effort by placing common behavior in the superclass and allowing subclasses to add or customize behavior. Constructors are not inherited. Private members are not inherited as accessible subclass members, although the superclass state remains part of a subclass object. Package-private access also depends on the package."
+    },
+    {
+      "question": "Which inheritance structures are supported in Java?",
+      "answer": "Answer: Java permits a class to extend only one direct superclass. Consequently, single, multilevel, hierarchical and compatible hybrid structures are possible. Multiple inheritance of classes and cyclic inheritance are not allowed. Type Structure"
+    },
+    {
+      "question": "Supported for classes?",
+      "answer": "Answer: Single B extends A Yes Multilevel C extends B; B extends A Yes Hierarchical B and C extend A Yes Hybrid B and C extend A; D extends B Yes Multiple C extends A and B No Cyclic A extends B; B extends A No Hybrid inheritance is possible only when every class has at most one direct superclass and no cycle is formed. A class may implement multiple interfaces."
+    },
+    {
+      "question": "What is cyclic inheritance?",
+      "answer": "Answer: Cyclic inheritance occurs when a class becomes its own ancestor, directly or indirectly. In the following example, Demo2 extends Demo1 and Demo1 extends Demo2. Each depends on the other as a superclass, so neither can have a valid acyclic inheritance hierarchy.\n\n```java\nclass Demo1 extends Demo2 {}\nclass Demo2 extends Demo1 {}\n```\n\nExpected compiler error: cyclic inheritance involving Demo1"
+    },
+    {
+      "question": "Can cyclic inheritance occur across three or more classes?",
+      "answer": "Answer: Yes, a longer cycle is equally invalid. Demo2 extends Demo1, Demo3 extends Demo2, and Demo1 extends Demo3. Following the superclass links returns to Demo1. The compiler rejects this relationship, even if no object is created.\n\n```java\nclass Demo1 extends Demo3 {}\nclass Demo2 extends Demo1 {}\nclass Demo3 extends Demo2 {}\n```\n\nExpected compiler error: cyclic inheritance involving Demo1"
+    },
+    {
+      "question": "Why does Java prohibit cyclic inheritance?",
+      "answer": "Answer: Every ordinary class hierarchy must ultimately reach java.lang.Object. A cycle prevents a finite superclass ordering. If such a hierarchy were hypothetically permitted, superclass constructor calls could repeatedly delegate around the cycle, with no root at which to finish initialization. This illustrates why a well-defined hierarchy is necessary. In real Java, however, compilation fails before object creation or constructor execution; there is no runtime infinite constructor chain for the rejected program. Hypothetical invalid constructor chain:Demo2() -> Demo1() -> Demo2() -> ...Valid constructor chain:Child() -> Parent() -> Object()"
+    },
+    {
+      "question": "What is multiple inheritance of classes?",
+      "answer": "Answer: Multiple inheritance of classes means a single subclass directly extends more than one class. Consider Demo1 with an integer field a initialized to 10, and Demo2 with an integer field a initialized to 20. Each field declaration is legal in its own class. A hypothetical subclass extending both could have an ambiguous unqualified reference to a. Java rejects the multiple-superclass declaration itself.\n\n```java\nclass Demo1 {    int a = 10;}\nclass Demo2 {    int a = 20;}\nclass Demo extends Demo1, Demo2 {}\n```\n\nExpected compiler error: Compilation fails: a class cannot extend two classes."
+    },
+    {
+      "question": "How does a single superclass avoid ambiguity in the Demo example?",
+      "answer": "Answer: If Demo extends only Demo1, the inherited field a refers to Demo1.a. Demo2 is a separate class and does not contribute members to Demo. The value printed by display() is therefore 10, not 20.\n\n```java\nclass Demo1 {    int a = 10;}\nclass Demo2 {    int a = 20;}\npublic class Demo extends Demo1 {    void display() {        System.out.println(a);    }    public static void main(String[] args) {        new Demo().display();    }}\n```\n\nOutput: 10"
+    },
+    {
+      "question": "What is the diamond-shaped problem in inheritance?",
+      "answer": "Answer: The diamond problem describes an ambiguity that may arise when a class inherits from two classes that share a common ancestor. For example, Demo1 and Demo2 both implicitly extend Object, and a hypothetical Demo extends both. The shape is a diamond. If both intermediate classes provide competing implementations of the same inherited behavior, the language would need rules for deciding which implementation or shared state to use. Java avoids multiple inheritance of class implementation by permitting only one direct superclass. Object / \\ Demo1 Demo2 \\ / Demo(not legal for classes) The common ancestor alone does not guarantee an ambiguity. The problem concerns competing inherited members and potentially duplicated ancestor state. Java disallows multiple direct class inheritance even if the two classes declare no conflicting fields or methods."
+    },
+    {
+      "question": "Can Java achieve multiple inheritance through interfaces?",
+      "answer": "Answer: Yes. A class may implement more than one interface. This allows it to fulfill multiple contracts without extending multiple classes. If two unrelated interfaces supply conflicting default methods with the same signature, the implementing class must resolve the conflict by overriding that method. The following example is an additional clarification of the class-inheritance restriction.\n\n```java\ninterface A {    default void show() {        System.out.println(\"A\");    }}\ninterface B {    default void show() {        System.out.println(\"B\");    }}\npublic class Demo implements A, B {    @Override    public void show() {        A.super.show();    }    public static void main(String[] args) {        new Demo().show();    }}\n```\n\nOutput: A Constructor overloading and chaining"
+    },
+    {
+      "question": "What is constructor chaining, and how do this() and super() work?",
+      "answer": "Answer: Constructor chaining means invoking another constructor during initialization of the same object. this(arguments) delegates to another constructor of the same class, whereas super(arguments) invokes a constructor of the direct superclass. A superclass constructor can in turn invoke its own superclass constructor. The delegation eventually reaches Object. Constructors are selected by the number and types of arguments, just as overloaded methods are selected. Invocation Purpose this() / this(args) Invoke a constructor in the current class. super() / super(args) Invoke a constructor in the direct superclass. No explicit invocation The compiler inserts super() in Java 21, except in Object."
+    },
+    {
+      "question": "How can overloaded Vehicle constructors initialize brand, color and wheels?",
+      "answer": "Answer: The Vehicle class has three instance fields: brand and color of type String, and wheels of type int. Four overloaded constructors accept zero, one, two or three arguments. The shorter constructors delegate to the three-argument constructor, supplying default values as needed. This avoids repeating assignments.\n\n```java\nclass Vehicle {    String brand;    String color;    int wheels;\n```\n\nVehicle(String brand, String color, int wheels) { this.brand = brand; this.color = color; this.wheels = wheels; System.out.println(\"Vehicle: 3 parameters\"); } Vehicle(String brand, String color) { this(brand, color, 4); System.out.println(\"Vehicle: 2 parameters\"); } Vehicle(String brand) { this(brand, \"White\"); System.out.println(\"Vehicle: 1 parameter\"); } Vehicle() { this(\"Unknown\"); System.out.println(\"Vehicle: 0 parameters\"); }} For new Vehicle(), the no-argument constructor supplies \"Unknown\", the one-argument constructor supplies \"White\", and the two-argument constructor supplies 4. The three-argument constructor initializes the fields. Its implicit super() invokes Object() before its body executes."
+    },
+    {
+      "question": "How does the Car subclass extend Vehicle and overload its constructors?",
+      "answer": "Answer: Car extends Vehicle, reusing brand, color and wheels, and declares three additional instance fields: model, seats and ac. It has four overloaded constructors, with the no-argument constructor supplying Sedan, the one-argument constructor supplying 5 seats and the two-argument constructor supplying true for air conditioning. The three-argument constructor calls the no-argument Vehicle constructor using super().\n\n```java\nclass Car extends Vehicle {    String model;    int seats;    boolean ac;\n```\n\nCar(String model, int seats, boolean ac) { super(); this.model = model; this.seats = seats; this.ac = ac; System.out.println(\"Car: 3 parameters\"); } Car(String model, int seats) { this(model, seats, true); System.out.println(\"Car: 2 parameters\"); } Car(String model) { this(model, 5); System.out.println(\"Car: 1 parameter\"); } Car() { this(\"Sedan\"); System.out.println(\"Car: 0 parameters\"); }} Together, the Vehicle and Car definitions form one program with the following Demo class. Values and printed constructor labels are reconstructed from the recoverable example; they are not Java-supplied default values."
+    },
+    {
+      "question": "What is the complete output when a Car is created using its no-argument constructor?",
+      "answer": "Answer: Use both class definitions above in Demo.java with this public Demo class. The constructor chain first initializes the Vehicle portion of the Car object, then initializes the Car-specific fields. Finally, main() prints the six field values.\n\n```java\npublic class Demo {    public static void main(String[] args) {        Car c = new Car();        System.out.println(c.brand);        System.out.println(c.color);        System.out.println(c.wheels);        System.out.println(c.model);        System.out.println(c.seats);        System.out.println(c.ac);    }}\n```\n\nOutput: Vehicle: 3 parametersVehicle: 2 parametersVehicle: 1 parameterVehicle: 0 parametersCar: 3 parametersCar: 2 parametersCar: 1 parameterCar: 0 parametersUnknownWhite4Sedan5true Object() does not print a message. Although eight constructor messages are displayed, nine constructor invocations take place, including Object(). The variable c receives the reference only after the new expression completes successfully."
+    },
+    {
+      "question": "In what order are constructors invoked and their remaining bodies executed?",
+      "answer": "Answer: When main() evaluates new Car(), it enters the no-argument Car constructor first. Each this() or super() call delegates to another constructor. In these Java 21 examples, the code after each delegation executes only when the called constructor returns. The deepest constructor invocation is Object(), so the remaining bodies complete in reverse order. Invocation order: Car() -> Car(\"Sedan\") -> Car(\"Sedan\", 5) -> Car(\"Sedan\", 5, true) -> Vehicle() -> Vehicle(\"Unknown\") -> Vehicle(\"Unknown\", \"White\") -> Vehicle(\"Unknown\", \"White\", 4) -> Object() Completion order: Object()Vehicle(String, String, int)Vehicle(String, String)Vehicle(String)Vehicle()Car(String, int, boolean)Car(String, int)Car(String)Car() This is a nested call sequence, not the creation of nine objects. All eight application constructors and Object() initialize the same Car instance."
+    },
+    {
+      "question": "What changes if Car calls super(\"Toyota\") instead of super()?",
+      "answer": "Answer: Replace the super() statement in the three-argument Car constructor with super(\"Toyota\"). The Vehicle() constructor is skipped because overload resolution selects Vehicle(String). That constructor supplies White, and the two-argument constructor supplies 4. All four Car constructors still participate when new Car() is evaluated.\n\n```java\n// In Car(String model, int seats, boolean ac):super(\"Toyota\");\n```\n\nOutput: Vehicle: 3 parametersVehicle: 2 parametersVehicle: 1 parameterCar: 3 parametersCar: 2 parametersCar: 1 parameterCar: 0 parametersToyotaWhite4Sedan5true Eight constructors are invoked: four Car constructors, three Vehicle constructors and Object()."
+    },
+    {
+      "question": "What happens if Car directly calls super(\"Toyota\", \"Blue\", 4)?",
+      "answer": "Answer: The call selects the three-argument Vehicle constructor directly. Vehicle(), Vehicle(String), and Vehicle(String, String) are skipped. This time the superclass fields are explicitly initialized to Toyota, Blue and 4.\n\n```java\n// In Car(String model, int seats, boolean ac):super(\"Toyota\", \"Blue\", 4);\n```\n\nOutput: Vehicle: 3 parametersCar: 3 parametersCar: 2 parametersCar: 1 parameterCar: 0 parametersToyotaBlue4Sedan5true Six constructors are invoked: four Car constructors, one Vehicle constructor and Object()."
+    },
+    {
+      "question": "Why must a chain of this() calls eventually invoke a superclass constructor?",
+      "answer": "Answer: Delegation to another constructor of the same class cannot continue in a cycle. In an ordinary subclass, every valid constructor chain eventually invokes a direct superclass constructor, either explicitly using super(arguments) or implicitly using super(). If Car() delegates to Car(String) and Car(String) delegates back to Car(), the compiler detects recursive constructor invocation.\n\n```java\nclass Car {    Car() {        this(\"Sedan\");    }    Car(String model) {        this();    }}\n```\n\nExpected compiler error: recursive constructor invocation This is different from cyclic inheritance: the class hierarchy is valid, but the constructor delegation graph is not."
+    },
+    {
+      "question": "What is the rule for placing this() or super() inside a constructor?",
+      "answer": "Answer: In Java 21, an explicit this(...) or super(...) must be the first statement of a constructor body. Both cannot appear as separate constructor invocations in the same body. If neither is present, the compiler inserts an implicit super() for a class other than Object. The no-argument superclass constructor must exist and be accessible for that invocation to succeed.\n\n```java\nclass Parent {    Parent() {    }}\nclass Child extends Parent {    Child() {        System.out.println(\"Child\");        super();    }}\n```\n\nExpected compiler error: call to super must be first statement in constructor Version clarification: Java 25 introduced flexible constructor bodies (JEP 513), permitting certain statements before an explicit constructor invocation under restrictions. The first-statement rule and the compilation test here apply specifically to Java 21. See Java Language Specification, Java SE 25, sections 8.8.7 and 8.8.7.1."
+    },
+    {
+      "question": "What is the difference between this() and this.field?",
+      "answer": "Answer: this(...) invokes another overloaded constructor of the same class. In contrast, this.field accesses an instance field of the current object, often to distinguish it from a parameter with the same name. For example, this.model = model assigns the parameter value to the Car object’s model field. It does not invoke another constructor. Car(String model) { this(model, 5); // Constructor delegation}// Inside the three-argument constructor:this.model = model; // Field assignment"
+    },
+    {
+      "question": "What are inherited, overridden and specialized members?",
+      "answer": "Answer: A subclass can use accessible superclass members unchanged, provide a different implementation of an inheritable instance method, or declare members that are specific to itself. These categories describe how a subclass relates to its superclass. In Java, method overriding and field hiding are distinct mechanisms; changing the value of an inherited field does not override it. Category Meaning Inherited member used unchanged An accessible superclass member is reused without redeclaration. Overridden method A subclass supplies its own implementation of an inheritable instance method. Specialized member A new field or method is declared specifically in the subclass."
+    },
+    {
+      "question": "How can a subclass use inherited properties without redefining them?",
+      "answer": "Answer: Suppose Parent declares a height field and a displayHeight() method. Child extends Parent and does not declare either member again. Both are available through the Child object. The example illustrates reuse of a declaration, not a requirement that real people have identical physical traits.\n\n```java\nclass Parent {    double height = 5.5;    void displayHeight() {        System.out.println(height);    }}\nclass Child extends Parent {}\npublic class Demo {    public static void main(String[] args) {        Child c = new Child();        c.displayHeight();    }}\n```\n\nOutput: 5.5"
+    },
+    {
+      "question": "What is an overridden method in Java?",
+      "answer": "Answer: An overridden method is an instance method declared in a subclass that provides a different implementation of an inherited superclass method with a compatible signature and return type. For example, Parent describes a behavior, while Child supplies its own version. Java chooses the overridden implementation according to the runtime type of the object. @Override helps the compiler check that the declaration actually overrides a method.\n\n```java\nclass Parent {    void describe() {        System.out.println(\"Parent behavior\");    }}\nclass Child extends Parent {    @Override    void describe() {        System.out.println(\"Child behavior\");    }}\npublic class Demo {    public static void main(String[] args) {        Parent p = new Child();        p.describe();    }}\n```\n\nOutput: Child behavior"
+    },
+    {
+      "question": "Does modifying an inherited field count as overriding?",
+      "answer": "Answer: No. An inherited field can have a different value in different objects. Assigning a new value modifies the existing field of that object. Declaring a field with the same name in a subclass is field hiding, not method overriding. Field access depends on the reference type, unlike overridden instance method calls.\n\n```java\nclass Parent {    String hairColor = \"Black\";}\nclass Child extends Parent {    String hairColor = \"Brown\";}\npublic class Demo {    public static void main(String[] args) {        Child c = new Child();        Parent p = c;        System.out.println(c.hairColor);        System.out.println(p.hairColor);    }}\n```\n\nOutput: BrownBlack The two declarations represent distinct fields within the Child object. If Child instead assigns a new value to the inherited field without redeclaring it, only one such field exists."
+    },
+    {
+      "question": "What are specialized properties in a subclass?",
+      "answer": "Answer: Specialized properties are fields or methods declared by the subclass that are not declared as members of its superclass. For example, Child can declare javaKnowledge and learnJava() even though Parent has neither. These members describe the subclass’s additional state and behavior.\n\n```java\nclass Parent {    void eat() {        System.out.println(\"Eating\");    }}\nclass Child extends Parent {    String javaKnowledge = \"Inheritance\";    void learnJava() {        System.out.println(javaKnowledge);    }}\npublic class Demo {    public static void main(String[] args) {        Child c = new Child();        c.eat();        c.learnJava();    }}\n```\n\nOutput: EatingInheritance"
+    },
+    {
+      "question": "Why must member classification be relative to a particular superclass?",
+      "answer": "Answer: A property that is specialized in one class can become an inherited member in a later subclass. For example, a height field first declared by Parent is specialized relative to Object, because Object has no height field. When Child extends Parent and uses that field unchanged, it is inherited relative to Parent. In a multilevel hierarchy, always identify the class whose members are being compared. Object |Parent: height, displayHeight() |Child: inherits height, displayHeight()"
+    },
+    {
+      "question": "How do inherited, overridden and specialized members help organize a Java application?",
+      "answer": "Answer: Inherited members support code reuse. Overridden instance methods allow subclasses to adapt common behavior to their own requirements, while specialized fields and methods express additional functionality. For example, Car inherits Vehicle’s brand, color and wheels, adds model, seats and ac, and could override an inherited start() method to implement a Car-specific starting process. This organizes common behavior in the parent class and specific behavior in the child class without duplicating the entire parent class. Technical clarification: deeper rules of method overriding and polymorphism build on these categories. Field hiding is not runtime method dispatch, and constructors are not inherited or overridden."
+    }
+  ]
+}
