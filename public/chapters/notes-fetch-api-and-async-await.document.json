@@ -1,0 +1,3604 @@
+{
+  "title": "Notes Fetch Api And Async Await",
+  "mode": "document",
+  "source": "notes-fetch-api-and-async-await.docx",
+  "pageCount": 14,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. How does a Promise represent an asynchronous operation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A Promise represents an operation’s eventual success or failure. It starts pending, then may ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "fulfill with a value or reject with a reason. A settled Promise cannot change its outcome. Callers can handle the result later without blocking the call stack.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const task = new Promise((resolve, reject) => {\n    setTimeout(() => resolve(\"Task completed\"), 100);\n});\nconsole.log(\"Task started\");\ntask.then(value => console.log(value));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Task started\nTask completed"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How can a function return a Promise and conditionally fulfill or reject it?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Promise constructor accepts an executor function with reso",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lve and reject parameters. The executor runs immediately. A timer simulates work that finishes later; a condition determines whether it succeeds or fails.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function washClothes(success) {\n    return new Promise((resolve, reject) => {\n        setTimeout(() => {\n            if (success) {\n                resolve(\"Clothes washed\");\n            } else {\n                reject(new Error(\"Washing failed\"));\n            }\n        }, 100);\n    });\n}\nwashClothes(true)\n    .then(message => console.log(message))\n    .catch(error => console.log(error.message));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Clothes washed"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. How does then() receive and return values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The fulfillment handler receives the value with which the Promise was fulfilled. The then() method itself returns a new Promise. Returning an or",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "dinary value fulfills the new Promise with that value; ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "returning another Promise makes the new Promise adopt its outcome. If the handler throws an error, the new Promise is rejected.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Promise.resolve(10)\n    .then(value => value * 2)\n    .then(value => value + 5)\n    .then(value => console.log(value));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "25"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How can dependent asynchronous tasks be executed sequentially using Promise chaining?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Suppose washing clothes must finish before cleaning the kitchen, and the kitchen must be cleaned before ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "taking out the trash. Each task returns its own Promise. Each then() returns the next task’s Promise, so the next stage begins only after the previous one succeeds. This provides sequential completion while each timer remains asynchronous.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function washClothes() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Clothes washed\"), 300);\n    });\n}\nfunction cleanKitchen() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Kitchen cleaned\"), 200);\n    });\n}\nfunction takeOutTrash() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Trash removed\"), 50);\n    });\n}\nwashClothes()\n    .then(message => {\n        console.log(message);\n        return cleanKitchen();\n    })\n    .then(message => {\n        console.log(message);\n        return takeOutTrash();\n    })\n    .then(message => {\n        console.log(message);\n        console.log(\"All tasks completed\");\n    })\n    .catch(error => console.log(error.message));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Clothes washed\nKitchen cleaned\nTrash removed\nAll tasks completed"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The total timer delay is approximately 550 milliseconds in this example. The actual time may be longer because the runtime schedules callbacks when it is able to execute them.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Why must a Promise be returned from a then() handle",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Calling the next asynchronous function without returning its Promise allows the chain to continue without waiting for that operation. The handler below starts cleaning the kitchen but returns undefined. The next handler can therefore announce completion",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " before the kitchen is actually cleaned.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "washClothes()\n    .then(message => {\n        console.log(message);\n        cleanKitchen().then(console.log);\n    })\n    .then(() => console.log(\"All tasks completed\"));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Clothes washed\nAll tasks completed\nKitchen cleaned"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The correct handler is .then(message => { console.log(message); return cleanKitchen(); }). A concise arrow function such as .then(() => cleanKitchen()) also returns the Promise automatically.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How does catch() handle a rejected Promise in a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "chain?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If any stage rejects, subsequent fulfillment handlers are skipped until a rejection handler is reached. The catch() method receives the rejection reason. This makes it possible to handle failure in one place instead of nesting an error handler insid",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e each operation. For example, if taking out the trash fails, the final success message must not appear.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function takeOutTrash() {\n    return new Promise((resolve, reject) => {\n        setTimeout(() => {\n            reject(new Error(\"Trash not removed\"));\n        }, 50);\n    });\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "With this replacement for takeOutTrash() in the preceding complete chain, the earlier tasks still succeed, but the rejection reaches catch().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Clothes washed\nKitchen cleaned\nTrash not removed"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. Does a rejection always stop",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " every subsequent action?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A rejection skips the fulfillment handlers in the rejected portion of the chain. A catch() handler can recover by returning a fallback value, in which case the Promise returned by catch() is fulfilled. If it throws another error o",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r returns a rejected Promise, the failure continues downstream. This distinction matters when a failed task should prevent further work.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Promise.reject(new Error(\"Operation failed\"))\n    .catch(error => {\n        console.log(error.message);\n        return \"Fallback value\";\n    })\n    .then(value => console.log(value));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Operation failed\nFallback value"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How do HTTP requests and responses work in a web application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "When a user clicks a button or opens a page, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "JavaScript may need to request information from a server. The client sends an HTTP request containing a method and URL, optionally headers and a body. The server processes the request and sends an HTTP response containing a status, headers and possibly a b",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ody. The frontend can update the page when the response arrives.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Browser / client -- HTTP request --> Server\nBrowser / client <-- HTTP response -- Server"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A request may retrieve users, products or other information. The interface need not freeze while the n",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "etwork operation is in progress.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. What is AJAX and how does Fetch differ from XMLHttpRequest?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "AJAX (Asynchronous JavaScript and XML) is a technique for exchanging data with a server without reloading the whole page. Despite the name, JSON and plain text ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "are also commonly used. XMLHttpRequest is an older browser API for HTTP communication that uses events or callbacks. Fetch provides a modern Promise-based interface to send requests and handle responses. AJAX describes the technique; Fetch and XMLHttpReque",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "st are APIs that can implement it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is fetch() and what is its default HTTP method?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "fetch() is a built-in web API function that initiates an HTTP request and immediately returns a Promise. In a browser, fetch() can also be accessed as window.fetch(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "). By default it uses GET, which is appropriate for retrieving data. To use other methods, provide a request options object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "fetch(\"/users.json\"); // GET request by default\nfetch(\"/users.json\", { method: \"GET\" });"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "GET retrieves resources; POST typically su",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "bmits data for creation or processing; PUT replaces a resource, PATCH partially updates it and DELETE requests removal. The supported operations depend on the server. The examples below focus on retrieving data with GET.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can local JSON files be use",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d as a simple data source for Fetch?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A local JSON file served through HTTP can act as a small, predictable data source. For example, create the following file named users.json in the same folder as the HTML page. The array contains two user objects, each w",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ith an id and name. These are illustrative records.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[\n    {\"id\": 1, \"name\": \"Ravi\"},\n    {\"id\": 2, \"name\": \"Asha\"}\n]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following examples use a local web server at http://localhost:8000. Start a server in the folder containing users.json, for example usi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ng Python’s built-in HTTP server. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Alternatively, use a Live Server extension and adjust the URL to the port it provides.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "python -m http.server 8000"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Open the page through the server, not directly as a file:// URL. The browser can then make a same-origin req",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uest to /users.json. For the JavaScript console examples using absolute URLs, use the server address shown above.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is the difference between a JavaScript object and JSON?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JSON (JavaScript Object Notation) is a text format used to exchange and store",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " structured data. A JavaScript object is a runtime value with properties. JSON requires double-quoted property names and strings, and does not support functions, undefined or comments. A JSON array can hold multiple objects. JSON.parse() converts valid JSO",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "N text into JavaScript values, and JSON.stringify() converts supported JavaScript values into JSON text.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const user = { id: 1, name: \"Ravi\" };\nconst json = JSON.stringify(user);\nconsole.log(json);\nconst parsed = JSON.parse(json);\nconsole.log(parsed.name);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "{\"id\":1,\"name\":\"Ravi\"}\nRavi"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What does fetch() return before the HTTP response arrives?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The immediate return value is a Promise, not the user array or a Response object. While the network request is outstanding, the Promise is pending. Once resp",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "onse headers are available, it normally fulfills with a Response object. Reading the body is a separate asynchronous operation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const request = fetch(\"http://localhost:8000/users.json\");\nconsole.log(request instanceof Promise);\nrequest.then(response => console.log(response.status));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\n200"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can the Response object be accessed and inspected?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use then() to receive the fulfilled Response. Its status property holds the HTTP status code, ok indicates a status in the 200–299 range, and headers ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "provide response metadata. The response body is not automatically parsed into a JavaScript object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "fetch(\"http://localhost:8000/users.json\")\n    .then(response => {\n        console.log(response.status);\n        console.log(response.ok);\n        console.log(response.bodyUsed);\n    })\n    .catch(error => console.log(error.message));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "200\ntrue\nfalse"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. What is the significance of HTTP status codes?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Status codes describe the server’s response to the HTTP request. For example, 200 means OK, 201 indicates",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " creation, 400 indicates a bad request, 401 indicates missing or invalid authentication, 403 means forbidden, 404 means not found and 500 indicates an internal server error. The Network panel in browser developer tools shows request URLs, methods, status c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "odes, response headers, body content and timing.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Fetch/XHR filter helps locate requests made from JavaScript. Inspecting the Response and Preview panels helps determine whether a body is JSON, HTML or another format.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Does fetch() reject its Promise",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " for a 404 or 500 response?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. An HTTP error status is still a response, so fetch() generally fulfills with a Response object. A network failure, invalid URL or browser-blocked request can reject the Promise. To treat HTTP errors as failures, check respon",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "se.ok and throw an Error when it is false. This ensures the rejection handler receives HTTP errors as well as network errors.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "fetch(\"http://localhost:8000/missing.json\")\n    .then(response => {\n        if (!response.ok) {\n            throw new Error(`HTTP ${response.status}`);\n        }\n        return response.json();\n    })\n    .then(data => console.log(data))\n    .catch(error => console.log(error.message));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "HTTP 404"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. Why is response.json() necessary after a s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "uccessful Fetch request?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Response object describes the HTTP response and contains a readable body stream. response.json() consumes that body and parses the JSON text into a JavaScript value, such as an array or object. It returns another Promise becaus",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e reading the complete body may take time. Returning this Promise from the first then() lets the next then() receive the parsed data rather than a Promise object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "fetch(\"http://localhost:8000/users.json\")\n    .then(response => {\n        if (!response.ok) {\n            throw new Error(`HTTP ${response.status}`);\n        }\n        return response.json();\n    })\n    .then(users => console.log(users[0].name))\n    .catch(error => console.log(error.message));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Ravi"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is the difference between respon",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "se.json() and response.text()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both methods return Promises and consume the response body. json() parses the body as JSON and produces a JavaScript value. text() produces a string containing the response text, even when that text happens to contain JSON. T",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "he browser’s Response object does not automatically convert JSON just because the server uses a JSON content type.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "fetch(\"http://localhost:8000/users.json\")\n    .then(response => response.text())\n    .then(text => {\n        console.log(typeof text);\n        const users = JSON.parse(text);\n        console.log(users[1].name);\n    });"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "string\nAsha"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JSON.parse(text) is a manual alternative after reading text. It is unnecessary when response.json() is already used.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. Which method should be used for ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "different kinds of response bodies?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Select the body-reading method according to the format the application needs. json() is suitable for structured JSON data, text() for text or HTML, blob() for binary objects such as images and files, and arrayBuffer() fo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r raw binary bytes. All four methods return Promises. The Content-Type header can help identify the server’s intended format, but it does not itself parse the response. The following are alternatives, not consecutive operations on one response.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "response.json()       // parsed JavaScript value\nresponse.text()       // string\nresponse.blob()       // Blob object\nresponse.arrayBuffer() // binary buffer"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What happens if the same response body is read twice or is not valid JSON?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A response body is normally co",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nsumed only once. After reading it, bodyUsed becomes true, and another attempt to consume the same body rejects. Use response.clone() before reading if two independent consumers truly need the body. Invalid JSON also causes response.json() to reject, even ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "if the HTTP status is 200.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const response = new Response(\"not valid JSON\");\nresponse.json().catch(error => {\n    console.log(error.name);\n    console.log(response.bodyUsed);\n});"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SyntaxError\ntrue"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can individual records and fields be accessed",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " after parsing JSON?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a JSON array, the parsed value is a JavaScript array. Indexing selects an element, and property access selects the field of an object. The number of records is available through length. A loop can process all records, and the same ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "values can be used to update HTML elements.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "fetch(\"http://localhost:8000/users.json\")\n    .then(response => response.json())\n    .then(users => {\n        console.log(users.length);\n        console.log(users[0].name);\n        for (const user of users) {\n            console.log(`${user.id}: ${user.name}`);\n        }\n    });"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "2\nRavi\n1: Ravi\n2: Asha"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can a button click fetch and display user data on a web page?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The DOM provides a way to update an element, and a click listener connects the user’s a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ction with the Fetch request. The following complete index.html uses the users.json file from Question 11. Opening it through the same local HTTP server enables the relative URL. Each click starts a GET request, then displays the user names. If it fails, t",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "he page displays a readable error.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Fetch Users</title>\n</head>\n<body>\n    <button id=\"load\">Load users</button>\n    <p id=\"result\"></p>\n    <script>\n        const result = document.getElementById(\"result\");\n        document.getElementById(\"load\")\n            .addEventListener(\"click\", () => {\n                result.textContent = \"Loading...\";\n                fetch(\"/users.json\")\n                    .then(response => {\n                        if (!response.ok) {\n                            throw new Error(`HTTP ${response.status}`);\n                        }\n                        return response.json();\n                    })\n                    .then(users => {\n                        result.textContent = users\n                            .map(user => user.name).join(\", \");\n                    })\n                    .catch(error => {\n                        result.textContent = error.message;\n                    });\n            });\n    </script>\n</body>\n</html>"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected display: Ravi, Asha. textContent treats names as text, not HTML.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Async and await",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is an async function and what does it return?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An async function is declared using the async keyword. It always returns a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Promise, even if its return statement supplies an ordinary value. Returning a value fulfills the Promise; throwing an error rejects it. An async function begins executing immediately when called and can pause at an await expression. Marking a function asyn",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "c does not automatically make every operation inside it asynchronous or move CPU-intensive work to another thread.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "async function getValue() {\n    return 100;\n}\nconst result = getValue();\nconsole.log(result instanceof Promise);\nresult.then(value => console.log(value));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\n100"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What is await and why is it used with async functions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The await operator waits for the outcome of a Promise within an async function (or at the top level of a JavaScript module). It suspends that function’s execution unt",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "il the Promise settles, while other JavaScript work can continue. When the Promise fulfills, await evaluates to its fulfilled value. When the Promise rejects, await throws its rejection reason.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function getMessage() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Completed\"), 100);\n    });\n}\nasync function run() {\n    const message = await getMessage();\n    console.log(message);\n}\nrun();\nconsole.log(\"Outside async function\");"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Outside async function\nCompleted"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How does asyn",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "c/await simplify the three-task Promise chain?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Awaiting each Promise in order expresses the dependency directly. The second task is not started until the first finishes, and the third is not started until the second finishes. The function remains asynchron",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ous, so the rest of the application is not blocked during the waiting periods. The same three task functions from Question 4 can be reused.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "async function completeTasks() {\n    try {\n        console.log(await washClothes());\n        console.log(await cleanKitchen());\n        console.log(await takeOutTrash());\n        console.log(\"All tasks completed\");\n    } catch (error) {\n        console.log(error.message);\n    }\n}\ncompleteTasks();"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Clothes washed\nKitchen cleaned\nTrash removed\nAll tasks completed"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "6. How can Fetch and JSON parsing be performed using async/await?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Because both fetch() and response.json() return Promises, both can be awaited. First obtain the Response, check its HTTP status, then await its parsed data. A try-catch block handles a rejec",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ted request, an HTTP error explicitly thrown by the code, or a JSON parsing failure. This is the async/await equivalent of the two-stage then() chain.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "async function loadUsers() {\n    try {\n        const response = await fetch(\n            \"http://localhost:8000/users.json\"\n        );\n        if (!response.ok) {\n            throw new Error(`HTTP ${response.status}`);\n        }\n        const users = await response.json();\n        console.log(users[0].name);\n    } catch (error) {\n        console.log(error.message);\n    }\n}\nloadUsers();"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Ravi"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What is the difference between Promise chaining and async/await?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both styles are based on Promises. Chaining uses then() to process fulfilled values and catch() to handle rejections. Async/await uses ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "await to ob",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tain fulfilled values and try-catch to handle errors. Async/await often makes dependent operations read like a sequential program, but it does not eliminate Promises or make the entire runtime synchronous.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. How can a random user profile be retrieved fro",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "m a public API?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A public API can supply external user information instead of a local JSON file. The Random User API is one example. Its response contains a results array, so the first profile can be accessed at results[0]. A program can retrieve the name a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nd display it in the user interface. The following illustrative example uses the conventional API endpoint; the returned name varies, and success depends on network access and the service being available.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "async function getRandomUser() {\n    try {\n        const response = await fetch(\n            \"https://randomuser.me/api/\"\n        );\n        if (!response.ok) {\n            throw new Error(`HTTP ${response.status}`);\n        }\n        const data = await response.json();\n        const user = data.results[0];\n        console.log(user.name.first, user.name.last);\n    } catch (error) {\n        console.log(error.message);\n    }\n}\ngetRandomUser();"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected behavior: a random first and last name is printed, or an error message appears if the request fails.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " Public API availability and browser CORS policies can affect the request.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. How does a Promise represent an asynchronous operation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A Promise represents an operation’s eventual success or failure. It starts pending, then may ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "fulfill with a value or reject with a reason. A settled Promise cannot change its outcome. Callers can handle the result later without blocking the call stack.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const task = new Promise((resolve, reject) => {\n    setTimeout(() => resolve(\"Task completed\"), 100);\n});\nconsole.log(\"Task started\");\ntask.then(value => console.log(value));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Task started\nTask completed"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How can a function return a Promise and conditionally fulfill or reject it?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Promise constructor accepts an executor function with reso",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lve and reject parameters. The executor runs immediately. A timer simulates work that finishes later; a condition determines whether it succeeds or fails.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function washClothes(success) {\n    return new Promise((resolve, reject) => {\n        setTimeout(() => {\n            if (success) {\n                resolve(\"Clothes washed\");\n            } else {\n                reject(new Error(\"Washing failed\"));\n            }\n        }, 100);\n    });\n}\nwashClothes(true)\n    .then(message => console.log(message))\n    .catch(error => console.log(error.message));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Clothes washed"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. How does then() receive and return values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The fulfillment handler receives the value with which the Promise was fulfilled. The then() method itself returns a new Promise. Returning an or",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "dinary value fulfills the new Promise with that value; ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "returning another Promise makes the new Promise adopt its outcome. If the handler throws an error, the new Promise is rejected.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Promise.resolve(10)\n    .then(value => value * 2)\n    .then(value => value + 5)\n    .then(value => console.log(value));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "25"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How can dependent asynchronous tasks be executed sequentially using Promise chaining?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Suppose washing clothes must finish before cleaning the kitchen, and the kitchen must be cleaned before ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "taking out the trash. Each task returns its own Promise. Each then() returns the next task’s Promise, so the next stage begins only after the previous one succeeds. This provides sequential completion while each timer remains asynchronous.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function washClothes() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Clothes washed\"), 300);\n    });\n}\nfunction cleanKitchen() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Kitchen cleaned\"), 200);\n    });\n}\nfunction takeOutTrash() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Trash removed\"), 50);\n    });\n}\nwashClothes()\n    .then(message => {\n        console.log(message);\n        return cleanKitchen();\n    })\n    .then(message => {\n        console.log(message);\n        return takeOutTrash();\n    })\n    .then(message => {\n        console.log(message);\n        console.log(\"All tasks completed\");\n    })\n    .catch(error => console.log(error.message));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Clothes washed\nKitchen cleaned\nTrash removed\nAll tasks completed"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The total timer delay is approximately 550 milliseconds in this example. The actual time may be longer because the runtime schedules callbacks when it is able to execute them.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Why must a Promise be returned from a then() handle",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Calling the next asynchronous function without returning its Promise allows the chain to continue without waiting for that operation. The handler below starts cleaning the kitchen but returns undefined. The next handler can therefore announce completion",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " before the kitchen is actually cleaned.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "washClothes()\n    .then(message => {\n        console.log(message);\n        cleanKitchen().then(console.log);\n    })\n    .then(() => console.log(\"All tasks completed\"));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Clothes washed\nAll tasks completed\nKitchen cleaned"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The correct handler is .then(message => { console.log(message); return cleanKitchen(); }). A concise arrow function such as .then(() => cleanKitchen()) also returns the Promise automatically.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How does catch() handle a rejected Promise in a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "chain?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If any stage rejects, subsequent fulfillment handlers are skipped until a rejection handler is reached. The catch() method receives the rejection reason. This makes it possible to handle failure in one place instead of nesting an error handler insid",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e each operation. For example, if taking out the trash fails, the final success message must not appear.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function takeOutTrash() {\n    return new Promise((resolve, reject) => {\n        setTimeout(() => {\n            reject(new Error(\"Trash not removed\"));\n        }, 50);\n    });\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "With this replacement for takeOutTrash() in the preceding complete chain, the earlier tasks still succeed, but the rejection reaches catch().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Clothes washed\nKitchen cleaned\nTrash not removed"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. Does a rejection always stop",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " every subsequent action?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A rejection skips the fulfillment handlers in the rejected portion of the chain. A catch() handler can recover by returning a fallback value, in which case the Promise returned by catch() is fulfilled. If it throws another error o",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r returns a rejected Promise, the failure continues downstream. This distinction matters when a failed task should prevent further work.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Promise.reject(new Error(\"Operation failed\"))\n    .catch(error => {\n        console.log(error.message);\n        return \"Fallback value\";\n    })\n    .then(value => console.log(value));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Operation failed\nFallback value"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How do HTTP requests and responses work in a web application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "When a user clicks a button or opens a page, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "JavaScript may need to request information from a server. The client sends an HTTP request containing a method and URL, optionally headers and a body. The server processes the request and sends an HTTP response containing a status, headers and possibly a b",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ody. The frontend can update the page when the response arrives.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Browser / client -- HTTP request --> Server\nBrowser / client <-- HTTP response -- Server"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A request may retrieve users, products or other information. The interface need not freeze while the n",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "etwork operation is in progress.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. What is AJAX and how does Fetch differ from XMLHttpRequest?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "AJAX (Asynchronous JavaScript and XML) is a technique for exchanging data with a server without reloading the whole page. Despite the name, JSON and plain text ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "are also commonly used. XMLHttpRequest is an older browser API for HTTP communication that uses events or callbacks. Fetch provides a modern Promise-based interface to send requests and handle responses. AJAX describes the technique; Fetch and XMLHttpReque",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "st are APIs that can implement it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is fetch() and what is its default HTTP method?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "fetch() is a built-in web API function that initiates an HTTP request and immediately returns a Promise. In a browser, fetch() can also be accessed as window.fetch(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "). By default it uses GET, which is appropriate for retrieving data. To use other methods, provide a request options object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "fetch(\"/users.json\"); // GET request by default\nfetch(\"/users.json\", { method: \"GET\" });"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "GET retrieves resources; POST typically su",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "bmits data for creation or processing; PUT replaces a resource, PATCH partially updates it and DELETE requests removal. The supported operations depend on the server. The examples below focus on retrieving data with GET.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can local JSON files be use",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d as a simple data source for Fetch?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A local JSON file served through HTTP can act as a small, predictable data source. For example, create the following file named users.json in the same folder as the HTML page. The array contains two user objects, each w",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ith an id and name. These are illustrative records.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[\n    {\"id\": 1, \"name\": \"Ravi\"},\n    {\"id\": 2, \"name\": \"Asha\"}\n]"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following examples use a local web server at http://localhost:8000. Start a server in the folder containing users.json, for example usi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ng Python’s built-in HTTP server. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Alternatively, use a Live Server extension and adjust the URL to the port it provides.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "python -m http.server 8000"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Open the page through the server, not directly as a file:// URL. The browser can then make a same-origin req",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uest to /users.json. For the JavaScript console examples using absolute URLs, use the server address shown above.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is the difference between a JavaScript object and JSON?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JSON (JavaScript Object Notation) is a text format used to exchange and store",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " structured data. A JavaScript object is a runtime value with properties. JSON requires double-quoted property names and strings, and does not support functions, undefined or comments. A JSON array can hold multiple objects. JSON.parse() converts valid JSO",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "N text into JavaScript values, and JSON.stringify() converts supported JavaScript values into JSON text.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const user = { id: 1, name: \"Ravi\" };\nconst json = JSON.stringify(user);\nconsole.log(json);\nconst parsed = JSON.parse(json);\nconsole.log(parsed.name);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "{\"id\":1,\"name\":\"Ravi\"}\nRavi"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What does fetch() return before the HTTP response arrives?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The immediate return value is a Promise, not the user array or a Response object. While the network request is outstanding, the Promise is pending. Once resp",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "onse headers are available, it normally fulfills with a Response object. Reading the body is a separate asynchronous operation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const request = fetch(\"http://localhost:8000/users.json\");\nconsole.log(request instanceof Promise);\nrequest.then(response => console.log(response.status));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\n200"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can the Response object be accessed and inspected?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use then() to receive the fulfilled Response. Its status property holds the HTTP status code, ok indicates a status in the 200–299 range, and headers ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "provide response metadata. The response body is not automatically parsed into a JavaScript object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "fetch(\"http://localhost:8000/users.json\")\n    .then(response => {\n        console.log(response.status);\n        console.log(response.ok);\n        console.log(response.bodyUsed);\n    })\n    .catch(error => console.log(error.message));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "200\ntrue\nfalse"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. What is the significance of HTTP status codes?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Status codes describe the server’s response to the HTTP request. For example, 200 means OK, 201 indicates",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " creation, 400 indicates a bad request, 401 indicates missing or invalid authentication, 403 means forbidden, 404 means not found and 500 indicates an internal server error. The Network panel in browser developer tools shows request URLs, methods, status c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "odes, response headers, body content and timing.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Fetch/XHR filter helps locate requests made from JavaScript. Inspecting the Response and Preview panels helps determine whether a body is JSON, HTML or another format.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Does fetch() reject its Promise",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " for a 404 or 500 response?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. An HTTP error status is still a response, so fetch() generally fulfills with a Response object. A network failure, invalid URL or browser-blocked request can reject the Promise. To treat HTTP errors as failures, check respon",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "se.ok and throw an Error when it is false. This ensures the rejection handler receives HTTP errors as well as network errors.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "fetch(\"http://localhost:8000/missing.json\")\n    .then(response => {\n        if (!response.ok) {\n            throw new Error(`HTTP ${response.status}`);\n        }\n        return response.json();\n    })\n    .then(data => console.log(data))\n    .catch(error => console.log(error.message));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "HTTP 404"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. Why is response.json() necessary after a s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "uccessful Fetch request?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Response object describes the HTTP response and contains a readable body stream. response.json() consumes that body and parses the JSON text into a JavaScript value, such as an array or object. It returns another Promise becaus",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e reading the complete body may take time. Returning this Promise from the first then() lets the next then() receive the parsed data rather than a Promise object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "fetch(\"http://localhost:8000/users.json\")\n    .then(response => {\n        if (!response.ok) {\n            throw new Error(`HTTP ${response.status}`);\n        }\n        return response.json();\n    })\n    .then(users => console.log(users[0].name))\n    .catch(error => console.log(error.message));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Ravi"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is the difference between respon",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "se.json() and response.text()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both methods return Promises and consume the response body. json() parses the body as JSON and produces a JavaScript value. text() produces a string containing the response text, even when that text happens to contain JSON. T",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "he browser’s Response object does not automatically convert JSON just because the server uses a JSON content type.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "fetch(\"http://localhost:8000/users.json\")\n    .then(response => response.text())\n    .then(text => {\n        console.log(typeof text);\n        const users = JSON.parse(text);\n        console.log(users[1].name);\n    });"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "string\nAsha"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JSON.parse(text) is a manual alternative after reading text. It is unnecessary when response.json() is already used.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. Which method should be used for ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "different kinds of response bodies?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Select the body-reading method according to the format the application needs. json() is suitable for structured JSON data, text() for text or HTML, blob() for binary objects such as images and files, and arrayBuffer() fo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r raw binary bytes. All four methods return Promises. The Content-Type header can help identify the server’s intended format, but it does not itself parse the response. The following are alternatives, not consecutive operations on one response.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "response.json()       // parsed JavaScript value\nresponse.text()       // string\nresponse.blob()       // Blob object\nresponse.arrayBuffer() // binary buffer"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What happens if the same response body is read twice or is not valid JSON?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A response body is normally co",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nsumed only once. After reading it, bodyUsed becomes true, and another attempt to consume the same body rejects. Use response.clone() before reading if two independent consumers truly need the body. Invalid JSON also causes response.json() to reject, even ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "if the HTTP status is 200.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const response = new Response(\"not valid JSON\");\nresponse.json().catch(error => {\n    console.log(error.name);\n    console.log(response.bodyUsed);\n});"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SyntaxError\ntrue"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can individual records and fields be accessed",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " after parsing JSON?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a JSON array, the parsed value is a JavaScript array. Indexing selects an element, and property access selects the field of an object. The number of records is available through length. A loop can process all records, and the same ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "values can be used to update HTML elements.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "fetch(\"http://localhost:8000/users.json\")\n    .then(response => response.json())\n    .then(users => {\n        console.log(users.length);\n        console.log(users[0].name);\n        for (const user of users) {\n            console.log(`${user.id}: ${user.name}`);\n        }\n    });"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "2\nRavi\n1: Ravi\n2: Asha"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can a button click fetch and display user data on a web page?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The DOM provides a way to update an element, and a click listener connects the user’s a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ction with the Fetch request. The following complete index.html uses the users.json file from Question 11. Opening it through the same local HTTP server enables the relative URL. Each click starts a GET request, then displays the user names. If it fails, t",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "he page displays a readable error.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Fetch Users</title>\n</head>\n<body>\n    <button id=\"load\">Load users</button>\n    <p id=\"result\"></p>\n    <script>\n        const result = document.getElementById(\"result\");\n        document.getElementById(\"load\")\n            .addEventListener(\"click\", () => {\n                result.textContent = \"Loading...\";\n                fetch(\"/users.json\")\n                    .then(response => {\n                        if (!response.ok) {\n                            throw new Error(`HTTP ${response.status}`);\n                        }\n                        return response.json();\n                    })\n                    .then(users => {\n                        result.textContent = users\n                            .map(user => user.name).join(\", \");\n                    })\n                    .catch(error => {\n                        result.textContent = error.message;\n                    });\n            });\n    </script>\n</body>\n</html>"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected display: Ravi, Asha. textContent treats names as text, not HTML.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Async and await",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is an async function and what does it return?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An async function is declared using the async keyword. It always returns a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Promise, even if its return statement supplies an ordinary value. Returning a value fulfills the Promise; throwing an error rejects it. An async function begins executing immediately when called and can pause at an await expression. Marking a function asyn",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "c does not automatically make every operation inside it asynchronous or move CPU-intensive work to another thread.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "async function getValue() {\n    return 100;\n}\nconst result = getValue();\nconsole.log(result instanceof Promise);\nresult.then(value => console.log(value));"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\n100"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What is await and why is it used with async functions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The await operator waits for the outcome of a Promise within an async function (or at the top level of a JavaScript module). It suspends that function’s execution unt",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "il the Promise settles, while other JavaScript work can continue. When the Promise fulfills, await evaluates to its fulfilled value. When the Promise rejects, await throws its rejection reason.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function getMessage() {\n    return new Promise(resolve => {\n        setTimeout(() => resolve(\"Completed\"), 100);\n    });\n}\nasync function run() {\n    const message = await getMessage();\n    console.log(message);\n}\nrun();\nconsole.log(\"Outside async function\");"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Outside async function\nCompleted"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How does asyn",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "c/await simplify the three-task Promise chain?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Awaiting each Promise in order expresses the dependency directly. The second task is not started until the first finishes, and the third is not started until the second finishes. The function remains asynchron",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ous, so the rest of the application is not blocked during the waiting periods. The same three task functions from Question 4 can be reused.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "async function completeTasks() {\n    try {\n        console.log(await washClothes());\n        console.log(await cleanKitchen());\n        console.log(await takeOutTrash());\n        console.log(\"All tasks completed\");\n    } catch (error) {\n        console.log(error.message);\n    }\n}\ncompleteTasks();"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Clothes washed\nKitchen cleaned\nTrash removed\nAll tasks completed"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "6. How can Fetch and JSON parsing be performed using async/await?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Because both fetch() and response.json() return Promises, both can be awaited. First obtain the Response, check its HTTP status, then await its parsed data. A try-catch block handles a rejec",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ted request, an HTTP error explicitly thrown by the code, or a JSON parsing failure. This is the async/await equivalent of the two-stage then() chain.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "async function loadUsers() {\n    try {\n        const response = await fetch(\n            \"http://localhost:8000/users.json\"\n        );\n        if (!response.ok) {\n            throw new Error(`HTTP ${response.status}`);\n        }\n        const users = await response.json();\n        console.log(users[0].name);\n    } catch (error) {\n        console.log(error.message);\n    }\n}\nloadUsers();"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Ravi"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What is the difference between Promise chaining and async/await?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both styles are based on Promises. Chaining uses then() to process fulfilled values and catch() to handle rejections. Async/await uses ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "await to ob",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tain fulfilled values and try-catch to handle errors. Async/await often makes dependent operations read like a sequential program, but it does not eliminate Promises or make the entire runtime synchronous.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. How can a random user profile be retrieved fro",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "m a public API?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A public API can supply external user information instead of a local JSON file. The Random User API is one example. Its response contains a results array, so the first profile can be accessed at results[0]. A program can retrieve the name a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nd display it in the user interface. The following illustrative example uses the conventional API endpoint; the returned name varies, and success depends on network access and the service being available.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "async function getRandomUser() {\n    try {\n        const response = await fetch(\n            \"https://randomuser.me/api/\"\n        );\n        if (!response.ok) {\n            throw new Error(`HTTP ${response.status}`);\n        }\n        const data = await response.json();\n        const user = data.results[0];\n        console.log(user.name.first, user.name.last);\n    } catch (error) {\n        console.log(error.message);\n    }\n}\ngetRandomUser();"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected behavior: a random first and last name is printed, or an error message appears if the request fails.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " Public API availability and browser CORS policies can affect the request.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

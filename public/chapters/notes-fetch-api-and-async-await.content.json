@@ -1,0 +1,119 @@
+{
+  "title": "Notes Fetch Api And Async Await",
+  "itemsPerPage": 2,
+  "source": "notes-fetch-api-and-async-await.docx",
+  "items": [
+    {
+      "question": "How does a Promise represent an asynchronous operation?",
+      "answer": "Answer: A Promise represents an operation’s eventual success or failure. It starts pending, then may fulfill with a value or reject with a reason. A settled Promise cannot change its outcome. Callers can handle the result later without blocking the call stack.\n\n```java\nconst task = new Promise((resolve, reject) => {    setTimeout(() => resolve(\"Task completed\"), 100);});console.log(\"Task started\");task.then(value => console.log(value));\n```\n\nOutput: Task startedTask completed"
+    },
+    {
+      "question": "How can a function return a Promise and conditionally fulfill or reject it?",
+      "answer": "Answer: The Promise constructor accepts an executor function with resolve and reject parameters. The executor runs immediately. A timer simulates work that finishes later; a condition determines whether it succeeds or fails.\n\n```java\nfunction washClothes(success) {    return new Promise((resolve, reject) => {        setTimeout(() => {            if (success) {                resolve(\"Clothes washed\");            } else {                reject(new Error(\"Washing failed\"));            }        }, 100);    });}washClothes(true)    .then(message => console.log(message))    .catch(error => console.log(error.message));\n```\n\nOutput: Clothes washed"
+    },
+    {
+      "question": "How does then() receive and return values?",
+      "answer": "Answer: The fulfillment handler receives the value with which the Promise was fulfilled. The then() method itself returns a new Promise. Returning an ordinary value fulfills the new Promise with that value; returning another Promise makes the new Promise adopt its outcome. If the handler throws an error, the new Promise is rejected.\n\n```java\nPromise.resolve(10)    .then(value => value * 2)    .then(value => value + 5)    .then(value => console.log(value));\n```\n\nOutput: 25"
+    },
+    {
+      "question": "How can dependent asynchronous tasks be executed sequentially using Promise chaining?",
+      "answer": "Answer: Suppose washing clothes must finish before cleaning the kitchen, and the kitchen must be cleaned before taking out the trash. Each task returns its own Promise. Each then() returns the next task’s Promise, so the next stage begins only after the previous one succeeds. This provides sequential completion while each timer remains asynchronous. function washClothes() { return new Promise(resolve => { setTimeout(() => resolve(\"Clothes washed\"), 300); });}function cleanKitchen() { return new Promise(resolve => { setTimeout(() => resolve(\"Kitchen cleaned\"), 200); });}function takeOutTrash() { return new Promise(resolve => { setTimeout(() => resolve(\"Trash removed\"), 50); });}\n\n```java\nwashClothes()    .then(message => {        console.log(message);        return cleanKitchen();    })    .then(message => {        console.log(message);        return takeOutTrash();    })    .then(message => {        console.log(message);        console.log(\"All tasks completed\");    })    .catch(error => console.log(error.message));\n```\n\nOutput: Clothes washedKitchen cleanedTrash removedAll tasks completed The total timer delay is approximately 550 milliseconds in this example. The actual time may be longer because the runtime schedules callbacks when it is able to execute them."
+    },
+    {
+      "question": "Why must a Promise be returned from a then() handler?",
+      "answer": "Answer: Calling the next asynchronous function without returning its Promise allows the chain to continue without waiting for that operation. The handler below starts cleaning the kitchen but returns undefined. The next handler can therefore announce completion before the kitchen is actually cleaned.\n\n```java\nwashClothes()    .then(message => {        console.log(message);        cleanKitchen().then(console.log);    })    .then(() => console.log(\"All tasks completed\"));\n```\n\nOutput: Clothes washedAll tasks completedKitchen cleaned The correct handler is .then(message => { console.log(message); return cleanKitchen(); }). A concise arrow function such as .then(() => cleanKitchen()) also returns the Promise automatically."
+    },
+    {
+      "question": "How does catch() handle a rejected Promise in a chain?",
+      "answer": "Answer: If any stage rejects, subsequent fulfillment handlers are skipped until a rejection handler is reached. The catch() method receives the rejection reason. This makes it possible to handle failure in one place instead of nesting an error handler inside each operation. For example, if taking out the trash fails, the final success message must not appear. function takeOutTrash() { return new Promise((resolve, reject) => { setTimeout(() => { reject(new Error(\"Trash not removed\")); }, 50); });} With this replacement for takeOutTrash() in the preceding complete chain, the earlier tasks still succeed, but the rejection reaches catch(). Output: Clothes washedKitchen cleanedTrash not removed"
+    },
+    {
+      "question": "Does a rejection always stop every subsequent action?",
+      "answer": "Answer: A rejection skips the fulfillment handlers in the rejected portion of the chain. A catch() handler can recover by returning a fallback value, in which case the Promise returned by catch() is fulfilled. If it throws another error or returns a rejected Promise, the failure continues downstream. This distinction matters when a failed task should prevent further work.\n\n```java\nPromise.reject(new Error(\"Operation failed\"))    .catch(error => {        console.log(error.message);        return \"Fallback value\";    })    .then(value => console.log(value));\n```\n\nOutput: Operation failedFallback value"
+    },
+    {
+      "question": "How do HTTP requests and responses work in a web application?",
+      "answer": "Answer: When a user clicks a button or opens a page, JavaScript may need to request information from a server. The client sends an HTTP request containing a method and URL, optionally headers and a body. The server processes the request and sends an HTTP response containing a status, headers and possibly a body. The frontend can update the page when the response arrives. Browser / client -- HTTP request --> ServerBrowser / client <-- HTTP response -- Server A request may retrieve users, products or other information. The interface need not freeze while the network operation is in progress."
+    },
+    {
+      "question": "What is AJAX and how does Fetch differ from XMLHttpRequest?",
+      "answer": "Answer: AJAX (Asynchronous JavaScript and XML) is a technique for exchanging data with a server without reloading the whole page. Despite the name, JSON and plain text are also commonly used. XMLHttpRequest is an older browser API for HTTP communication that uses events or callbacks. Fetch provides a modern Promise-based interface to send requests and handle responses. AJAX describes the technique; Fetch and XMLHttpRequest are APIs that can implement it."
+    },
+    {
+      "question": "What is fetch() and what is its default HTTP method?",
+      "answer": "Answer: fetch() is a built-in web API function that initiates an HTTP request and immediately returns a Promise. In a browser, fetch() can also be accessed as window.fetch(). By default it uses GET, which is appropriate for retrieving data. To use other methods, provide a request options object.\n\n```java\nfetch(\"/users.json\"); // GET request by defaultfetch(\"/users.json\", { method: \"GET\" });\n```\n\nGET retrieves resources; POST typically submits data for creation or processing; PUT replaces a resource, PATCH partially updates it and DELETE requests removal. The supported operations depend on the server. The examples below focus on retrieving data with GET."
+    },
+    {
+      "question": "How can local JSON files be used as a simple data source for Fetch?",
+      "answer": "Answer: A local JSON file served through HTTP can act as a small, predictable data source. For example, create the following file named users.json in the same folder as the HTML page. The array contains two user objects, each with an id and name. These are illustrative records. [ {\"id\": 1, \"name\": \"Ravi\"}, {\"id\": 2, \"name\": \"Asha\"}] The following examples use a local web server at http://localhost:8000. Start a server in the folder containing users.json, for example using Python’s built-in HTTP server. Alternatively, use a Live Server extension and adjust the URL to the port it provides. python -m http.server 8000 Open the page through the server, not directly as a file:// URL. The browser can then make a same-origin request to /users.json. For the JavaScript console examples using absolute URLs, use the server address shown above."
+    },
+    {
+      "question": "What is the difference between a JavaScript object and JSON?",
+      "answer": "Answer: JSON (JavaScript Object Notation) is a text format used to exchange and store structured data. A JavaScript object is a runtime value with properties. JSON requires double-quoted property names and strings, and does not support functions, undefined or comments. A JSON array can hold multiple objects. JSON.parse() converts valid JSON text into JavaScript values, and JSON.stringify() converts supported JavaScript values into JSON text.\n\n```java\nconst user = { id: 1, name: \"Ravi\" };const json = JSON.stringify(user);console.log(json);const parsed = JSON.parse(json);console.log(parsed.name);\n```\n\nOutput: {\"id\":1,\"name\":\"Ravi\"}Ravi"
+    },
+    {
+      "question": "What does fetch() return before the HTTP response arrives?",
+      "answer": "Answer: The immediate return value is a Promise, not the user array or a Response object. While the network request is outstanding, the Promise is pending. Once response headers are available, it normally fulfills with a Response object. Reading the body is a separate asynchronous operation.\n\n```java\nconst request = fetch(\"http://localhost:8000/users.json\");console.log(request instanceof Promise);request.then(response => console.log(response.status));\n```\n\nOutput: true200"
+    },
+    {
+      "question": "How can the Response object be accessed and inspected?",
+      "answer": "Answer: Use then() to receive the fulfilled Response. Its status property holds the HTTP status code, ok indicates a status in the 200–299 range, and headers provide response metadata. The response body is not automatically parsed into a JavaScript object.\n\n```java\nfetch(\"http://localhost:8000/users.json\")    .then(response => {        console.log(response.status);        console.log(response.ok);        console.log(response.bodyUsed);    })    .catch(error => console.log(error.message));\n```\n\nOutput: 200truefalse"
+    },
+    {
+      "question": "What is the significance of HTTP status codes?",
+      "answer": "Answer: Status codes describe the server’s response to the HTTP request. For example, 200 means OK, 201 indicates creation, 400 indicates a bad request, 401 indicates missing or invalid authentication, 403 means forbidden, 404 means not found and 500 indicates an internal server error. The Network panel in browser developer tools shows request URLs, methods, status codes, response headers, body content and timing. The Fetch/XHR filter helps locate requests made from JavaScript. Inspecting the Response and Preview panels helps determine whether a body is JSON, HTML or another format."
+    },
+    {
+      "question": "Does fetch() reject its Promise for a 404 or 500 response?",
+      "answer": "Answer: No. An HTTP error status is still a response, so fetch() generally fulfills with a Response object. A network failure, invalid URL or browser-blocked request can reject the Promise. To treat HTTP errors as failures, check response.ok and throw an Error when it is false. This ensures the rejection handler receives HTTP errors as well as network errors.\n\n```java\nfetch(\"http://localhost:8000/missing.json\")    .then(response => {        if (!response.ok) {            throw new Error(`HTTP ${response.status}`);        }        return response.json();    })    .then(data => console.log(data))    .catch(error => console.log(error.message));\n```\n\nOutput: HTTP 404"
+    },
+    {
+      "question": "Why is response.json() necessary after a successful Fetch request?",
+      "answer": "Answer: The Response object describes the HTTP response and contains a readable body stream. response.json() consumes that body and parses the JSON text into a JavaScript value, such as an array or object. It returns another Promise because reading the complete body may take time. Returning this Promise from the first then() lets the next then() receive the parsed data rather than a Promise object.\n\n```java\nfetch(\"http://localhost:8000/users.json\")    .then(response => {        if (!response.ok) {            throw new Error(`HTTP ${response.status}`);        }        return response.json();    })    .then(users => console.log(users[0].name))    .catch(error => console.log(error.message));\n```\n\nOutput: Ravi"
+    },
+    {
+      "question": "What is the difference between response.json() and response.text()?",
+      "answer": "Answer: Both methods return Promises and consume the response body. json() parses the body as JSON and produces a JavaScript value. text() produces a string containing the response text, even when that text happens to contain JSON. The browser’s Response object does not automatically convert JSON just because the server uses a JSON content type.\n\n```java\nfetch(\"http://localhost:8000/users.json\")    .then(response => response.text())    .then(text => {        console.log(typeof text);        const users = JSON.parse(text);        console.log(users[1].name);    });\n```\n\nOutput: stringAsha JSON.parse(text) is a manual alternative after reading text. It is unnecessary when response.json() is already used."
+    },
+    {
+      "question": "Which method should be used for different kinds of response bodies?",
+      "answer": "Answer: Select the body-reading method according to the format the application needs. json() is suitable for structured JSON data, text() for text or HTML, blob() for binary objects such as images and files, and arrayBuffer() for raw binary bytes. All four methods return Promises. The Content-Type header can help identify the server’s intended format, but it does not itself parse the response. The following are alternatives, not consecutive operations on one response. response.json() // parsed JavaScript value response.text() // string response.blob() // Blob object response.arrayBuffer() // binary buffer"
+    },
+    {
+      "question": "What happens if the same response body is read twice or is not valid JSON?",
+      "answer": "Answer: A response body is normally consumed only once. After reading it, bodyUsed becomes true, and another attempt to consume the same body rejects. Use response.clone() before reading if two independent consumers truly need the body. Invalid JSON also causes response.json() to reject, even if the HTTP status is 200.\n\n```java\nconst response = new Response(\"not valid JSON\");response.json().catch(error => {    console.log(error.name);    console.log(response.bodyUsed);});\n```\n\nOutput: SyntaxErrortrue"
+    },
+    {
+      "question": "How can individual records and fields be accessed after parsing JSON?",
+      "answer": "Answer: For a JSON array, the parsed value is a JavaScript array. Indexing selects an element, and property access selects the field of an object. The number of records is available through length. A loop can process all records, and the same values can be used to update HTML elements.\n\n```java\nfetch(\"http://localhost:8000/users.json\")    .then(response => response.json())    .then(users => {        console.log(users.length);        console.log(users[0].name);        for (const user of users) {            console.log(`${user.id}: ${user.name}`);        }    });\n```\n\nOutput: 2Ravi1: Ravi2: Asha"
+    },
+    {
+      "question": "How can a button click fetch and display user data on a web page?",
+      "answer": "Answer: The DOM provides a way to update an element, and a click listener connects the user’s action with the Fetch request. The following complete index.html uses the users.json file from Question 11. Opening it through the same local HTTP server enables the relative URL. Each click starts a GET request, then displays the user names. If it fails, the page displays a readable error. <!DOCTYPE html><html lang=\"en\"><head> <meta charset=\"UTF-8\"> <title>Fetch Users</title></head><body> <button id=\"load\">Load users</button> <p id=\"result\"></p> <script> const result = document.getElementById(\"result\"); document.getElementById(\"load\") .addEventListener(\"click\", () => { result.textContent = \"Loading...\"; fetch(\"/users.json\") .then(response => { if (!response.ok) { throw new Error(`HTTP ${response.status}`); } return response.json(); }) .then(users => { result.textContent = users .map(user => user.name).join(\", \"); }) .catch(error => { result.textContent = error.message; }); }); </script></body></html> Expected display: Ravi, Asha. textContent treats names as text, not HTML. Async and await"
+    },
+    {
+      "question": "What is an async function and what does it return?",
+      "answer": "Answer: An async function is declared using the async keyword. It always returns a Promise, even if its return statement supplies an ordinary value. Returning a value fulfills the Promise; throwing an error rejects it. An async function begins executing immediately when called and can pause at an await expression. Marking a function async does not automatically make every operation inside it asynchronous or move CPU-intensive work to another thread.\n\n```java\nasync function getValue() {    return 100;}const result = getValue();console.log(result instanceof Promise);result.then(value => console.log(value));\n```\n\nOutput: true100"
+    },
+    {
+      "question": "What is await and why is it used with async functions?",
+      "answer": "Answer: The await operator waits for the outcome of a Promise within an async function (or at the top level of a JavaScript module). It suspends that function’s execution until the Promise settles, while other JavaScript work can continue. When the Promise fulfills, await evaluates to its fulfilled value. When the Promise rejects, await throws its rejection reason.\n\n```java\nfunction getMessage() {    return new Promise(resolve => {        setTimeout(() => resolve(\"Completed\"), 100);    });}async function run() {    const message = await getMessage();    console.log(message);}run();console.log(\"Outside async function\");\n```\n\nOutput: Outside async functionCompleted"
+    },
+    {
+      "question": "How does async/await simplify the three-task Promise chain?",
+      "answer": "Answer: Awaiting each Promise in order expresses the dependency directly. The second task is not started until the first finishes, and the third is not started until the second finishes. The function remains asynchronous, so the rest of the application is not blocked during the waiting periods. The same three task functions from Question 4 can be reused.\n\n```java\nasync function completeTasks() {    try {        console.log(await washClothes());        console.log(await cleanKitchen());        console.log(await takeOutTrash());        console.log(\"All tasks completed\");    } catch (error) {        console.log(error.message);    }}completeTasks();\n```\n\nOutput: Clothes washedKitchen cleanedTrash removedAll tasks completed"
+    },
+    {
+      "question": "How can Fetch and JSON parsing be performed using async/await?",
+      "answer": "Answer: Because both fetch() and response.json() return Promises, both can be awaited. First obtain the Response, check its HTTP status, then await its parsed data. A try-catch block handles a rejected request, an HTTP error explicitly thrown by the code, or a JSON parsing failure. This is the async/await equivalent of the two-stage then() chain.\n\n```java\nasync function loadUsers() {    try {        const response = await fetch(            \"http://localhost:8000/users.json\"        );        if (!response.ok) {            throw new Error(`HTTP ${response.status}`);        }        const users = await response.json();        console.log(users[0].name);    } catch (error) {        console.log(error.message);    }}loadUsers();\n```\n\nOutput: Ravi"
+    },
+    {
+      "question": "What is the difference between Promise chaining and async/await?",
+      "answer": "Answer: Both styles are based on Promises. Chaining uses then() to process fulfilled values and catch() to handle rejections. Async/await uses await to obtain fulfilled values and try-catch to handle errors. Async/await often makes dependent operations read like a sequential program, but it does not eliminate Promises or make the entire runtime synchronous."
+    },
+    {
+      "question": "How can a random user profile be retrieved from a public API?",
+      "answer": "Answer: A public API can supply external user information instead of a local JSON file. The Random User API is one example. Its response contains a results array, so the first profile can be accessed at results[0]. A program can retrieve the name and display it in the user interface. The following illustrative example uses the conventional API endpoint; the returned name varies, and success depends on network access and the service being available.\n\n```java\nasync function getRandomUser() {    try {        const response = await fetch(            \"https://randomuser.me/api/\"        );        if (!response.ok) {            throw new Error(`HTTP ${response.status}`);        }        const data = await response.json();        const user = data.results[0];        console.log(user.name.first, user.name.last);    } catch (error) {        console.log(error.message);    }}getRandomUser();\n```\n\nExpected behavior: a random first and last name is printed, or an error message appears if the request fails. Public API availability and browser CORS policies can affect the request."
+    }
+  ]
+}
