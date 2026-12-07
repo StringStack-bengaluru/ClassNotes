@@ -1,0 +1,119 @@
+{
+  "title": "Notes Java Linkedlist Arraydeque",
+  "itemsPerPage": 2,
+  "source": "notes-java-linkedlist-arraydeque.docx",
+  "items": [
+    {
+      "question": "What is a LinkedList in Java, and how does it store elements?",
+      "answer": "Answer: LinkedList is a resizable collection class in java.util. It implements the List and Deque interfaces. Internally, it uses a doubly linked list: each node stores an element reference and references to the preceding and following nodes. Its nodes need not occupy adjacent memory locations. The collection tracks its first node, last node and size. first last | | v vnull <- [10] <-> [20] <-> [30] -> null The links represent references between nodes, not literal memory addresses. Inserting or removing a node updates the relevant links."
+    },
+    {
+      "question": "How can a LinkedList be created and populated?",
+      "answer": "Answer: Use new LinkedList<>() to create an empty list. The add() method appends elements to the end. A LinkedList maintains element order, permits duplicates and supports indexed access.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        LinkedList<Integer> list = new LinkedList<>();        list.add(10);        list.add(20);        list.add(10);        System.out.println(list);        System.out.println(list.size());    }}\n```\n\nOutput: [10, 20, 10]3"
+    },
+    {
+      "question": "Why are generic types important in a LinkedList?",
+      "answer": "Answer: A generic type specifies the permitted element type. LinkedList<String> accepts strings, while LinkedList<Integer> accepts Integer references. Generics prevent incompatible insertions at compile time and reduce the need for casts. Primitive types cannot be used as generic type arguments; Integer is used instead of int.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        LinkedList<String> names = new LinkedList<>();        names.add(\"Ravi\");        names.add(\"Asha\");        String name = names.get(0);        System.out.println(name);    }}\n```\n\nOutput: Ravi"
+    },
+    {
+      "question": "What happens when an incompatible value is added to a typed LinkedList?",
+      "answer": "Answer: Java is statically typed: the compiler checks the declared element type. A String list cannot accept an Integer through its typed reference. LinkedList<Object>, however, can hold references to different object types, including strings and boxed integers. This does not make Java dynamically typed.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        LinkedList<String> names = new LinkedList<>();        names.add(100);    }}\n```\n\nCompilation result: Compile-time error. An int (boxed to Integer) is incompatible with String.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        LinkedList<Object> items = new LinkedList<>();        items.add(\"Java\");        items.add(100);        System.out.println(items);    }}\n```\n\nOutput: [Java, 100]"
+    },
+    {
+      "question": "How can elements be accessed, replaced and removed by index?",
+      "answer": "Answer: The List interface provides get(index), set(index, element) and remove(index). Indexes start at zero. set() replaces an element without changing the size. Removing an element decreases the size by one and changes the logical indexes of following elements.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        LinkedList<Integer> list = new LinkedList<>();        list.add(10);        list.add(20);        list.add(30);        System.out.println(list.get(1));        list.set(1, 99);        System.out.println(list);        System.out.println(list.remove(0));        System.out.println(list);    }}\n```\n\nOutput: 20[10, 99, 30]10[99, 30]"
+    },
+    {
+      "question": "How can elements be inserted and removed at either end?",
+      "answer": "Answer: addFirst() and addLast() insert at the beginning and end respectively. getFirst() and getLast() retrieve the end elements without removing them. removeFirst() and removeLast() retrieve and remove the corresponding element. These operations use stored end references instead of searching by index.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        LinkedList<Integer> list = new LinkedList<>();        list.add(20);        list.addFirst(10);        list.addLast(30);        System.out.println(list);        System.out.println(list.getFirst());        System.out.println(list.getLast());        System.out.println(list.removeFirst());        System.out.println(list.removeLast());        System.out.println(list);    }}\n```\n\nOutput: [10, 20, 30]10301030[20]"
+    },
+    {
+      "question": "Why does LinkedList provide operations for lists, queues and stacks?",
+      "answer": "Answer: LinkedList implements both List and Deque. List supplies indexed and sequential operations. Deque supplies operations at both ends, including queue and stack behavior. The same LinkedList object can be used according to the required access pattern. Iterable Collection SequencedCollection -> List Queue Deque extends Queue and SequencedCollection LinkedList implements List and Deque Simplified Java 21 interface relationships. Deque extends Queue and SequencedCollection. LinkedList also extends AbstractSequentialList and implements Cloneable and Serializable."
+    },
+    {
+      "question": "What is the difference between a List reference and a LinkedList reference?",
+      "answer": "Answer: The declared reference type determines which methods the compiler allows. The actual object determines the implementation used at runtime. A List reference permits List operations and allows a different List implementation to be substituted. A LinkedList reference also exposes Deque-specific operations. For flexible code, select the narrowest interface that provides the operations required, while preserving the intended ordering policy.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        List<Integer> list = new LinkedList<>();        list.add(10);        list.add(20);        System.out.println(list.get(1));        Deque<Integer> ends = new LinkedList<>();        ends.addFirst(10);        ends.addLast(20);        System.out.println(ends);    }}\n```\n\nOutput: 20[10, 20]"
+    },
+    {
+      "question": "Can a Queue or Deque interface be instantiated directly?",
+      "answer": "Answer: No. An interface defines a contract rather than being a concrete object type. A variable can have an interface type, but new must create an appropriate implementation. LinkedList implements both interfaces, ArrayDeque implements Deque, and PriorityQueue implements Queue but not Deque.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Queue<Integer> queue = new Queue<>();    }}\n```\n\nCompilation result: Compile-time error. Queue is an interface and cannot be instantiated directly."
+    },
+    {
+      "question": "What is a queue data structure?",
+      "answer": "Answer: A queue typically processes elements in First In, First Out (FIFO) order. In an ordinary FIFO queue, elements enter at the rear and are removed from the front. A line of people waiting to pay a bill illustrates this: the person who joins first is normally served first. The Java Queue interface also supports other ordering policies, such as priority ordering. Removal (front) Insertion (rear) <--- [A] [B] [C] <--- new element"
+    },
+    {
+      "question": "How can a LinkedList be used as a FIFO queue?",
+      "answer": "Answer: Declare a Queue reference and instantiate LinkedList. Use offer() to insert at the rear and poll() to retrieve and remove the head. peek() reads the head without removing it.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Queue<String> queue = new LinkedList<>();        queue.offer(\"A\");        queue.offer(\"B\");        queue.offer(\"C\");        System.out.println(queue.peek());        System.out.println(queue.poll());        System.out.println(queue.poll());        System.out.println(queue);    }}\n```\n\nOutput: AAB[C] A is inserted first and retrieved first. After A and B are removed, C remains at the head."
+    },
+    {
+      "question": "What is the difference between add(), offer(), remove(), poll(), element() and peek()?",
+      "answer": "Answer: Queue provides two forms of each major operation. One reports certain failures by throwing an exception; the other reports them through a special return value. The latter is convenient when a queue may be empty or capacity-restricted. Operation Exception form Special-value form Insert add(e): true or exception offer(e): true or false for capacity limits Remove head remove(): head or NoSuchElementException poll(): head or null Read head element(): head or NoSuchElementException peek(): head or null For an ordinary unbounded LinkedList, add() and offer() both append successfully under normal conditions. Invalid values may still cause exceptions."
+    },
+    {
+      "question": "What happens when a queue is empty?",
+      "answer": "Answer: For an empty Queue, peek() and poll() return null. element() and remove() throw NoSuchElementException. Checking isEmpty() is useful before processing an item. Avoid inserting null because a null result can otherwise be ambiguous in implementations that permit it.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Queue<Integer> queue = new LinkedList<>();        System.out.println(queue.isEmpty());        System.out.println(queue.peek());        System.out.println(queue.poll());        try {            queue.remove();        } catch (NoSuchElementException e) {            System.out.println(\"Queue is empty\");        }    }}\n```\n\nOutput: truenullnullQueue is empty"
+    },
+    {
+      "question": "How can a waiting list be implemented using a queue?",
+      "answer": "Answer: A waiting-list system can keep requests in arrival order. Each new request is inserted at the rear. When service is available, the next request is removed from the front. A ticket identifier can be stored as an element. Real reservation systems may apply additional rules.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Queue<Integer> waiting = new LinkedList<>();        waiting.offer(101);        waiting.offer(102);        waiting.offer(103);        while (!waiting.isEmpty()) {            int ticket = waiting.poll();            System.out.println(\"Serving: \" + ticket);        }    }}\n```\n\nOutput: Serving: 101Serving: 102Serving: 103"
+    },
+    {
+      "question": "Must a queue be implemented using contiguous memory?",
+      "answer": "Answer: No. FIFO describes insertion and removal order, not physical storage. A queue can use a linked list or an array-based circular buffer. LinkedList connects separate nodes using references. ArrayDeque uses a resizable array internally, and its logical head and tail can wrap around the backing storage. Both can provide the same FIFO behavior."
+    },
+    {
+      "question": "What is a Deque in Java?",
+      "answer": "Answer: Deque stands for double-ended queue and is pronounced “deck.” It extends Queue and, in Java 21, SequencedCollection. It allows insertion, removal and inspection at the front and rear. A Deque can be used for FIFO or LIFO behavior without changing the collection object. FRONT REARaddFirst / offerFirst addLast / offerLast <-> [10] [20] [30] <->removeFirst / pollFirst removeLast / pollLast"
+    },
+    {
+      "question": "How do the first-end and last-end methods of Deque work?",
+      "answer": "Answer: The suffix First refers to the head, and Last refers to the tail. The ordinary queue methods insert at the tail and remove or inspect at the head when used with Deque. The following example uses LinkedList as a Deque.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Deque<Integer> deque = new LinkedList<>();        deque.offerLast(20);        deque.offerFirst(10);        deque.offerLast(30);        System.out.println(deque);        System.out.println(deque.peekFirst());        System.out.println(deque.peekLast());        System.out.println(deque.pollLast());        System.out.println(deque.pollFirst());        System.out.println(deque);    }}\n```\n\nOutput: [10, 20, 30]10303010[20]"
+    },
+    {
+      "question": "Which Deque methods return special values and which throw exceptions?",
+      "answer": "Answer: Deque provides paired methods for both ends. Methods that return null on an empty deque can simplify processing. Exception forms are useful when an empty collection indicates a programming error. Operation First end Last end Insert (exception) addFirst(e) addLast(e) Insert (boolean) offerFirst(e) offerLast(e) Remove (exception) removeFirst() removeLast() Remove (null if empty) pollFirst() pollLast() Read (exception) getFirst() getLast() Read (null if empty) peekFirst() peekLast() The get and remove exception forms throw NoSuchElementException on an empty deque. The offer methods return false if insertion fails because of capacity restrictions."
+    },
+    {
+      "question": "What is a PriorityQueue, and how does it differ from a FIFO queue?",
+      "answer": "Answer: PriorityQueue selects its head according to an ordering rule, rather than strictly by arrival time. With integers and natural ordering, the smallest integer has the highest priority for removal. A later request can be processed first if its priority is higher. Equal-priority items have no guaranteed FIFO tie order.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Queue<Integer> queue = new PriorityQueue<>();        queue.offer(30);        queue.offer(10);        queue.offer(20);        System.out.println(queue.peek());        while (!queue.isEmpty()) {            System.out.println(queue.poll());        }    }}\n```\n\nOutput: 10102030 PriorityQueue is backed by a heap. Repeated poll() calls retrieve elements in priority order. Iterating over or printing the collection does not guarantee sorted order."
+    },
+    {
+      "question": "How can a PriorityQueue process the largest value first?",
+      "answer": "Answer: A comparator defines an alternative priority order. Comparator.reverseOrder() reverses natural ordering so that larger integers are removed first. The operations offer(), peek() and poll() remain the same; only the ordering policy changes.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Queue<Integer> queue = new PriorityQueue<>(                Comparator.reverseOrder());        queue.offer(10);        queue.offer(30);        queue.offer(20);        while (!queue.isEmpty()) {            System.out.println(queue.poll());        }    }}\n```\n\nOutput: 302010"
+    },
+    {
+      "question": "How can priority-based processing be applied to software support requests?",
+      "answer": "Answer: A critical production issue may need attention before an earlier low-priority request. Each request can carry a severity value. A comparator can select requests by severity and, when priorities are equal, by arrival order. The following simplified example assigns priority 1 to the most urgent request.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        record Ticket(String name, int priority, int order) {}        Queue<Ticket> tickets = new PriorityQueue<>(            Comparator.comparingInt(Ticket::priority)                      .thenComparingInt(Ticket::order));        tickets.offer(new Ticket(\"Minor issue\", 3, 1));        tickets.offer(new Ticket(\"Critical issue\", 1, 2));        tickets.offer(new Ticket(\"Login issue\", 2, 3));        while (!tickets.isEmpty()) {            System.out.println(tickets.poll().name());        }    }}\n```\n\nOutput: Critical issueLogin issueMinor issue"
+    },
+    {
+      "question": "What is a stack data structure?",
+      "answer": "Answer: A stack follows Last In, First Out (LIFO) order. Insertion and removal take place at the same logical end, called the top. The last element inserted is the first removed. A stack of plates illustrates this: a plate placed on top is normally removed before those below it. push / pop | v+-------+ <- top (last inserted)| 30 || 20 || 10 |+-------+ push() inserts, pop() removes and returns the top element, and peek() examines it without removal."
+    },
+    {
+      "question": "How can a LinkedList implement stack behavior?",
+      "answer": "Answer: LinkedList implements Deque, which provides stack operations. push(e) inserts at the first end, pop() removes and returns the first element, and peek() reads the first element. Because these operations use the same end, the last pushed element is removed first.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Deque<Integer> stack = new LinkedList<>();        stack.push(10);        stack.push(20);        stack.push(30);        System.out.println(stack);        System.out.println(stack.peek());        System.out.println(stack.pop());        System.out.println(stack.pop());        System.out.println(stack);    }}\n```\n\nOutput: [30, 20, 10]303020[10]"
+    },
+    {
+      "question": "What happens if pop() is called on an empty stack?",
+      "answer": "Answer: When Deque is used as a stack, pop() is equivalent to removeFirst() and throws NoSuchElementException if empty. peek() returns null. pollFirst() can be used instead of pop() if a null result is preferred. Checking isEmpty() before removal is another approach.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Deque<Integer> stack = new LinkedList<>();        System.out.println(stack.peek());        try {            stack.pop();        } catch (NoSuchElementException e) {            System.out.println(\"Stack is empty\");        }    }}\n```\n\nOutput: nullStack is empty"
+    },
+    {
+      "question": "How does java.util.Stack differ from using Deque as a stack?",
+      "answer": "Answer: Stack is a legacy concrete class that extends Vector and has existed since Java 1.0. It supplies push(), pop(), peek() and empty(). Its inherited list methods also expose operations outside the usual stack contract. For new code, Deque is generally preferred. ArrayDeque is a common stack choice; LinkedList can also provide LIFO operations. Stack.peek() throws EmptyStackException on an empty stack, unlike Deque.peek().\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Stack<Integer> oldStack = new Stack<>();        oldStack.push(10);        oldStack.push(20);        System.out.println(oldStack.pop());        Deque<Integer> stack = new ArrayDeque<>();        stack.push(10);        stack.push(20);        System.out.println(stack.pop());    }}\n```\n\nOutput: 2020 The Java Collections Framework was introduced in JDK 1.2 (1998); Deque and ArrayDeque were introduced in Java 6."
+    },
+    {
+      "question": "How can a stack reverse the order of elements?",
+      "answer": "Answer: Pushing a sequence onto a stack places the final element at the top. Repeatedly popping elements produces the reverse of the original sequence. This illustrates LIFO behavior in reverse processing and undo-style operations.\n\n```java\nimport java.util.*;public class Demo {    public static void main(String[] args) {        Deque<String> stack = new ArrayDeque<>();        stack.push(\"A\");        stack.push(\"B\");        stack.push(\"C\");        while (!stack.isEmpty()) {            System.out.println(stack.pop());        }    }}\n```\n\nOutput: CBA"
+    },
+    {
+      "question": "How do the time complexities of ArrayList and LinkedList differ?",
+      "answer": "Answer: ArrayList supports direct indexed access through its backing array. LinkedList travels along links to locate an indexed element, starting from the nearer end. Inserting or deleting at a known linked-list position can update links in constant time; locating that position may still require linear time. Operation ArrayList LinkedList get(i), set(i) O(1) O(n) worst case Append O(1) amortized O(1) Insert/remove first O(n) O(1) Remove last O(1) O(1) Insert/remove arbitrary index O(n) O(n) worst case Search by value O(n) O(n) LinkedList is not automatically faster for every insertion or deletion. Node allocation, memory overhead and locality also affect actual performance."
+    },
+    {
+      "question": "When should ArrayList, LinkedList, ArrayDeque and PriorityQueue be used?",
+      "answer": "Answer: The required access pattern and removal order determine which collection is suitable. Frequent indexed access generally favors ArrayList. LinkedList is useful when List and both-end operations are required. ArrayDeque is a common choice for a FIFO queue or LIFO stack. PriorityQueue suits priority-based processing. Requirement Suitable choice Reason Frequent indexed access ArrayList Direct indexed access List plus both-end operations LinkedList List and Deque support Ordinary queue or stack ArrayDeque Efficient end operations; no null elements Priority-based processing PriorityQueue Heap-based ordering ArrayDeque end insertions are amortized O(1) because occasional resizing is necessary. PriorityQueue offer() and poll() take O(log n), and peek() takes O(1). These ordinary implementations do not provide general thread safety automatically."
+    }
+  ]
+}
