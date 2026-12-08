@@ -1,0 +1,107 @@
+{
+  "title": "Notes Frontend Project Building Session",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-project-building-session.docx",
+  "items": [
+    {
+      "question": "What is the purpose of the Pokémon Search mini-project?",
+      "answer": "Answer: The application accepts a Pokémon name from the user, retrieves its details from PokéAPI, and displays an image of the matching Pokémon. For example, entering pikachu should retrieve Pikachu’s information, not a fixed image of another Pokémon. The project combines HTML for the input, button and image element, CSS for presentation, and JavaScript for the HTTP request, JSON processing and DOM updates."
+    },
+    {
+      "question": "What is an API endpoint?",
+      "answer": "Answer: An endpoint is a URL through which an application accesses a resource or operation exposed by a server. PokéAPI provides Pokémon data through HTTP GET requests. The name or numeric ID identifies the required resource. https://pokeapi.co/api/v2/pokemon/pikachuhttps://pokeapi.co/api/v2/pokemon/bulbasaurhttps://pokeapi.co/api/v2/pokemon/25 The first and third endpoints identify Pikachu. The second identifies Bulbasaur. The server returns structured data rather than a complete search page."
+    },
+    {
+      "question": "How does Fetch API retrieve information asynchronously?",
+      "answer": "Answer: fetch(url) starts an HTTP request and returns a Promise. By default, the request method is GET. The Promise fulfills with a Response object when a response is available, or rejects if the request fails at the network level. JavaScript can continue processing other work while the request is pending."
+    },
+    {
+      "question": "How can we inspect the Response object returned by fetch()?",
+      "answer": "Answer: Use then() to receive the fulfilled Response. It contains properties such as status, ok, headers and body. The status is the numeric HTTP status code. The ok property is true for HTTP status codes from 200 through 299.\n\n```java\nfetch(\"https://pokeapi.co/api/v2/pokemon/pikachu\")  .then(response => {    console.log(response.status);    console.log(response.ok);  })  .catch(error => console.error(error.message));\n```\n\nExpected output: 200true This is the expected result for a successful response. Actual network results depend on the API being available."
+    },
+    {
+      "question": "Does fetch() automatically reject its Promise for a 404 response?",
+      "answer": "Answer: No. A server may return a valid HTTP response with an unsuccessful status, such as 404 Not Found. In that case fetch() normally fulfills with a Response object, but response.ok is false. A failed network request is different: it normally rejects the Promise. The application must check the status before processing the body."
+    },
+    {
+      "question": "How do we distinguish HTTP success and failure?",
+      "answer": "Answer: For a successful Pokémon lookup, the expected status is 200. An unknown Pokémon name normally produces 404. Other statuses, such as 400 for an invalid request or 500 for a server error, indicate different failures. Check response.ok rather than assuming every fulfilled Promise represents successful data retrieval.\n\n```java\n// Example of a Response with an HTTP errorconst response = new Response(\"Not Found\", {status: 404});console.log(response.status, response.ok);\n```\n\nExpected output: 404 false"
+    },
+    {
+      "question": "Why do we use response.json() after fetch()?",
+      "answer": "Answer: A Response represents the HTTP response, not the already parsed Pokémon object. response.json() asynchronously reads its body and parses the JSON text into a JavaScript value. It returns another Promise, so the parsed data must be obtained through then() or await. A plain-text or invalid JSON response may cause parsing to fail."
+    },
+    {
+      "question": "How can Promise chaining retrieve and display Pokémon details?",
+      "answer": "Answer: The first then() checks whether the HTTP request succeeded and returns the Promise from response.json(). The following then() receives the parsed object. Returning the inner Promise is necessary so the next handler waits for parsing. catch() handles rejected Promises and exceptions thrown inside preceding handlers.\n\n```java\nconst url = \"https://pokeapi.co/api/v2/pokemon/pikachu\";fetch(url)  .then(response => {    if (!response.ok) {      throw new Error(`HTTP error: ${response.status}`);    }    return response.json();  })  .then(data => {    console.log(data.id);    console.log(data.name);  })  .catch(error => console.error(error.message));\n```\n\nExpected output: 25pikachu"
+    },
+    {
+      "question": "What is the purpose of throw new Error()?",
+      "answer": "Answer: ```java\nnew Error(message) creates an Error object containing a description of a problem. throw interrupts the current execution path. When thrown inside a then() handler, the Promise returned by that handler rejects. The next catch() can receive the Error and use error.message to show a meaningful message. This prevents unsuccessful responses from being processed as successful Pokémon data.\n```"
+    },
+    {
+      "question": "What information is available in the Pokémon response?",
+      "answer": "Answer: The response contains fields such as id, name, height, order, abilities, moves, species, types and sprites. A simplified illustrative object representing selected fields for Pikachu is shown below. It is not the complete API payload.\n\n```java\nconst data = {  id: 25,  name: \"pikachu\",  height: 4,  types: [{slot: 1, type: {name: \"electric\"}}],  sprites: {    front_default: \"https://example.test/default.png\",    front_shiny: \"https://example.test/shiny.png\"  }};console.log(data.id, data.name);console.log(data.types[0].type.name);\n```\n\nExpected output: 25 pikachuelectric The example.test addresses are placeholders for actual sprite URLs. Height is measured in decimetres; the API height value 4 represents 0.4 metres. The order field is a separate ordering value, not necessarily the Pokémon ID."
+    },
+    {
+      "question": "How can nested arrays and objects be accessed?",
+      "answer": "Answer: Use the dot operator for named object properties and square brackets for array positions. data.types is an array; data.types[0].type.name accesses the first type name. To obtain all type names, iterate through the array rather than assuming only one type exists.\n\n```java\n// Using the data object abovefor (const entry of data.types) {  console.log(entry.type.name);}\n```\n\nExpected output: electric"
+    },
+    {
+      "question": "What are sprites in PokéAPI?",
+      "answer": "Answer: Sprites are visual representations of a Pokémon. The sprites object contains image URLs for different appearances, such as the normal front view, shiny front view and back view. A shiny sprite represents an alternate colour variation in the games. Some fields may contain null when a particular image is unavailable. data.sprites.front_defaultdata.sprites.front_shinydata.sprites.back_defaultdata.sprites.back_female These expressions access individual sprite properties. The selected image URL can be assigned to an HTML image element. The application below prefers front_shiny and falls back to front_default."
+    },
+    {
+      "question": "How can async and await replace a then() chain?",
+      "answer": "Answer: An async function always returns a Promise. await pauses that function until the awaited Promise settles; it does not block the whole browser. The first await obtains the Response, and the second obtains the parsed data. A try-catch block handles rejected Promises and explicitly thrown errors.\n\n```java\nasync function fetchData() {  try {    const response = await fetch(      \"https://pokeapi.co/api/v2/pokemon/pikachu\"    );    if (!response.ok) {      throw new Error(`HTTP error: ${response.status}`);    }    const data = await response.json();    console.log(data.id, data.name);  } catch (error) {    console.error(error.message);  }}fetchData();\n```\n\nExpected output: 25 pikachu"
+    },
+    {
+      "question": "How can JavaScript read the Pokémon name entered in an input field?",
+      "answer": "Answer: The input has an id so JavaScript can locate it using document.querySelector() or document.getElementById(). The value property contains the text entered by the user. trim() removes surrounding whitespace and toLowerCase() normalizes uppercase letters. <input id=\"pokemonName\" type=\"text\" placeholder=\"Enter Pokémon name\">\n\n```java\nconst input = document.querySelector(\"#pokemonName\");const name = input.value.trim().toLowerCase();\n```\n\nIf the user enters \" PIKACHU \", name contains \"pikachu\". The two selector methods are alternatives: getElementById(\"pokemonName\") does not require the # symbol."
+    },
+    {
+      "question": "How do template literals create a dynamic API endpoint?",
+      "answer": "Answer: A fixed endpoint always retrieves the same Pokémon. Backticks allow a template literal to contain expressions inside ${...}. The normalized user input is placed after the base endpoint. encodeURIComponent() safely encodes the input as a single URL path component.\n\n```java\nconst name = \"mewtwo\";const base = \"https://pokeapi.co/api/v2/pokemon/\";const url = `${base}${encodeURIComponent(name)}`;console.log(url);\n```\n\nExpected output: https://pokeapi.co/api/v2/pokemon/mewtwo"
+    },
+    {
+      "question": "How can a button trigger the asynchronous search function?",
+      "answer": "Answer: A click event listener registers the function to run whenever the button is clicked. Pass the function reference, not fetchData(), because the latter invokes it immediately. An inline onclick=\"fetchData()\" attribute is another possible approach; the complete application uses addEventListener().\n\n```java\nconst button = document.querySelector(\"#searchButton\");button.addEventListener(\"click\", fetchData);\n```"
+    },
+    {
+      "question": "How can the retrieved sprite be displayed on the web page?",
+      "answer": "Answer: An img element has an id so JavaScript can locate it. Its src property determines the image URL, while alt describes the image for accessibility. The hidden property can be set to false after a valid sprite URL is available. <img id=\"pokemonImage\" alt=\"\" hidden>\n\n```java\n// After obtaining the parsed Pokémon dataconst image = document.querySelector(\"#pokemonImage\");const sprite = data.sprites.front_shiny  || data.sprites.front_default;if (sprite) {  image.src = sprite;  image.alt = data.name;  image.hidden = false;}\n```\n\nThe browser loads the image from the assigned URL. A separate image-loading failure can occur even when the JSON request succeeds."
+    },
+    {
+      "question": "Why should the input and image be validated before updating the interface?",
+      "answer": "Answer: An empty name should not trigger a Pokémon lookup. A previous image should be cleared before a new search so it is not mistaken for the requested Pokémon. If the API has no suitable sprite URL, show a clear message instead of displaying a broken image. The complete application also disables the button during the request, preventing overlapping searches from repeated clicks."
+    },
+    {
+      "question": "How should the project files be organized?",
+      "answer": "Answer: Keep the three files inside one project folder. The HTML file links the stylesheet and script using relative paths. The defer attribute runs the script after the HTML document has been parsed so the DOM elements can be located. Open index.html through a local web server such as the Live Server extension in VS Code. pokemon-search/ index.html style.css script.js"
+    },
+    {
+      "question": "How can we create the complete HTML interface?",
+      "answer": "Answer: The following file defines a labelled text input, a search button, a status message and an initially hidden image. The CSS and JavaScript files are linked using their names. The status element announces updated messages to assistive technology. index.html <!DOCTYPE html><html lang=\"en\"><head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <title>Pokémon Search</title> <link rel=\"stylesheet\" href=\"style.css\"> <script src=\"script.js\" defer></script></head><body> <main> <h1>Pokémon Search</h1> <label for=\"pokemonName\">Pokémon name or ID</label> <input id=\"pokemonName\" type=\"text\" placeholder=\"Enter Pokémon name\"> <button id=\"searchButton\" type=\"button\">Fetch Pokémon</button> <p id=\"status\" role=\"status\"></p> <img id=\"pokemonImage\" alt=\"\" hidden> </main></body></html> The user enters a Pokémon name or numeric ID and selects Fetch Pokémon. The status paragraph displays progress, success or an error. The image element remains hidden until a suitable sprite is retrieved."
+    },
+    {
+      "question": "How can CSS style the Pokémon search interface?",
+      "answer": "Answer: The stylesheet creates a centered white search panel, consistent spacing for the input and button, and a fixed display area for the sprite. object-fit: contain preserves the proportions of the image. The visibility selector displays the image only when its hidden attribute is removed. style.css body { font-family: Arial, sans-serif; background: #f3f5f7; margin: 0; padding: 32px 16px;}main { max-width: 420px; margin: auto; padding: 24px; background: white; border-radius: 12px; text-align: center;}label { display: block; margin-bottom: 8px; }input, button { padding: 10px; margin: 4px; }button { cursor: pointer; }#pokemonImage { width: 160px; height: 160px; object-fit: contain; margin: 12px auto;}#pokemonImage:not([hidden]) { display: block; } The style is an illustrative implementation. It can be changed independently without altering the API request or the search logic."
+    },
+    {
+      "question": "How can we implement the complete search functionality using async/await?",
+      "answer": "Answer: Save both parts below in one file named script.js, in the order shown. The program reads the current input, checks the HTTP response, parses the data, selects a sprite, and updates the page. Errors are displayed in the status element. script.js — Part 1 of 2 const input = document.querySelector(\"#pokemonName\");const button = document.querySelector(\"#searchButton\");const image = document.querySelector(\"#pokemonImage\");const status = document.querySelector(\"#status\");async function fetchData() { const name = input.value.trim().toLowerCase(); image.hidden = true; image.removeAttribute(\"src\"); status.textContent = \"\"; if (!name) { status.textContent = \"Enter a Pokémon name or ID.\"; return; } button.disabled = true; status.textContent = \"Loading...\"; try { const base = \"https://pokeapi.co/api/v2/pokemon/\"; const url = `${base}${encodeURIComponent(name)}`; const response = await fetch(url); if (!response.ok) { if (response.status === 404) { throw new Error(\"Pokémon not found.\"); } throw new Error(`HTTP error: ${response.status}`); } The request uses the normalized input rather than a hardcoded Pokémon name. An unsuccessful HTTP response produces an Error object before the response body is parsed. Complete Pokémon search project: JavaScript (continued) script.js — Part 2 of 2 (continue directly after Part 1)\n\n```java\nconst data = await response.json();    const sprite = data.sprites.front_shiny      || data.sprites.front_default;    if (!sprite) {      throw new Error(\"No image available.\");    }    image.alt = data.name;    image.src = sprite;    image.hidden = false;    status.textContent = `${data.name} (ID: ${data.id})`;  } catch (error) {    status.textContent = error.message;    console.error(error);  } finally {    button.disabled = false;  }}button.addEventListener(\"click\", fetchData);image.addEventListener(\"error\", () => {  image.hidden = true;  status.textContent = \"Image could not be loaded.\";});\n```\n\nOn success, the sprite URL is assigned to the image, and the name and ID are displayed. On failure, catch displays the error message. finally restores the button regardless of success or failure. The last two listeners trigger the search and handle a failed image download."
+    },
+    {
+      "question": "What is the expected behavior of the completed Pokémon search application?",
+      "answer": "Answer: For a successful Pikachu search, the screen displays the status \"pikachu (ID: 25)\" and its shiny front sprite, or the default sprite if the shiny sprite is unavailable. A successful Bulbasaur search displays Bulbasaur’s information and sprite instead. The application does not rely on the Pokémon name being hardcoded."
+    },
+    {
+      "question": "What results are expected for different search inputs?",
+      "answer": "Answer: The following table describes expected outcomes under the stated conditions. Network-dependent results require a reachable API and image server. Input / condition Expected behavior pikachu pikachu (ID: 25); image displayed PIKACHU Same result after normalization 25 Pikachu retrieved by ID bulbasaur bulbasaur (ID: 1); image displayed Empty input Enter a Pokémon name or ID. Unknown name (404) Pokémon not found. HTTP 503 HTTP error: 503 No sprite available No image available. Image download fails Image could not be loaded."
+    },
+    {
+      "question": "How can API and interface problems be debugged?",
+      "answer": "Answer: First open the browser developer tools and inspect the Console and Network tabs. Confirm that the script loads, the click handler runs, the endpoint contains the intended name, and the HTTP status is successful. Inspect the parsed data and the exact sprite key. If the API response is correct but no image appears, check the image element’s src and hidden properties and the image request in the Network tab. A missing await or a missing return in a Promise chain can result in a Promise being used in place of the parsed data. Technical reference: PokéAPI documentation — https://pokeapi.co/v2. The complete implementation has been checked using simulated API responses; live service availability is not assumed."
+    }
+  ]
+}
