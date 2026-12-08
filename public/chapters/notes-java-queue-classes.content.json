@@ -1,0 +1,91 @@
+{
+  "title": "Notes Java Queue Classes",
+  "itemsPerPage": 2,
+  "source": "notes-java-queue-classes.docx",
+  "items": [
+    {
+      "question": "What is ArrayDeque in Java?",
+      "answer": "Answer: ArrayDeque is a resizable-array implementation of the Deque interface in the java.util package. Deque stands for double-ended queue. It allows insertion, removal and inspection at both ends. It maintains the logical order of its elements, permits duplicates and does not permit null elements. It can serve as a FIFO queue or a LIFO stack without requiring separate collection objects for each purpose."
+    },
+    {
+      "question": "How does ArrayDeque store its elements internally?",
+      "answer": "Answer: ArrayDeque uses a circular backing array of object references. The head identifies the first element and the tail identifies the position for the next insertion at the back. When an index reaches the end of the array, it can wrap around to the beginning. Removing from the front advances the head rather than shifting all the remaining elements. Illustrative circular array (length 6)Slot: 0=30, 1=40, 2=empty, 3=empty, 4=10, 5=20Head index = 4; tail index = 2Logical order: 10, 20, 30, 40 The array stores references, not copies of the objects. The drawing illustrates the circular layout; it does not prescribe a particular internal array length."
+    },
+    {
+      "question": "What is the initial capacity of an ArrayDeque, and what happens when it grows?",
+      "answer": "Answer: The no-argument constructor creates an empty deque with initial capacity sufficient to hold 16 elements. Its size is initially zero. When more elements are added than the current storage can accommodate, ArrayDeque allocates a larger array and copies or rearranges the existing references while retaining their logical order. No fixed maximum size is set by the constructor; available memory and implementation limits still apply. Technical clarification: OpenJDK 21 initially allocates 17 array slots, reserving room to distinguish a full deque from an empty deque. After inserting the 17th element, the backing array grows to 36 slots. A fixed doubling rule or an exact capacity of 34 should not be assumed. Internal array sizes are implementation details and are not part of the public API.\n\n```java\nimport java.util.*;public class CapacityDemo {    public static void main(String[] args) {        ArrayDeque<Integer> deque = new ArrayDeque<>();        System.out.println(deque.size());        for (int i = 1; i <= 17; i++) {            deque.addLast(i);        }        System.out.println(deque.size());        System.out.println(deque.peekFirst());        System.out.println(deque.peekLast());    }}\n```\n\nOutput: 017117 The program demonstrates successful growth without relying on internal capacity. size() returns the number of stored elements, not the backing array length."
+    },
+    {
+      "question": "What constructors are available in ArrayDeque?",
+      "answer": "Answer: ArrayDeque provides three public constructors. The first uses the default initial capacity, the second accepts an initial capacity request, and the third initializes the deque with elements from an existing collection in its iteration order. Constructor Purpose ArrayDeque() Creates an empty deque with default initial capacity. ArrayDeque(int numElements) Creates an empty deque with initial room for the requested number of elements. ArrayDeque(Collection<? extends E> c) Creates a deque containing the collection’s elements.\n\n```java\nimport java.util.*;public class ConstructorDemo {    public static void main(String[] args) {        Deque<Integer> a = new ArrayDeque<>();        Deque<Integer> b = new ArrayDeque<>(50);        List<Integer> list = List.of(10, 20, 30);        Deque<Integer> c = new ArrayDeque<>(list);        System.out.println(a.size());        System.out.println(b.size());        System.out.println(c);    }}\n```\n\nOutput: 00[10, 20, 30] An initial capacity of 50 does not create 50 elements. The deque remains empty until elements are inserted. Passing a collection copies its element references into a separate container; it is not a deep copy of mutable objects."
+    },
+    {
+      "question": "Why does ArrayDeque not provide indexed access like ArrayList?",
+      "answer": "Answer: ArrayDeque implements Deque rather than List. Its public operations are designed around the first and last elements, not arbitrary positions. Although its implementation uses an array, it has no get(int) or set(int, E) method. The internal indexes are managed by the deque itself. ArrayDeque<Integer> d = new ArrayDeque<>();d.add(10);d.get(0); // Compilation error: no get(int) method"
+    },
+    {
+      "question": "How can elements in an ArrayDeque be traversed?",
+      "answer": "Answer: An enhanced for loop reads each element from the front to the back. An explicit Iterator provides the same traversal and allows the program to control advancement using hasNext() and next(). A traditional index-based loop using get(i) is not available because a deque does not implement List.\n\n```java\nimport java.util.*;public class TraversalDemo {    public static void main(String[] args) {        Deque<Integer> d = new ArrayDeque<>(            List.of(10, 20, 30));        for (int value : d) {            System.out.print(value + \" \");        }        System.out.println();        Iterator<Integer> it = d.iterator();        while (it.hasNext()) {            System.out.print(it.next() + \" \");        }    }}\n```\n\nOutput: 10 20 30 10 20 30"
+    },
+    {
+      "question": "What is the difference between Iterator and ListIterator?",
+      "answer": "Answer: Iterator supports forward traversal using hasNext() and next(). ListIterator extends Iterator and adds bidirectional traversal using hasPrevious() and previous(), positional indexes and list-specific modification operations. ListIterator belongs to the List API, so ArrayList and LinkedList provide it, whereas ArrayDeque does not."
+    },
+    {
+      "question": "How can ArrayDeque be traversed in reverse order?",
+      "answer": "Answer: Use descendingIterator() to obtain an iterator that visits elements from the last element to the first. Unlike a ListIterator, this iterator does not move backward and forward through the same traversal. It simply visits elements in reverse deque order.\n\n```java\nimport java.util.*;public class ReverseDemo {    public static void main(String[] args) {        Deque<Integer> d = new ArrayDeque<>(            List.of(10, 20, 30));        Iterator<Integer> it = d.descendingIterator();        while (it.hasNext()) {            System.out.println(it.next());        }        System.out.println(d);    }}\n```\n\nOutput: 302010[10, 20, 30] Traversal does not remove elements. Calling next() when no element remains throws NoSuchElementException; checking hasNext() avoids that situation."
+    },
+    {
+      "question": "Where does ArrayDeque fit in the Java Collections Framework?",
+      "answer": "Answer: ArrayDeque extends AbstractCollection and implements Deque, Cloneable and Serializable. In Java 21, Deque extends both Queue and SequencedCollection. Queue and SequencedCollection extend Collection, which extends Iterable. ArrayDeque therefore supports the collection, queue and double-ended queue operations but does not implement List. Iterable -> CollectionCollection -> Queue and SequencedCollectionQueue + SequencedCollection -> DequeDeque implementations: ArrayDeque, LinkedList"
+    },
+    {
+      "question": "What is the advantage of declaring a Deque reference?",
+      "answer": "Answer: A Deque<Integer> reference can refer to either ArrayDeque<Integer> or LinkedList<Integer>. Programming to the interface allows the implementation to change without changing queue operations. The declared reference type determines which methods can be called directly.\n\n```java\nimport java.util.*;public class ReferenceDemo {    public static void main(String[] args) {        Deque<Integer> d = new ArrayDeque<>();        d.offer(10);        System.out.println(d.poll());        d = new LinkedList<>();        d.offer(20);        System.out.println(d.poll());    }}\n```\n\nOutput: 1020"
+    },
+    {
+      "question": "How can ArrayDeque be used as a FIFO queue?",
+      "answer": "Answer: FIFO means First In, First Out. The earliest inserted element is processed first. offer() appends an element at the tail, poll() retrieves and removes the head, and peek() retrieves the head without removing it. This behavior is useful when processing ordinary requests in arrival order.\n\n```java\nimport java.util.*;public class QueueDemo {    public static void main(String[] args) {        Queue<String> queue = new ArrayDeque<>();        queue.offer(\"Request A\");        queue.offer(\"Request B\");        queue.offer(\"Request C\");        System.out.println(queue.peek());        System.out.println(queue.poll());        System.out.println(queue.poll());        System.out.println(queue);    }}\n```\n\nOutput: Request ARequest ARequest B[Request C]"
+    },
+    {
+      "question": "Which methods insert, inspect and remove elements at either end?",
+      "answer": "Answer: Deque defines corresponding methods for both ends. The exception-throwing methods and the special-value methods allow a program to select the desired behavior when an operation cannot be completed. Operation First end Last end Insert (throws if unsuccessful) addFirst(e) addLast(e) Insert (returns false if full) offerFirst(e) offerLast(e) Remove (throws if empty) removeFirst() removeLast() Remove (null if empty) pollFirst() pollLast() Inspect (throws if empty) getFirst() getLast() Inspect (null if empty) peekFirst() peekLast()"
+    },
+    {
+      "question": "How do the double-ended queue methods modify the order of elements?",
+      "answer": "Answer: Adding to either end changes the logical sequence. Removing from the first end retrieves the earliest element in the current sequence, while removing from the last end retrieves the final element.\n\n```java\nimport java.util.*;public class EndsDemo {    public static void main(String[] args) {        Deque<Integer> d = new ArrayDeque<>();        d.addLast(20);        d.addFirst(10);        d.offerLast(30);        System.out.println(d);        System.out.println(d.pollLast());        System.out.println(d.pollFirst());        System.out.println(d);    }}\n```\n\nOutput: [10, 20, 30]3010[20]"
+    },
+    {
+      "question": "What happens when an empty ArrayDeque is accessed or a null element is inserted?",
+      "answer": "Answer: poll() and peek() return null if the deque is empty. remove(), pop() and element() throw NoSuchElementException when it is empty. ArrayDeque rejects null elements with NullPointerException, which ensures that a null result from poll() or peek() indicates that no element is available.\n\n```java\nimport java.util.*;public class EmptyDemo {    public static void main(String[] args) {        Deque<Integer> d = new ArrayDeque<>();        System.out.println(d.poll());        try { d.pop(); }        catch (NoSuchElementException e) {            System.out.println(\"Deque is empty\");        }        try { d.offer(null); }        catch (NullPointerException e) {            System.out.println(\"Null is not allowed\");        }    }}\n```\n\nOutput: nullDeque is emptyNull is not allowed"
+    },
+    {
+      "question": "How is a LIFO stack implemented using ArrayDeque?",
+      "answer": "Answer: LIFO means Last In, First Out. push() inserts an element at the front of the deque; pop() removes and returns the element at the front; peek() inspects that element without removing it. A stack is useful for undo operations, expression evaluation and managing recently added items.\n\n```java\nimport java.util.*;public class StackDemo {    public static void main(String[] args) {        Deque<Integer> stack = new ArrayDeque<>();        stack.push(10);        stack.push(20);        stack.push(30);        System.out.println(stack.peek());        System.out.println(stack.pop());        System.out.println(stack.pop());        System.out.println(stack);    }}\n```\n\nOutput: 303020[10]"
+    },
+    {
+      "question": "Why is ArrayDeque generally preferred over the legacy Stack class?",
+      "answer": "Answer: Stack extends Vector and was available before the Collections Framework was introduced in JDK 1.2 in 1998. ArrayDeque provides the stack operations through the Deque interface without exposing unrelated indexed list operations. It is generally more efficient for ordinary single-threaded stack operations. ArrayDeque is not synchronized; Stack has synchronized methods, but compound operations may still need coordination. For concurrent access, choose a suitable thread-safe collection or synchronization strategy."
+    },
+    {
+      "question": "How does ArrayDeque differ from LinkedList when storing the same elements?",
+      "answer": "Answer: Both can implement a FIFO queue or LIFO stack through Deque. ArrayDeque stores references in a resizable circular array. LinkedList allocates a node for each element and stores links to the preceding and following nodes. Therefore LinkedList typically has more per-element memory overhead. ArrayDeque can reserve unused array slots, so exact memory usage depends on capacity, JVM layout and the elements stored. Feature ArrayDeque LinkedList Storage Circular array Doubly linked nodes Indexed get(i) Not supported O(n) worst case Insert at ends Amortized O(1) O(1) Remove at ends O(1) O(1) Null elements Not permitted Permitted ListIterator Not supported Supported Memory Array slots; spare capacity Node and link overhead If 16 elements are stored, ArrayDeque maintains references in its backing array; LinkedList generally maintains 16 distinct nodes. A fixed number of bytes cannot be derived solely from the number of elements. Objects themselves may be shared by both collections."
+    },
+    {
+      "question": "What is the time complexity of searching for and removing an arbitrary value in ArrayDeque?",
+      "answer": "Answer: contains(value) and remove(value) may scan the deque until a matching value is found. Their worst-case time complexity is O(n). Removing an element from the middle can require shifting references. By contrast, removing an element from either end is O(1). Occasional array growth makes end insertion amortized O(1), rather than a guarantee that every insertion takes constant time."
+    },
+    {
+      "question": "How do ArrayList, LinkedList and ArrayDeque compare for common operations?",
+      "answer": "Answer: Each collection is designed for different usage patterns. Indexed access is useful for list operations, while efficient insertion and removal at both ends are important for queues and stacks. Search performance depends on how the collection organizes its elements. Operation ArrayList LinkedList ArrayDeque Get by index O(1) O(n) Not supported Append Amortized O(1) O(1) Amortized O(1) Insert at front O(n) O(1) Amortized O(1) Remove first O(n) O(1) O(1) Remove last O(1) O(1) O(1) Search by value O(n) O(n) O(n) Traverse all O(n) O(n) O(n) The table shows typical or worst-case bounds as appropriate for the standard implementations, not exact running times. LinkedList supports O(1) insertion or deletion at a known iterator position, but locating an arbitrary index can take O(n). ArrayList front removal shifts elements; ArrayDeque front removal advances its head."
+    },
+    {
+      "question": "When should PriorityQueue be used instead of ArrayDeque?",
+      "answer": "Answer: ArrayDeque processes elements according to the selected end. PriorityQueue retrieves elements by natural ordering or a Comparator. Its iterator is not guaranteed to follow priority order; repeated poll() retrieves elements in priority order.\n\n```java\nimport java.util.*;public class PriorityDemo {    public static void main(String[] args) {        Queue<Integer> fifo = new ArrayDeque<>(            List.of(30, 10, 20));        Queue<Integer> priority = new PriorityQueue<>(fifo);        while (!fifo.isEmpty())            System.out.print(fifo.poll() + \" \");        System.out.println();        while (!priority.isEmpty())            System.out.print(priority.poll() + \" \");    }}\n```\n\nOutput: 30 10 20 10 20 30 FIFO retrieves 30 first; natural-order PriorityQueue retrieves 10 first."
+    },
+    {
+      "question": "Which collection is appropriate when an application mainly checks whether a value exists?",
+      "answer": "Answer: List and deque membership checks can require O(n) time. HashSet stores unique elements and normally provides expected O(1) contains(), add() and remove() operations with well-distributed hashes. It has no indexed access or guaranteed iteration order. Use HashSet for unique registered IDs, and a queue for requests in arrival order. Select the collection based on the required behavior."
+    }
+  ]
+}

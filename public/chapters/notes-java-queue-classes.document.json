@@ -1,0 +1,2774 @@
+{
+  "title": "Notes Java Queue Classes",
+  "mode": "document",
+  "source": "notes-java-queue-classes.docx",
+  "pageCount": 11,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is ArrayDeque in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ArrayDeque is a resizable-array implementation of the Deque interface in the java.util package. Deque stands for double-ended queue. It",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " allows insertion, removal and inspection at both ends. It maintains the logical order of its elements, permits duplicates and does not permit null elements. It can serve as a FIFO queue or a LIFO stack without requiring separate collection objects for eac",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "h purpose.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How does ArrayDeque store its elements internally?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ArrayDeque uses a circular backing array of object references. The head identifies the first element and the tail identifies the position for the next insertion at the back. When an index rea",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ches the end of the array, it can wrap around to the beginning. Removing from the front advances the head rather than shifting all the remaining elements.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Illustrative circular array (length 6)\nSlot: 0=30, 1=40, 2=empty, 3=empty, 4=10, 5=20\nHead index = 4; tail index = 2\nLogical order: 10, 20, 30, 40"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The array stores references, not copies of the objects. The drawing illustrates the circular layout; it does not prescribe a particular internal array length.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is the initial capacity of an ArrayDeque, a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nd what happens when it grows?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The no-argument constructor creates an empty deque with initial capacity sufficient to hold 16 elements. Its size is initially zero. When more elements are added than the current storage can accommodate, ArrayDeque allocates ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "a larger array and copies or rearranges the existing references while retaining their logical order. No fixed maximum size is set by the constructor; available memory and implementation limits still apply.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: OpenJDK 21 initially allo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "cates 17 array slots, reserving room to distinguish a full deque from an empty deque. After inserting the 17th element, the backing array grows to 36 slots. A fixed doubling rule or an exact capacity of 34 should not be assumed. Internal array sizes are im",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "plementation details and are not part of the public API.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class CapacityDemo {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> deque = new ArrayDeque<>();\n        System.out.println(deque.size());\n        for (int i = 1; i <= 17; i++) {\n            deque.addLast(i);\n        }\n        System.out.println(deque.size());\n        System.out.println(deque.peekFirst());\n        System.out.println(deque.peekLast());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "0\n17\n1\n17"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The program demonstrat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "es successful growth without relying on internal capacity. size() returns the number of stored elements, not the backing array length.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What constructors are available in ArrayDeque?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ArrayDeque provides three public constructors. The first uses the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "default initial capacity, the second accepts an initial capacity request, and the third initializes the deque with elements from an existing collection in its iteration order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Constructor",
+          "Purpose"
+        ],
+        [
+          "ArrayDeque()",
+          "Creates an empty deque with default initial capacity."
+        ],
+        [
+          "ArrayDeque(int numElements)",
+          "Creates an empty deque with initial room for the requested number of elements."
+        ],
+        [
+          "ArrayDeque(Collection<? extends E> c)",
+          "Creates a deque containing the collection’s elements."
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class ConstructorDemo {\n    public static void main(String[] args) {\n        Deque<Integer> a = new ArrayDeque<>();\n        Deque<Integer> b = new ArrayDeque<>(50);\n        List<Integer> list = List.of(10, 20, 30);\n        Deque<Integer> c = new ArrayDeque<>(list);\n        System.out.println(a.size());\n        System.out.println(b.size());\n        System.out.println(c);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "0\n0\n[10, 20, 30]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An initial capacity of 50 does not create 50 elements. The deque remains empty until elements are inserted. Pass",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ing a collection copies its element references into a separate container; it is not a deep copy of mutable objects.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Why does ArrayDeque not provide indexed access like ArrayList?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ArrayDeque implements Deque rather than List. Its pub",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lic operations are designed around the first and last elements, not arbitrary positions. Although its implementation uses an array, it has no get(int) or set(int, E) method. The internal indexes are managed by the deque itself.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "ArrayDeque<Integer> d = new ArrayDeque<>();\nd.add(10);\nd.get(0); // Compilation error: no get(int) method"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How can elements in an ArrayDeque be traversed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An enhanced for loop reads each element from the front to the back. An explicit Iterator provides the same traversal and allows",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " the program to control advancement using hasNext() and next(). A traditional index-based loop using get(i) is not available because a deque does not implement List.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class TraversalDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>(\n            List.of(10, 20, 30));\n        for (int value : d) {\n            System.out.print(value + \" \");\n        }\n        System.out.println();\n        Iterator<Integer> it = d.iterator();\n        while (it.hasNext()) {\n            System.out.print(it.next() + \" \");\n        }\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "10 20 30 \n10 20 30 "
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is the difference between Iterator and ListIterator?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Iterator supports forward traversal using hasNext() and next(). ListIterator extends ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Iterator and adds bidirectional traversal using hasPrevious() and previous(), positional indexes and list-specific modification operations. ListIterator belongs to the List API, so ArrayList and LinkedList provide it, whereas ArrayDeque does not.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "can ArrayDeque be traversed in reverse order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use descendingIterator() to obtain an iterator that visits elements from the last element to the first. Unlike a ListIterator, this iterator does not move backward and forward through the same traversal. It sim",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ply visits elements in reverse deque order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class ReverseDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>(\n            List.of(10, 20, 30));\n        Iterator<Integer> it = d.descendingIterator();\n        while (it.hasNext()) {\n            System.out.println(it.next());\n        }\n        System.out.println(d);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "30\n20\n10\n[10, 20, 30]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Traversal does not remove elements. Calling next() when no element remains throws NoSuch",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ElementException; checking hasNext() avoids that situation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Where does ArrayDeque fit in the Java Collections Framework?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ArrayDeque extends AbstractCollection and implements Deque, Cloneable and Serializable. In Java 2",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "1, Deque extends both Queue and SequencedCollection. Queue and SequencedCollection extend Collection, which extends Iterable. ArrayDeque therefore supports the collection, queue and double-ended queue operations but does not implement List.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Iterable -> Collection\nCollection -> Queue and SequencedCollection\nQueue + SequencedCollection -> Deque\nDeque implementations: ArrayDeque, LinkedList"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is the advantage of declaring a Deque reference?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A Deque<Integer> reference can refer to either ArrayDeque<Integ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "er> or LinkedList<Integer>. Programming to the interface allows the implementation to change without changing queue operations. The declared reference type determines which methods can be called directly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class ReferenceDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>();\n        d.offer(10);\n        System.out.println(d.poll());\n        d = new LinkedList<>();\n        d.offer(20);\n        System.out.println(d.poll());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "10\n20"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can ArrayDeque be used as a FIFO queue?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "FIFO means First In, First Out. The earliest inserted element is processed first. offer() appends an element at the tail, poll() retrieves and removes the head, and peek() retrieves the head without re",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "moving it. This behavior is useful when processing ordinary requests in arrival order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class QueueDemo {\n    public static void main(String[] args) {\n        Queue<String> queue = new ArrayDeque<>();\n        queue.offer(\"Request A\");\n        queue.offer(\"Request B\");\n        queue.offer(\"Request C\");\n        System.out.println(queue.peek());\n        System.out.println(queue.poll());\n        System.out.println(queue.poll());\n        System.out.println(queue);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Request A\nRequest A\nRequest B\n[Request C]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. Which methods insert, inspect and remove elements at either end?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Deque defines corresponding methods for both ends. The exception-throwing methods and the special-value methods allow a program to select the desired ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "behavior when an operation cannot be completed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Operation",
+          "First end",
+          "Last end"
+        ],
+        [
+          "Insert (throws if unsuccessful)",
+          "addFirst(e)",
+          "addLast(e)"
+        ],
+        [
+          "Insert (returns false if full)",
+          "offerFirst(e)",
+          "offerLast(e)"
+        ],
+        [
+          "Remove (throws if empty)",
+          "removeFirst()",
+          "removeLast()"
+        ],
+        [
+          "Remove (null if empty)",
+          "pollFirst()",
+          "pollLast()"
+        ],
+        [
+          "Inspect (throws if empty)",
+          "getFirst()",
+          "getLast()"
+        ],
+        [
+          "Inspect (null if empty)",
+          "peekFirst()",
+          "peekLast()"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How do the double-ended queue methods modify the order of elements?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Adding to either end changes the logical sequenc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e. Removing from the first end retrieves the earliest element in the current sequence, while removing from the last end retrieves the final element.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class EndsDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>();\n        d.addLast(20);\n        d.addFirst(10);\n        d.offerLast(30);\n        System.out.println(d);\n        System.out.println(d.pollLast());\n        System.out.println(d.pollFirst());\n        System.out.println(d);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[10, 20, 30]\n30\n10\n[20]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What happens when an empty ArrayDeque is accessed or a null element is inserted?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "poll() and peek() return null if the deque is empty. remove(), pop() and element() throw NoSuchElementException when it is empty. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ArrayDeque rejects null elements with NullPointerException, which ensures that a null result from poll() or peek() indicates that no element is available.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class EmptyDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>();\n        System.out.println(d.poll());\n        try { d.pop(); }\n        catch (NoSuchElementException e) {\n            System.out.println(\"Deque is empty\");\n        }\n        try { d.offer(null); }\n        catch (NullPointerException e) {\n            System.out.println(\"Null is not allowed\");\n        }\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "null\nDeque is empty\nNull is not allowed"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How is a LIFO stack",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " implemented using ArrayDeque?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "LIFO means Last In, F",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "irst Out. push() inserts an element at the front of the deque; pop() removes and returns the element at the front; peek() inspects that element without removing it. A stack is useful for undo operations, expression evaluation and managing recently added it",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ems.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class StackDemo {\n    public static void main(String[] args) {\n        Deque<Integer> stack = new ArrayDeque<>();\n        stack.push(10);\n        stack.push(20);\n        stack.push(30);\n        System.out.println(stack.peek());\n        System.out.println(stack.pop());\n        System.out.println(stack.pop());\n        System.out.println(stack);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "30\n30\n20\n[10]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Why is ArrayDeque generally preferred over the legacy Stack class?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Stack extends Vector and was avai",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lable before the Collections Framework was introduced in JDK 1.2 in 1998. ArrayDeque provides the stack operations through the Deque interface without exposing unrelated indexed list operations. It is generally more efficient for ordinary single-threaded s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tack operations. ArrayDeque is not synchronized; Stack has synchronized methods, but compound operations may still need coordination. For concurrent access, choose a suitable thread-safe collection or synchronization strategy.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How does ArrayDeque diffe",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r from LinkedList when storing the same elements?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both can implement a FIFO queue or LIFO stack through Deque. ArrayDeque stores references in a resizable circular array. LinkedList allocates a node for each element and stores links to the preceding and fo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "llowing nodes. Therefore LinkedList typically has more per-element memory overhead. ArrayDeque can reserve unused array slots, so exact memory usage depends on capacity, JVM layout and the elements stored.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Feature",
+          "ArrayDeque",
+          "LinkedList"
+        ],
+        [
+          "Storage",
+          "Circular array",
+          "Doubly linked nodes"
+        ],
+        [
+          "Indexed get(i)",
+          "Not supported",
+          "O(n) worst case"
+        ],
+        [
+          "Insert at ends",
+          "Amortized O(1)",
+          "O(1)"
+        ],
+        [
+          "Remove at ends",
+          "O(1)",
+          "O(1)"
+        ],
+        [
+          "Null elements",
+          "Not permitted",
+          "Permitted"
+        ],
+        [
+          "ListIterator",
+          "Not supported",
+          "Supported"
+        ],
+        [
+          "Memory",
+          "Array slots; spare capacity",
+          "Node and link overhead"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If 16 elements are stored, ArrayDeque maintains references in its backing array; LinkedList generally maintains 16 distinct nodes. A fixed number of bytes cannot be derived solely from the number of elements. Objects themselves may be shared",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " by both collections.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is the time complexity of searching for and removing an arbitrary value in ArrayDeque?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "contains(value) and remove(value) may scan the deque until a matching value is found. Their worst-case time complexity is O(n). Removing a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n element from the middle can require shifting references. By contrast, removing an element from either end is O(1). Occasional array growth makes end insertion amortized O(1), rather than a guarantee that every insertion takes constant time.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How do ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ArrayList, LinkedList and ArrayDeque compare for common operations?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Each collection is designed for different usage patterns. Indexed access is useful for list operations, while efficient insertion and removal at both ends are important for queues and stac",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ks. Search performance depends on how the collection organizes its elements.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Operation",
+          "ArrayList",
+          "LinkedList",
+          "ArrayDeque"
+        ],
+        [
+          "Get by index",
+          "O(1)",
+          "O(n)",
+          "Not supported"
+        ],
+        [
+          "Append",
+          "Amortized O(1)",
+          "O(1)",
+          "Amortized O(1)"
+        ],
+        [
+          "Insert at front",
+          "O(n)",
+          "O(1)",
+          "Amortized O(1)"
+        ],
+        [
+          "Remove first",
+          "O(n)",
+          "O(1)",
+          "O(1)"
+        ],
+        [
+          "Remove last",
+          "O(1)",
+          "O(1)",
+          "O(1)"
+        ],
+        [
+          "Search by value",
+          "O(n)",
+          "O(n)",
+          "O(n)"
+        ],
+        [
+          "Traverse all",
+          "O(n)",
+          "O(n)",
+          "O(n)"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The table shows typical or worst-case bounds as appropriate for the standard implementations, not exact running times. LinkedList supports O(1) ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "insertion or deletion at a known iterator position, but locating an arbitrary index can take O(n). ArrayList front removal shifts elements; ArrayDeque front removal advances its head.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. When should PriorityQueue be used instead of ArrayDeque?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ArrayDeque ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "processes elements according to the selected end. PriorityQueue retrieves elements by natural ordering or a Comparator. Its iterator is not guaranteed to follow priority order; repeated poll() retrieves elements in priority order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\npublic class PriorityDemo {\n    public static void main(String[] args) {\n        Queue<Integer> fifo = new ArrayDeque<>(\n            List.of(30, 10, 20));\n        Queue<Integer> priority = new PriorityQueue<>(fifo);\n        while (!fifo.isEmpty())\n            System.out.print(fifo.poll() + \" \");\n        System.out.println();\n        while (!priority.isEmpty())\n            System.out.print(priority.poll() + \" \");\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "30 10 20 \n10 20 30 "
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "FIFO retrieves 30 first; natural-order PriorityQueue retrieves 10",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " first.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. Which collection is appropriate when an application mainly checks whether a value exists?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "List and deque membership checks can require O(n) time. HashSet stores unique elements and normally provides expected O(1) contains(), add() and remove() ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "operations with well-distributed hashes. It has no indexed access or guaranteed iteration order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use HashSet for unique registered IDs, and a queue for requests in arrival order. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Select the collection based on the required behavior.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is ArrayDeque in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ArrayDeque is a resizable-array implementation of the Deque interface in the java.util package. Deque stands for double-ended queue. It",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " allows insertion, removal and inspection at both ends. It maintains the logical order of its elements, permits duplicates and does not permit null elements. It can serve as a FIFO queue or a LIFO stack without requiring separate collection objects for eac",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "h purpose.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How does ArrayDeque store its elements internally?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ArrayDeque uses a circular backing array of object references. The head identifies the first element and the tail identifies the position for the next insertion at the back. When an index rea",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ches the end of the array, it can wrap around to the beginning. Removing from the front advances the head rather than shifting all the remaining elements.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Illustrative circular array (length 6)\nSlot: 0=30, 1=40, 2=empty, 3=empty, 4=10, 5=20\nHead index = 4; tail index = 2\nLogical order: 10, 20, 30, 40"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The array stores references, not copies of the objects. The drawing illustrates the circular layout; it does not prescribe a particular internal array length.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is the initial capacity of an ArrayDeque, a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nd what happens when it grows?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The no-argument constructor creates an empty deque with initial capacity sufficient to hold 16 elements. Its size is initially zero. When more elements are added than the current storage can accommodate, ArrayDeque allocates ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "a larger array and copies or rearranges the existing references while retaining their logical order. No fixed maximum size is set by the constructor; available memory and implementation limits still apply.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: OpenJDK 21 initially allo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "cates 17 array slots, reserving room to distinguish a full deque from an empty deque. After inserting the 17th element, the backing array grows to 36 slots. A fixed doubling rule or an exact capacity of 34 should not be assumed. Internal array sizes are im",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "plementation details and are not part of the public API.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class CapacityDemo {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> deque = new ArrayDeque<>();\n        System.out.println(deque.size());\n        for (int i = 1; i <= 17; i++) {\n            deque.addLast(i);\n        }\n        System.out.println(deque.size());\n        System.out.println(deque.peekFirst());\n        System.out.println(deque.peekLast());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "0\n17\n1\n17"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The program demonstrat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "es successful growth without relying on internal capacity. size() returns the number of stored elements, not the backing array length.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What constructors are available in ArrayDeque?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ArrayDeque provides three public constructors. The first uses the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "default initial capacity, the second accepts an initial capacity request, and the third initializes the deque with elements from an existing collection in its iteration order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Constructor",
+            "Purpose"
+          ],
+          [
+            "ArrayDeque()",
+            "Creates an empty deque with default initial capacity."
+          ],
+          [
+            "ArrayDeque(int numElements)",
+            "Creates an empty deque with initial room for the requested number of elements."
+          ],
+          [
+            "ArrayDeque(Collection<? extends E> c)",
+            "Creates a deque containing the collection’s elements."
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class ConstructorDemo {\n    public static void main(String[] args) {\n        Deque<Integer> a = new ArrayDeque<>();\n        Deque<Integer> b = new ArrayDeque<>(50);\n        List<Integer> list = List.of(10, 20, 30);\n        Deque<Integer> c = new ArrayDeque<>(list);\n        System.out.println(a.size());\n        System.out.println(b.size());\n        System.out.println(c);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "0\n0\n[10, 20, 30]"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An initial capacity of 50 does not create 50 elements. The deque remains empty until elements are inserted. Pass",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ing a collection copies its element references into a separate container; it is not a deep copy of mutable objects.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Why does ArrayDeque not provide indexed access like ArrayList?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ArrayDeque implements Deque rather than List. Its pub",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lic operations are designed around the first and last elements, not arbitrary positions. Although its implementation uses an array, it has no get(int) or set(int, E) method. The internal indexes are managed by the deque itself.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "ArrayDeque<Integer> d = new ArrayDeque<>();\nd.add(10);\nd.get(0); // Compilation error: no get(int) method"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How can elements in an ArrayDeque be traversed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An enhanced for loop reads each element from the front to the back. An explicit Iterator provides the same traversal and allows",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " the program to control advancement using hasNext() and next(). A traditional index-based loop using get(i) is not available because a deque does not implement List.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class TraversalDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>(\n            List.of(10, 20, 30));\n        for (int value : d) {\n            System.out.print(value + \" \");\n        }\n        System.out.println();\n        Iterator<Integer> it = d.iterator();\n        while (it.hasNext()) {\n            System.out.print(it.next() + \" \");\n        }\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "10 20 30 \n10 20 30 "
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is the difference between Iterator and ListIterator?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Iterator supports forward traversal using hasNext() and next(). ListIterator extends ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Iterator and adds bidirectional traversal using hasPrevious() and previous(), positional indexes and list-specific modification operations. ListIterator belongs to the List API, so ArrayList and LinkedList provide it, whereas ArrayDeque does not.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "can ArrayDeque be traversed in reverse order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use descendingIterator() to obtain an iterator that visits elements from the last element to the first. Unlike a ListIterator, this iterator does not move backward and forward through the same traversal. It sim",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ply visits elements in reverse deque order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class ReverseDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>(\n            List.of(10, 20, 30));\n        Iterator<Integer> it = d.descendingIterator();\n        while (it.hasNext()) {\n            System.out.println(it.next());\n        }\n        System.out.println(d);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "30\n20\n10\n[10, 20, 30]"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Traversal does not remove elements. Calling next() when no element remains throws NoSuch",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ElementException; checking hasNext() avoids that situation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Where does ArrayDeque fit in the Java Collections Framework?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ArrayDeque extends AbstractCollection and implements Deque, Cloneable and Serializable. In Java 2",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "1, Deque extends both Queue and SequencedCollection. Queue and SequencedCollection extend Collection, which extends Iterable. ArrayDeque therefore supports the collection, queue and double-ended queue operations but does not implement List.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Iterable -> Collection\nCollection -> Queue and SequencedCollection\nQueue + SequencedCollection -> Deque\nDeque implementations: ArrayDeque, LinkedList"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is the advantage of declaring a Deque reference?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A Deque<Integer> reference can refer to either ArrayDeque<Integ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "er> or LinkedList<Integer>. Programming to the interface allows the implementation to change without changing queue operations. The declared reference type determines which methods can be called directly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class ReferenceDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>();\n        d.offer(10);\n        System.out.println(d.poll());\n        d = new LinkedList<>();\n        d.offer(20);\n        System.out.println(d.poll());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "10\n20"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can ArrayDeque be used as a FIFO queue?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "FIFO means First In, First Out. The earliest inserted element is processed first. offer() appends an element at the tail, poll() retrieves and removes the head, and peek() retrieves the head without re",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "moving it. This behavior is useful when processing ordinary requests in arrival order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class QueueDemo {\n    public static void main(String[] args) {\n        Queue<String> queue = new ArrayDeque<>();\n        queue.offer(\"Request A\");\n        queue.offer(\"Request B\");\n        queue.offer(\"Request C\");\n        System.out.println(queue.peek());\n        System.out.println(queue.poll());\n        System.out.println(queue.poll());\n        System.out.println(queue);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Request A\nRequest A\nRequest B\n[Request C]"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. Which methods insert, inspect and remove elements at either end?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Deque defines corresponding methods for both ends. The exception-throwing methods and the special-value methods allow a program to select the desired ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "behavior when an operation cannot be completed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Operation",
+            "First end",
+            "Last end"
+          ],
+          [
+            "Insert (throws if unsuccessful)",
+            "addFirst(e)",
+            "addLast(e)"
+          ],
+          [
+            "Insert (returns false if full)",
+            "offerFirst(e)",
+            "offerLast(e)"
+          ],
+          [
+            "Remove (throws if empty)",
+            "removeFirst()",
+            "removeLast()"
+          ],
+          [
+            "Remove (null if empty)",
+            "pollFirst()",
+            "pollLast()"
+          ],
+          [
+            "Inspect (throws if empty)",
+            "getFirst()",
+            "getLast()"
+          ],
+          [
+            "Inspect (null if empty)",
+            "peekFirst()",
+            "peekLast()"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How do the double-ended queue methods modify the order of elements?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Adding to either end changes the logical sequenc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e. Removing from the first end retrieves the earliest element in the current sequence, while removing from the last end retrieves the final element.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class EndsDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>();\n        d.addLast(20);\n        d.addFirst(10);\n        d.offerLast(30);\n        System.out.println(d);\n        System.out.println(d.pollLast());\n        System.out.println(d.pollFirst());\n        System.out.println(d);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[10, 20, 30]\n30\n10\n[20]"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What happens when an empty ArrayDeque is accessed or a null element is inserted?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "poll() and peek() return null if the deque is empty. remove(), pop() and element() throw NoSuchElementException when it is empty. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ArrayDeque rejects null elements with NullPointerException, which ensures that a null result from poll() or peek() indicates that no element is available.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class EmptyDemo {\n    public static void main(String[] args) {\n        Deque<Integer> d = new ArrayDeque<>();\n        System.out.println(d.poll());\n        try { d.pop(); }\n        catch (NoSuchElementException e) {\n            System.out.println(\"Deque is empty\");\n        }\n        try { d.offer(null); }\n        catch (NullPointerException e) {\n            System.out.println(\"Null is not allowed\");\n        }\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "null\nDeque is empty\nNull is not allowed"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How is a LIFO stack",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " implemented using ArrayDeque?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "LIFO means Last In, F",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "irst Out. push() inserts an element at the front of the deque; pop() removes and returns the element at the front; peek() inspects that element without removing it. A stack is useful for undo operations, expression evaluation and managing recently added it",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ems.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class StackDemo {\n    public static void main(String[] args) {\n        Deque<Integer> stack = new ArrayDeque<>();\n        stack.push(10);\n        stack.push(20);\n        stack.push(30);\n        System.out.println(stack.peek());\n        System.out.println(stack.pop());\n        System.out.println(stack.pop());\n        System.out.println(stack);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "30\n30\n20\n[10]"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Why is ArrayDeque generally preferred over the legacy Stack class?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Stack extends Vector and was avai",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lable before the Collections Framework was introduced in JDK 1.2 in 1998. ArrayDeque provides the stack operations through the Deque interface without exposing unrelated indexed list operations. It is generally more efficient for ordinary single-threaded s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tack operations. ArrayDeque is not synchronized; Stack has synchronized methods, but compound operations may still need coordination. For concurrent access, choose a suitable thread-safe collection or synchronization strategy.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How does ArrayDeque diffe",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r from LinkedList when storing the same elements?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both can implement a FIFO queue or LIFO stack through Deque. ArrayDeque stores references in a resizable circular array. LinkedList allocates a node for each element and stores links to the preceding and fo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "llowing nodes. Therefore LinkedList typically has more per-element memory overhead. ArrayDeque can reserve unused array slots, so exact memory usage depends on capacity, JVM layout and the elements stored.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Feature",
+            "ArrayDeque",
+            "LinkedList"
+          ],
+          [
+            "Storage",
+            "Circular array",
+            "Doubly linked nodes"
+          ],
+          [
+            "Indexed get(i)",
+            "Not supported",
+            "O(n) worst case"
+          ],
+          [
+            "Insert at ends",
+            "Amortized O(1)",
+            "O(1)"
+          ],
+          [
+            "Remove at ends",
+            "O(1)",
+            "O(1)"
+          ],
+          [
+            "Null elements",
+            "Not permitted",
+            "Permitted"
+          ],
+          [
+            "ListIterator",
+            "Not supported",
+            "Supported"
+          ],
+          [
+            "Memory",
+            "Array slots; spare capacity",
+            "Node and link overhead"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If 16 elements are stored, ArrayDeque maintains references in its backing array; LinkedList generally maintains 16 distinct nodes. A fixed number of bytes cannot be derived solely from the number of elements. Objects themselves may be shared",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " by both collections.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is the time complexity of searching for and removing an arbitrary value in ArrayDeque?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "contains(value) and remove(value) may scan the deque until a matching value is found. Their worst-case time complexity is O(n). Removing a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n element from the middle can require shifting references. By contrast, removing an element from either end is O(1). Occasional array growth makes end insertion amortized O(1), rather than a guarantee that every insertion takes constant time.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How do ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ArrayList, LinkedList and ArrayDeque compare for common operations?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Each collection is designed for different usage patterns. Indexed access is useful for list operations, while efficient insertion and removal at both ends are important for queues and stac",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ks. Search performance depends on how the collection organizes its elements.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Operation",
+            "ArrayList",
+            "LinkedList",
+            "ArrayDeque"
+          ],
+          [
+            "Get by index",
+            "O(1)",
+            "O(n)",
+            "Not supported"
+          ],
+          [
+            "Append",
+            "Amortized O(1)",
+            "O(1)",
+            "Amortized O(1)"
+          ],
+          [
+            "Insert at front",
+            "O(n)",
+            "O(1)",
+            "Amortized O(1)"
+          ],
+          [
+            "Remove first",
+            "O(n)",
+            "O(1)",
+            "O(1)"
+          ],
+          [
+            "Remove last",
+            "O(1)",
+            "O(1)",
+            "O(1)"
+          ],
+          [
+            "Search by value",
+            "O(n)",
+            "O(n)",
+            "O(n)"
+          ],
+          [
+            "Traverse all",
+            "O(n)",
+            "O(n)",
+            "O(n)"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The table shows typical or worst-case bounds as appropriate for the standard implementations, not exact running times. LinkedList supports O(1) ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "insertion or deletion at a known iterator position, but locating an arbitrary index can take O(n). ArrayList front removal shifts elements; ArrayDeque front removal advances its head.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. When should PriorityQueue be used instead of ArrayDeque?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ArrayDeque ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "processes elements according to the selected end. PriorityQueue retrieves elements by natural ordering or a Comparator. Its iterator is not guaranteed to follow priority order; repeated poll() retrieves elements in priority order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\npublic class PriorityDemo {\n    public static void main(String[] args) {\n        Queue<Integer> fifo = new ArrayDeque<>(\n            List.of(30, 10, 20));\n        Queue<Integer> priority = new PriorityQueue<>(fifo);\n        while (!fifo.isEmpty())\n            System.out.print(fifo.poll() + \" \");\n        System.out.println();\n        while (!priority.isEmpty())\n            System.out.print(priority.poll() + \" \");\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "30 10 20 \n10 20 30 "
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "FIFO retrieves 30 first; natural-order PriorityQueue retrieves 10",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " first.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. Which collection is appropriate when an application mainly checks whether a value exists?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "List and deque membership checks can require O(n) time. HashSet stores unique elements and normally provides expected O(1) contains(), add() and remove() ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "operations with well-distributed hashes. It has no indexed access or guaranteed iteration order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use HashSet for unique registered IDs, and a queue for requests in arrival order. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Select the collection based on the required behavior.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
