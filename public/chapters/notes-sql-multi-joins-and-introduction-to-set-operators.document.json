@@ -1,0 +1,5113 @@
+{
+  "title": "Notes Sql Multi Joins And Introduction To Set Operators",
+  "mode": "document",
+  "source": "notes-sql-multi-joins-and-introduction-to-set-operators.docx",
+  "pageCount": 16,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a CROSS JOIN in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A CROSS JOIN returns every possible pair of rows from two tables, without requiring their values to",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " match. It produces the Cartesian product of the input tables. Unlike an equi-join, it does not depend on a common key or a matching condition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How does a CROSS JOIN combine two rows with three rows?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Suppose table A contains A1 and A2, while table B con",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tains B1, B2 and B3. Each row of A is paired with all three rows of B. The result has six rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A1",
+          "B3"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ],
+        [
+          "A2",
+          "B3"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A1 produces three pairs and A2 produces three pairs. Therefore, 2 × 3 = 6 combinations.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. How do we calculate ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the number of rows produced by a CROSS JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If table A has m rows and table B has n rows, an unfiltered CROSS JOIN returns m × n rows. The count depends on rows, not on the number of columns. If either table is empty, the result is empty.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Rows in A",
+          "Rows in B",
+          "Result rows"
+        ],
+        [
+          "2",
+          "3",
+          "6"
+        ],
+        [
+          "10",
+          "20",
+          "200"
+        ],
+        [
+          "5",
+          "10",
+          "50"
+        ],
+        [
+          "1000",
+          "1000",
+          "1000000"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is the syntax of a CROSS JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use the CROSS JOIN keyword between the two table names. No ON condition is needed when the requirement is to produce all possible combinations.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT *\nFROM table_a\nCROSS JOIN table_b;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SELECT * returns columns from both tables. Reversing the tables produces the same collection of row pairs, but changes the column order with SELECT *. Neither query guarantees the order of its result rows unless OR",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "DER BY is specified.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Which sample tables can be used to demonstrate CROSS JOIN and multiple-table joins?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following illustrative sales dataset has five customers, ten orders, five products and three employees. The customer names and IDs are consisten",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t with the earlier sample dataset; the other values are illustrative and reconstructed to demonstrate relationships and filtering. Customer 5 has no order; order 9 has no assigned salesperson.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "customers",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "first_name"
+        ],
+        [
+          "1",
+          "Joseph"
+        ],
+        [
+          "2",
+          "Kevin"
+        ],
+        [
+          "3",
+          "Maria"
+        ],
+        [
+          "4",
+          "Mark"
+        ],
+        [
+          "5",
+          "Anna"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "products",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product_id",
+          "product_name",
+          "price"
+        ],
+        [
+          "1",
+          "Bottle",
+          "10"
+        ],
+        [
+          "2",
+          "Tire",
+          "50"
+        ],
+        [
+          "3",
+          "Socks",
+          "5"
+        ],
+        [
+          "4",
+          "Cap",
+          "20"
+        ],
+        [
+          "5",
+          "Gloves",
+          "15"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "employees",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "employee_id",
+          "first_name"
+        ],
+        [
+          "1",
+          "Ravi"
+        ],
+        [
+          "2",
+          "Asha"
+        ],
+        [
+          "3",
+          "Kiran"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "orders",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "product_id",
+          "salesperson_id",
+          "sales"
+        ],
+        [
+          "1",
+          "2",
+          "1",
+          "1",
+          "34"
+        ],
+        [
+          "2",
+          "3",
+          "2",
+          "2",
+          "60"
+        ],
+        [
+          "3",
+          "1",
+          "3",
+          "1",
+          "150"
+        ],
+        [
+          "4",
+          "1",
+          "4",
+          "3",
+          "250"
+        ],
+        [
+          "5",
+          "2",
+          "5",
+          "2",
+          "300"
+        ],
+        [
+          "6",
+          "3",
+          "1",
+          "1",
+          "40"
+        ],
+        [
+          "7",
+          "1",
+          "2",
+          "3",
+          "180"
+        ],
+        [
+          "8",
+          "4",
+          "3",
+          "2",
+          "400"
+        ],
+        [
+          "9",
+          "2",
+          "4",
+          "NULL",
+          "90"
+        ],
+        [
+          "10",
+          "3",
+          "5",
+          "1",
+          "220"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How can we create and populate these four tables in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create the lookup tables before orders, because the foreign keys in orders ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "reference their primary keys. Run the following statements in a new practice database. The salesperson_id column permits NULL for an order that has not been assigned.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL\n);\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(40) NOT NULL,\n    price DECIMAL(10,2) NOT NULL\n);\nCREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL\n);\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT NOT NULL,\n    product_id INT NOT NULL,\n    salesperson_id INT,\n    sales DECIMAL(10,2) NOT NULL,\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id),\n    FOREIGN KEY (product_id)\n        REFERENCES products(product_id),\n    FOREIGN KEY (salesperson_id)\n        REFERENCES employees(employee_id)\n);\nINSERT INTO customers VALUES\n    (1, 'Joseph'),\n    (2, 'Kevin'),\n    (3, 'Maria'),\n    (4, 'Mark'),\n    (5, 'Anna');\nINSERT INTO products VALUES\n    (1, 'Bottle', 10),\n    (2, 'Tire', 50),\n    (3, 'Socks', 5),\n    (4, 'Cap', 20),\n    (5, 'Gloves', 15);\nINSERT INTO employees VALUES\n    (1, 'Ravi'),\n    (2, 'Asha'),\n    (3, 'Kiran');\nINSERT INTO orders VALUES\n    (1, 2, 1, 1, 34),\n    (2, 3, 2, 2, 60),\n    (3, 1, 3, 1, 150),\n    (4, 1, 4, 3, 250),\n    (5, 2, 5, 2, 300),\n    (6, 3, 1, 1, 40),\n    (7, 1, 2, 3, 180),\n    (8, 4, 3, 2, 400),\n    (9, 2, 4, NULL, 90),\n    (10, 3, 5, 1, 220);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The identifiers in the orders table point to existing customers",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ", products and employees. The foreign key constraints enforce the relationships for non-NULL values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How can we generate every possible customer and order combination?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The requirement is to pair every customer with every order, regardless of which custo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "mer actually placed it. Use CROSS JOIN without a matching condition. To inspect the combinations clearly, select only the two IDs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT c.customer_id, o.order_id\nFROM customers AS c\nCROSS JOIN orders AS o\nORDER BY o.order_id, c.customer_id;\nResult (first 10 rows)"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "order_id"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "1"
+        ],
+        [
+          "4",
+          "1"
+        ],
+        [
+          "5",
+          "1"
+        ],
+        [
+          "1",
+          "2"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "2"
+        ],
+        [
+          "5",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The result contains 50 rows: five customer IDs for order 1, five for order 2, and so on through order 10. These are possible pairings, not evidence that each customer placed",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " each order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How can we verify the number of combinations returned by CROSS JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "COUNT(*) counts the rows of the Cartesian product, including rows containing NULL values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT COUNT(*) AS combination_count\nFROM customers CROSS JOIN orders;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "combination_count"
+        ],
+        [
+          "50"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why must CROSS JOIN be used carefully with large tables?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The number of pairs grows multiplicatively. Two tables of 1,000 rows each produce 1,000,000 rows. Retrieving unnecessary combinations can increase processing time, memory u",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "sage and network traffic. The actual cost depends on the execution plan and on whether all rows must be materialized or returned. Use a matching join if only related records are required.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Where is CROSS JOIN useful in a real application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CROSS JOIN can",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " generate combinations for testing or for genuine application requirements. For example, an e-commerce team may ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "need test cases for every product option and every supported color. It is not restricted to testing: generating report grids, calendar combinati",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ons and product variants are also valid production uses. Actual catalog membership must be obtained from the product-category relationship, not by arbitrarily pairing every product with every category.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE colors (color VARCHAR(20));\nINSERT INTO colors VALUES ('Blue'), ('Black');\nSELECT p.product_name, c.color\nFROM products AS p CROSS JOIN colors AS c\nWHERE p.product_id IN (1, 4)\nORDER BY p.product_id, c.color;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product_name",
+          "color"
+        ],
+        [
+          "Bottle",
+          "Black"
+        ],
+        [
+          "Bottle",
+          "Blue"
+        ],
+        [
+          "Cap",
+          "Black"
+        ],
+        [
+          "Cap",
+          "Blue"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The colors ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "table in this additional example contains Blue and Black. The two selected products produce four option combinations. This is a generated list, not a record of available inventory.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What is a multiple-table join?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A multiple-table jo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "in combines more than two tables in one SELECT statement by using multiple JOIN clauses. Each join adds a table to the result built so far. The type and condition of each join depend on the information required. Four tables usually require three JOIN claus",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "es when written as a single connected sequence.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. Why are multiple-table joins required in software applications?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Information about a single transaction may be distributed across several related tables. For an order report, the order table provides trans",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "action details, customers provides the buyer, products provides the item and price, and employees provides the salesperson. Combining these details produces a meaningful report without repeatedly storing all names and product descriptions in every order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "3. How do we identify the primary source table for a multiple-table join?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Read the report requirement and identify which records must be preserved. For a report containing every order with related customer, product and salesperson details, orders is the dr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "iving table. It is placed after FROM, and the lookup tables are joined to it. For a report containing every customer, including those who have never ordered, customers would instead be the driving table. This is a query-design decision, not a special prima",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ry-table keyword.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can we join three or more tables when only matching records are required?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use INNER JOIN repeatedly with the appropriate relationship for each added table. A row remains in the result only if it satisfies every required join ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "condition. The joined columns do not have to share the same name, and each relationship may use a different key.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, c.first_name AS customer,\n       p.product_name\nFROM orders AS o\nINNER JOIN customers AS c\n    ON o.customer_id = c.customer_id\nINNER JOIN products AS p\n    ON o.product_id = p.product_id\nORDER BY o.order_id;\nResult (first 5 rows)"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer",
+          "product_name"
+        ],
+        [
+          "1",
+          "Kevin",
+          "Bottle"
+        ],
+        [
+          "2",
+          "Maria",
+          "Tire"
+        ],
+        [
+          "3",
+          "Joseph",
+          "Socks"
+        ],
+        [
+          "4",
+          "Joseph",
+          "Cap"
+        ],
+        [
+          "5",
+          "Kevin",
+          "Gloves"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "All ten orders have matching customers ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and products, so all ten appear. The five displayed rows are a preview of the full result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can we preserve all records from one table while joining multiple other tables?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Start with the table that must be preserved and use LEFT JOIN for each option",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "al relationship. The intermediate result is the left input to ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the next join. If a right-side match is missing, its selected columns become NULL. A subsequent LEFT JOIN preserves those intermediate rows as well.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT a.*, b.*, c.*\nFROM table_a AS a\nLEFT JOIN table_b AS b ON a.key1 = b.key1\nLEFT JOIN table_c AS c ON a.key2 = c.key2;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The keys are placeholders for real relationship columns. The third join can also reference b when the actual relationship is between B and C. Do not force every join to use A if",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " the data model says otherwise.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Can INNER JOIN and LEFT JOIN be used together?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. Each JOIN is chosen independently according to its relationship and the required output. INNER JOIN may remove rows with no match, even if a previous LEFT JOIN preserve",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d them. LEFT JOIN retains those rows unless a later condition removes them.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nINNER JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\nORDER BY o.order_id;\nResult (first 5 rows)"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "salesperson"
+        ],
+        [
+          "1",
+          "Ravi"
+        ],
+        [
+          "2",
+          "Asha"
+        ],
+        [
+          "3",
+          "Ravi"
+        ],
+        [
+          "4",
+          "Kiran"
+        ],
+        [
+          "5",
+          "Asha"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This query returns nine orders. Order 9 is excluded because its salesperson_id is NULL. If every order must appear, use LEFT JOIN ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "employees instead.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. Does the order of tables matter in a multiple-table join?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For inner joins, equivalent join conditions can often be reordered without changing the matching pairs. For outer joins, the preserved side and the grouping of joins matter. C",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "hanging the driving table or switching LEFT JOIN to INNER JOIN can change the result. The ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "database optimizer may choose a different physical join order when it can preserve the query’s meaning.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Database Relationships and Report Design",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is an ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "entity-relationship diagram (ER diagram)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An ER diagram represents entities, their attributes and their relationships. In a relational database, entities often become tables, attributes become columns, and relationships are implemented using keys. An ER di",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "agram helps developers identify the correct columns for joins. It represents data structure and cardinality, rather than the chronological steps of an application workflow.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "image",
+      "src": "/chapters/media/notes-sql-multi-joins-and-introduction-to-set-operators/img-33f2ca90dde6.png",
+      "alt": ""
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Each order refers to one customer and one product. It refers to zero or one ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "employee because the salesperson is optional. Each customer, product or employee can be associated with many orders. PK = primary key; FK = foreign key.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How do primary keys and foreign keys help in joining tables?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A primary key uniquely identifies each",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " row in a table. A foreign key stores a reference to an eligible unique key in another table and can enforce referential integrity. In the sales dataset, customer_id, product_id and salesperson_id in orders identify the related rows. A join uses the releva",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nt equality condition; the database does not automatically choose it merely because a foreign key exists.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Foreign key in orders",
+          "Referenced primary key"
+        ],
+        [
+          "customer_id",
+          "customers.customer_id"
+        ],
+        [
+          "product_id",
+          "products.product_id"
+        ],
+        [
+          "salesperson_id",
+          "employees.employee_id"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. Why is normalization important when designing related tables?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Normalization organizes facts according to their dependencies, reducing unnecessary redundancy and insertion, update and deletion anomalies. For example, a product name and catalog price b",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "elong to products; the sales amount for an individual order belongs to orders. Keeping a product_id or salesperson_id foreign key inside orders is valid and is how the relationship is represented. Normalization does not prohibit references to other entitie",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In a more complete commerce system, an order may contain several items. The design could separate orders from order_items, with the product ID, quantity and agreed transaction price stored on each item. The current example uses one product per order for",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " simplicity.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How do multiple-table joins help applications retrieve data?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A frontend displays a report or form and sends an HTTP request to a backend service. The backend validates the request, checks authorization, queries the database and returns the",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " required information, often as JSON. A multi-table SELECT can supply related values in one query. In a learning platform, an authorized report could similarly combine learners, enrollments and courses using their IDs. Login credentials must be handled sec",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "urely; passwords should be stored as password hashes, not plaintext.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Joins are also useful when preparing datasets for exploratory data analysis (EDA) or in ETL (Extract, Transform, Load) pipelines. A join enriches rows by combining related information; th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e correct keys and row cardinalities must be checked before analysis.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can we retrieve all order IDs with their related customer details?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use orders as the driving table because every order must be returned. Join c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ustomers using customer_id. Customer 5 does not appear because that customer has no order in the dataset.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, c.customer_id,\n       c.first_name AS customer_name\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nORDER BY o.order_id;\nResult (first 5 rows)"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "customer_name"
+        ],
+        [
+          "1",
+          "2",
+          "Kevin"
+        ],
+        [
+          "2",
+          "3",
+          "Maria"
+        ],
+        [
+          "3",
+          "1",
+          "Joseph"
+        ],
+        [
+          "4",
+          "1",
+          "Joseph"
+        ],
+        [
+          "5",
+          "2",
+          "Kevin"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "All ten orders are returned; the first five are shown. The order ID belongs to orders; the name belongs to customers. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "The alias c identifies the customer table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How can we add product names, sales amounts and product prices to the order report?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The products table supplies the name and catalog price. The orders table supplies the sales amount and the product ID. Add a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "second LEFT JOIN using o.product_id = p.product_id. The product relationship is not based on customer_id.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, c.first_name AS customer,\n       p.product_name, o.sales, p.price\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nLEFT JOIN products AS p\n    ON o.product_id = p.product_id\nORDER BY o.order_id;\nResult (first 5 rows)"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer",
+          "product_name",
+          "sales",
+          "price"
+        ],
+        [
+          "1",
+          "Kevin",
+          "Bottle",
+          "34",
+          "10"
+        ],
+        [
+          "2",
+          "Maria",
+          "Tire",
+          "60",
+          "50"
+        ],
+        [
+          "3",
+          "Joseph",
+          "Socks",
+          "150",
+          "5"
+        ],
+        [
+          "4",
+          "Joseph",
+          "Cap",
+          "250",
+          "20"
+        ],
+        [
+          "5",
+          "Kevin",
+          "Gloves",
+          "300",
+          "15"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "All ten orders are returned; the first five are shown. Sales and price describe different facts. Price is the catalog unit price; sales is the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "recorded order amount. It can differ because of quantity, discounts or historical pricing. Do not",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " assume that sales equals the current price.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How can we display every order with its customer, product, sales amount, price and salesperson name?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Add employees as the fourth table. The orders.salesperson_id foreign key refers to employees.employee_id, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "even though the two column names differ. Use table aliases to identify where each selected column comes from.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, c.first_name AS customer_name,\n       p.product_name, o.sales, p.price,\n       e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nLEFT JOIN products AS p\n    ON o.product_id = p.product_id\nLEFT JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Customer",
+          "Product",
+          "Sales",
+          "Price",
+          "Salesperson"
+        ],
+        [
+          "1",
+          "Kevin",
+          "Bottle",
+          "34",
+          "10",
+          "Ravi"
+        ],
+        [
+          "2",
+          "Maria",
+          "Tire",
+          "60",
+          "50",
+          "Asha"
+        ],
+        [
+          "3",
+          "Joseph",
+          "Socks",
+          "150",
+          "5",
+          "Ravi"
+        ],
+        [
+          "4",
+          "Joseph",
+          "Cap",
+          "250",
+          "20",
+          "Kiran"
+        ],
+        [
+          "5",
+          "Kevin",
+          "Gloves",
+          "300",
+          "15",
+          "Asha"
+        ],
+        [
+          "6",
+          "Maria",
+          "Bottle",
+          "40",
+          "10",
+          "Ravi"
+        ],
+        [
+          "7",
+          "Joseph",
+          "Tire",
+          "180",
+          "50",
+          "Kiran"
+        ],
+        [
+          "8",
+          "Mark",
+          "Socks",
+          "400",
+          "5",
+          "Asha"
+        ],
+        [
+          "9",
+          "Kevin",
+          "Cap",
+          "90",
+          "20",
+          "NULL"
+        ],
+        [
+          "10",
+          "Maria",
+          "Gloves",
+          "220",
+          "15",
+          "Ravi"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Order 1 was placed by Kevin for Bottle. Its sales amount is 34, the catalog price is 10, and Ravi is the assigned salesperson. Order 9 is also preserved even though no salesperson is assigned. The report has ten rows because each",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " order matches at most one record in each lookup table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. Why are aliases and qualified column names important in a multi-table query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An alias is a short name for a table or an output column. The aliases o, c, p and e make the join conditions easier to ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "read. Both customers and employees contain first_name, so selecting first_name without qualification would be ambiguous. Selecting c.first_name AS customer_name and e.first_name AS salesperson distinguishes the source and the output labels.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How can we ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "filter the four-table report to show only orders with sales greater than 60?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Place the WHERE clause after all JOIN clauses. It filters the joined rows using the sales value in orders. The condition is strictly greater than 60, so an order with sales exactl",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "y equal to 60 is excluded.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, c.first_name AS customer_name,\n       p.product_name, o.sales, p.price,\n       e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nLEFT JOIN products AS p\n    ON o.product_id = p.product_id\nLEFT JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\nWHERE o.sales > 60\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Customer",
+          "Product",
+          "Sales",
+          "Price",
+          "Salesperson"
+        ],
+        [
+          "3",
+          "Joseph",
+          "Socks",
+          "150",
+          "5",
+          "Ravi"
+        ],
+        [
+          "4",
+          "Joseph",
+          "Cap",
+          "250",
+          "20",
+          "Kiran"
+        ],
+        [
+          "5",
+          "Kevin",
+          "Gloves",
+          "300",
+          "15",
+          "Asha"
+        ],
+        [
+          "7",
+          "Joseph",
+          "Tire",
+          "180",
+          "50",
+          "Kiran"
+        ],
+        [
+          "8",
+          "Mark",
+          "Socks",
+          "400",
+          "5",
+          "Asha"
+        ],
+        [
+          "9",
+          "Kevin",
+          "Cap",
+          "90",
+          "20",
+          "NULL"
+        ],
+        [
+          "10",
+          "Maria",
+          "Gloves",
+          "220",
+          "15",
+          "Ravi"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Seven orders meet the condition. Orders 1, 2 and 6 are excluded because their sales values are 34, 60 and 40. To filter by ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "40 instead, change the threshold to WHERE o.sales > 40.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What is the difference between filtering in ON and filtering in WHERE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ON specifies which rows are eligible to match during a join. WHERE filters the result after the joins in the logical query. W",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ith an outer join, moving a condition between the two clauses can change which rows survive. A right-side filter in WHERE may remove NULL-extended rows, while the same filter in ON can preserve the left rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Filter the joined result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\nWHERE e.first_name = 'Ravi'\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "salesperson"
+        ],
+        [
+          "1",
+          "Ravi"
+        ],
+        [
+          "3",
+          "Ravi"
+        ],
+        [
+          "6",
+          "Ravi"
+        ],
+        [
+          "10",
+          "Ravi"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Restrict only the matching ",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "employees:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\n   AND e.first_name = 'Ravi'\nORDER BY o.order_id;\nResult (first 5 rows)"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "salesperson"
+        ],
+        [
+          "1",
+          "Ravi"
+        ],
+        [
+          "2",
+          "NULL"
+        ],
+        [
+          "3",
+          "Ravi"
+        ],
+        [
+          "4",
+          "NULL"
+        ],
+        [
+          "5",
+          "NULL"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The first query returns four Ravi orders. The second returns all ten orders, but displays NULL in the salesperson column when the order is not assigned to Ravi. WHERE must appear after the joins in the SQL ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "syntax; additional matching ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "conditions may legitimately appear in ON.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. How can we extend the joined report with grouping, aggregate functions and sorting?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "After joining the required tables, use WHERE to filter individual rows, GROUP BY to form groups, HAVING to filter aggregated g",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "roups and ORDER BY to sort the final rows. For example, total sales by product can be calculated with SUM. Group by product ID and name to avoid merging distinct products that happen to have the same name.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT p.product_id, p.product_name,\n       SUM(o.sales) AS total_sales\nFROM orders AS o\nINNER JOIN products AS p\n    ON o.product_id = p.product_id\nGROUP BY p.product_id, p.product_name\nORDER BY total_sales DESC, p.product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product_id",
+          "product_name",
+          "total_sales"
+        ],
+        [
+          "3",
+          "Socks",
+          "550"
+        ],
+        [
+          "5",
+          "Gloves",
+          "520"
+        ],
+        [
+          "4",
+          "Cap",
+          "340"
+        ],
+        [
+          "2",
+          "Tire",
+          "240"
+        ],
+        [
+          "1",
+          "Bottle",
+          "74"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If only products with total sales above 400 are required, insert HAVING SUM(o.sales) > 400 after GROUP BY and before ORDER BY. This is different from filtering individual orders with WHERE o.sales > 400.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. How can we verify",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " that a multiple-table join returns the intended number of records?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Compare the result count with the expected number of driving rows and investigate missing or repeated identifiers. A LEFT JOIN does not guarantee exactly one output row per left row: if mu",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ltiple rows match, the left row is repeated. The order report has one row per order because each lookup key is unique.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT COUNT(*) AS report_rows\nFROM orders AS o\nLEFT JOIN customers AS c ON o.customer_id = c.customer_id\nLEFT JOIN products AS p ON o.product_id = p.product_id\nLEFT JOIN employees AS e ON o.salesperson_id = e.employee_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: 10 rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Check the report grain before aggregating: a customer with three orders appears three times in an order-level report, but should appear once in a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "customer-level report.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a CROSS JOIN in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A CROSS JOIN returns every possible pair of rows from two tables, without requiring their values to",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " match. It produces the Cartesian product of the input tables. Unlike an equi-join, it does not depend on a common key or a matching condition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How does a CROSS JOIN combine two rows with three rows?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Suppose table A contains A1 and A2, while table B con",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tains B1, B2 and B3. Each row of A is paired with all three rows of B. The result has six rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A1",
+            "B3"
+          ],
+          [
+            "A2",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ],
+          [
+            "A2",
+            "B3"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A1 produces three pairs and A2 produces three pairs. Therefore, 2 × 3 = 6 combinations.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. How do we calculate ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the number of rows produced by a CROSS JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If table A has m rows and table B has n rows, an unfiltered CROSS JOIN returns m × n rows. The count depends on rows, not on the number of columns. If either table is empty, the result is empty.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Rows in A",
+            "Rows in B",
+            "Result rows"
+          ],
+          [
+            "2",
+            "3",
+            "6"
+          ],
+          [
+            "10",
+            "20",
+            "200"
+          ],
+          [
+            "5",
+            "10",
+            "50"
+          ],
+          [
+            "1000",
+            "1000",
+            "1000000"
+          ],
+          [
+            "5",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is the syntax of a CROSS JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use the CROSS JOIN keyword between the two table names. No ON condition is needed when the requirement is to produce all possible combinations.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT *\nFROM table_a\nCROSS JOIN table_b;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SELECT * returns columns from both tables. Reversing the tables produces the same collection of row pairs, but changes the column order with SELECT *. Neither query guarantees the order of its result rows unless OR",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "DER BY is specified.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Which sample tables can be used to demonstrate CROSS JOIN and multiple-table joins?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following illustrative sales dataset has five customers, ten orders, five products and three employees. The customer names and IDs are consisten",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t with the earlier sample dataset; the other values are illustrative and reconstructed to demonstrate relationships and filtering. Customer 5 has no order; order 9 has no assigned salesperson.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "customers",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "first_name"
+          ],
+          [
+            "1",
+            "Joseph"
+          ],
+          [
+            "2",
+            "Kevin"
+          ],
+          [
+            "3",
+            "Maria"
+          ],
+          [
+            "4",
+            "Mark"
+          ],
+          [
+            "5",
+            "Anna"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "products",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product_id",
+            "product_name",
+            "price"
+          ],
+          [
+            "1",
+            "Bottle",
+            "10"
+          ],
+          [
+            "2",
+            "Tire",
+            "50"
+          ],
+          [
+            "3",
+            "Socks",
+            "5"
+          ],
+          [
+            "4",
+            "Cap",
+            "20"
+          ],
+          [
+            "5",
+            "Gloves",
+            "15"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "employees",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "employee_id",
+            "first_name"
+          ],
+          [
+            "1",
+            "Ravi"
+          ],
+          [
+            "2",
+            "Asha"
+          ],
+          [
+            "3",
+            "Kiran"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "orders",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "product_id",
+            "salesperson_id",
+            "sales"
+          ],
+          [
+            "1",
+            "2",
+            "1",
+            "1",
+            "34"
+          ],
+          [
+            "2",
+            "3",
+            "2",
+            "2",
+            "60"
+          ],
+          [
+            "3",
+            "1",
+            "3",
+            "1",
+            "150"
+          ],
+          [
+            "4",
+            "1",
+            "4",
+            "3",
+            "250"
+          ],
+          [
+            "5",
+            "2",
+            "5",
+            "2",
+            "300"
+          ],
+          [
+            "6",
+            "3",
+            "1",
+            "1",
+            "40"
+          ],
+          [
+            "7",
+            "1",
+            "2",
+            "3",
+            "180"
+          ],
+          [
+            "8",
+            "4",
+            "3",
+            "2",
+            "400"
+          ],
+          [
+            "9",
+            "2",
+            "4",
+            "NULL",
+            "90"
+          ],
+          [
+            "10",
+            "3",
+            "5",
+            "1",
+            "220"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How can we create and populate these four tables in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create the lookup tables before orders, because the foreign keys in orders ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "reference their primary keys. Run the following statements in a new practice database. The salesperson_id column permits NULL for an order that has not been assigned.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "code",
+        "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL\n);\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(40) NOT NULL,\n    price DECIMAL(10,2) NOT NULL\n);\nCREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    first_name VARCHAR(30) NOT NULL\n);\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT NOT NULL,\n    product_id INT NOT NULL,\n    salesperson_id INT,\n    sales DECIMAL(10,2) NOT NULL,\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id),\n    FOREIGN KEY (product_id)\n        REFERENCES products(product_id),\n    FOREIGN KEY (salesperson_id)\n        REFERENCES employees(employee_id)\n);\nINSERT INTO customers VALUES\n    (1, 'Joseph'),\n    (2, 'Kevin'),\n    (3, 'Maria'),\n    (4, 'Mark'),\n    (5, 'Anna');\nINSERT INTO products VALUES\n    (1, 'Bottle', 10),\n    (2, 'Tire', 50),\n    (3, 'Socks', 5),\n    (4, 'Cap', 20),\n    (5, 'Gloves', 15);\nINSERT INTO employees VALUES\n    (1, 'Ravi'),\n    (2, 'Asha'),\n    (3, 'Kiran');\nINSERT INTO orders VALUES\n    (1, 2, 1, 1, 34),\n    (2, 3, 2, 2, 60),\n    (3, 1, 3, 1, 150),\n    (4, 1, 4, 3, 250),\n    (5, 2, 5, 2, 300),\n    (6, 3, 1, 1, 40),\n    (7, 1, 2, 3, 180),\n    (8, 4, 3, 2, 400),\n    (9, 2, 4, NULL, 90),\n    (10, 3, 5, 1, 220);"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The identifiers in the orders table point to existing customers",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ", products and employees. The foreign key constraints enforce the relationships for non-NULL values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How can we generate every possible customer and order combination?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The requirement is to pair every customer with every order, regardless of which custo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "mer actually placed it. Use CROSS JOIN without a matching condition. To inspect the combinations clearly, select only the two IDs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT c.customer_id, o.order_id\nFROM customers AS c\nCROSS JOIN orders AS o\nORDER BY o.order_id, c.customer_id;\nResult (first 10 rows)"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "order_id"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "3",
+            "1"
+          ],
+          [
+            "4",
+            "1"
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "1",
+            "2"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "2"
+          ],
+          [
+            "4",
+            "2"
+          ],
+          [
+            "5",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The result contains 50 rows: five customer IDs for order 1, five for order 2, and so on through order 10. These are possible pairings, not evidence that each customer placed",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " each order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How can we verify the number of combinations returned by CROSS JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "COUNT(*) counts the rows of the Cartesian product, including rows containing NULL values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT COUNT(*) AS combination_count\nFROM customers CROSS JOIN orders;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "combination_count"
+          ],
+          [
+            "50"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why must CROSS JOIN be used carefully with large tables?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The number of pairs grows multiplicatively. Two tables of 1,000 rows each produce 1,000,000 rows. Retrieving unnecessary combinations can increase processing time, memory u",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "sage and network traffic. The actual cost depends on the execution plan and on whether all rows must be materialized or returned. Use a matching join if only related records are required.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Where is CROSS JOIN useful in a real application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CROSS JOIN can",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " generate combinations for testing or for genuine application requirements. For example, an e-commerce team may ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "need test cases for every product option and every supported color. It is not restricted to testing: generating report grids, calendar combinati",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ons and product variants are also valid production uses. Actual catalog membership must be obtained from the product-category relationship, not by arbitrarily pairing every product with every category.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE colors (color VARCHAR(20));\nINSERT INTO colors VALUES ('Blue'), ('Black');\nSELECT p.product_name, c.color\nFROM products AS p CROSS JOIN colors AS c\nWHERE p.product_id IN (1, 4)\nORDER BY p.product_id, c.color;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product_name",
+            "color"
+          ],
+          [
+            "Bottle",
+            "Black"
+          ],
+          [
+            "Bottle",
+            "Blue"
+          ],
+          [
+            "Cap",
+            "Black"
+          ],
+          [
+            "Cap",
+            "Blue"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The colors ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "table in this additional example contains Blue and Black. The two selected products produce four option combinations. This is a generated list, not a record of available inventory.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What is a multiple-table join?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A multiple-table jo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "in combines more than two tables in one SELECT statement by using multiple JOIN clauses. Each join adds a table to the result built so far. The type and condition of each join depend on the information required. Four tables usually require three JOIN claus",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "es when written as a single connected sequence.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. Why are multiple-table joins required in software applications?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Information about a single transaction may be distributed across several related tables. For an order report, the order table provides trans",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "action details, customers provides the buyer, products provides the item and price, and employees provides the salesperson. Combining these details produces a meaningful report without repeatedly storing all names and product descriptions in every order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "3. How do we identify the primary source table for a multiple-table join?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Read the report requirement and identify which records must be preserved. For a report containing every order with related customer, product and salesperson details, orders is the dr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "iving table. It is placed after FROM, and the lookup tables are joined to it. For a report containing every customer, including those who have never ordered, customers would instead be the driving table. This is a query-design decision, not a special prima",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ry-table keyword.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can we join three or more tables when only matching records are required?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use INNER JOIN repeatedly with the appropriate relationship for each added table. A row remains in the result only if it satisfies every required join ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "condition. The joined columns do not have to share the same name, and each relationship may use a different key.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, c.first_name AS customer,\n       p.product_name\nFROM orders AS o\nINNER JOIN customers AS c\n    ON o.customer_id = c.customer_id\nINNER JOIN products AS p\n    ON o.product_id = p.product_id\nORDER BY o.order_id;\nResult (first 5 rows)"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer",
+            "product_name"
+          ],
+          [
+            "1",
+            "Kevin",
+            "Bottle"
+          ],
+          [
+            "2",
+            "Maria",
+            "Tire"
+          ],
+          [
+            "3",
+            "Joseph",
+            "Socks"
+          ],
+          [
+            "4",
+            "Joseph",
+            "Cap"
+          ],
+          [
+            "5",
+            "Kevin",
+            "Gloves"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "All ten orders have matching customers ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and products, so all ten appear. The five displayed rows are a preview of the full result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can we preserve all records from one table while joining multiple other tables?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Start with the table that must be preserved and use LEFT JOIN for each option",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "al relationship. The intermediate result is the left input to ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the next join. If a right-side match is missing, its selected columns become NULL. A subsequent LEFT JOIN preserves those intermediate rows as well.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT a.*, b.*, c.*\nFROM table_a AS a\nLEFT JOIN table_b AS b ON a.key1 = b.key1\nLEFT JOIN table_c AS c ON a.key2 = c.key2;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The keys are placeholders for real relationship columns. The third join can also reference b when the actual relationship is between B and C. Do not force every join to use A if",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " the data model says otherwise.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Can INNER JOIN and LEFT JOIN be used together?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. Each JOIN is chosen independently according to its relationship and the required output. INNER JOIN may remove rows with no match, even if a previous LEFT JOIN preserve",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d them. LEFT JOIN retains those rows unless a later condition removes them.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nINNER JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\nORDER BY o.order_id;\nResult (first 5 rows)"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "salesperson"
+          ],
+          [
+            "1",
+            "Ravi"
+          ],
+          [
+            "2",
+            "Asha"
+          ],
+          [
+            "3",
+            "Ravi"
+          ],
+          [
+            "4",
+            "Kiran"
+          ],
+          [
+            "5",
+            "Asha"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This query returns nine orders. Order 9 is excluded because its salesperson_id is NULL. If every order must appear, use LEFT JOIN ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "employees instead.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. Does the order of tables matter in a multiple-table join?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For inner joins, equivalent join conditions can often be reordered without changing the matching pairs. For outer joins, the preserved side and the grouping of joins matter. C",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "hanging the driving table or switching LEFT JOIN to INNER JOIN can change the result. The ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "database optimizer may choose a different physical join order when it can preserve the query’s meaning.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Database Relationships and Report Design",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is an ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "entity-relationship diagram (ER diagram)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An ER diagram represents entities, their attributes and their relationships. In a relational database, entities often become tables, attributes become columns, and relationships are implemented using keys. An ER di",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "agram helps developers identify the correct columns for joins. It represents data structure and cardinality, rather than the chronological steps of an application workflow.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "image",
+        "src": "/chapters/media/notes-sql-multi-joins-and-introduction-to-set-operators/img-33f2ca90dde6.png",
+        "alt": ""
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Each order refers to one customer and one product. It refers to zero or one ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "employee because the salesperson is optional. Each customer, product or employee can be associated with many orders. PK = primary key; FK = foreign key.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How do primary keys and foreign keys help in joining tables?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A primary key uniquely identifies each",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " row in a table. A foreign key stores a reference to an eligible unique key in another table and can enforce referential integrity. In the sales dataset, customer_id, product_id and salesperson_id in orders identify the related rows. A join uses the releva",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nt equality condition; the database does not automatically choose it merely because a foreign key exists.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Foreign key in orders",
+            "Referenced primary key"
+          ],
+          [
+            "customer_id",
+            "customers.customer_id"
+          ],
+          [
+            "product_id",
+            "products.product_id"
+          ],
+          [
+            "salesperson_id",
+            "employees.employee_id"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. Why is normalization important when designing related tables?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Normalization organizes facts according to their dependencies, reducing unnecessary redundancy and insertion, update and deletion anomalies. For example, a product name and catalog price b",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "elong to products; the sales amount for an individual order belongs to orders. Keeping a product_id or salesperson_id foreign key inside orders is valid and is how the relationship is represented. Normalization does not prohibit references to other entitie",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In a more complete commerce system, an order may contain several items. The design could separate orders from order_items, with the product ID, quantity and agreed transaction price stored on each item. The current example uses one product per order for",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " simplicity.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How do multiple-table joins help applications retrieve data?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A frontend displays a report or form and sends an HTTP request to a backend service. The backend validates the request, checks authorization, queries the database and returns the",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " required information, often as JSON. A multi-table SELECT can supply related values in one query. In a learning platform, an authorized report could similarly combine learners, enrollments and courses using their IDs. Login credentials must be handled sec",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "urely; passwords should be stored as password hashes, not plaintext.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Joins are also useful when preparing datasets for exploratory data analysis (EDA) or in ETL (Extract, Transform, Load) pipelines. A join enriches rows by combining related information; th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e correct keys and row cardinalities must be checked before analysis.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can we retrieve all order IDs with their related customer details?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use orders as the driving table because every order must be returned. Join c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ustomers using customer_id. Customer 5 does not appear because that customer has no order in the dataset.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, c.customer_id,\n       c.first_name AS customer_name\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nORDER BY o.order_id;\nResult (first 5 rows)"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "customer_name"
+          ],
+          [
+            "1",
+            "2",
+            "Kevin"
+          ],
+          [
+            "2",
+            "3",
+            "Maria"
+          ],
+          [
+            "3",
+            "1",
+            "Joseph"
+          ],
+          [
+            "4",
+            "1",
+            "Joseph"
+          ],
+          [
+            "5",
+            "2",
+            "Kevin"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "All ten orders are returned; the first five are shown. The order ID belongs to orders; the name belongs to customers. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "The alias c identifies the customer table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How can we add product names, sales amounts and product prices to the order report?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The products table supplies the name and catalog price. The orders table supplies the sales amount and the product ID. Add a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "second LEFT JOIN using o.product_id = p.product_id. The product relationship is not based on customer_id.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, c.first_name AS customer,\n       p.product_name, o.sales, p.price\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nLEFT JOIN products AS p\n    ON o.product_id = p.product_id\nORDER BY o.order_id;\nResult (first 5 rows)"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer",
+            "product_name",
+            "sales",
+            "price"
+          ],
+          [
+            "1",
+            "Kevin",
+            "Bottle",
+            "34",
+            "10"
+          ],
+          [
+            "2",
+            "Maria",
+            "Tire",
+            "60",
+            "50"
+          ],
+          [
+            "3",
+            "Joseph",
+            "Socks",
+            "150",
+            "5"
+          ],
+          [
+            "4",
+            "Joseph",
+            "Cap",
+            "250",
+            "20"
+          ],
+          [
+            "5",
+            "Kevin",
+            "Gloves",
+            "300",
+            "15"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "All ten orders are returned; the first five are shown. Sales and price describe different facts. Price is the catalog unit price; sales is the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "recorded order amount. It can differ because of quantity, discounts or historical pricing. Do not",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " assume that sales equals the current price.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How can we display every order with its customer, product, sales amount, price and salesperson name?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Add employees as the fourth table. The orders.salesperson_id foreign key refers to employees.employee_id, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "even though the two column names differ. Use table aliases to identify where each selected column comes from.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, c.first_name AS customer_name,\n       p.product_name, o.sales, p.price,\n       e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nLEFT JOIN products AS p\n    ON o.product_id = p.product_id\nLEFT JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Customer",
+            "Product",
+            "Sales",
+            "Price",
+            "Salesperson"
+          ],
+          [
+            "1",
+            "Kevin",
+            "Bottle",
+            "34",
+            "10",
+            "Ravi"
+          ],
+          [
+            "2",
+            "Maria",
+            "Tire",
+            "60",
+            "50",
+            "Asha"
+          ],
+          [
+            "3",
+            "Joseph",
+            "Socks",
+            "150",
+            "5",
+            "Ravi"
+          ],
+          [
+            "4",
+            "Joseph",
+            "Cap",
+            "250",
+            "20",
+            "Kiran"
+          ],
+          [
+            "5",
+            "Kevin",
+            "Gloves",
+            "300",
+            "15",
+            "Asha"
+          ],
+          [
+            "6",
+            "Maria",
+            "Bottle",
+            "40",
+            "10",
+            "Ravi"
+          ],
+          [
+            "7",
+            "Joseph",
+            "Tire",
+            "180",
+            "50",
+            "Kiran"
+          ],
+          [
+            "8",
+            "Mark",
+            "Socks",
+            "400",
+            "5",
+            "Asha"
+          ],
+          [
+            "9",
+            "Kevin",
+            "Cap",
+            "90",
+            "20",
+            "NULL"
+          ],
+          [
+            "10",
+            "Maria",
+            "Gloves",
+            "220",
+            "15",
+            "Ravi"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Order 1 was placed by Kevin for Bottle. Its sales amount is 34, the catalog price is 10, and Ravi is the assigned salesperson. Order 9 is also preserved even though no salesperson is assigned. The report has ten rows because each",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " order matches at most one record in each lookup table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. Why are aliases and qualified column names important in a multi-table query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An alias is a short name for a table or an output column. The aliases o, c, p and e make the join conditions easier to ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "read. Both customers and employees contain first_name, so selecting first_name without qualification would be ambiguous. Selecting c.first_name AS customer_name and e.first_name AS salesperson distinguishes the source and the output labels.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How can we ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "filter the four-table report to show only orders with sales greater than 60?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Place the WHERE clause after all JOIN clauses. It filters the joined rows using the sales value in orders. The condition is strictly greater than 60, so an order with sales exactl",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "y equal to 60 is excluded.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, c.first_name AS customer_name,\n       p.product_name, o.sales, p.price,\n       e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN customers AS c\n    ON o.customer_id = c.customer_id\nLEFT JOIN products AS p\n    ON o.product_id = p.product_id\nLEFT JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\nWHERE o.sales > 60\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Customer",
+            "Product",
+            "Sales",
+            "Price",
+            "Salesperson"
+          ],
+          [
+            "3",
+            "Joseph",
+            "Socks",
+            "150",
+            "5",
+            "Ravi"
+          ],
+          [
+            "4",
+            "Joseph",
+            "Cap",
+            "250",
+            "20",
+            "Kiran"
+          ],
+          [
+            "5",
+            "Kevin",
+            "Gloves",
+            "300",
+            "15",
+            "Asha"
+          ],
+          [
+            "7",
+            "Joseph",
+            "Tire",
+            "180",
+            "50",
+            "Kiran"
+          ],
+          [
+            "8",
+            "Mark",
+            "Socks",
+            "400",
+            "5",
+            "Asha"
+          ],
+          [
+            "9",
+            "Kevin",
+            "Cap",
+            "90",
+            "20",
+            "NULL"
+          ],
+          [
+            "10",
+            "Maria",
+            "Gloves",
+            "220",
+            "15",
+            "Ravi"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Seven orders meet the condition. Orders 1, 2 and 6 are excluded because their sales values are 34, 60 and 40. To filter by ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "40 instead, change the threshold to WHERE o.sales > 40.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What is the difference between filtering in ON and filtering in WHERE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ON specifies which rows are eligible to match during a join. WHERE filters the result after the joins in the logical query. W",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ith an outer join, moving a condition between the two clauses can change which rows survive. A right-side filter in WHERE may remove NULL-extended rows, while the same filter in ON can preserve the left rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Filter the joined result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\nWHERE e.first_name = 'Ravi'\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "salesperson"
+          ],
+          [
+            "1",
+            "Ravi"
+          ],
+          [
+            "3",
+            "Ravi"
+          ],
+          [
+            "6",
+            "Ravi"
+          ],
+          [
+            "10",
+            "Ravi"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Restrict only the matching ",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "employees:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, e.first_name AS salesperson\nFROM orders AS o\nLEFT JOIN employees AS e\n    ON o.salesperson_id = e.employee_id\n   AND e.first_name = 'Ravi'\nORDER BY o.order_id;\nResult (first 5 rows)"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "salesperson"
+          ],
+          [
+            "1",
+            "Ravi"
+          ],
+          [
+            "2",
+            "NULL"
+          ],
+          [
+            "3",
+            "Ravi"
+          ],
+          [
+            "4",
+            "NULL"
+          ],
+          [
+            "5",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The first query returns four Ravi orders. The second returns all ten orders, but displays NULL in the salesperson column when the order is not assigned to Ravi. WHERE must appear after the joins in the SQL ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "syntax; additional matching ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "conditions may legitimately appear in ON.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. How can we extend the joined report with grouping, aggregate functions and sorting?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "After joining the required tables, use WHERE to filter individual rows, GROUP BY to form groups, HAVING to filter aggregated g",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "roups and ORDER BY to sort the final rows. For example, total sales by product can be calculated with SUM. Group by product ID and name to avoid merging distinct products that happen to have the same name.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT p.product_id, p.product_name,\n       SUM(o.sales) AS total_sales\nFROM orders AS o\nINNER JOIN products AS p\n    ON o.product_id = p.product_id\nGROUP BY p.product_id, p.product_name\nORDER BY total_sales DESC, p.product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product_id",
+            "product_name",
+            "total_sales"
+          ],
+          [
+            "3",
+            "Socks",
+            "550"
+          ],
+          [
+            "5",
+            "Gloves",
+            "520"
+          ],
+          [
+            "4",
+            "Cap",
+            "340"
+          ],
+          [
+            "2",
+            "Tire",
+            "240"
+          ],
+          [
+            "1",
+            "Bottle",
+            "74"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If only products with total sales above 400 are required, insert HAVING SUM(o.sales) > 400 after GROUP BY and before ORDER BY. This is different from filtering individual orders with WHERE o.sales > 400.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. How can we verify",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " that a multiple-table join returns the intended number of records?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Compare the result count with the expected number of driving rows and investigate missing or repeated identifiers. A LEFT JOIN does not guarantee exactly one output row per left row: if mu",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ltiple rows match, the left row is repeated. The order report has one row per order because each lookup key is unique.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT COUNT(*) AS report_rows\nFROM orders AS o\nLEFT JOIN customers AS c ON o.customer_id = c.customer_id\nLEFT JOIN products AS p ON o.product_id = p.product_id\nLEFT JOIN employees AS e ON o.salesperson_id = e.employee_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: 10 rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Check the report grain before aggregating: a customer with three orders appears three times in an order-level report, but should appear once in a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "customer-level report.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
