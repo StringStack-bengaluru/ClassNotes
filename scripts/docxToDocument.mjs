@@ -1,3 +1,4 @@
+
 /**
  * Convert chapter .docx files into .document.json
  * (structured blocks that preserve paragraphs, breaks, lists, tables, basic inline format).
@@ -288,6 +289,20 @@ with zipfile.ZipFile(path) as z:
             return False
         if re.fullmatch(r"[(){}\\s;]+", line) and re.search(r"[(){};]", line):
             return True
+        # A footnote that starts with * and reads as a sentence, not a comment line.
+        # "*For a protected instance member..." / "*args collects additional..."
+        if (
+            line.endswith(".")
+            and len(line.split()) > 14
+            and " " in line
+            and not re.search(r"[{}]", line)
+            and re.search(
+                r"\\b(is|are|was|were|must|should|can|provides|collects|means|requires|accessed)\\b",
+                line,
+                re.I,
+            )
+        ):
+            return False
         if re.match(r"^(//|/\\*|\\*|@\\w+)", line):
             return True
         # Bare operators / operator + label (catalog lists)
