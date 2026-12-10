@@ -1,0 +1,87 @@
+{
+  "title": "Notes Dsa Frequency Count",
+  "itemsPerPage": 2,
+  "source": "notes-dsa-frequency-count.docx",
+  "items": [
+    {
+      "question": "What is frequency counting in data structures and algorithms?",
+      "answer": "Answer: Frequency counting is the process of finding how many times each distinct value occurs in a collection of data. It can be applied to numbers in an array, characters in a string or marks obtained by students. Consider the illustrative array [1, 3, 3, 5, 3, 2, 2, 3, 6]. The number 3 occurs four times, whereas 5 occurs once. Their frequencies are 4 and 1 respectively. Element Frequency 1 1 2 2 3 4 5 1 6 1"
+    },
+    {
+      "question": "What are some practical applications of frequency counting?",
+      "answer": "Answer: In a class of students, a frequency table can show how many students scored each mark. In a sentence, it can show how many times each letter occurs. In a survey, it can count the number of responses for each option. The highest frequency identifies the most common value, which is not necessarily the largest value."
+    },
+    {
+      "question": "How can the frequency of a particular element be found using a linear scan?",
+      "answer": "Answer: Traverse the original array, compare every element with the target, and increment a counter whenever they match. This takes O(n) time and O(1) auxiliary space for one target. Java program:\n\n```java\npublic class CountTarget {    public static void main(String[] args) {        int[] values = {1, 3, 3, 5, 3, 2, 2, 3, 6};        int target = 3;        int count = 0;        for (int value : values) {            if (value == target) count++;        }        System.out.println(target + \": \" + count);    }}\n```\n\nExpected output: 3: 4"
+    },
+    {
+      "question": "Why is repeatedly scanning the array inefficient when counting all distinct values?",
+      "answer": "Answer: A brute-force method checks each value against all other elements. To avoid printing duplicate results, it can first check whether that value has already occurred at an earlier position. In the worst case of n distinct elements, the repeated scans require O(n²) time. The following program counts each distinct number once without a separate frequency array. Java program:\n\n```java\npublic class BruteFrequency {    public static void main(String[] args) {        int[] a = {1, 3, 3, 5, 3, 2, 2, 3, 6};        for (int i = 0; i < a.length; i++) {            boolean seen = false;            for (int j = 0; j < i; j++) {                if (a[j] == a[i]) {                    seen = true; break;                }            }            if (seen) continue;            int count = 0;            for (int value : a) if (value == a[i]) count++;            System.out.println(a[i] + \": \" + count);        }    }}\n```\n\nExpected output: 1: 13: 45: 12: 26: 1"
+    },
+    {
+      "question": "What is a frequency array and how does it work?",
+      "answer": "Answer: A frequency array stores counts at positions corresponding to possible input values. If the possible values are integers from 0 to 6, create an int array of length 7. Index 3 represents the number 3, and the value stored at index 3 represents its frequency. Java initializes all elements of a newly created int array to zero. int[] freq = new int[7];// Index: 0 1 2 3 4 5 6// Counts: 0 0 0 0 0 0 0"
+    },
+    {
+      "question": "Why does the frequency array need a size of maximum value plus one?",
+      "answer": "Answer: For non-negative integers, if the largest possible value is M, the index M must exist. Since array indices start at zero, the length must be M + 1. For marks from 0 to 100, int[101] provides positions for every possible mark, including zero and 100. When the upper bound is known, use it directly. Otherwise, find the maximum by scanning the input first, provided the range is small enough for an array. This assumes the input values are non-negative and that the required array size is feasible."
+    },
+    {
+      "question": "How does freq[value]++ count the occurrences of a value?",
+      "answer": "Answer: The input value is used as the index into the frequency array. For example, when the input is 3, freq[3]++ increases the existing count of 3 by one. A second occurrence increases it from 1 to 2. It does not change the original input element. Step Value read Count updated New count 1 1 freq[1] 1 2 3 freq[3] 1 3 3 freq[3] 2 4 5 freq[5] 1 5 3 freq[3] 3 6 2 freq[2] 1 7 2 freq[2] 2 8 3 freq[3] 4 9 6 freq[6] 1"
+    },
+    {
+      "question": "How can we count all integer frequencies using a frequency array?",
+      "answer": "Answer: Find the maximum value, allocate the counting array, then traverse the input once to increment the corresponding index. Finally, print only those values whose counts are greater than zero. The program below assumes a non-empty array of non-negative integers within a manageable range. Java program:\n\n```java\nimport java.util.Arrays;public class ArrayFrequency {    public static void main(String[] args) {        int[] a = {1, 3, 3, 5, 3, 2, 2, 3, 6};        int max = 0;        for (int value : a) if (value > max) max = value;        int[] freq = new int[max + 1];        for (int value : a) freq[value]++;        System.out.println(Arrays.toString(freq));        for (int i = 0; i < freq.length; i++) {            if (freq[i] > 0) System.out.println(i + \": \" + freq[i]);        }    }}\n```\n\nExpected output: [0, 1, 2, 4, 0, 1, 1]1: 12: 23: 45: 16: 1"
+    },
+    {
+      "question": "How can the frequency of a given value be retrieved after building the frequency array?",
+      "answer": "Answer: Read the count at the corresponding index. For the previous array, freq[3] is 4 and freq[4] is 0. A value outside the array range cannot be used directly as an index. In a non-negative input domain, an out-of-range query can return zero because that value did not occur.\n\n```java\nint target = 3;int count = (target >= 0 && target < freq.length)        ? freq[target] : 0;System.out.println(count); // 4\n```"
+    },
+    {
+      "question": "What is the time and space complexity of a frequency array?",
+      "answer": "Answer: Let n be the number of input elements and k be the number of possible values (M + 1 for the range 0 to M). Finding the maximum and counting elements takes O(n) time. Initializing the array and scanning it to print all frequencies takes O(k) time. The total time is O(n + k), and auxiliary space is O(k). Once constructed, a valid frequency lookup takes O(1) time. For a fixed range such as marks from 0 to 100, k is constant. The counting algorithm is then O(n) time and O(1) auxiliary space with respect to n. However, a very large range can make this technique wasteful even if the input contains only a few elements."
+    },
+    {
+      "question": "How can we find how many students scored each mark between 0 and 100?",
+      "answer": "Answer: Use a frequency array of 101 positions. Its index represents a mark, and the corresponding stored value represents the number of students who scored that mark. The illustrative marks below include zero and 100 to demonstrate both valid boundaries. Java program:\n\n```java\npublic class MarksFrequency {    public static void main(String[] args) {        int[] marks = {60, 80, 60, 100, 0, 80, 60};        int[] freq = new int[101];        for (int mark : marks) freq[mark]++;        for (int mark = 0; mark <= 100; mark++) {            if (freq[mark] > 0) System.out.println(mark + \": \" + freq[mark]);        }        System.out.println(\"Students: \" + marks.length);    }}\n```\n\nExpected output: 0: 160: 380: 2100: 1Students: 7"
+    },
+    {
+      "question": "How can we find the mark obtained by the greatest number of students?",
+      "answer": "Answer: After building the frequency array, scan it and remember the index whose count is greatest. In the preceding example, 60 is the most frequent mark because three students obtained it. The maximum mark is 100, but it has a frequency of only one. If multiple marks have the same highest frequency, the following approach selects the smallest mark by scanning in ascending order and updating only for a strictly greater count. An empty marks array has no most frequent mark.\n\n```java\nint bestMark = -1;int bestCount = 0;for (int mark = 0; mark < freq.length; mark++) {    if (freq[mark] > bestCount) {        bestCount = freq[mark];        bestMark = mark;    }}System.out.println(bestMark + \": \" + bestCount);\n```\n\nExpected output for the preceding example: 60: 3. Character frequency counting"
+    },
+    {
+      "question": "How are characters converted into frequency-array indices?",
+      "answer": "Answer: English uppercase letters have consecutive character values from A (65) to Z (90), while lowercase letters run from a (97) to z (122). In Java, subtracting the first letter of the required range from a char produces an integer index. For uppercase letters use ch - 'A'; for lowercase use ch - 'a'. Both produce indices from 0 to 25 within their respective ranges. Character Numeric value Expression Index A 65 'A' - 'A' 0 C 67 'C' - 'A' 2 Z 90 'Z' - 'A' 25 a 97 'a' - 'a' 0 c 99 'c' - 'a' 2 z 122 'z' - 'a' 25"
+    },
+    {
+      "question": "How can the frequency of every lowercase English letter in a string be counted?",
+      "answer": "Answer: Use a frequency array of length 26. Iterate through the string using charAt(i), check that the character is a lowercase English letter, and increment freq[ch - 'a']. To display the corresponding character, add the index to 'a' and cast the result to char. The following example ignores spaces and other characters outside a–z. Java program:\n\n```java\npublic class LowercaseFrequency {    public static void main(String[] args) {        String text = \"banana\";        int[] freq = new int[26];        for (int i = 0; i < text.length(); i++) {            char ch = text.charAt(i);            if (ch >= 'a' && ch <= 'z') freq[ch - 'a']++;        }        for (int i = 0; i < freq.length; i++) {            if (freq[i] > 0) {                char ch = (char) ('a' + i);                System.out.println(ch + \": \" + freq[i]);            }        }    }}\n```\n\nExpected output: a: 3b: 1n: 2"
+    },
+    {
+      "question": "How can uppercase and lowercase letters be counted separately?",
+      "answer": "Answer: Use separate arrays of length 26, one for uppercase letters and another for lowercase letters. Subtract the appropriate starting character. This prevents A and a from being counted as the same letter. The following program counts English letters only, ignoring spaces and punctuation. Java program:\n\n```java\npublic class CaseFrequency {    public static void main(String[] args) {        String text = \"AaBbA a!\";        int[] upper = new int[26];        int[] lower = new int[26];        for (int i = 0; i < text.length(); i++) {            char ch = text.charAt(i);            if (ch >= 'A' && ch <= 'Z') upper[ch - 'A']++; else if (ch >= 'a' && ch <= 'z') {                lower[ch - 'a']++;            }        }        for (int i = 0; i < 26; i++) {            if (upper[i] > 0) {                System.out.println((char) ('A' + i)                        + \": \" + upper[i]);            }        }        for (int i = 0; i < 26; i++) {            if (lower[i] > 0) {                System.out.println((char) ('a' + i)                        + \": \" + lower[i]);            }        }    }}\n```\n\nExpected output: A: 2B: 1a: 2b: 1"
+    },
+    {
+      "question": "What happens if a frequency array for letters receives a digit, space or punctuation mark?",
+      "answer": "Answer: An expression such as ch - 'a' is valid for indexing a 26-position array only when ch is between a and z. For example, a space has numeric value 32, giving index -65, which is invalid. Using that index causes ArrayIndexOutOfBoundsException. Validate the character range before incrementing. If uppercase and lowercase English letters should be treated as equivalent, convert each character to lowercase before performing the range check. The 26-position approach is specific to the English alphabet. Java char values are UTF-16 code units, not universally ASCII characters. Counting all Unicode code points requires a different representation."
+    },
+    {
+      "question": "What are the limitations of using a frequency array for arbitrary integers?",
+      "answer": "Answer: Negative numbers cannot be used directly as indices. For a small known range, use an offset: index = value - minValue. For example, when the range is -2 to 2, an array of length 5 represents the values -2, -1, 0, 1 and 2. The value -2 corresponds to index 0. The required length is maxValue - minValue + 1, calculated safely to avoid overflow. For a large or sparse range, allocating an array for every possible value can require excessive memory. A map stores only the values that actually occur."
+    },
+    {
+      "question": "How can a map be used as an alternative to a frequency array?",
+      "answer": "Answer: A map associates each distinct value (key) with its frequency (value). Unlike an array index, a map key may be a negative integer or a large integer. The following is a supplementary example of the map-based alternative. TreeMap is used for predictable ascending output; HashMap can also be used when sorted output is not required. Java program:\n\n```java\nimport java.util.Map;import java.util.TreeMap;public class MapFrequency {    public static void main(String[] args) {        int[] a = {-2, 1000000, -2, 3, 3};        Map<Integer, Integer> freq = new TreeMap<>();        for (int value : a) freq.put(value, freq.getOrDefault(value, 0) + 1);        System.out.println(freq);    }}\n```\n\nExpected output: {-2=2, 3=2, 1000000=1}"
+    },
+    {
+      "question": "How do brute-force, array-based and map-based frequency counting compare?",
+      "answer": "Answer: Choose the technique according to the range of values, number of distinct values and whether repeated queries are required. Here n is the input length, k is the size of the value range, and d is the number of distinct values. Technique Counting time Auxiliary space Repeated scanning O(n²) O(1) Frequency array O(n + k) O(k) HashMap O(n) expected* O(d) TreeMap O(n log(d + 1)) O(d)\n\n```java\n*HashMap assumes well-distributed hashes. Iterating its entries also depends on table capacity. For a small fixed range, such as 26 letters or 101 marks, a frequency array is usually a simple choice. For sparse or arbitrary keys, a map avoids allocating unused positions.\n```"
+    },
+    {
+      "question": "What boundary cases should a frequency-counting algorithm handle?",
+      "answer": "Answer: A correct implementation must account for empty input, repeated values, values that never occur, boundary indices and invalid inputs. For bounded arrays, check that all input values are in the allowed range before indexing. An empty input produces no nonzero frequencies. All identical values produce one nonzero frequency equal to the input length. Input Expected nonzero frequencies [] None [3, 3, 3] 3: 3 [0, 100, 0] 0: 2; 100: 1 \"banana\" a: 3; b: 1; n: 2 [-2, -2, 3] -2: 2; 3: 1 (map/offset)"
+    }
+  ]
+}
