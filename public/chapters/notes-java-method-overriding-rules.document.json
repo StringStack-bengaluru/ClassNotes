@@ -1,0 +1,3012 @@
+{
+  "title": "Notes Java Method Overriding Rules",
+  "mode": "document",
+  "source": "notes-java-method-overriding-rules.docx",
+  "pageCount": 11,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What are the four access levels in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Access modifiers control where class members can be ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "accessed. From least restrictive to most restrictive, the access levels are public, protected, package-private (also called default access) and private. Package-private access is specified by omitting the access modifier, not by writing the keyword default",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ".",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Access level",
+          "Same class",
+          "Same package",
+          "Other package: subclass",
+          "Other package: unrelated"
+        ],
+        [
+          "public",
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "protected",
+          "Yes",
+          "Yes",
+          "Yes*",
+          "No"
+        ],
+        [
+          "package-private",
+          "Yes",
+          "Yes",
+          "No",
+          "No"
+        ],
+        [
+          "private",
+          "Yes",
+          "No",
+          "No",
+          "No"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "* For protected instance members across packages, access ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "through inheritance is subject to the qualifying-reference restriction. The subclass can use the inherited member on itself or on a suitably typed subclass reference. The table assumes ordinary separate top-level classes and an accessible declaring class.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What is method overriding?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Method overriding occurs when a subclass supplies its own implementation of an inherited instance method. The new implementation provides the behavior appropriate to the subclass while retaining the method contract. Calling th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e method on a subclass object executes the subclass implementation, even when the reference is declared using the superclass type.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is the first rule of method overriding?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For ordinary non-generic methods, the method name and parameter types, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "including their number and order, must match. The parameter names need not match. A method signature consists of the method name and parameter types (and type parameters where applicable); it does not include the return type, access modifier or parameter ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ames. Java also supports certain generic subsignatures, but the matching-signature rule applies to the examples below.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How can method overriding be demonstrated using Demo1 and Demo2?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Demo1 declares display1(int x). Demo2 extends Demo1 and overrides the",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " same method. The parameter name is changed to y, which does not affect the signature. The two methods use different output messages.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 {\n    public void display1(int x) {\n        System.out.println(x);\n    }\n}\n\nclass Demo2 extends Demo1 {\n    @Override\n    public void display1(int y) {\n        System.out.println(\"Value of x is \" + y);\n    }\n}\n\npublic class MainApp {\n    public static void main(String[] args) {\n        Demo2 d2 = new Demo2();\n        d2.display1(10);\n        Demo1 d1 = new Demo2();\n        d1.display1(20);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Value of x is 10\nValue of x is 20"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both calls execute Demo2.display1(). The object created using new Demo2() determines which overriding instance method runs. The original method is still present in Demo1 ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and can be accessed from the child using super.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Can parameter names differ in an overriding method?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. display1(int x) and display1(int y) have the same signature, display1(int). Each parameter is a local variable of its own method. Changing its name ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "does not affect method selection or the caller.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What happens when the method name or parameter type is different?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A differently named method is a separate method, not an override. A method with the same name but a different parameter list can overload ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the inherited method. For example, display1(double) does not override display1(int). The original int method is still available.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 {\n    public void display1(int x) {\n        System.out.println(x);\n    }\n}\nclass Demo2 extends Demo1 {\n    public void display(int x) {\n        System.out.println(\"Different name: \" + x);\n    }\n    public void display1(double x) {\n        System.out.println(\"Double: \" + x);\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Demo2 d2 = new Demo2();\n        d2.display1(10);\n        d2.display(10);\n        d2.display1(10.5);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "10\nDifferent name: 10\nDouble: 10.5"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The int argument selects the inherited int method. The double argument selects the overload declared in Demo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "2. Method overloading is resolved using the available signatures at compile time; overriding selects the implementation at runtime.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is the purpose of the @Override annotation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "@Override tells the compiler that the method is intended to override a m",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ethod from a supertype. It is not required for valid overriding, but it detects mistakes such as misspelled names or incompatible parameter types. The following independent example is intentionally invalid.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 { public void display1(int x) {} }\nclass Demo2 extends Demo1 {\n    @Override\n    public void display1(double x) {}\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Compilation fails because display1(double) does not override display1(int). Removing the annotation would make this an overload, not an override.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. What is the second rule of method overriding?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An overriding method must retain or increase the accessibility of the overridden method. It must never reduce accessibility. This ensures that callers who are allowed to access the superclass method do not",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " lose that access when a subclass supplies a new implementation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Superclass method",
+          "Allowed overriding access levels"
+        ],
+        [
+          "public",
+          "public"
+        ],
+        [
+          "protected",
+          "protected or public"
+        ],
+        [
+          "package-private",
+          "package-private, protected or public (if the method is inherited)"
+        ],
+        [
+          "private",
+          "Not inherited; cannot be overridden"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why is reducing the visibility of a public method invalid?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A public method is accessible to clients of the superclass wherever the declaring class is accessible. A subclass cannot change its overriding implementation",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " to protected, package-private or private. In the following deliberately invalid example, the child method has weaker access.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 {\n    public void display1(int x) {}\n}\nclass Demo2 extends Demo1 {\n    @Override\n    private void display1(int x) {}\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The compiler rejects this declaration. A package-private or protected declaration would also be rejected. The correction is to declare Demo2.display1(int) as public.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Can a package-private method be overridden in another package?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An ordinary subclass i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n another package does not inherit an inaccessible package-private method directly. Declaring a matching method there does not override that inaccessible method merely because the name and parameters match. A protected or public inherited method can be ove",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rridden from a different package. A private method is not inherited, so a same-signature method in the subclass is a separate declaration.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can the visibility of an inherited method be increased?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If both classes are in the same package, a package-pr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ivate method can be overridden using protected or public access. In this example, Demo1 has package-private access and Demo2 increases it to public.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 {\n    void display1(int x) {\n        System.out.println(x);\n    }\n}\nclass Demo2 extends Demo1 {\n    @Override\n    public void display1(int x) {\n        System.out.println(\"Value of x is \" + x);\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Demo2 d2 = new Demo2();\n        d2.display1(10);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Value of x is 10"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is the third rule of method overriding?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The return type must be compatible with the overridden method. For primitive return types, the type must be identical; void must remain void. For referenc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e return types, the subclass method may return the same type or a more specific compatible reference type. This more specific return type is known as a covariant return type.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. Can a method returning int be overridden with float?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. Although an int ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "value can be widened to float in an assignment, primitive widening does not make different declared return types valid for overriding.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 { public int display1(int x) { return 0; } }\nclass Demo2 extends Demo1 {\n    @Override\n    public float display1(int x) { return 0.0f; }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Compilation fails because float is not a valid overriding return type for int. The child must also declare int as its return type.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What is a covariant return type in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A covariant return type allows an overriding metho",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d to declare a more specific reference return type than its superclass method. If Tiger extends Animal, a method that returns Animal in Demo1 may return Tiger in Demo2. Every Tiger is an Animal, so the overriding method still satisfies the original return-",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "type contract.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Animal {}\nclass Tiger extends Animal {}\n\nclass Demo1 {\n    public Animal getAnimal() {\n        return new Animal();\n    }\n}\nclass Demo2 extends Demo1 {\n    @Override\n    public Tiger getAnimal() {\n        return new Tiger();\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Demo2 d2 = new Demo2();\n        Tiger t = d2.getAnimal();\n        System.out.println(t.getClass().getSimpleName());\n\n        Demo1 d1 = new Demo2();\n        Animal a = d1.getAnimal();\n        System.out.println(a.getClass().getSimpleName());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Tiger\nTiger"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The return type visible to the caller depends on the reference type. With a Demo1 reference, the declared return type is Animal, even though the object ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "returned at runtime is a Tiger. With a Demo2 reference, the declared return type is Tiger.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. Can an overriding method return a more general or unrelated reference type?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. If the parent method returns Tiger, a child method cannot broaden its return type",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " to Animal. Returning an unrelated class is also invalid. The subclass must preserve the original return contract; ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "a caller expecting a Tiger cannot be guaranteed one if the child returns any Animal.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Animal {}\nclass Tiger extends Animal {}\nclass Demo1 { public Tiger getAnimal() { return new Tiger(); } }\nclass Demo2 extends Demo1 {\n    @Override\n    public Animal getAnimal() { return new Animal(); }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Do exception declarations also affect method overriding?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. As a further overriding restriction,",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " an overriding method cannot declare a broader or new checked exception that is not permitted by the overridden method. It may declare fewer checked exceptions, compatible narrower checked exceptions or none. Unchecked exceptions are not restricted by this",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " rule. Detailed exception handling is a separate topic.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What is the super keyword?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The super keyword is used in a subclass to access accessible members through its superclass. It can select a hidden superclass field or call",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " a superclass implementation of an overridden method. It refers to the superclass portion of the current object, not to a separate superclass object. A super(...) constructor invocation is a related but distinct use.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is field hiding, and how is it",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " different from method overriding?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "When a subclass declares a field with the same name as an accessible superclass field, it hides that field. Both fields still exist in the subclass object. Field selection is based on the declaration or compile-time refer",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ence type, whereas overriding an instance method allows runtime method selection.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How can super access a hidden field and an overridden method?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample1 has a = 10 and a greet() method that prints Hello. Sample2 extends Sample1, declares its own a = 20 ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and overrides greet(). The super keyword selects the parent field and method.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Sample1 {\n    int a = 10;\n    void greet() {\n        System.out.println(\"Hello\");\n    }\n}\nclass Sample2 extends Sample1 {\n    int a = 20;\n    @Override\n    void greet() {\n        super.greet();\n        System.out.println(\"World\");\n        System.out.println(super.a);\n        System.out.println(a);\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Sample2 s2 = new Sample2();\n        s2.greet();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Hello\nWorld\n10\n20"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How are the fields of Sample1 and Sample2 represented in a Sample2 object?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The object contains the instance fields declared by both classes. The name a in Sample2 normally refers to the field declared in Sa",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "mple2. The expression super.a accesses the accessible field declared in Sample1 instead. The following table represents the two fields in one object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Field in the Sample2 object",
+          "Value",
+          "Access inside Sample2"
+        ],
+        [
+          "Sample1.a",
+          "10",
+          "super.a"
+        ],
+        [
+          "Sample2.a",
+          "20",
+          "a or this.a"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If Sample2 declared a different field named b instead of a, the inherited field a would not be hidden. Both a and b could be accessed directly inside Sample2, subject to their access levels.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. Why does super.greet() not cause recursion?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Inside Sample2.gr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eet(), a call to greet() or this.greet() calls the method on the current object again. Without a stopping condition, this recursion can eventually cause StackOverflowError. In contrast, super.greet() selects the inherited implementation from Sample1, execu",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tes it and returns control to Sample2.greet(). The child method then continues with the next statement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How is super used in multilevel inheritance?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Consider Demo2 extending Demo1 and Demo3 extending Demo2. Each declares its own field a. In Demo3, a se",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lects its own field, while super.a selects the field in its immediate superclass Demo2. To access Demo1.a, a method in Demo2 can use super.a and return its value.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 { int a = 10; }\nclass Demo2 extends Demo1 {\n    int a = 20;\n    int getGrandparentValue() { return super.a; }\n}\nclass Demo3 extends Demo2 {\n    int a = 30;\n    void display() {\n        System.out.println(a);\n        System.out.println(super.a);\n        System.out.println(getGrandparentValue());\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        new Demo3().display();\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "30\n20\n10"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. Is super.super.a valid in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. Java does not support chaining super as super.super.a. Each use of super starts member lookup in the immediate super",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "class. It can also find an accessible member inherited by that superclass if it is not hidden. In the previous example, Demo2 hides Demo1.a, so a helper method in Demo2 is used to access the original field.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Demo1 { int a = 10; }\nclass Demo2 extends Demo1 { int a = 20; }\nclass Demo3 extends Demo2 {\n    void display() {\n        System.out.println(super.super.a);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The compiler rejects this syntax. The super keyword also does not bypass private access restrictions and cannot be used in a static con",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "text to access instance members.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What is the difference between this, this(), super and super()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Expression",
+          "Purpose",
+          "Example"
+        ],
+        [
+          "this",
+          "Refers to the current object; resolves parameter/field shadowing.",
+          "this.a = a;"
+        ],
+        [
+          "this(...)",
+          "Delegates to another constructor in the same class.",
+          "this(10);"
+        ],
+        [
+          "super",
+          "Accesses accessible superclass members from the current object.",
+          "super.a or super.greet()"
+        ],
+        [
+          "super(...)",
+          "Invokes a constructor of the immediate superclass.",
+          "super(10);"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In Java 21, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "an explicit this(...) or super(...) constructor invocation must be the first statement of its constructor. A constructor cannot explicitly invoke both. A this(...) chain must ultimately invoke a superclass constructor. These examples use Java 21; later Jav",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "a versions permit restricted statements before the explicit constructor invocation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. When does the compiler insert super() automatically?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In Java 21, when a constructor has no explicit this(...) or super(...) invocation, the compiler supplies an implici",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t super() call (except in Object). If a class declares no constructors, the compiler provides a default constructor, which also invokes the superclass no-argument constructor. A suitable accessible no-argument superclass constructor must exist for this imp",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "licit call to succeed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How can super(...) call a parameterized superclass constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If the superclass declares only a parameterized constructor, the subclass cannot rely on an implicit super() call. The subclass must explicitly call a compatible sup",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "erclass constructor or delegate to another subclass constructor that does so. In this example, this(...) calls another Sample2 constructor and super(...) initializes the inherited state.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Sample1 {\n    int a;\n    Sample1(int a) {\n        this.a = a;\n        System.out.println(\"Sample1: \" + a);\n    }\n}\nclass Sample2 extends Sample1 {\n    int b;\n    Sample2(int a, int b) {\n        super(a);\n        this.b = b;\n        System.out.println(\"Sample2: \" + b);\n    }\n    Sample2() {\n        this(10, 20);\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Sample2 s2 = new Sample2();\n        System.out.println(s2.a + s2.b);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Sample1: 10\nSample2: 20\n30"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Execution starts with Sample2(), delegates to ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Sample2(int, int), invokes Sample1(int), and then completes the child constructors. The fields a and b belong to the same Sample2 object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What happens if the superclass has no no-argument constructor and the subclass omits super(...) ?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class Sample1 { Sample1(int a) {} }\nclass Sample2 extends Sample1 {\n    Sample2() {}\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Compilation fails because the implicit super() has no matching constructor. A valid correction is Sample2() { super(10); }.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What are the four access levels in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Access modifiers control where class members can be ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "accessed. From least restrictive to most restrictive, the access levels are public, protected, package-private (also called default access) and private. Package-private access is specified by omitting the access modifier, not by writing the keyword default",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ".",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Access level",
+            "Same class",
+            "Same package",
+            "Other package: subclass",
+            "Other package: unrelated"
+          ],
+          [
+            "public",
+            "Yes",
+            "Yes",
+            "Yes",
+            "Yes"
+          ],
+          [
+            "protected",
+            "Yes",
+            "Yes",
+            "Yes*",
+            "No"
+          ],
+          [
+            "package-private",
+            "Yes",
+            "Yes",
+            "No",
+            "No"
+          ],
+          [
+            "private",
+            "Yes",
+            "No",
+            "No",
+            "No"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "* For protected instance members across packages, access ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "through inheritance is subject to the qualifying-reference restriction. The subclass can use the inherited member on itself or on a suitably typed subclass reference. The table assumes ordinary separate top-level classes and an accessible declaring class.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What is method overriding?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Method overriding occurs when a subclass supplies its own implementation of an inherited instance method. The new implementation provides the behavior appropriate to the subclass while retaining the method contract. Calling th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e method on a subclass object executes the subclass implementation, even when the reference is declared using the superclass type.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is the first rule of method overriding?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For ordinary non-generic methods, the method name and parameter types, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "including their number and order, must match. The parameter names need not match. A method signature consists of the method name and parameter types (and type parameters where applicable); it does not include the return type, access modifier or parameter ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ames. Java also supports certain generic subsignatures, but the matching-signature rule applies to the examples below.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How can method overriding be demonstrated using Demo1 and Demo2?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Demo1 declares display1(int x). Demo2 extends Demo1 and overrides the",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " same method. The parameter name is changed to y, which does not affect the signature. The two methods use different output messages.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 {\n    public void display1(int x) {\n        System.out.println(x);\n    }\n}\n\nclass Demo2 extends Demo1 {\n    @Override\n    public void display1(int y) {\n        System.out.println(\"Value of x is \" + y);\n    }\n}\n\npublic class MainApp {\n    public static void main(String[] args) {\n        Demo2 d2 = new Demo2();\n        d2.display1(10);\n        Demo1 d1 = new Demo2();\n        d1.display1(20);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Value of x is 10\nValue of x is 20"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both calls execute Demo2.display1(). The object created using new Demo2() determines which overriding instance method runs. The original method is still present in Demo1 ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and can be accessed from the child using super.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Can parameter names differ in an overriding method?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. display1(int x) and display1(int y) have the same signature, display1(int). Each parameter is a local variable of its own method. Changing its name ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "does not affect method selection or the caller.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What happens when the method name or parameter type is different?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A differently named method is a separate method, not an override. A method with the same name but a different parameter list can overload ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the inherited method. For example, display1(double) does not override display1(int). The original int method is still available.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 {\n    public void display1(int x) {\n        System.out.println(x);\n    }\n}\nclass Demo2 extends Demo1 {\n    public void display(int x) {\n        System.out.println(\"Different name: \" + x);\n    }\n    public void display1(double x) {\n        System.out.println(\"Double: \" + x);\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Demo2 d2 = new Demo2();\n        d2.display1(10);\n        d2.display(10);\n        d2.display1(10.5);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "10\nDifferent name: 10\nDouble: 10.5"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The int argument selects the inherited int method. The double argument selects the overload declared in Demo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "2. Method overloading is resolved using the available signatures at compile time; overriding selects the implementation at runtime.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is the purpose of the @Override annotation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "@Override tells the compiler that the method is intended to override a m",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ethod from a supertype. It is not required for valid overriding, but it detects mistakes such as misspelled names or incompatible parameter types. The following independent example is intentionally invalid.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 { public void display1(int x) {} }\nclass Demo2 extends Demo1 {\n    @Override\n    public void display1(double x) {}\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Compilation fails because display1(double) does not override display1(int). Removing the annotation would make this an overload, not an override.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. What is the second rule of method overriding?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An overriding method must retain or increase the accessibility of the overridden method. It must never reduce accessibility. This ensures that callers who are allowed to access the superclass method do not",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " lose that access when a subclass supplies a new implementation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Superclass method",
+            "Allowed overriding access levels"
+          ],
+          [
+            "public",
+            "public"
+          ],
+          [
+            "protected",
+            "protected or public"
+          ],
+          [
+            "package-private",
+            "package-private, protected or public (if the method is inherited)"
+          ],
+          [
+            "private",
+            "Not inherited; cannot be overridden"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why is reducing the visibility of a public method invalid?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A public method is accessible to clients of the superclass wherever the declaring class is accessible. A subclass cannot change its overriding implementation",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " to protected, package-private or private. In the following deliberately invalid example, the child method has weaker access.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 {\n    public void display1(int x) {}\n}\nclass Demo2 extends Demo1 {\n    @Override\n    private void display1(int x) {}\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The compiler rejects this declaration. A package-private or protected declaration would also be rejected. The correction is to declare Demo2.display1(int) as public.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Can a package-private method be overridden in another package?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An ordinary subclass i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n another package does not inherit an inaccessible package-private method directly. Declaring a matching method there does not override that inaccessible method merely because the name and parameters match. A protected or public inherited method can be ove",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rridden from a different package. A private method is not inherited, so a same-signature method in the subclass is a separate declaration.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can the visibility of an inherited method be increased?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If both classes are in the same package, a package-pr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ivate method can be overridden using protected or public access. In this example, Demo1 has package-private access and Demo2 increases it to public.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 {\n    void display1(int x) {\n        System.out.println(x);\n    }\n}\nclass Demo2 extends Demo1 {\n    @Override\n    public void display1(int x) {\n        System.out.println(\"Value of x is \" + x);\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Demo2 d2 = new Demo2();\n        d2.display1(10);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Value of x is 10"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is the third rule of method overriding?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The return type must be compatible with the overridden method. For primitive return types, the type must be identical; void must remain void. For referenc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e return types, the subclass method may return the same type or a more specific compatible reference type. This more specific return type is known as a covariant return type.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. Can a method returning int be overridden with float?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. Although an int ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "value can be widened to float in an assignment, primitive widening does not make different declared return types valid for overriding.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 { public int display1(int x) { return 0; } }\nclass Demo2 extends Demo1 {\n    @Override\n    public float display1(int x) { return 0.0f; }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Compilation fails because float is not a valid overriding return type for int. The child must also declare int as its return type.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What is a covariant return type in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A covariant return type allows an overriding metho",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d to declare a more specific reference return type than its superclass method. If Tiger extends Animal, a method that returns Animal in Demo1 may return Tiger in Demo2. Every Tiger is an Animal, so the overriding method still satisfies the original return-",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "type contract.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Animal {}\nclass Tiger extends Animal {}\n\nclass Demo1 {\n    public Animal getAnimal() {\n        return new Animal();\n    }\n}\nclass Demo2 extends Demo1 {\n    @Override\n    public Tiger getAnimal() {\n        return new Tiger();\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Demo2 d2 = new Demo2();\n        Tiger t = d2.getAnimal();\n        System.out.println(t.getClass().getSimpleName());\n\n        Demo1 d1 = new Demo2();\n        Animal a = d1.getAnimal();\n        System.out.println(a.getClass().getSimpleName());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Tiger\nTiger"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The return type visible to the caller depends on the reference type. With a Demo1 reference, the declared return type is Animal, even though the object ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "returned at runtime is a Tiger. With a Demo2 reference, the declared return type is Tiger.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. Can an overriding method return a more general or unrelated reference type?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. If the parent method returns Tiger, a child method cannot broaden its return type",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " to Animal. Returning an unrelated class is also invalid. The subclass must preserve the original return contract; ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "a caller expecting a Tiger cannot be guaranteed one if the child returns any Animal.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Animal {}\nclass Tiger extends Animal {}\nclass Demo1 { public Tiger getAnimal() { return new Tiger(); } }\nclass Demo2 extends Demo1 {\n    @Override\n    public Animal getAnimal() { return new Animal(); }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Do exception declarations also affect method overriding?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. As a further overriding restriction,",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " an overriding method cannot declare a broader or new checked exception that is not permitted by the overridden method. It may declare fewer checked exceptions, compatible narrower checked exceptions or none. Unchecked exceptions are not restricted by this",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " rule. Detailed exception handling is a separate topic.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What is the super keyword?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The super keyword is used in a subclass to access accessible members through its superclass. It can select a hidden superclass field or call",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " a superclass implementation of an overridden method. It refers to the superclass portion of the current object, not to a separate superclass object. A super(...) constructor invocation is a related but distinct use.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is field hiding, and how is it",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " different from method overriding?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "When a subclass declares a field with the same name as an accessible superclass field, it hides that field. Both fields still exist in the subclass object. Field selection is based on the declaration or compile-time refer",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ence type, whereas overriding an instance method allows runtime method selection.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How can super access a hidden field and an overridden method?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample1 has a = 10 and a greet() method that prints Hello. Sample2 extends Sample1, declares its own a = 20 ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and overrides greet(). The super keyword selects the parent field and method.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Sample1 {\n    int a = 10;\n    void greet() {\n        System.out.println(\"Hello\");\n    }\n}\nclass Sample2 extends Sample1 {\n    int a = 20;\n    @Override\n    void greet() {\n        super.greet();\n        System.out.println(\"World\");\n        System.out.println(super.a);\n        System.out.println(a);\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Sample2 s2 = new Sample2();\n        s2.greet();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Hello\nWorld\n10\n20"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How are the fields of Sample1 and Sample2 represented in a Sample2 object?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The object contains the instance fields declared by both classes. The name a in Sample2 normally refers to the field declared in Sa",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "mple2. The expression super.a accesses the accessible field declared in Sample1 instead. The following table represents the two fields in one object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Field in the Sample2 object",
+            "Value",
+            "Access inside Sample2"
+          ],
+          [
+            "Sample1.a",
+            "10",
+            "super.a"
+          ],
+          [
+            "Sample2.a",
+            "20",
+            "a or this.a"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If Sample2 declared a different field named b instead of a, the inherited field a would not be hidden. Both a and b could be accessed directly inside Sample2, subject to their access levels.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. Why does super.greet() not cause recursion?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Inside Sample2.gr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eet(), a call to greet() or this.greet() calls the method on the current object again. Without a stopping condition, this recursion can eventually cause StackOverflowError. In contrast, super.greet() selects the inherited implementation from Sample1, execu",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tes it and returns control to Sample2.greet(). The child method then continues with the next statement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How is super used in multilevel inheritance?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Consider Demo2 extending Demo1 and Demo3 extending Demo2. Each declares its own field a. In Demo3, a se",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lects its own field, while super.a selects the field in its immediate superclass Demo2. To access Demo1.a, a method in Demo2 can use super.a and return its value.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 { int a = 10; }\nclass Demo2 extends Demo1 {\n    int a = 20;\n    int getGrandparentValue() { return super.a; }\n}\nclass Demo3 extends Demo2 {\n    int a = 30;\n    void display() {\n        System.out.println(a);\n        System.out.println(super.a);\n        System.out.println(getGrandparentValue());\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        new Demo3().display();\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "30\n20\n10"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. Is super.super.a valid in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. Java does not support chaining super as super.super.a. Each use of super starts member lookup in the immediate super",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "class. It can also find an accessible member inherited by that superclass if it is not hidden. In the previous example, Demo2 hides Demo1.a, so a helper method in Demo2 is used to access the original field.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Demo1 { int a = 10; }\nclass Demo2 extends Demo1 { int a = 20; }\nclass Demo3 extends Demo2 {\n    void display() {\n        System.out.println(super.super.a);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The compiler rejects this syntax. The super keyword also does not bypass private access restrictions and cannot be used in a static con",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "text to access instance members.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What is the difference between this, this(), super and super()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Expression",
+            "Purpose",
+            "Example"
+          ],
+          [
+            "this",
+            "Refers to the current object; resolves parameter/field shadowing.",
+            "this.a = a;"
+          ],
+          [
+            "this(...)",
+            "Delegates to another constructor in the same class.",
+            "this(10);"
+          ],
+          [
+            "super",
+            "Accesses accessible superclass members from the current object.",
+            "super.a or super.greet()"
+          ],
+          [
+            "super(...)",
+            "Invokes a constructor of the immediate superclass.",
+            "super(10);"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In Java 21, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "an explicit this(...) or super(...) constructor invocation must be the first statement of its constructor. A constructor cannot explicitly invoke both. A this(...) chain must ultimately invoke a superclass constructor. These examples use Java 21; later Jav",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "a versions permit restricted statements before the explicit constructor invocation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. When does the compiler insert super() automatically?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In Java 21, when a constructor has no explicit this(...) or super(...) invocation, the compiler supplies an implici",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t super() call (except in Object). If a class declares no constructors, the compiler provides a default constructor, which also invokes the superclass no-argument constructor. A suitable accessible no-argument superclass constructor must exist for this imp",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "licit call to succeed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How can super(...) call a parameterized superclass constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If the superclass declares only a parameterized constructor, the subclass cannot rely on an implicit super() call. The subclass must explicitly call a compatible sup",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "erclass constructor or delegate to another subclass constructor that does so. In this example, this(...) calls another Sample2 constructor and super(...) initializes the inherited state.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Sample1 {\n    int a;\n    Sample1(int a) {\n        this.a = a;\n        System.out.println(\"Sample1: \" + a);\n    }\n}\nclass Sample2 extends Sample1 {\n    int b;\n    Sample2(int a, int b) {\n        super(a);\n        this.b = b;\n        System.out.println(\"Sample2: \" + b);\n    }\n    Sample2() {\n        this(10, 20);\n    }\n}\npublic class MainApp {\n    public static void main(String[] args) {\n        Sample2 s2 = new Sample2();\n        System.out.println(s2.a + s2.b);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Sample1: 10\nSample2: 20\n30"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Execution starts with Sample2(), delegates to ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Sample2(int, int), invokes Sample1(int), and then completes the child constructors. The fields a and b belong to the same Sample2 object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What happens if the superclass has no no-argument constructor and the subclass omits super(...) ?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class Sample1 { Sample1(int a) {} }\nclass Sample2 extends Sample1 {\n    Sample2() {}\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Compilation fails because the implicit super() has no matching constructor. A valid correction is Sample2() { super(10); }.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

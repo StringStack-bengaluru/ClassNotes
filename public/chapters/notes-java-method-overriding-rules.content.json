@@ -1,0 +1,115 @@
+{
+  "title": "Notes Java Method Overriding Rules",
+  "itemsPerPage": 2,
+  "source": "notes-java-method-overriding-rules.docx",
+  "items": [
+    {
+      "question": "What are the four access levels in Java?",
+      "answer": "Answer: Access modifiers control where class members can be accessed. From least restrictive to most restrictive, the access levels are public, protected, package-private (also called default access) and private. Package-private access is specified by omitting the access modifier, not by writing the keyword default. Access level Same class Same package Other package: subclass Other package: unrelated\n\n```java\npublic\n```\n\nYes Yes Yes Yes\n\n```java\nprotected\n```\n\nYes Yes Yes* No\n\n```java\npackage-private\n```\n\nYes Yes No No\n\n```java\nprivate\n```\n\nYes No No No\n\n```java\n* For protected instance members across packages, access through inheritance is subject to the qualifying-reference restriction. The subclass can use the inherited member on itself or on a suitably typed subclass reference. The table assumes ordinary separate top-level classes and an accessible declaring class.\n```"
+    },
+    {
+      "question": "What is method overriding?",
+      "answer": "Answer: Method overriding occurs when a subclass supplies its own implementation of an inherited instance method. The new implementation provides the behavior appropriate to the subclass while retaining the method contract. Calling the method on a subclass object executes the subclass implementation, even when the reference is declared using the superclass type."
+    },
+    {
+      "question": "What is the first rule of method overriding?",
+      "answer": "Answer: For ordinary non-generic methods, the method name and parameter types, including their number and order, must match. The parameter names need not match. A method signature consists of the method name and parameter types (and type parameters where applicable); it does not include the return type, access modifier or parameter names. Java also supports certain generic subsignatures, but the matching-signature rule applies to the examples below."
+    },
+    {
+      "question": "How can method overriding be demonstrated using Demo1 and Demo2?",
+      "answer": "Answer: Demo1 declares display1(int x). Demo2 extends Demo1 and overrides the same method. The parameter name is changed to y, which does not affect the signature. The two methods use different output messages.\n\n```java\nclass Demo1 {    public void display1(int x) {        System.out.println(x);    }}class Demo2 extends Demo1 {    @Override    public void display1(int y) {        System.out.println(\"Value of x is \" + y);    }}public class MainApp {    public static void main(String[] args) {        Demo2 d2 = new Demo2();        d2.display1(10);        Demo1 d1 = new Demo2();        d1.display1(20);    }}\n```\n\nExpected output: Value of x is 10Value of x is 20 Both calls execute Demo2.display1(). The object created using new Demo2() determines which overriding instance method runs. The original method is still present in Demo1 and can be accessed from the child using super."
+    },
+    {
+      "question": "Can parameter names differ in an overriding method?",
+      "answer": "Answer: Yes. display1(int x) and display1(int y) have the same signature, display1(int). Each parameter is a local variable of its own method. Changing its name does not affect method selection or the caller."
+    },
+    {
+      "question": "What happens when the method name or parameter type is different?",
+      "answer": "Answer: A differently named method is a separate method, not an override. A method with the same name but a different parameter list can overload the inherited method. For example, display1(double) does not override display1(int). The original int method is still available.\n\n```java\nclass Demo1 {    public void display1(int x) {        System.out.println(x);    }}class Demo2 extends Demo1 {    public void display(int x) {        System.out.println(\"Different name: \" + x);    }    public void display1(double x) {        System.out.println(\"Double: \" + x);    }}public class MainApp {    public static void main(String[] args) {        Demo2 d2 = new Demo2();        d2.display1(10);        d2.display(10);        d2.display1(10.5);    }}\n```\n\nExpected output: 10Different name: 10Double: 10.5 The int argument selects the inherited int method. The double argument selects the overload declared in Demo2. Method overloading is resolved using the available signatures at compile time; overriding selects the implementation at runtime."
+    },
+    {
+      "question": "What is the purpose of the @Override annotation?",
+      "answer": "Answer: ```java\n@Override tells the compiler that the method is intended to override a method from a supertype. It is not required for valid overriding, but it detects mistakes such as misspelled names or incompatible parameter types. The following independent example is intentionally invalid.\nclass Demo1 { public void display1(int x) {} }class Demo2 extends Demo1 {    @Override    public void display1(double x) {}}\n```\n\nCompilation fails because display1(double) does not override display1(int). Removing the annotation would make this an overload, not an override."
+    },
+    {
+      "question": "What is the second rule of method overriding?",
+      "answer": "Answer: An overriding method must retain or increase the accessibility of the overridden method. It must never reduce accessibility. This ensures that callers who are allowed to access the superclass method do not lose that access when a subclass supplies a new implementation. Superclass method Allowed overriding access levels\n\n```java\npublic\npublic\nprotected\nprotected or public\npackage-private\npackage-private, protected or public (if the method is inherited)\nprivate\n```\n\nNot inherited; cannot be overridden"
+    },
+    {
+      "question": "Why is reducing the visibility of a public method invalid?",
+      "answer": "Answer: A public method is accessible to clients of the superclass wherever the declaring class is accessible. A subclass cannot change its overriding implementation to protected, package-private or private. In the following deliberately invalid example, the child method has weaker access.\n\n```java\nclass Demo1 {    public void display1(int x) {}}class Demo2 extends Demo1 {    @Override    private void display1(int x) {}}\n```\n\nThe compiler rejects this declaration. A package-private or protected declaration would also be rejected. The correction is to declare Demo2.display1(int) as public."
+    },
+    {
+      "question": "Can a package-private method be overridden in another package?",
+      "answer": "Answer: An ordinary subclass in another package does not inherit an inaccessible package-private method directly. Declaring a matching method there does not override that inaccessible method merely because the name and parameters match. A protected or public inherited method can be overridden from a different package. A private method is not inherited, so a same-signature method in the subclass is a separate declaration."
+    },
+    {
+      "question": "How can the visibility of an inherited method be increased?",
+      "answer": "Answer: If both classes are in the same package, a package-private method can be overridden using protected or public access. In this example, Demo1 has package-private access and Demo2 increases it to public.\n\n```java\nclass Demo1 {    void display1(int x) {        System.out.println(x);    }}class Demo2 extends Demo1 {    @Override    public void display1(int x) {        System.out.println(\"Value of x is \" + x);    }}public class MainApp {    public static void main(String[] args) {        Demo2 d2 = new Demo2();        d2.display1(10);    }}\n```\n\nExpected output: Value of x is 10"
+    },
+    {
+      "question": "What is the third rule of method overriding?",
+      "answer": "Answer: The return type must be compatible with the overridden method. For primitive return types, the type must be identical; void must remain void. For reference return types, the subclass method may return the same type or a more specific compatible reference type. This more specific return type is known as a covariant return type."
+    },
+    {
+      "question": "Can a method returning int be overridden with float?",
+      "answer": "Answer: No. Although an int value can be widened to float in an assignment, primitive widening does not make different declared return types valid for overriding.\n\n```java\nclass Demo1 { public int display1(int x) { return 0; } }class Demo2 extends Demo1 {    @Override    public float display1(int x) { return 0.0f; }}\n```\n\nCompilation fails because float is not a valid overriding return type for int. The child must also declare int as its return type."
+    },
+    {
+      "question": "What is a covariant return type in Java?",
+      "answer": "Answer: A covariant return type allows an overriding method to declare a more specific reference return type than its superclass method. If Tiger extends Animal, a method that returns Animal in Demo1 may return Tiger in Demo2. Every Tiger is an Animal, so the overriding method still satisfies the original return-type contract.\n\n```java\nclass Animal {}class Tiger extends Animal {}class Demo1 {    public Animal getAnimal() {        return new Animal();    }}class Demo2 extends Demo1 {    @Override    public Tiger getAnimal() {        return new Tiger();    }}public class MainApp {    public static void main(String[] args) {        Demo2 d2 = new Demo2();        Tiger t = d2.getAnimal();        System.out.println(t.getClass().getSimpleName());        Demo1 d1 = new Demo2();        Animal a = d1.getAnimal();        System.out.println(a.getClass().getSimpleName());    }}\n```\n\nExpected output: TigerTiger The return type visible to the caller depends on the reference type. With a Demo1 reference, the declared return type is Animal, even though the object returned at runtime is a Tiger. With a Demo2 reference, the declared return type is Tiger."
+    },
+    {
+      "question": "Can an overriding method return a more general or unrelated reference type?",
+      "answer": "Answer: No. If the parent method returns Tiger, a child method cannot broaden its return type to Animal. Returning an unrelated class is also invalid. The subclass must preserve the original return contract; a caller expecting a Tiger cannot be guaranteed one if the child returns any Animal.\n\n```java\nclass Animal {}class Tiger extends Animal {}class Demo1 { public Tiger getAnimal() { return new Tiger(); } }class Demo2 extends Demo1 {    @Override    public Animal getAnimal() { return new Animal(); }}\n```"
+    },
+    {
+      "question": "Do exception declarations also affect method overriding?",
+      "answer": "Answer: Yes. As a further overriding restriction, an overriding method cannot declare a broader or new checked exception that is not permitted by the overridden method. It may declare fewer checked exceptions, compatible narrower checked exceptions or none. Unchecked exceptions are not restricted by this rule. Detailed exception handling is a separate topic."
+    },
+    {
+      "question": "What is the super keyword?",
+      "answer": "Answer: The super keyword is used in a subclass to access accessible members through its superclass. It can select a hidden superclass field or call a superclass implementation of an overridden method. It refers to the superclass portion of the current object, not to a separate superclass object. A super(...) constructor invocation is a related but distinct use."
+    },
+    {
+      "question": "What is field hiding, and how is it different from method overriding?",
+      "answer": "Answer: When a subclass declares a field with the same name as an accessible superclass field, it hides that field. Both fields still exist in the subclass object. Field selection is based on the declaration or compile-time reference type, whereas overriding an instance method allows runtime method selection."
+    },
+    {
+      "question": "How can super access a hidden field and an overridden method?",
+      "answer": "Answer: Sample1 has a = 10 and a greet() method that prints Hello. Sample2 extends Sample1, declares its own a = 20 and overrides greet(). The super keyword selects the parent field and method.\n\n```java\nclass Sample1 {    int a = 10;    void greet() {        System.out.println(\"Hello\");    }}class Sample2 extends Sample1 {    int a = 20;    @Override    void greet() {        super.greet();        System.out.println(\"World\");        System.out.println(super.a);        System.out.println(a);    }}public class MainApp {    public static void main(String[] args) {        Sample2 s2 = new Sample2();        s2.greet();    }}\n```\n\nExpected output: HelloWorld1020"
+    },
+    {
+      "question": "How are the fields of Sample1 and Sample2 represented in a Sample2 object?",
+      "answer": "Answer: The object contains the instance fields declared by both classes. The name a in Sample2 normally refers to the field declared in Sample2. The expression super.a accesses the accessible field declared in Sample1 instead. The following table represents the two fields in one object. Field in the Sample2 object Value Access inside Sample2 Sample1.a 10 super.a Sample2.a 20 a or this.a If Sample2 declared a different field named b instead of a, the inherited field a would not be hidden. Both a and b could be accessed directly inside Sample2, subject to their access levels."
+    },
+    {
+      "question": "Why does super.greet() not cause recursion?",
+      "answer": "Answer: Inside Sample2.greet(), a call to greet() or this.greet() calls the method on the current object again. Without a stopping condition, this recursion can eventually cause StackOverflowError. In contrast, super.greet() selects the inherited implementation from Sample1, executes it and returns control to Sample2.greet(). The child method then continues with the next statement."
+    },
+    {
+      "question": "How is super used in multilevel inheritance?",
+      "answer": "Answer: Consider Demo2 extending Demo1 and Demo3 extending Demo2. Each declares its own field a. In Demo3, a selects its own field, while super.a selects the field in its immediate superclass Demo2. To access Demo1.a, a method in Demo2 can use super.a and return its value.\n\n```java\nclass Demo1 { int a = 10; }class Demo2 extends Demo1 {    int a = 20;    int getGrandparentValue() { return super.a; }}class Demo3 extends Demo2 {    int a = 30;    void display() {        System.out.println(a);        System.out.println(super.a);        System.out.println(getGrandparentValue());    }}public class MainApp {    public static void main(String[] args) {        new Demo3().display();    }}\n```\n\nExpected output: 302010"
+    },
+    {
+      "question": "Is super.super.a valid in Java?",
+      "answer": "Answer: No. Java does not support chaining super as super.super.a. Each use of super starts member lookup in the immediate superclass. It can also find an accessible member inherited by that superclass if it is not hidden. In the previous example, Demo2 hides Demo1.a, so a helper method in Demo2 is used to access the original field.\n\n```java\nclass Demo1 { int a = 10; }class Demo2 extends Demo1 { int a = 20; }class Demo3 extends Demo2 {    void display() {        System.out.println(super.super.a);    }}\n```\n\nThe compiler rejects this syntax. The super keyword also does not bypass private access restrictions and cannot be used in a static context to access instance members."
+    },
+    {
+      "question": "What is the difference between this, this(), super and super()?",
+      "answer": "Answer: Expression Purpose Example this Refers to the current object; resolves parameter/field shadowing.\n\n```java\nthis.a = a;\n```\n\nthis(...) Delegates to another constructor in the same class.\n\n```java\nthis(10);\n```\n\nsuper Accesses accessible superclass members from the current object. super.a or super.greet() super(...) Invokes a constructor of the immediate superclass.\n\n```java\nsuper(10);\n```\n\nIn Java 21, an explicit this(...) or super(...) constructor invocation must be the first statement of its constructor. A constructor cannot explicitly invoke both. A this(...) chain must ultimately invoke a superclass constructor. These examples use Java 21; later Java versions permit restricted statements before the explicit constructor invocation."
+    },
+    {
+      "question": "When does the compiler insert super() automatically?",
+      "answer": "Answer: In Java 21, when a constructor has no explicit this(...) or super(...) invocation, the compiler supplies an implicit super() call (except in Object). If a class declares no constructors, the compiler provides a default constructor, which also invokes the superclass no-argument constructor. A suitable accessible no-argument superclass constructor must exist for this implicit call to succeed."
+    },
+    {
+      "question": "How can super(...) call a parameterized superclass constructor?",
+      "answer": "Answer: If the superclass declares only a parameterized constructor, the subclass cannot rely on an implicit super() call. The subclass must explicitly call a compatible superclass constructor or delegate to another subclass constructor that does so. In this example, this(...) calls another Sample2 constructor and super(...) initializes the inherited state.\n\n```java\nclass Sample1 {    int a;    Sample1(int a) {        this.a = a;        System.out.println(\"Sample1: \" + a);    }}class Sample2 extends Sample1 {    int b;    Sample2(int a, int b) {        super(a);        this.b = b;        System.out.println(\"Sample2: \" + b);    }    Sample2() {        this(10, 20);    }}public class MainApp {    public static void main(String[] args) {        Sample2 s2 = new Sample2();        System.out.println(s2.a + s2.b);    }}\n```\n\nExpected output: Sample1: 10Sample2: 2030 Execution starts with Sample2(), delegates to Sample2(int, int), invokes Sample1(int), and then completes the child constructors. The fields a and b belong to the same Sample2 object."
+    },
+    {
+      "question": "What happens if the superclass has no no-argument constructor and the subclass omits super(...) ?",
+      "answer": "Answer: ```java\nclass Sample1 { Sample1(int a) {} }class Sample2 extends Sample1 {    Sample2() {}}\n```\n\nCompilation fails because the implicit super() has no matching constructor. A valid correction is Sample2() { super(10); }."
+    }
+  ]
+}
