@@ -1,0 +1,4697 @@
+{
+  "title": "Notes Sql Set Operators In Sql And Introduction To Window Function In Sql",
+  "mode": "document",
+  "source": "notes-sql-set-operators-in-sql-and-introduction-to-window-function-in-sql.docx",
+  "pageCount": 16,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is the difference between joins and set operators?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Joins combine related rows from tables by ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "applying a join condition and can return columns from multiple sources side by side. Set operators combine the rows produced by separate SELECT statements into a single result set. Each selected position in one result must correspond to the same kind of in",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "formation in the other result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Feature",
+          "JOIN",
+          "Set operator"
+        ],
+        [
+          "Direction",
+          "Columns side by side",
+          "Rows stacked vertically"
+        ],
+        [
+          "Requirement",
+          "Appropriate join condition (except CROSS JOIN)",
+          "Same number of selected columns"
+        ],
+        [
+          "Example",
+          "Customer name with order sales",
+          "Names from customers and employees"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How are multiple tables combined using INNER JOIN and LEFT JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "INNER JOIN retains only matching combinations that satisfy the join conditions. LEFT JOIN retains every row from the left-hand input, with NULL for missing right-h",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "and matches. When joining several tables, the choice of join type depends on whether unmatched rows must be preserved. A set operator is not a substitute for matching related records across tables.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What are the rules for combining SELECT statements usin",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "g set operators?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "There are three important compatibility rules. First, each SELECT must return the same number of columns. Second, corresponding column positions should represent equivalent information. Third, their data types must be compatible with the d",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "atabase’s conversion rules. Exact data types and names need not always be identical; MySQL may determine a common result type using both inputs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For example, select first_name followed by last_name in both queries. Reversing the order can combine a first n",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ame with a last name in the same result column, even if the database accepts the query.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. Which tables can demonstrate set operators?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use the following illustrative customers and employees dataset. Customers has five columns, and employees has eight. The ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "shared names make duplicate removal easy to observe. The sample names, IDs and other values are reconstructed for reproducible examples.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30),\n    last_name VARCHAR(30),\n    country VARCHAR(30),\n    score INT\n);\nCREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    first_name VARCHAR(30),\n    last_name VARCHAR(30),\n    department VARCHAR(30),\n    salary INT,\n    country VARCHAR(30),\n    hire_date DATE,\n    job_title VARCHAR(40)\n);\nINSERT INTO customers VALUES\n(1, 'Joseph', 'Brown', 'Germany', 350),\n(2, 'Kevin', 'Smith', 'USA', 900),\n(3, 'Mary', 'Jones', 'USA', 750),\n(4, 'Mark', 'Lee', 'Germany', 500),\n(5, 'Anna', 'White', 'Germany', 0);\nINSERT INTO employees VALUES\n(1, 'Frank', 'Miller', 'IT', 50000,\n 'USA', '2024-01-10', 'Developer'),\n(2, 'Michael', 'Clark', 'Sales', 45000,\n 'USA', '2024-03-01', 'Analyst'),\n(3, 'Mary', 'Jones', 'IT', 60000,\n 'USA', '2023-09-15', 'Developer'),\n(4, 'Anna', 'White', 'HR', 40000,\n 'Germany', '2024-05-01', 'Executive');"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Why does UNION fail when the SELECT statements return different numbers of columns?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SELECT * expands to all columns in each table. Here, customers has five columns and employees has eight. Because the result widths differ, SQ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "L cannot align their rows into a single result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT * FROM customers\nUNION\nSELECT * FROM employees;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result in MySQL: error 1222, because the SELECT statements have different numbers of columns. Select a compatible subset of columns instead.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What is UNION and how does it combine distinct rows?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "UNION returns the distinct rows from all participating SELECT statements. It includes rows present only in the first result, rows present only in the second result, and rows shared by",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " both. If the complete selected row appears more than once, only one occurrence remains.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name, last_name FROM customers\nUNION\nSELECT first_name, last_name FROM employees\nORDER BY first_name, last_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "last_name"
+        ],
+        [
+          "Anna",
+          "White"
+        ],
+        [
+          "Frank",
+          "Miller"
+        ],
+        [
+          "Joseph",
+          "Brown"
+        ],
+        [
+          "Kevin",
+          "Smith"
+        ],
+        [
+          "Mark",
+          "Lee"
+        ],
+        [
+          "Mary",
+          "Jones"
+        ],
+        [
+          "Michael",
+          "Clark"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "There are five customer rows and four employee rows. Mary Jones and Anna White occur in both results, so the final result contains seven distinct name pairs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. Does ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "UNION remove duplicates based on a single column?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. Duplicate elimination compares the entire selected row. For example, two people named Mary with different last names produce different name pairs. Selecting only first_name would instead remove duplicat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e first-name values. Identical names do not necessarily prove that the records refer to the same person; use a reliable shared identifier when identifying individuals.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT 'Mary' AS first_name, 'Jones' AS last_name\nUNION\nSELECT 'Mary', 'Smith'\nORDER BY last_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "last_name"
+        ],
+        [
+          "Mary",
+          "Jones"
+        ],
+        [
+          "Mary",
+          "Smith"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. What happens when the corresponding data types are different?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Consider selecting customer_id and last_name from customers, but first_name and last_name from employees. The first ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "positions have different meanings: an integer ID and a name. MySQL can convert compatible values to a common result type, so the query may execute without giving a meaningful report. Other database systems may reject incompatible types.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, last_name FROM customers\nUNION\nSELECT first_name, last_name FROM employees;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The first result column is named customer_id, even though employee names such as Frank can appear there. The result is not a valid list of customer IDs. Use matching semantic fiel",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ds, or explicitly cast genuinely equivalent data when necessary.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why must the selected columns be placed in the correct order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Set operators align expressions by position, not by column name. The first expression of each SELECT is combined into result c",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "olumn one, the second into result column two, and so on. Swapping an ID and a last name therefore creates misleading data.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT last_name, customer_id FROM customers\nUNION\nSELECT employee_id, last_name FROM employees;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Here, employee IDs appear beneath la",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "st_name and employee last names beneath customer_id. The appropriate order would be last_name, employee_id in the second query, if a combined list of names and local record IDs is required. Such IDs remain specific to their source.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How are the column n",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ames determined in a UNION result?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In MySQL, output column names come from the first SELECT statement. Aliases in that statement can provide meaningful headings. Result data types, however, are determined using corresponding expressions across the particip",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ating queries.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name AS given_name, last_name AS surname\nFROM customers\nUNION\nSELECT first_name, last_name FROM employees\nORDER BY given_name, surname;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result (first 3 of 7 rows):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "given_name",
+          "surname"
+        ],
+        [
+          "Anna",
+          "White"
+        ],
+        [
+          "Frank",
+          "Miller"
+        ],
+        [
+          "Joseph",
+          "Brown"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can a combined result identify whether a row came from customers or employees?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If both SELECT statements return names only, the source is no longer identifiable. Add a constant column to each query to preserve the source label. The source ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "label also participates in duplicate comparison.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name, last_name, 'Customer' AS source\nFROM customers\nUNION\nSELECT first_name, last_name, 'Employee' FROM employees\nORDER BY first_name, last_name, source;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "last_name",
+          "source"
+        ],
+        [
+          "Anna",
+          "White",
+          "Customer"
+        ],
+        [
+          "Anna",
+          "White",
+          "Employee"
+        ],
+        [
+          "Frank",
+          "Miller",
+          "Employee"
+        ],
+        [
+          "Joseph",
+          "Brown",
+          "Customer"
+        ],
+        [
+          "Kevin",
+          "Smith",
+          "Customer"
+        ],
+        [
+          "Mark",
+          "Lee",
+          "Customer"
+        ],
+        [
+          "Mary",
+          "Jones",
+          "Customer"
+        ],
+        [
+          "Mary",
+          "Jones",
+          "Employee"
+        ],
+        [
+          "Michael",
+          "Clark",
+          "Employee"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Mary and Anna each appear twice because their source ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "labels differ. This describes record origin, not a verified unique-person identity.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is UNION ALL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "UNION ALL combines the rows from every participating SELECT without eliminating duplicates. It is useful when each occurrence must be retained, for e",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "xample when appending records from separate transaction tables.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name, last_name FROM customers\nUNION ALL\nSELECT first_name, last_name FROM employees\nORDER BY first_name, last_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "last_name"
+        ],
+        [
+          "Anna",
+          "White"
+        ],
+        [
+          "Anna",
+          "White"
+        ],
+        [
+          "Frank",
+          "Miller"
+        ],
+        [
+          "Joseph",
+          "Brown"
+        ],
+        [
+          "Kevin",
+          "Smith"
+        ],
+        [
+          "Mark",
+          "Lee"
+        ],
+        [
+          "Mary",
+          "Jones"
+        ],
+        [
+          "Mary",
+          "Jones"
+        ],
+        [
+          "Michael",
+          "Clark"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "All nine rows remain, including two occurrences each of Anna White and Mary Jones.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What is the difference between UNION and UNION ALL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both use the same ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "column-compatibility rules. UNION removes duplicate result rows, whereas UNION ALL preserves them. UNION ALL generally avoids the extra work of duplicate elimination, but actual performance depends on the query plan and data.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Property",
+          "UNION",
+          "UNION ALL"
+        ],
+        [
+          "Duplicates",
+          "Removed",
+          "Retained"
+        ],
+        [
+          "Sample row count",
+          "7",
+          "9"
+        ],
+        [
+          "Use case",
+          "Distinct combined list",
+          "Preserve all records"
+        ],
+        [
+          "Ordering",
+          "ORDER BY required",
+          "ORDER BY required"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can the combined result be sorted?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Neither UNION nor UNION ALL guarantees a particular output order ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "without ORDER BY. Place ORDER BY after the last SELECT to sort the complete result. Use output column names or aliases from the first SELECT.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name, last_name FROM customers\nUNION\nSELECT first_name, last_name FROM employees\nORDER BY first_name DESC, last_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result (first 4 of 7 rows):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "last_name"
+        ],
+        [
+          "Michael",
+          "Clark"
+        ],
+        [
+          "Mary",
+          "Jones"
+        ],
+        [
+          "Mark",
+          "Lee"
+        ],
+        [
+          "Kevin",
+          "Smith"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. When should set operators be used instead of joins?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use set operators when results have the same logical shape and need to be ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "appended, deduplicated or compared. Use joins when the goal is to retrieve related attributes across tables, such as matching an order with its customer. Set operators can also combine results that were produced by joins, filtered queries or common table e",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "xpressions (CTEs). They are useful in real applications when the requirement fits their behavior.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Additional Set Operators"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What is INTERSECT and what does it return?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "INTERSECT returns distinct rows appearing in both input results. Unlike UNION, it retu",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rns only the common rows. The following supplementary example completes the comparison using the same dataset.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name, last_name FROM customers\nINTERSECT\nSELECT first_name, last_name FROM employees\nORDER BY first_name, last_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ":",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "last_name"
+        ],
+        [
+          "Anna",
+          "White"
+        ],
+        [
+          "Mary",
+          "Jones"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What is EXCEPT and how does it differ from INTERSECT?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "EXCEPT returns distinct rows from the first result that are not present in the second result. The direction matters: customers EXCEPT employees ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "differs from employees EXCEPT customers. Some database systems, such as Oracle, use the name MINUS for set difference. MySQL supports INTERSECT and EXCEPT beginning with version 8.0.31.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name, last_name FROM customers\nEXCEPT\nSELECT first_name, last_name FROM employees\nORDER BY first_name, last_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "last_name"
+        ],
+        [
+          "Joseph",
+          "Brown"
+        ],
+        [
+          "Kevin",
+          "Smith"
+        ],
+        [
+          "Mark",
+          "Lee"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name, last_name FROM employees\nEXCEPT\nSELECT first_name, last_name FROM customers\nORDER BY first_name, last_name;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "last_name"
+        ],
+        [
+          "Frank",
+          "Miller"
+        ],
+        [
+          "Michael",
+          "Clark"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How do the four set operators differ in their results?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Using the two name lists above, UNION returns all distinct name pairs, UNION ALL retains all occurrences, INTERSECT ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "keeps the shared name pairs, and EXCEPT keeps only the name pairs unique to the first result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Operator",
+          "Result from sample",
+          "Rows"
+        ],
+        [
+          "UNION",
+          "Distinct combined names",
+          "7"
+        ],
+        [
+          "UNION ALL",
+          "All name occurrences",
+          "9"
+        ],
+        [
+          "INTERSECT",
+          "Common name pairs",
+          "2"
+        ],
+        [
+          "EXCEPT",
+          "Customers not in employee names",
+          "3"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What is the difference between single-row functions and aggregate functions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Single-row functions operate on values for each row and return a result for that row. Examples include string functions suc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "h as UPPER(), numeric functions such as ABS(), date functions and NULL-handling functions such as COALESCE(). Aggregate functions calculate a summary across a group of rows. Examples include SUM(), COUNT(), MIN(), MAX() and AVG().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT first_name, UPPER(first_name) AS upper_name\nFROM customers\nORDER BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "first_name",
+          "upper_name"
+        ],
+        [
+          "Joseph",
+          "JOSEPH"
+        ],
+        [
+          "Kevin",
+          "KEVIN"
+        ],
+        [
+          "Mary",
+          "MARY"
+        ],
+        [
+          "Mark",
+          "MARK"
+        ],
+        [
+          "Anna",
+          "ANNA"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can aggregate functions summarize an orders table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following illustrative order ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "data contains ten orders with sales amounts that total 380. Each order has its own order ID and customer ID. The values are constructed to demonstrate both ordinary aggregation and window calculations.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    sales DECIMAL(10,2),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\nINSERT INTO orders VALUES\n(1, 1, 10), (2, 2, 15), (3, 1, 20),\n(4, 3, 25), (5, 2, 30), (6, 3, 35),\n(7, 1, 40), (8, 4, 45), (9, 2, 70),\n(10, 3, 90);\nSELECT SUM(sales) AS total_sales,\n       COUNT(*) AS order_count,\n       MIN(sales) AS min_sales,\n       MAX(sales) AS max_sales,\n       AVG(sales) AS avg_sales\nFROM orders;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "total_sales",
+          "order_count",
+          "min_sales",
+          "max_sales",
+          "avg_sales"
+        ],
+        [
+          "380",
+          "10",
+          "10",
+          "90",
+          "38.0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Without GROUP BY, the aggregate functions summarize the entire input into one result row. The underlying table still contains ten individual orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How does GROUP BY calculate a total for each customer?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "GROUP BY divides the input ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rows into groups according to the specified column or expressions. Each aggregate function is evaluated once per group. The result contains one row for each customer ID represented in orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id",
+          "total_sales"
+        ],
+        [
+          "1",
+          "70"
+        ],
+        [
+          "2",
+          "115"
+        ],
+        [
+          "3",
+          "150"
+        ],
+        [
+          "4",
+          "45"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Customer 1 has three orders worth 10, 20 and 40, giving a total of 70. Customer 5 has no order, so that customer does not appear in the orders-only ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "aggregation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. What rules apply to nonaggregated columns in a GROUP BY query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A selected column that is neither aggregated nor included in GROUP BY must be functionally dependent on the grouping columns, or otherwise permitted by the database’s grouping ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rules. With MySQL ONLY_FULL_GROUP_BY enabled, an unrelated nonaggregated column is rejected. A GROUP BY column need not appear in SELECT.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, order_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is invalid under MySQL ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "strict grouping rules because a customer can have several order IDs, so there is no single order_id to return for the group. Conversely, the following query is valid even though customer_id is not selected.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY total_sales;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "total_sales"
+        ],
+        [
+          "45"
+        ],
+        [
+          "70"
+        ],
+        [
+          "115"
+        ],
+        [
+          "150"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is the limitation of ordinary aggregate functions and GROUP BY?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Aggregates reduce the detail visible in the result: an ungrouped SUM returns one total, while ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "GROUP BY returns one row per group. Neither result retains every original order as a separate row. Grouping by the unique order_id would retain one row per order, but its SUM(sales) would simply equal the sales amount of that order. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "The source data is not ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "deleted; it is only summarized in the query result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY order_id\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result (first 4 of 10 rows):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "total_sales"
+        ],
+        [
+          "1",
+          "10"
+        ],
+        [
+          "2",
+          "15"
+        ],
+        [
+          "3",
+          "20"
+        ],
+        [
+          "4",
+          "25"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What is a window function in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A window function calculates a value using a related collection of result rows, called a window, while retaining each input row in the output of that query block. This makes it possible to display both indivi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "dual values and calculated summaries in the same report. Window functions use the OVER clause.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales,\n       SUM(sales) OVER () AS total_sales\nFROM orders\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "sales",
+          "total_sales"
+        ],
+        [
+          "1",
+          "10",
+          "380"
+        ],
+        [
+          "2",
+          "15",
+          "380"
+        ],
+        [
+          "3",
+          "20",
+          "380"
+        ],
+        [
+          "4",
+          "25",
+          "380"
+        ],
+        [
+          "5",
+          "30",
+          "380"
+        ],
+        [
+          "6",
+          "35",
+          "380"
+        ],
+        [
+          "7",
+          "40",
+          "380"
+        ],
+        [
+          "8",
+          "45",
+          "380"
+        ],
+        [
+          "9",
+          "70",
+          "380"
+        ],
+        [
+          "10",
+          "90",
+          "380"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "All ten order rows remain visible. The total sales of 380 appears alongside every order. This is a supplementary implementation of the requirement to retain detail while ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "showing the total.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How does PARTITION BY calculate group totals without collapsing rows?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "PARTITION BY divides the window input into groups. Unlike GROUP BY, it does not combine the rows into one row per group. SUM(sales) OVER (PARTITION BY customer_id)",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " calculates a separate total for each customer and places that total next to each of the customer’s orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, customer_id, sales,\n       SUM(sales) OVER (PARTITION BY customer_id)\n           AS customer_total\nFROM orders\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "E",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "xpected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "customer_id",
+          "sales",
+          "customer_total"
+        ],
+        [
+          "1",
+          "1",
+          "10",
+          "70"
+        ],
+        [
+          "2",
+          "2",
+          "15",
+          "115"
+        ],
+        [
+          "3",
+          "1",
+          "20",
+          "70"
+        ],
+        [
+          "4",
+          "3",
+          "25",
+          "150"
+        ],
+        [
+          "5",
+          "2",
+          "30",
+          "115"
+        ],
+        [
+          "6",
+          "3",
+          "35",
+          "150"
+        ],
+        [
+          "7",
+          "1",
+          "40",
+          "70"
+        ],
+        [
+          "8",
+          "4",
+          "45",
+          "45"
+        ],
+        [
+          "9",
+          "2",
+          "70",
+          "115"
+        ],
+        [
+          "10",
+          "3",
+          "90",
+          "150"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How can orders be divided into selected groups while retaining individual ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rows?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A business requirement may specify orders 1–4 as one group, 5–8 as another and 9–10 as a third. A CASE expression can assign a group label, and a window SUM can calculate the total for each label. This illustrative query preserves every order row and",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " its group total.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "WITH grouped_orders AS (\n    SELECT order_id, sales,\n           CASE WHEN order_id <= 4 THEN 1\n                WHEN order_id <= 8 THEN 2\n                ELSE 3 END AS group_id\n    FROM orders\n)\nSELECT order_id, group_id, sales,\n       SUM(sales) OVER (PARTITION BY group_id)\n           AS group_total\nFROM grouped_orders\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "group_id",
+          "sales",
+          "group_total"
+        ],
+        [
+          "1",
+          "1",
+          "10",
+          "70"
+        ],
+        [
+          "2",
+          "1",
+          "15",
+          "70"
+        ],
+        [
+          "3",
+          "1",
+          "20",
+          "70"
+        ],
+        [
+          "4",
+          "1",
+          "25",
+          "70"
+        ],
+        [
+          "5",
+          "2",
+          "30",
+          "150"
+        ],
+        [
+          "6",
+          "2",
+          "35",
+          "150"
+        ],
+        [
+          "7",
+          "2",
+          "40",
+          "150"
+        ],
+        [
+          "8",
+          "2",
+          "45",
+          "150"
+        ],
+        [
+          "9",
+          "3",
+          "70",
+          "160"
+        ],
+        [
+          "10",
+          "3",
+          "90",
+          "160"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What are the major categories of window functions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Window functions include aggregate functions used with OVER, ranking functions and value-related functions. Aggregate window functions calculate totals, counts and averages without ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "grouping away the detail. Ranking functions assign positions based on ordering. Value-related functions access values from other rows or positions within a window.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Category",
+          "Functions",
+          "Purpose"
+        ],
+        [
+          "Aggregate",
+          "SUM, COUNT, AVG, MIN, MAX",
+          "Calculate summaries"
+        ],
+        [
+          "Ranking",
+          "ROW_NUMBER, RANK, DENSE_RANK",
+          "Assign row positions or ranks"
+        ],
+        [
+          "Value",
+          "LAG, LEAD, FIRST_VALUE, LAST_VALUE",
+          "Retrieve related row values"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For example, ROW_NUMBER() can number orders sorted by sales, while LAG(sales) can retrieve the previous order’s sales accordi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ng to a defined ordering. These functions are distinct from ordinary grouped aggregates; detailed window frames and ranking behavior are advanced topics.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. How do GROUP BY and window functions differ?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Choose GROUP BY when the desired output is a summary ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "with one row per group. Choose a window function when individual rows and a related calculation must appear together. Both can be useful within a larger query. The window is calculated over rows available after earlier filtering and grouping operations, so",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " a window function cannot restore detail already removed by GROUP BY in the same query block.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Feature",
+          "GROUP BY",
+          "Window function"
+        ],
+        [
+          "Order rows in example",
+          "4 grouped rows",
+          "10 detailed rows"
+        ],
+        [
+          "Grouping syntax",
+          "GROUP BY customer_id",
+          "OVER (PARTITION BY customer_id)"
+        ],
+        [
+          "Total for customer 1",
+          "One row, total 70",
+          "Three rows, each showing 70"
+        ],
+        [
+          "Original table",
+          "Unchanged",
+          "Unchanged"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is the difference between joins and set operators?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Joins combine related rows from tables by ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "applying a join condition and can return columns from multiple sources side by side. Set operators combine the rows produced by separate SELECT statements into a single result set. Each selected position in one result must correspond to the same kind of in",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "formation in the other result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Feature",
+            "JOIN",
+            "Set operator"
+          ],
+          [
+            "Direction",
+            "Columns side by side",
+            "Rows stacked vertically"
+          ],
+          [
+            "Requirement",
+            "Appropriate join condition (except CROSS JOIN)",
+            "Same number of selected columns"
+          ],
+          [
+            "Example",
+            "Customer name with order sales",
+            "Names from customers and employees"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How are multiple tables combined using INNER JOIN and LEFT JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "INNER JOIN retains only matching combinations that satisfy the join conditions. LEFT JOIN retains every row from the left-hand input, with NULL for missing right-h",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "and matches. When joining several tables, the choice of join type depends on whether unmatched rows must be preserved. A set operator is not a substitute for matching related records across tables.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What are the rules for combining SELECT statements usin",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "g set operators?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "There are three important compatibility rules. First, each SELECT must return the same number of columns. Second, corresponding column positions should represent equivalent information. Third, their data types must be compatible with the d",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "atabase’s conversion rules. Exact data types and names need not always be identical; MySQL may determine a common result type using both inputs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For example, select first_name followed by last_name in both queries. Reversing the order can combine a first n",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ame with a last name in the same result column, even if the database accepts the query.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. Which tables can demonstrate set operators?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use the following illustrative customers and employees dataset. Customers has five columns, and employees has eight. The ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "shared names make duplicate removal easy to observe. The sample names, IDs and other values are reconstructed for reproducible examples.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30),\n    last_name VARCHAR(30),\n    country VARCHAR(30),\n    score INT\n);\nCREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    first_name VARCHAR(30),\n    last_name VARCHAR(30),\n    department VARCHAR(30),\n    salary INT,\n    country VARCHAR(30),\n    hire_date DATE,\n    job_title VARCHAR(40)\n);\nINSERT INTO customers VALUES\n(1, 'Joseph', 'Brown', 'Germany', 350),\n(2, 'Kevin', 'Smith', 'USA', 900),\n(3, 'Mary', 'Jones', 'USA', 750),\n(4, 'Mark', 'Lee', 'Germany', 500),\n(5, 'Anna', 'White', 'Germany', 0);\nINSERT INTO employees VALUES\n(1, 'Frank', 'Miller', 'IT', 50000,\n 'USA', '2024-01-10', 'Developer'),\n(2, 'Michael', 'Clark', 'Sales', 45000,\n 'USA', '2024-03-01', 'Analyst'),\n(3, 'Mary', 'Jones', 'IT', 60000,\n 'USA', '2023-09-15', 'Developer'),\n(4, 'Anna', 'White', 'HR', 40000,\n 'Germany', '2024-05-01', 'Executive');"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Why does UNION fail when the SELECT statements return different numbers of columns?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SELECT * expands to all columns in each table. Here, customers has five columns and employees has eight. Because the result widths differ, SQ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "L cannot align their rows into a single result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT * FROM customers\nUNION\nSELECT * FROM employees;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result in MySQL: error 1222, because the SELECT statements have different numbers of columns. Select a compatible subset of columns instead.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What is UNION and how does it combine distinct rows?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "UNION returns the distinct rows from all participating SELECT statements. It includes rows present only in the first result, rows present only in the second result, and rows shared by",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " both. If the complete selected row appears more than once, only one occurrence remains.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name, last_name FROM customers\nUNION\nSELECT first_name, last_name FROM employees\nORDER BY first_name, last_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "last_name"
+          ],
+          [
+            "Anna",
+            "White"
+          ],
+          [
+            "Frank",
+            "Miller"
+          ],
+          [
+            "Joseph",
+            "Brown"
+          ],
+          [
+            "Kevin",
+            "Smith"
+          ],
+          [
+            "Mark",
+            "Lee"
+          ],
+          [
+            "Mary",
+            "Jones"
+          ],
+          [
+            "Michael",
+            "Clark"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "There are five customer rows and four employee rows. Mary Jones and Anna White occur in both results, so the final result contains seven distinct name pairs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. Does ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "UNION remove duplicates based on a single column?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. Duplicate elimination compares the entire selected row. For example, two people named Mary with different last names produce different name pairs. Selecting only first_name would instead remove duplicat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e first-name values. Identical names do not necessarily prove that the records refer to the same person; use a reliable shared identifier when identifying individuals.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT 'Mary' AS first_name, 'Jones' AS last_name\nUNION\nSELECT 'Mary', 'Smith'\nORDER BY last_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "last_name"
+          ],
+          [
+            "Mary",
+            "Jones"
+          ],
+          [
+            "Mary",
+            "Smith"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. What happens when the corresponding data types are different?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Consider selecting customer_id and last_name from customers, but first_name and last_name from employees. The first ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "positions have different meanings: an integer ID and a name. MySQL can convert compatible values to a common result type, so the query may execute without giving a meaningful report. Other database systems may reject incompatible types.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, last_name FROM customers\nUNION\nSELECT first_name, last_name FROM employees;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The first result column is named customer_id, even though employee names such as Frank can appear there. The result is not a valid list of customer IDs. Use matching semantic fiel",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ds, or explicitly cast genuinely equivalent data when necessary.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why must the selected columns be placed in the correct order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Set operators align expressions by position, not by column name. The first expression of each SELECT is combined into result c",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "olumn one, the second into result column two, and so on. Swapping an ID and a last name therefore creates misleading data.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT last_name, customer_id FROM customers\nUNION\nSELECT employee_id, last_name FROM employees;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Here, employee IDs appear beneath la",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "st_name and employee last names beneath customer_id. The appropriate order would be last_name, employee_id in the second query, if a combined list of names and local record IDs is required. Such IDs remain specific to their source.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How are the column n",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ames determined in a UNION result?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In MySQL, output column names come from the first SELECT statement. Aliases in that statement can provide meaningful headings. Result data types, however, are determined using corresponding expressions across the particip",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ating queries.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name AS given_name, last_name AS surname\nFROM customers\nUNION\nSELECT first_name, last_name FROM employees\nORDER BY given_name, surname;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result (first 3 of 7 rows):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "given_name",
+            "surname"
+          ],
+          [
+            "Anna",
+            "White"
+          ],
+          [
+            "Frank",
+            "Miller"
+          ],
+          [
+            "Joseph",
+            "Brown"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can a combined result identify whether a row came from customers or employees?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If both SELECT statements return names only, the source is no longer identifiable. Add a constant column to each query to preserve the source label. The source ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "label also participates in duplicate comparison.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name, last_name, 'Customer' AS source\nFROM customers\nUNION\nSELECT first_name, last_name, 'Employee' FROM employees\nORDER BY first_name, last_name, source;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "last_name",
+            "source"
+          ],
+          [
+            "Anna",
+            "White",
+            "Customer"
+          ],
+          [
+            "Anna",
+            "White",
+            "Employee"
+          ],
+          [
+            "Frank",
+            "Miller",
+            "Employee"
+          ],
+          [
+            "Joseph",
+            "Brown",
+            "Customer"
+          ],
+          [
+            "Kevin",
+            "Smith",
+            "Customer"
+          ],
+          [
+            "Mark",
+            "Lee",
+            "Customer"
+          ],
+          [
+            "Mary",
+            "Jones",
+            "Customer"
+          ],
+          [
+            "Mary",
+            "Jones",
+            "Employee"
+          ],
+          [
+            "Michael",
+            "Clark",
+            "Employee"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Mary and Anna each appear twice because their source ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "labels differ. This describes record origin, not a verified unique-person identity.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is UNION ALL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "UNION ALL combines the rows from every participating SELECT without eliminating duplicates. It is useful when each occurrence must be retained, for e",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "xample when appending records from separate transaction tables.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name, last_name FROM customers\nUNION ALL\nSELECT first_name, last_name FROM employees\nORDER BY first_name, last_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "last_name"
+          ],
+          [
+            "Anna",
+            "White"
+          ],
+          [
+            "Anna",
+            "White"
+          ],
+          [
+            "Frank",
+            "Miller"
+          ],
+          [
+            "Joseph",
+            "Brown"
+          ],
+          [
+            "Kevin",
+            "Smith"
+          ],
+          [
+            "Mark",
+            "Lee"
+          ],
+          [
+            "Mary",
+            "Jones"
+          ],
+          [
+            "Mary",
+            "Jones"
+          ],
+          [
+            "Michael",
+            "Clark"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "All nine rows remain, including two occurrences each of Anna White and Mary Jones.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What is the difference between UNION and UNION ALL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both use the same ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "column-compatibility rules. UNION removes duplicate result rows, whereas UNION ALL preserves them. UNION ALL generally avoids the extra work of duplicate elimination, but actual performance depends on the query plan and data.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Property",
+            "UNION",
+            "UNION ALL"
+          ],
+          [
+            "Duplicates",
+            "Removed",
+            "Retained"
+          ],
+          [
+            "Sample row count",
+            "7",
+            "9"
+          ],
+          [
+            "Use case",
+            "Distinct combined list",
+            "Preserve all records"
+          ],
+          [
+            "Ordering",
+            "ORDER BY required",
+            "ORDER BY required"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can the combined result be sorted?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Neither UNION nor UNION ALL guarantees a particular output order ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "without ORDER BY. Place ORDER BY after the last SELECT to sort the complete result. Use output column names or aliases from the first SELECT.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name, last_name FROM customers\nUNION\nSELECT first_name, last_name FROM employees\nORDER BY first_name DESC, last_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result (first 4 of 7 rows):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "last_name"
+          ],
+          [
+            "Michael",
+            "Clark"
+          ],
+          [
+            "Mary",
+            "Jones"
+          ],
+          [
+            "Mark",
+            "Lee"
+          ],
+          [
+            "Kevin",
+            "Smith"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. When should set operators be used instead of joins?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use set operators when results have the same logical shape and need to be ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "appended, deduplicated or compared. Use joins when the goal is to retrieve related attributes across tables, such as matching an order with its customer. Set operators can also combine results that were produced by joins, filtered queries or common table e",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "xpressions (CTEs). They are useful in real applications when the requirement fits their behavior.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Additional Set Operators"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What is INTERSECT and what does it return?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "INTERSECT returns distinct rows appearing in both input results. Unlike UNION, it retu",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rns only the common rows. The following supplementary example completes the comparison using the same dataset.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name, last_name FROM customers\nINTERSECT\nSELECT first_name, last_name FROM employees\nORDER BY first_name, last_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ":",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "last_name"
+          ],
+          [
+            "Anna",
+            "White"
+          ],
+          [
+            "Mary",
+            "Jones"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What is EXCEPT and how does it differ from INTERSECT?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "EXCEPT returns distinct rows from the first result that are not present in the second result. The direction matters: customers EXCEPT employees ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "differs from employees EXCEPT customers. Some database systems, such as Oracle, use the name MINUS for set difference. MySQL supports INTERSECT and EXCEPT beginning with version 8.0.31.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name, last_name FROM customers\nEXCEPT\nSELECT first_name, last_name FROM employees\nORDER BY first_name, last_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "last_name"
+          ],
+          [
+            "Joseph",
+            "Brown"
+          ],
+          [
+            "Kevin",
+            "Smith"
+          ],
+          [
+            "Mark",
+            "Lee"
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name, last_name FROM employees\nEXCEPT\nSELECT first_name, last_name FROM customers\nORDER BY first_name, last_name;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "last_name"
+          ],
+          [
+            "Frank",
+            "Miller"
+          ],
+          [
+            "Michael",
+            "Clark"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How do the four set operators differ in their results?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Using the two name lists above, UNION returns all distinct name pairs, UNION ALL retains all occurrences, INTERSECT ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "keeps the shared name pairs, and EXCEPT keeps only the name pairs unique to the first result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Operator",
+            "Result from sample",
+            "Rows"
+          ],
+          [
+            "UNION",
+            "Distinct combined names",
+            "7"
+          ],
+          [
+            "UNION ALL",
+            "All name occurrences",
+            "9"
+          ],
+          [
+            "INTERSECT",
+            "Common name pairs",
+            "2"
+          ],
+          [
+            "EXCEPT",
+            "Customers not in employee names",
+            "3"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What is the difference between single-row functions and aggregate functions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Single-row functions operate on values for each row and return a result for that row. Examples include string functions suc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "h as UPPER(), numeric functions such as ABS(), date functions and NULL-handling functions such as COALESCE(). Aggregate functions calculate a summary across a group of rows. Examples include SUM(), COUNT(), MIN(), MAX() and AVG().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT first_name, UPPER(first_name) AS upper_name\nFROM customers\nORDER BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "first_name",
+            "upper_name"
+          ],
+          [
+            "Joseph",
+            "JOSEPH"
+          ],
+          [
+            "Kevin",
+            "KEVIN"
+          ],
+          [
+            "Mary",
+            "MARY"
+          ],
+          [
+            "Mark",
+            "MARK"
+          ],
+          [
+            "Anna",
+            "ANNA"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can aggregate functions summarize an orders table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following illustrative order ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "data contains ten orders with sales amounts that total 380. Each order has its own order ID and customer ID. The values are constructed to demonstrate both ordinary aggregation and window calculations.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    sales DECIMAL(10,2),\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);\nINSERT INTO orders VALUES\n(1, 1, 10), (2, 2, 15), (3, 1, 20),\n(4, 3, 25), (5, 2, 30), (6, 3, 35),\n(7, 1, 40), (8, 4, 45), (9, 2, 70),\n(10, 3, 90);\nSELECT SUM(sales) AS total_sales,\n       COUNT(*) AS order_count,\n       MIN(sales) AS min_sales,\n       MAX(sales) AS max_sales,\n       AVG(sales) AS avg_sales\nFROM orders;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "total_sales",
+            "order_count",
+            "min_sales",
+            "max_sales",
+            "avg_sales"
+          ],
+          [
+            "380",
+            "10",
+            "10",
+            "90",
+            "38.0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Without GROUP BY, the aggregate functions summarize the entire input into one result row. The underlying table still contains ten individual orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How does GROUP BY calculate a total for each customer?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "GROUP BY divides the input ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rows into groups according to the specified column or expressions. Each aggregate function is evaluated once per group. The result contains one row for each customer ID represented in orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id",
+            "total_sales"
+          ],
+          [
+            "1",
+            "70"
+          ],
+          [
+            "2",
+            "115"
+          ],
+          [
+            "3",
+            "150"
+          ],
+          [
+            "4",
+            "45"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Customer 1 has three orders worth 10, 20 and 40, giving a total of 70. Customer 5 has no order, so that customer does not appear in the orders-only ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "aggregation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. What rules apply to nonaggregated columns in a GROUP BY query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A selected column that is neither aggregated nor included in GROUP BY must be functionally dependent on the grouping columns, or otherwise permitted by the database’s grouping ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rules. With MySQL ONLY_FULL_GROUP_BY enabled, an unrelated nonaggregated column is rejected. A GROUP BY column need not appear in SELECT.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, order_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is invalid under MySQL ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "strict grouping rules because a customer can have several order IDs, so there is no single order_id to return for the group. Conversely, the following query is valid even though customer_id is not selected.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY total_sales;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "total_sales"
+          ],
+          [
+            "45"
+          ],
+          [
+            "70"
+          ],
+          [
+            "115"
+          ],
+          [
+            "150"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is the limitation of ordinary aggregate functions and GROUP BY?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Aggregates reduce the detail visible in the result: an ungrouped SUM returns one total, while ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "GROUP BY returns one row per group. Neither result retains every original order as a separate row. Grouping by the unique order_id would retain one row per order, but its SUM(sales) would simply equal the sales amount of that order. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "The source data is not ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "deleted; it is only summarized in the query result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY order_id\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result (first 4 of 10 rows):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "total_sales"
+          ],
+          [
+            "1",
+            "10"
+          ],
+          [
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "20"
+          ],
+          [
+            "4",
+            "25"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What is a window function in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A window function calculates a value using a related collection of result rows, called a window, while retaining each input row in the output of that query block. This makes it possible to display both indivi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "dual values and calculated summaries in the same report. Window functions use the OVER clause.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales,\n       SUM(sales) OVER () AS total_sales\nFROM orders\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "sales",
+            "total_sales"
+          ],
+          [
+            "1",
+            "10",
+            "380"
+          ],
+          [
+            "2",
+            "15",
+            "380"
+          ],
+          [
+            "3",
+            "20",
+            "380"
+          ],
+          [
+            "4",
+            "25",
+            "380"
+          ],
+          [
+            "5",
+            "30",
+            "380"
+          ],
+          [
+            "6",
+            "35",
+            "380"
+          ],
+          [
+            "7",
+            "40",
+            "380"
+          ],
+          [
+            "8",
+            "45",
+            "380"
+          ],
+          [
+            "9",
+            "70",
+            "380"
+          ],
+          [
+            "10",
+            "90",
+            "380"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "All ten order rows remain visible. The total sales of 380 appears alongside every order. This is a supplementary implementation of the requirement to retain detail while ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "showing the total.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How does PARTITION BY calculate group totals without collapsing rows?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "PARTITION BY divides the window input into groups. Unlike GROUP BY, it does not combine the rows into one row per group. SUM(sales) OVER (PARTITION BY customer_id)",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " calculates a separate total for each customer and places that total next to each of the customer’s orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, customer_id, sales,\n       SUM(sales) OVER (PARTITION BY customer_id)\n           AS customer_total\nFROM orders\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "E",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "xpected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "customer_id",
+            "sales",
+            "customer_total"
+          ],
+          [
+            "1",
+            "1",
+            "10",
+            "70"
+          ],
+          [
+            "2",
+            "2",
+            "15",
+            "115"
+          ],
+          [
+            "3",
+            "1",
+            "20",
+            "70"
+          ],
+          [
+            "4",
+            "3",
+            "25",
+            "150"
+          ],
+          [
+            "5",
+            "2",
+            "30",
+            "115"
+          ],
+          [
+            "6",
+            "3",
+            "35",
+            "150"
+          ],
+          [
+            "7",
+            "1",
+            "40",
+            "70"
+          ],
+          [
+            "8",
+            "4",
+            "45",
+            "45"
+          ],
+          [
+            "9",
+            "2",
+            "70",
+            "115"
+          ],
+          [
+            "10",
+            "3",
+            "90",
+            "150"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How can orders be divided into selected groups while retaining individual ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rows?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A business requirement may specify orders 1–4 as one group, 5–8 as another and 9–10 as a third. A CASE expression can assign a group label, and a window SUM can calculate the total for each label. This illustrative query preserves every order row and",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " its group total.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "WITH grouped_orders AS (\n    SELECT order_id, sales,\n           CASE WHEN order_id <= 4 THEN 1\n                WHEN order_id <= 8 THEN 2\n                ELSE 3 END AS group_id\n    FROM orders\n)\nSELECT order_id, group_id, sales,\n       SUM(sales) OVER (PARTITION BY group_id)\n           AS group_total\nFROM grouped_orders\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "group_id",
+            "sales",
+            "group_total"
+          ],
+          [
+            "1",
+            "1",
+            "10",
+            "70"
+          ],
+          [
+            "2",
+            "1",
+            "15",
+            "70"
+          ],
+          [
+            "3",
+            "1",
+            "20",
+            "70"
+          ],
+          [
+            "4",
+            "1",
+            "25",
+            "70"
+          ],
+          [
+            "5",
+            "2",
+            "30",
+            "150"
+          ],
+          [
+            "6",
+            "2",
+            "35",
+            "150"
+          ],
+          [
+            "7",
+            "2",
+            "40",
+            "150"
+          ],
+          [
+            "8",
+            "2",
+            "45",
+            "150"
+          ],
+          [
+            "9",
+            "3",
+            "70",
+            "160"
+          ],
+          [
+            "10",
+            "3",
+            "90",
+            "160"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What are the major categories of window functions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Window functions include aggregate functions used with OVER, ranking functions and value-related functions. Aggregate window functions calculate totals, counts and averages without ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "grouping away the detail. Ranking functions assign positions based on ordering. Value-related functions access values from other rows or positions within a window.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Category",
+            "Functions",
+            "Purpose"
+          ],
+          [
+            "Aggregate",
+            "SUM, COUNT, AVG, MIN, MAX",
+            "Calculate summaries"
+          ],
+          [
+            "Ranking",
+            "ROW_NUMBER, RANK, DENSE_RANK",
+            "Assign row positions or ranks"
+          ],
+          [
+            "Value",
+            "LAG, LEAD, FIRST_VALUE, LAST_VALUE",
+            "Retrieve related row values"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For example, ROW_NUMBER() can number orders sorted by sales, while LAG(sales) can retrieve the previous order’s sales accordi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ng to a defined ordering. These functions are distinct from ordinary grouped aggregates; detailed window frames and ranking behavior are advanced topics.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. How do GROUP BY and window functions differ?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Choose GROUP BY when the desired output is a summary ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "with one row per group. Choose a window function when individual rows and a related calculation must appear together. Both can be useful within a larger query. The window is calculated over rows available after earlier filtering and grouping operations, so",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " a window function cannot restore detail already removed by GROUP BY in the same query block.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Feature",
+            "GROUP BY",
+            "Window function"
+          ],
+          [
+            "Order rows in example",
+            "4 grouped rows",
+            "10 detailed rows"
+          ],
+          [
+            "Grouping syntax",
+            "GROUP BY customer_id",
+            "OVER (PARTITION BY customer_id)"
+          ],
+          [
+            "Total for customer 1",
+            "One row, total 70",
+            "Three rows, each showing 70"
+          ],
+          [
+            "Original table",
+            "Unchanged",
+            "Unchanged"
+          ]
+        ]
+      }
+    ]
+  ]
+}

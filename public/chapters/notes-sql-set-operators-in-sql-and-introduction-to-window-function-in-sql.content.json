@@ -1,0 +1,119 @@
+{
+  "title": "Notes Sql Set Operators In Sql And Introduction To Window Function In Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-set-operators-in-sql-and-introduction-to-window-function-in-sql.docx",
+  "items": [
+    {
+      "question": "What is the difference between joins and set operators?",
+      "answer": "Answer: Joins combine related rows from tables by applying a join condition and can return columns from multiple sources side by side. Set operators combine the rows produced by separate SELECT statements into a single result set. Each selected position in one result must correspond to the same kind of information in the other result. Feature JOIN Set operator Direction Columns side by side Rows stacked vertically Requirement Appropriate join condition (except CROSS JOIN) Same number of selected columns Example Customer name with order sales Names from customers and employees"
+    },
+    {
+      "question": "How are multiple tables combined using INNER JOIN and LEFT JOIN?",
+      "answer": "Answer: INNER JOIN retains only matching combinations that satisfy the join conditions. LEFT JOIN retains every row from the left-hand input, with NULL for missing right-hand matches. When joining several tables, the choice of join type depends on whether unmatched rows must be preserved. A set operator is not a substitute for matching related records across tables."
+    },
+    {
+      "question": "What are the rules for combining SELECT statements using set operators?",
+      "answer": "Answer: There are three important compatibility rules. First, each SELECT must return the same number of columns. Second, corresponding column positions should represent equivalent information. Third, their data types must be compatible with the database’s conversion rules. Exact data types and names need not always be identical; MySQL may determine a common result type using both inputs. For example, select first_name followed by last_name in both queries. Reversing the order can combine a first name with a last name in the same result column, even if the database accepts the query."
+    },
+    {
+      "question": "Which tables can demonstrate set operators?",
+      "answer": "Answer: Use the following illustrative customers and employees dataset. Customers has five columns, and employees has eight. The shared names make duplicate removal easy to observe. The sample names, IDs and other values are reconstructed for reproducible examples.\n\n```java\nCREATE TABLE customers (    customer_id INT PRIMARY KEY,    first_name VARCHAR(30),    last_name VARCHAR(30),    country VARCHAR(30),    score INT);\nCREATE TABLE employees (    employee_id INT PRIMARY KEY,    first_name VARCHAR(30),    last_name VARCHAR(30),    department VARCHAR(30),    salary INT,    country VARCHAR(30),    hire_date DATE,    job_title VARCHAR(40));\nINSERT INTO customers VALUES(1, 'Joseph', 'Brown', 'Germany', 350),(2, 'Kevin', 'Smith', 'USA', 900),(3, 'Mary', 'Jones', 'USA', 750),(4, 'Mark', 'Lee', 'Germany', 500),(5, 'Anna', 'White', 'Germany', 0);\nINSERT INTO employees VALUES(1, 'Frank', 'Miller', 'IT', 50000, 'USA', '2024-01-10', 'Developer'),(2, 'Michael', 'Clark', 'Sales', 45000, 'USA', '2024-03-01', 'Analyst'),(3, 'Mary', 'Jones', 'IT', 60000, 'USA', '2023-09-15', 'Developer'),(4, 'Anna', 'White', 'HR', 40000, 'Germany', '2024-05-01', 'Executive');\n```"
+    },
+    {
+      "question": "Why does UNION fail when the SELECT statements return different numbers of columns?",
+      "answer": "Answer: SELECT * expands to all columns in each table. Here, customers has five columns and employees has eight. Because the result widths differ, SQL cannot align their rows into a single result. SELECT * FROM customersUNIONSELECT * FROM employees; Expected result in MySQL: error 1222, because the SELECT statements have different numbers of columns. Select a compatible subset of columns instead."
+    },
+    {
+      "question": "What is UNION and how does it combine distinct rows?",
+      "answer": "Answer: UNION returns the distinct rows from all participating SELECT statements. It includes rows present only in the first result, rows present only in the second result, and rows shared by both. If the complete selected row appears more than once, only one occurrence remains. SELECT first_name, last_name FROM customersUNIONSELECT first_name, last_name FROM employeesORDER BY first_name, last_name; Expected result: first_name last_name Anna White Frank Miller Joseph Brown Kevin Smith Mark Lee Mary Jones Michael Clark There are five customer rows and four employee rows. Mary Jones and Anna White occur in both results, so the final result contains seven distinct name pairs."
+    },
+    {
+      "question": "Does UNION remove duplicates based on a single column?",
+      "answer": "Answer: No. Duplicate elimination compares the entire selected row. For example, two people named Mary with different last names produce different name pairs. Selecting only first_name would instead remove duplicate first-name values. Identical names do not necessarily prove that the records refer to the same person; use a reliable shared identifier when identifying individuals. SELECT 'Mary' AS first_name, 'Jones' AS last_nameUNIONSELECT 'Mary', 'Smith'ORDER BY last_name; Expected result: first_name last_name Mary Jones Mary Smith"
+    },
+    {
+      "question": "What happens when the corresponding data types are different?",
+      "answer": "Answer: Consider selecting customer_id and last_name from customers, but first_name and last_name from employees. The first positions have different meanings: an integer ID and a name. MySQL can convert compatible values to a common result type, so the query may execute without giving a meaningful report. Other database systems may reject incompatible types. SELECT customer_id, last_name FROM customersUNIONSELECT first_name, last_name FROM employees; The first result column is named customer_id, even though employee names such as Frank can appear there. The result is not a valid list of customer IDs. Use matching semantic fields, or explicitly cast genuinely equivalent data when necessary."
+    },
+    {
+      "question": "Why must the selected columns be placed in the correct order?",
+      "answer": "Answer: Set operators align expressions by position, not by column name. The first expression of each SELECT is combined into result column one, the second into result column two, and so on. Swapping an ID and a last name therefore creates misleading data. SELECT last_name, customer_id FROM customersUNIONSELECT employee_id, last_name FROM employees; Here, employee IDs appear beneath last_name and employee last names beneath customer_id. The appropriate order would be last_name, employee_id in the second query, if a combined list of names and local record IDs is required. Such IDs remain specific to their source."
+    },
+    {
+      "question": "How are the column names determined in a UNION result?",
+      "answer": "Answer: In MySQL, output column names come from the first SELECT statement. Aliases in that statement can provide meaningful headings. Result data types, however, are determined using corresponding expressions across the participating queries. SELECT first_name AS given_name, last_name AS surnameFROM customersUNIONSELECT first_name, last_name FROM employeesORDER BY given_name, surname; Expected result (first 3 of 7 rows): given_name surname Anna White Frank Miller Joseph Brown"
+    },
+    {
+      "question": "How can a combined result identify whether a row came from customers or employees?",
+      "answer": "Answer: If both SELECT statements return names only, the source is no longer identifiable. Add a constant column to each query to preserve the source label. The source label also participates in duplicate comparison. SELECT first_name, last_name, 'Customer' AS sourceFROM customersUNIONSELECT first_name, last_name, 'Employee' FROM employeesORDER BY first_name, last_name, source; Expected result: first_name last_name source Anna White Customer Anna White Employee Frank Miller Employee Joseph Brown Customer Kevin Smith Customer Mark Lee Customer Mary Jones Customer Mary Jones Employee Michael Clark Employee Mary and Anna each appear twice because their source labels differ. This describes record origin, not a verified unique-person identity."
+    },
+    {
+      "question": "What is UNION ALL?",
+      "answer": "Answer: UNION ALL combines the rows from every participating SELECT without eliminating duplicates. It is useful when each occurrence must be retained, for example when appending records from separate transaction tables. SELECT first_name, last_name FROM customersUNION ALLSELECT first_name, last_name FROM employeesORDER BY first_name, last_name; Expected result: first_name last_name Anna White Anna White Frank Miller Joseph Brown Kevin Smith Mark Lee Mary Jones Mary Jones Michael Clark All nine rows remain, including two occurrences each of Anna White and Mary Jones."
+    },
+    {
+      "question": "What is the difference between UNION and UNION ALL?",
+      "answer": "Answer: Both use the same column-compatibility rules. UNION removes duplicate result rows, whereas UNION ALL preserves them. UNION ALL generally avoids the extra work of duplicate elimination, but actual performance depends on the query plan and data. Property UNION UNION ALL Duplicates Removed Retained Sample row count 7 9 Use case Distinct combined list Preserve all records Ordering ORDER BY required ORDER BY required"
+    },
+    {
+      "question": "How can the combined result be sorted?",
+      "answer": "Answer: Neither UNION nor UNION ALL guarantees a particular output order without ORDER BY. Place ORDER BY after the last SELECT to sort the complete result. Use output column names or aliases from the first SELECT. SELECT first_name, last_name FROM customersUNIONSELECT first_name, last_name FROM employeesORDER BY first_name DESC, last_name; Expected result (first 4 of 7 rows): first_name last_name Michael Clark Mary Jones Mark Lee Kevin Smith"
+    },
+    {
+      "question": "When should set operators be used instead of joins?",
+      "answer": "Answer: Use set operators when results have the same logical shape and need to be appended, deduplicated or compared. Use joins when the goal is to retrieve related attributes across tables, such as matching an order with its customer. Set operators can also combine results that were produced by joins, filtered queries or common table expressions (CTEs). They are useful in real applications when the requirement fits their behavior. Additional Set Operators"
+    },
+    {
+      "question": "What is INTERSECT and what does it return?",
+      "answer": "Answer: INTERSECT returns distinct rows appearing in both input results. Unlike UNION, it returns only the common rows. The following supplementary example completes the comparison using the same dataset. SELECT first_name, last_name FROM customersINTERSECTSELECT first_name, last_name FROM employeesORDER BY first_name, last_name; Expected result: first_name last_name Anna White Mary Jones"
+    },
+    {
+      "question": "What is EXCEPT and how does it differ from INTERSECT?",
+      "answer": "Answer: EXCEPT returns distinct rows from the first result that are not present in the second result. The direction matters: customers EXCEPT employees differs from employees EXCEPT customers. Some database systems, such as Oracle, use the name MINUS for set difference. MySQL supports INTERSECT and EXCEPT beginning with version 8.0.31. SELECT first_name, last_name FROM customersEXCEPTSELECT first_name, last_name FROM employeesORDER BY first_name, last_name; Expected result: first_name last_name Joseph Brown Kevin Smith Mark Lee SELECT first_name, last_name FROM employeesEXCEPTSELECT first_name, last_name FROM customersORDER BY first_name, last_name; Expected result: first_name last_name Frank Miller Michael Clark"
+    },
+    {
+      "question": "How do the four set operators differ in their results?",
+      "answer": "Answer: Using the two name lists above, UNION returns all distinct name pairs, UNION ALL retains all occurrences, INTERSECT keeps the shared name pairs, and EXCEPT keeps only the name pairs unique to the first result. Operator Result from sample Rows UNION Distinct combined names 7 UNION ALL All name occurrences 9 INTERSECT Common name pairs 2 EXCEPT Customers not in employee names 3"
+    },
+    {
+      "question": "What is the difference between single-row functions and aggregate functions?",
+      "answer": "Answer: Single-row functions operate on values for each row and return a result for that row. Examples include string functions such as UPPER(), numeric functions such as ABS(), date functions and NULL-handling functions such as COALESCE(). Aggregate functions calculate a summary across a group of rows. Examples include SUM(), COUNT(), MIN(), MAX() and AVG().\n\n```java\nSELECT first_name, UPPER(first_name) AS upper_nameFROM customersORDER BY customer_id;\n```\n\nExpected result: first_name upper_name Joseph JOSEPH Kevin KEVIN Mary MARY Mark MARK Anna ANNA"
+    },
+    {
+      "question": "How can aggregate functions summarize an orders table?",
+      "answer": "Answer: The following illustrative order data contains ten orders with sales amounts that total 380. Each order has its own order ID and customer ID. The values are constructed to demonstrate both ordinary aggregation and window calculations.\n\n```java\nCREATE TABLE orders (    order_id INT PRIMARY KEY,    customer_id INT,    sales DECIMAL(10,2),    FOREIGN KEY (customer_id)        REFERENCES customers(customer_id));INSERT INTO orders VALUES(1, 1, 10), (2, 2, 15), (3, 1, 20),(4, 3, 25), (5, 2, 30), (6, 3, 35),(7, 1, 40), (8, 4, 45), (9, 2, 70),(10, 3, 90);\nSELECT SUM(sales) AS total_sales,       COUNT(*) AS order_count,       MIN(sales) AS min_sales,       MAX(sales) AS max_sales,       AVG(sales) AS avg_salesFROM orders;\n```\n\nExpected result: total_sales order_count min_sales max_sales avg_sales 380 10 10 90 38.0 Without GROUP BY, the aggregate functions summarize the entire input into one result row. The underlying table still contains ten individual orders."
+    },
+    {
+      "question": "How does GROUP BY calculate a total for each customer?",
+      "answer": "Answer: GROUP BY divides the input rows into groups according to the specified column or expressions. Each aggregate function is evaluated once per group. The result contains one row for each customer ID represented in orders.\n\n```java\nSELECT customer_id, SUM(sales) AS total_salesFROM ordersGROUP BY customer_idORDER BY customer_id;\n```\n\nExpected result: customer_id total_sales 1 70 2 115 3 150 4 45 Customer 1 has three orders worth 10, 20 and 40, giving a total of 70. Customer 5 has no order, so that customer does not appear in the orders-only aggregation."
+    },
+    {
+      "question": "What rules apply to nonaggregated columns in a GROUP BY query?",
+      "answer": "Answer: A selected column that is neither aggregated nor included in GROUP BY must be functionally dependent on the grouping columns, or otherwise permitted by the database’s grouping rules. With MySQL ONLY_FULL_GROUP_BY enabled, an unrelated nonaggregated column is rejected. A GROUP BY column need not appear in SELECT.\n\n```java\nSELECT customer_id, order_id, SUM(sales) AS total_salesFROM ordersGROUP BY customer_id;\n```\n\nThis is invalid under MySQL strict grouping rules because a customer can have several order IDs, so there is no single order_id to return for the group. Conversely, the following query is valid even though customer_id is not selected.\n\n```java\nSELECT SUM(sales) AS total_salesFROM ordersGROUP BY customer_idORDER BY total_sales;\n```\n\nExpected result: total_sales 45 70 115 150"
+    },
+    {
+      "question": "What is the limitation of ordinary aggregate functions and GROUP BY?",
+      "answer": "Answer: Aggregates reduce the detail visible in the result: an ungrouped SUM returns one total, while GROUP BY returns one row per group. Neither result retains every original order as a separate row. Grouping by the unique order_id would retain one row per order, but its SUM(sales) would simply equal the sales amount of that order. The source data is not deleted; it is only summarized in the query result.\n\n```java\nSELECT order_id, SUM(sales) AS total_salesFROM ordersGROUP BY order_idORDER BY order_id;\n```\n\nExpected result (first 4 of 10 rows): order_id total_sales 1 10 2 15 3 20 4 25"
+    },
+    {
+      "question": "What is a window function in SQL?",
+      "answer": "Answer: A window function calculates a value using a related collection of result rows, called a window, while retaining each input row in the output of that query block. This makes it possible to display both individual values and calculated summaries in the same report. Window functions use the OVER clause.\n\n```java\nSELECT order_id, sales,       SUM(sales) OVER () AS total_salesFROM ordersORDER BY order_id;\n```\n\nExpected result: order_id sales total_sales 1 10 380 2 15 380 3 20 380 4 25 380 5 30 380 6 35 380 7 40 380 8 45 380 9 70 380 10 90 380 All ten order rows remain visible. The total sales of 380 appears alongside every order. This is a supplementary implementation of the requirement to retain detail while showing the total."
+    },
+    {
+      "question": "How does PARTITION BY calculate group totals without collapsing rows?",
+      "answer": "Answer: PARTITION BY divides the window input into groups. Unlike GROUP BY, it does not combine the rows into one row per group. SUM(sales) OVER (PARTITION BY customer_id) calculates a separate total for each customer and places that total next to each of the customer’s orders.\n\n```java\nSELECT order_id, customer_id, sales,       SUM(sales) OVER (PARTITION BY customer_id)           AS customer_totalFROM ordersORDER BY order_id;\n```\n\nExpected result: order_id customer_id sales customer_total 1 1 10 70 2 2 15 115 3 1 20 70 4 3 25 150 5 2 30 115 6 3 35 150 7 1 40 70 8 4 45 45 9 2 70 115 10 3 90 150"
+    },
+    {
+      "question": "How can orders be divided into selected groups while retaining individual rows?",
+      "answer": "Answer: A business requirement may specify orders 1–4 as one group, 5–8 as another and 9–10 as a third. A CASE expression can assign a group label, and a window SUM can calculate the total for each label. This illustrative query preserves every order row and its group total.\n\n```java\nWITH grouped_orders AS (    SELECT order_id, sales,           CASE WHEN order_id <= 4 THEN 1                WHEN order_id <= 8 THEN 2                ELSE 3 END AS group_id    FROM orders)SELECT order_id, group_id, sales,       SUM(sales) OVER (PARTITION BY group_id)           AS group_totalFROM grouped_ordersORDER BY order_id;\n```\n\nExpected result: order_id group_id sales group_total 1 1 10 70 2 1 15 70 3 1 20 70 4 1 25 70 5 2 30 150 6 2 35 150 7 2 40 150 8 2 45 150 9 3 70 160 10 3 90 160"
+    },
+    {
+      "question": "What are the major categories of window functions?",
+      "answer": "Answer: Window functions include aggregate functions used with OVER, ranking functions and value-related functions. Aggregate window functions calculate totals, counts and averages without grouping away the detail. Ranking functions assign positions based on ordering. Value-related functions access values from other rows or positions within a window. Category Functions Purpose Aggregate SUM, COUNT, AVG, MIN, MAX Calculate summaries Ranking ROW_NUMBER, RANK, DENSE_RANK Assign row positions or ranks Value LAG, LEAD, FIRST_VALUE, LAST_VALUE Retrieve related row values For example, ROW_NUMBER() can number orders sorted by sales, while LAG(sales) can retrieve the previous order’s sales according to a defined ordering. These functions are distinct from ordinary grouped aggregates; detailed window frames and ranking behavior are advanced topics."
+    },
+    {
+      "question": "How do GROUP BY and window functions differ?",
+      "answer": "Answer: Choose GROUP BY when the desired output is a summary with one row per group. Choose a window function when individual rows and a related calculation must appear together. Both can be useful within a larger query. The window is calculated over rows available after earlier filtering and grouping operations, so a window function cannot restore detail already removed by GROUP BY in the same query block. Feature GROUP BY Window function Order rows in example 4 grouped rows 10 detailed rows Grouping syntax GROUP BY customer_id OVER (PARTITION BY customer_id) Total for customer 1 One row, total 70 Three rows, each showing 70 Original table Unchanged Unchanged"
+    }
+  ]
+}
