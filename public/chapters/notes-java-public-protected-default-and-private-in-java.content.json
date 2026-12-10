@@ -1,0 +1,111 @@
+{
+  "title": "Notes Java Public Protected Default And Private In Java",
+  "itemsPerPage": 2,
+  "source": "notes-java-public-protected-default-and-private-in-java.docx",
+  "items": [
+    {
+      "question": "What are inherited, overridden and specialized methods?",
+      "answer": "Answer: An inherited method is available to a subclass from its superclass. An overriding method provides a subclass-specific implementation of an inherited instance method. A specialized method is introduced by a subclass and is not declared in its superclass. For example, Eagle can inherit sleep() from Bird, override fly(), and introduce a new behavior. Access modifiers determine which members can be used and which methods are eligible for overriding."
+    },
+    {
+      "question": "What is a package in Java and how is it named?",
+      "answer": "Answer: A package groups related classes and provides a namespace that helps avoid naming conflicts. It also establishes a boundary for package-level access. A common naming convention is a reversed organization domain followed by project and module names, such as com.example.project.service. Short package names p1 and p2 are valid for demonstrations. The package declaration appears before imports and class declarations.\n\n```java\npackage p1;public class Demo {}\n```"
+    },
+    {
+      "question": "What are the four access levels for class members in Java?",
+      "answer": "Answer: An access modifier specifies where a field, method or constructor can be accessed, subject to the accessibility of the declaring class. Java provides public, protected, package-private (no modifier), and private access. Package-private is sometimes called default access, but the keyword default is not written to declare it."
+    },
+    {
+      "question": "How can the four access levels be demonstrated using two packages?",
+      "answer": "Answer: Consider five classes in a project. Package p1 contains Demo, Demo1 and Demo2. Package p2 contains Demo3 and Demo4. Demo2 and Demo4 extend Demo; Demo1 and Demo3 are unrelated to Demo. This arrangement demonstrates the effect of package location and inheritance separately. src/ p1/ Demo.java Demo1.java Demo2.java p2/ Demo3.java Demo4.java"
+    },
+    {
+      "question": "How can all four fields be accessed inside their declaring class?",
+      "answer": "Answer: Inside Demo, the display() instance method can access every field directly, regardless of the modifier. Each field belongs to the current Demo object. The private field d is accessible here because the method is inside its declaring class. p1/Demo.java\n\n```java\npackage p1;public class Demo {    public int a = 10;    protected int b = 20;    int c = 30;    private int d = 40;    public void display() {        System.out.println(a);        System.out.println(b);        System.out.println(c);        System.out.println(d);    }}\n```\n\nCalling new Demo().display() prints 10, 20, 30 and 40 on separate lines."
+    },
+    {
+      "question": "Which fields can an unrelated class in the same package access?",
+      "answer": "Answer: Demo1 is in p1 but does not extend Demo. It creates a Demo object and uses the dot operator to access its public, protected and package-private fields. The private field cannot be accessed directly from this separate top-level class. Protected access within the same package does not require inheritance. p1/Demo1.java\n\n```java\npackage p1;public class Demo1 {    public void display1() {        Demo obj = new Demo();        System.out.println(obj.a);        System.out.println(obj.b);        System.out.println(obj.c);        // obj.d is private: not accessible here.    }}\n```\n\nExpected output 102030"
+    },
+    {
+      "question": "Which fields can a subclass in the same package access?",
+      "answer": "Answer: Demo2 extends Demo and belongs to p1. Its instance method can directly use the inherited accessible fields a, b and c through the current object, without constructing a separate Demo instance. The private field d is part of the superclass state but is not an inherited accessible member. p1/Demo2.java\n\n```java\npackage p1;public class Demo2 extends Demo {    public void display2() {        System.out.println(a);        System.out.println(b);        System.out.println(c);        // d is private: not accessible here.    }}\n```\n\nExpected output 102030"
+    },
+    {
+      "question": "Why is import used when a class belongs to another package?",
+      "answer": "Answer: Demo belongs to p1, whereas Demo3 and Demo4 belong to p2. The import declaration allows the simple name Demo to refer to p1.Demo, just as import java.util.Scanner makes Scanner available by its simple name. An import is not mandatory if the fully qualified class name is used instead. Importing a type does not bypass member access restrictions.\n\n```java\nimport p1.Demo;// Inside a method, without the import:// p1.Demo obj = new p1.Demo();\n```"
+    },
+    {
+      "question": "Which fields can an unrelated class outside the package access?",
+      "answer": "Answer: Demo3 belongs to p2 and does not extend Demo. It can access only the public field a. Protected b is inaccessible because Demo3 is outside p1 and is not a subclass. Package-private c is restricted to p1, and private d is restricted to its declaring class context. p2/Demo3.java\n\n```java\npackage p2;import p1.Demo;public class Demo3 {    public void display3() {        Demo obj = new Demo();        System.out.println(obj.a);        // obj.b, obj.c and obj.d are inaccessible.    }}\n```\n\nExpected output 10"
+    },
+    {
+      "question": "Which fields can a subclass outside the package access?",
+      "answer": "Answer: Demo4 belongs to p2 and extends Demo. It can access public a and protected b directly through its current subclass object. It cannot access package-private c across the package boundary or private d. The class does not need to create a separate Demo object to access its own inherited fields. p2/Demo4.java\n\n```java\npackage p2;import p1.Demo;public class Demo4 extends Demo {    public void display4() {        System.out.println(a);        System.out.println(b);        // c and d are inaccessible.    }}\n```\n\nExpected output 1020"
+    },
+    {
+      "question": "What is the access modifier comparison table for the five classes?",
+      "answer": "Answer: The table summarizes direct access to the four fields in the preceding project. The same rules apply to ordinary member methods, subject to their declaration and the type of reference used. A public declaring class is assumed throughout. Location\n\n```java\npublic a\nprotected b\n```\n\nPackage c\n\n```java\nprivate d\n```\n\nDemo (same class) Yes Yes Yes Yes Demo1 (same package) Yes Yes Yes No Demo2 (same-package subclass) Yes Yes Yes No Demo3 (other package) Yes No No No Demo4 (other-package subclass) Yes Yes* No No\n\n```java\n*For a protected instance member accessed outside its package, the qualifying reference must have the subclass type (or a subtype of it), not an arbitrary superclass type.\n```"
+    },
+    {
+      "question": "How can the entire two-package example be executed?",
+      "answer": "Answer: The five class files from the previous answers form one project. Add Main.java at the source root. Its main() method creates objects of all five classes and invokes their accessible display methods. Public methods may display private state internally without permitting direct field access from outside.\n\n```java\nimport p1.Demo;import p1.Demo1;import p1.Demo2;import p2.Demo3;import p2.Demo4;public class Main {    public static void main(String[] args) {        System.out.println(\"Demo:\");        new Demo().display();        System.out.println(\"Demo1:\");        new Demo1().display1();        System.out.println(\"Demo2:\");        new Demo2().display2();        System.out.println(\"Demo3:\");        new Demo3().display3();        System.out.println(\"Demo4:\");        new Demo4().display4();    }}\n```\n\nCompile and run from the project directory javac -d out src/p1/*.java src/p2/*.java src/Main.javajava -cp out Main Expected output Demo:10203040Demo1:102030Demo2:102030Demo3:10Demo4:1020"
+    },
+    {
+      "question": "Can a subclass in another package access a protected member through any superclass object?",
+      "answer": "Answer: No. The protected access rule outside the declaring package is more specific than simply being inside a subclass. Inside Demo4, b or this.b is valid, and other.b is valid when other has type Demo4. However, base.b is illegal when base has type Demo, even though the code is inside Demo4. In the same package this extra qualifier restriction does not apply.\n\n```java\npackage p2;import p1.Demo;public class Demo4 extends Demo {    public void check(Demo4 other, Demo base) {        System.out.println(this.b);  // Valid        System.out.println(other.b); // Valid        // System.out.println(base.b); // Invalid    }}\n```"
+    },
+    {
+      "question": "What does increasing or decreasing the visibility of a member mean?",
+      "answer": "Answer: The access levels can be arranged from the most restrictive to the least restrictive: private → package-private → protected → public. Moving toward public increases the permitted access scope; moving toward private decreases it. A compiler error indicating that a member is not visible or has private/protected access means the attempted access is not permitted. This ordering is useful for understanding overriding: an overriding method cannot be less accessible than the method it overrides. Private methods are not overridden. This is a technical clarification of the visibility principle."
+    },
+    {
+      "question": "What is the difference between a primitive return type and a reference return type?",
+      "answer": "Answer: A primitive return type such as int indicates that the method returns a primitive value. A reference return type such as Animal indicates that the method returns a reference value compatible with that type, or null. The type name is not itself an object or a return value. A void method returns no value. A return expression must be compatible with the declared return type."
+    },
+    {
+      "question": "How can a method return an Animal object reference and an integer value?",
+      "answer": "Answer: An Animal object has a name field and a makeNoise() method. Demo.send() returns an Animal reference, while Demo.send2() returns the integer 10. The calling code collects the results in variables of compatible types. The object is not copied when its reference is returned. Main.java (all three classes in one file)\n\n```java\nclass Animal {    String name;    void makeNoise() {        System.out.println(\"Animal is making noise\");    }}\nclass Demo {    Animal send() {        return new Animal();    }    int send2() {        return 10;    }}\npublic class Main {    public static void main(String[] args) {        Demo d = new Demo();        int res1 = d.send2();        Animal res2 = d.send();        System.out.println(res1);        System.out.println(res2.name);        res2.makeNoise();        res2.name = \"Lion\";        System.out.println(res2.name);    }}\n```\n\nExpected output 10nullAnimal is making noiseLion"
+    },
+    {
+      "question": "What happens in JVM memory when a method returns a reference?",
+      "answer": "Answer: Conceptually, each method invocation has a stack frame containing its local variables and parameters. When send() executes new Animal(), an Animal object is created on the heap in the JVM’s abstract execution model. Its reference is returned to main(), where res2 receives a copy of that reference. The send() frame is removed when the call returns, but the Animal object remains reachable through res2. Its String field name initially has the default value null. Actual object placement and reference representation may be optimized by a JVM. During send(): main frame: d ---> Demo object send frame: temporary reference ---> Animal object name = nullAfter send() returns: main frame: res2 ----------------> Animal object name = null"
+    },
+    {
+      "question": "Why can a returned reference be used to call methods and modify fields?",
+      "answer": "Answer: The returned reference identifies the same object created by send(). The expression res2.makeNoise() invokes the instance method on that object. Assigning res2.name = \"Lion\" modifies its accessible field. Access modifiers still apply: a reference does not grant permission to access private members. In the preceding example, name has package-private access, so Main can access it in the same package; protected also works in this same-package setting."
+    },
+    {
+      "question": "What happens if an Animal reference is printed directly?",
+      "answer": "Answer: ```java\nSystem.out.println(res2) calls String.valueOf on the object, which invokes toString() for a non-null reference. If Animal inherits Object.toString(), the result has the form class-name@hexadecimal-hash-code, for example Animal@1a2b3c. This is an illustrative format, not a fixed output or a memory address. A class can override toString() to display meaningful data. Java references are not exposed as ordinary numeric memory addresses, and identity hash codes are not guaranteed unique or derived from addresses. Java does not expose ordinary pointer arithmetic on references. This reduces certain memory-safety risks but does not guarantee application security. Object hash codes are not cryptographic password hashes; operating-system memory isolation is a separate protection.\n```\n\nPassing primitive values and object references"
+    },
+    {
+      "question": "How can primitive values and object references be passed to methods?",
+      "answer": "Answer: A method parameter declares what type of value the method receives. In send3(int a), a receives a copy of an integer. In send4(Animal a), a receives a copy of an Animal reference. In either case Java passes the argument by value. Passing an object reference does not make the caller’s variable itself available for reassignment by the method. Main.java (reuse Animal from the earlier example)\n\n```java\nclass Demo {    void send3(int a) {        System.out.println(a);    }    void send4(Animal a) {        a.name = \"Tiger\";        a.makeNoise();        System.out.println(a.name);    }}\npublic class Main {    public static void main(String[] args) {        Demo d = new Demo();        d.send3(20);        int res3 = 20;        d.send3(res3);        Animal res4 = new Animal();        d.send4(res4);        System.out.println(res4.name);    }}\n```\n\nExpected output 2020Animal is making noiseTigerTiger"
+    },
+    {
+      "question": "Why can a method change an object’s field but not a caller’s primitive variable?",
+      "answer": "Answer: A primitive parameter is a separate local variable containing a copy of the caller’s value. Updating it does not change the original variable. An object-reference parameter is also a copy, but both references identify the same object. Changing an accessible field through the copied reference therefore changes the shared object. The following example demonstrates the distinction using Sample and Sam. Main.java\n\n```java\nclass Sam {    int data = 10;}\nclass Sample {    void modify1(int a) {        a = a + 10;        System.out.println(a);    }    void modify2(Sam a) {        a.data = a.data + 20;        System.out.println(a.data);    }}\npublic class Main {    public static void main(String[] args) {        Sample s = new Sample();        int x = 10;        s.modify1(x);        System.out.println(x);        Sam sa = new Sam();        s.modify2(sa);        System.out.println(sa.data);    }}\n```\n\nExpected output 20103030"
+    },
+    {
+      "question": "How does the Sample program work step by step in memory?",
+      "answer": "Answer: When modify1(x) is called, the value 10 is copied from x into parameter a. The method changes a to 20, prints it, and returns. The main method’s x remains 10. When modify2(sa) is called, a copy of the reference in sa is stored in parameter a. Both refer to the same Sam object. Adding 20 to a.data changes the field from 10 to 30. After the method returns, sa still points to that modified object. Operation Caller value Parameter / object modify1(x) begins x = 10 a = 10 a = a + 10 x = 10 a = 20 modify1 returns x = 10 Frame removed modify2(sa) begins sa → Sam a → same Sam, data = 10 a.data += 20 sa → Sam Same Sam, data = 30 modify2 returns sa.data = 30 Frame removed"
+    },
+    {
+      "question": "What happens when only an object’s primitive field is passed to a method?",
+      "answer": "Answer: Passing sa.data to modify1() passes an integer value, not the Sam reference. The parameter a receives a copy of 10 and becomes 20 inside modify1(). The Sam object still contains 10 when the method returns. To change the field using modify2(), pass the object reference instead. The following main method uses the Sam and Sample classes from the earlier example.\n\n```java\npublic class Main {    public static void main(String[] args) {        Sample s = new Sample();        Sam sa = new Sam();        s.modify1(sa.data);        System.out.println(sa.data);        s.modify2(sa);        System.out.println(sa.data);    }}\n```\n\nExpected output 20103030"
+    },
+    {
+      "question": "Does assigning a new object to a reference parameter change the caller’s reference?",
+      "answer": "Answer: No. This is the key distinction between passing a reference value and true pass-by-reference. A method can change the shared object through its parameter, but reassigning the parameter to another object changes only that parameter. This additional example clarifies Java’s pass-by-value rule.\n\n```java\nclass Sam {    int data = 10;}public class Main {    static void replace(Sam a) {        a = new Sam();        a.data = 99;    }    public static void main(String[] args) {        Sam sa = new Sam();        replace(sa);        System.out.println(sa.data);    }}\n```\n\nExpected output 10"
+    },
+    {
+      "question": "What is a wrapper class and how is it different from a primitive?",
+      "answer": "Answer: A wrapper class represents a primitive value as an object, such as Integer for int and Float for float. A primitive variable stores the primitive value, while an Integer or Float variable holds a reference to a wrapper object. Autoboxing converts primitives to wrappers; unboxing retrieves the primitive value. Wrapper objects are immutable, so changing a local wrapper variable does not mutate the original wrapper object. Use valueOf() or autoboxing rather than deprecated wrapper constructors.\n\n```java\npublic class Main {    public static void main(String[] args) {        int a = 10;        Integer b = Integer.valueOf(a);        float c = 3.147f;        Float d = Float.valueOf(c);        System.out.println(b);        System.out.println(d);    }}\n```\n\nExpected output 103.147"
+    },
+    {
+      "question": "Why does sorting an array inside a method affect the original array?",
+      "answer": "Answer: An array is an object in Java. Passing an array argument copies its reference, allowing the method to modify the same array’s elements. Sorting those elements in place changes the array observed by the caller. To avoid changing the original, the method can copy the array first. This is the same principle demonstrated by the Sam object’s data field.\n\n```java\nimport java.util.Arrays;public class Main {    static void sort(int[] a) {        Arrays.sort(a);    }    public static void main(String[] args) {        int[] values = {30, 10, 20};        sort(values);        System.out.println(Arrays.toString(values));    }}\n```\n\nExpected output [10, 20, 30]"
+    }
+  ]
+}
