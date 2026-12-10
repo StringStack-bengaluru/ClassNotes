@@ -1,0 +1,3720 @@
+{
+  "title": "Notes Java Set Based Classes",
+  "mode": "document",
+  "source": "notes-java-set-based-classes.docx",
+  "pageCount": 15,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a Set in the Java Collection Framework?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A Set is a collection that does not allow duplicate elements. Unlike a List, it does not provide indexed access such as get(0). It is useful when each value must appea",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r only once, such as unique usernames, registration IDs or visited product IDs. Set is an interface, not a class that can be instantiated directly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How do List, Queue and Set differ?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "All three are collection interfaces, but their purposes differ. A List",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " maintains a sequence and allows repeated elements. A Queue is designed for processing elements according to a particular order or priority. A Set focuses on uniqueness; its ordering depends on the implementation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Collection",
+          "Primary purpose",
+          "Example"
+        ],
+        [
+          "List",
+          "Indexed sequence; duplicates allowed",
+          "ArrayList"
+        ],
+        [
+          "Queue",
+          "Processing by arrival or priority",
+          "PriorityQueue"
+        ],
+        [
+          "Set",
+          "Unique elements",
+          "TreeSet, HashSet"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Which implementations of Set are commonly used in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "TreeSet stores unique elements in sorted order. HashSet ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "stores unique elements without guaranteeing iteration order. LinkedHashSet maintains encounter order, which is insertion order under ordinary add operations. All belong to java.util. The implementation should be chosen according to the required behavior, n",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ot simply because all three prevent duplicates.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is a TreeSet and how is it created?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "TreeSet implements NavigableSet and stores elements according to natural ordering or a supplied Comparator. For Integer values, natural orde",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ring is ascending numerical order. When elements are inserted in an arbitrary order, traversal still produces the sorted sequence. The add() method returns true for a new element and false for a duplicate.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class TreeSetDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>();\n        set.add(30);\n        set.add(10);\n        set.add(50);\n        set.add(20);\n        set.add(40);\n        System.out.println(set.add(30));\n        System.out.println(set);\n        System.out.println(set.size());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "false\n[10, 20, 30, 40, 50]\n5"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How does TreeSet store elements internally?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A TreeSet in OpenJDK is backed by a TreeMap, which uses a red-black tree. Each element acts as a key ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "in the backing map. A red-black tree is a self-balancing binary search tree. Each node has at most two children. Values smaller according to the ordering belong in the left subtree, and larger values belong in the right subtree. Unlike a binary heap, the s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "earch-tree ordering applies to entire subtrees.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Illustrative balanced search tree\n          30\n        /    \\\n      20      40\n     /          \\\n   10            50\n\nIn-order traversal: 10, 20, 30, 40, 50"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The diagram illustrates the search-tree property, n",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ot a guaranteed internal TreeSet shape. Actual red-black balancing can rotate nodes and change the root without changing the sorted traversal.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How are elements inserted and located in a TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Insertion compares the new value with the current node. St",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "arting from the root, a smaller value follows the left branch and a larger value follows the right branch. A comparison result of zero means the existing key is equivalent, so the new value is not inserted. For example, in the illustrative tree above, sear",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ching for 50 compares it ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "with 30, then 40, then finds 50. Inserting 35 follows the right branch from 30 and the left branch from 40. Red-black balancing may then rearrange the tree to preserve logarithmic height.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is a red-black tree and why is bala",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ncing important?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A red-black tree associates a red or black color with each node. The root and conceptual empty leaves are black, no red node has a red child, and paths from a node to its descendant empty leaves contain the same number of black nodes. Inse",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rtion and deletion can trigger recoloring and rotations. These rules keep the height proportional to log n even when elements arrive in sorted order. TreeSet guarantees O(log n) time for add(), remove() and contains(). An ordinary unbalanced search tree ca",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n become a long chain, requiring O(n) operations in the worst case.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How is TreeSet different from PriorityQueue?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "PriorityQueue is generally backed by a binary heap. It guarantees that the head is the least element under its ordering, but iteration does ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "not guarantee a fully sorted sequence. Repeated poll() operations extract elements in priority order and remove them. TreeSet maintains sorted unique keys and allows ordered traversal without removal. PriorityQueue permits duplicates; TreeSet rejects equiv",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "alent keys.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class OrderingDemo {\n    public static void main(String[] args) {\n        List<Integer> values = List.of(30, 10, 20, 10);\n        PriorityQueue<Integer> queue = new PriorityQueue<>(values);\n        TreeSet<Integer> set = new TreeSet<>(values);\n        System.out.println(set);\n        while (!queue.isEmpty()) {\n            System.out.print(queue.poll() + \" \");\n        }\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[10, 20, 30]\n10 10 20 30"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Which constructors are available in TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Tr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eeSet can be created empty using natural ordering, empty using a custom comparator, from another Collection, or from a SortedSet. The SortedSet constructor preserves the source set’s ordering. Unlike ArrayList or HashSet, TreeSet has no initial-capacity co",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nstructor because its tree grows by adding nodes rather than filling a backing array.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "TreeSet<Integer> a = new TreeSet<>();\nTreeSet<Integer> b = new TreeSet<>(Comparator.reverseOrder());\nTreeSet<Integer> c = new TreeSet<>(List.of(30, 10, 20));\nTreeSet<Integer> d = new TreeSet<>(b);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Can TreeSet contain duplicate, heterogeneous or null values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Duplicates are rejected based on the comparison result, not merely reference identity. A natural-order TreeSet requires elements that can be mutually compared. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "For instance, Integer and String cannot be compared using their natural ordering; attempting to mix them may cause ClassCastException. Generic type parameters help prevent such errors at compile time. A natural-order TreeSet does not permit null because nu",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ll cannot be naturally compared. A custom comparator that explicitly supports null can permit it. HashSet and LinkedHashSet use different rules, so the restriction is not true of every Set.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can TreeSet store elements in descending order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A Comparat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "or defines the ordering used by TreeSet. Comparator.reverseOrder() reverses the natural ordering. This changes iteration order and the interpretation of first(), last() and navigational methods. It does not introduce duplicates.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class ReverseTreeDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(Comparator.reverseOrder());\n        set.addAll(List.of(30, 10, 40, 20));\n        System.out.println(set);\n        System.out.println(set.first());\n        System.out.println(set.last());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[40, 30, 20, 10]\n40\n10"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How are the smallest and largest elements accessed or removed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a TreeSet with natural ascending ordering, first() returns the smallest element and last() ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "returns the largest, without removing either. pollFirst() removes and returns the smallest, and pollLast() removes and returns the largest. On an empty TreeSet, first() and last() throw NoSuchElementException, while the poll methods return null.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class EndValuesDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(List.of(30, 10, 50, 20));\n        System.out.println(set.first());\n        System.out.println(set.last());\n        System.out.println(set.pollFirst());\n        System.out.println(set.pollLast());\n        System.out.println(set);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "10\n50\n10\n50\n[20, 30]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What are lower(), floor(), ceiling() and higher() in TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These methods locate neighboring elements",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " using the set’s comparator. With natural ascending order, lower(x) finds the greatest ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "value strictly less than x; floor(x) includes equality. ceiling(x) finds the smallest value greater than or equal to x; higher(x) excludes equality. They return null if ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "no suitable value exists. This is navigation by value, not access by index.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Method",
+          "For x = 30",
+          "For x = 25"
+        ],
+        [
+          "lower(x)",
+          "20",
+          "20"
+        ],
+        [
+          "floor(x)",
+          "30",
+          "20"
+        ],
+        [
+          "ceiling(x)",
+          "30",
+          "30"
+        ],
+        [
+          "higher(x)",
+          "40",
+          "30"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class NavigationDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(List.of(10, 20, 30, 40, 50));\n        System.out.println(set.lower(30));\n        System.out.println(set.floor(30));\n        System.out.println(set.ceiling(30));\n        System.out.println(set.higher(30));\n        System.out.println(set.lower(10));\n        System.out.println(set.higher(50));\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "20\n30\n30\n40\nnull\nnull"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How are ranges of elements obtained from TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "headSet(), tailSet() and subS",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "et() return sorted views of selected ranges. By default headSet(to) excludes the upper boundary, tailSet(from) includes the lower boundary, and subSet(from, to) includes the lower boundary but excludes the upper. Overloads allow inclusion or exclusion of e",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ach boundary. These operations use the set ordering.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class RangeDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(List.of(10, 20, 30, 40, 50));\n        System.out.println(set.headSet(30));\n        System.out.println(set.tailSet(30));\n        System.out.println(set.subSet(20, 50));\n        System.out.println(set.subSet(20, false, 50, true));\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[10, 20]\n[30, 40, 50]\n[20, 30, 40]\n[30, 40, 50]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A range is a backed v",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "iew, not an independent copy. Removing an element from the view removes it from the original set. Adding a value outside the view’s boundaries throws IllegalArgumentException. A new TreeSet<>(view) creates an independent set.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How do we traverse a TreeS",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "et in ascending and descending order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "TreeSet does not implement List and has no get(index) or ListIterator. The enhanced for loop and Iterator traverse according to the set’s ordering; descendingIterator() traverses the reverse ordering. descendingSet() r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eturns a reverse-order view without deleting elements.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class TreeTraversal {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(List.of(40, 10, 30));\n        for (int value : set) {\n            System.out.print(value + \" \");\n        }\n        System.out.println();\n        Iterator<Integer> it = set.descendingIterator();\n        while (it.hasNext()) {\n            System.out.print(it.next() + \" \");\n        }\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "10 30 40\n40 30 10"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. When is TreeSet a suitable choice for an application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "It is useful when data must remain unique and sorted while new values are inserted. Examples include maintaining distinct prices in a price filter, sorted available appointment times, or a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "set of unique identifiers with range searches. For products that can share a price, a set of prices is appropriate, but storing products by price alone can discard distinct products. A comparator for products should include an additional distinguishing key",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ", such as product ID, if each product must be retained.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What is HashSet and how does it differ from TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "HashSet is a Set implementation backed by a hash table (a HashMap in OpenJDK). It does not guarantee insertion order or ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "sorted order. It uses hashCode() and equals() to identify equivalent elements. It is a suitable choice when membership testing and duplicate prevention are more important than ordered traversal. A HashSet permits one null element.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class HashSetDemo {\n    public static void main(String[] args) {\n        HashSet<Integer> set = new HashSet<>();\n        System.out.println(set.add(100));\n        System.out.println(set.add(200));\n        System.out.println(set.add(100));\n        System.out.println(set.contains(200));\n        System.out.println(set.size());\n        System.out.println(set.remove(100));\n        System.out.println(set.contains(100));\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\ntrue\nfalse\ntrue\n2\ntrue\nfalse"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How does HashSet store eleme",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nts internally?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In OpenJDK 21, HashSet uses a HashMap in which each set element is stored as a map key, with a shared placeholder value. The hash table contains buckets. A hash value is calculated from an element’s hashCode(), and the bucket index is deriv",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ed from that hash and the current table capacity. A bucket can contain multiple entries when different keys are assigned to the same bucket. The hash table does not store elements in their insertion sequence.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How is a bucket index calculated in a HashS",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "et?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In OpenJDK 21, HashMap spreads the bits of a non-null key’s hash code using h ^ (h >>> 16), then uses (capacity - 1) & hash to obtain a bucket index. For a table with capacity 16, valid bucket indexes are 0 through 15. For small nonnegative Integer val",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ues the spread hash is the integer itself, so 10 goes to bucket 10 and 26 also goes to bucket 10. These are internal implementation details, not public API guarantees.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Capacity = 16\nIndex for 10: (16 - 1) & 10 = 10\nIndex for 26: (16 - 1) & 26 = 10\n\nBucket 10: 10 -> 26\nOther buckets may be empty."
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a conceptual bucket diagram. The exact iteration order and internal arrangement are not part of the HashSet contract.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What is a hash collision and how are duplicates detected?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A hash collision can occur ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "when two different values have the same hash code or are mapped to the same bucket. HashSet compares relevant stored keys to distinguish them. Two elements with the same hash code can both be stored if equals() returns false. A duplicate is rejected when t",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "he keys are equal according to the equality contract. In OpenJDK, heavily populated buckets can become tree bins under specific capacity and collision conditions, instead of remaining linked lists.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class CollisionDemo {\n    public static void main(String[] args) {\n        String a = \"FB\";\n        String b = \"Ea\";\n        Set<String> set = new HashSet<>();\n        System.out.println(a.hashCode() == b.hashCode());\n        System.out.println(a.equals(b));\n        System.out.println(set.add(a));\n        System.out.println(set.add(b));\n        System.out.println(set.add(new String(\"FB\")));\n        System.out.println(set.size());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\nfalse\ntrue\ntrue\nfalse\n2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What is the relationship between equals() and hash",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Code()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If two objects are equal according to equals(), they must return the same hash code. The reverse is not required: unequal objects may share a hash code. When custom objects are stored in a HashSet, their equals() and hashCode() methods must follow ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "this contract. Otherwise, a logically duplicate object may be retained, or an existing object may not be found. A record automatically supplies value-based equals() and hashCode() for its components.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class UniqueUserDemo {\n    public static void main(String[] args) {\n        record User(int id, String name) {}\n        Set<User> users = new HashSet<>();\n        System.out.println(users.add(new User(101, \"Ravi\")));\n        System.out.println(users.add(new User(101, \"Ravi\")));\n        System.out.println(users.contains(new User(101, \"Ravi\")));\n        System.out.println(users.size());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\nfalse\ntrue\n1"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For uniqueness based only on user ID, use a Set<Integer> of IDs or implement equality based on the ID. Do not",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " change fields used by equals() and hashCode() while an object is stored in a HashSet.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. What are initial capacity and load factor in HashSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Capacity is the number of buckets in the backing hash table, whereas size is the number of unique elements stor",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ed. The usual default initial capacity is 16 buckets and the default load factor is 0.75. In OpenJDK 21 the default table is allocated lazily when the first element is added. The load factor controls when the table grows: a lower factor typically uses more",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " memory and reduces collisions; a higher factor may save memory but increase collisions.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How does HashSet resize when the load factor threshold is reached?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For the default capacity of 16 and load factor of 0.75, the normal resize threshold is 16 × 0.75",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " = 12. When the number of distinct entries exceeds 12, the backing table normally doubles to 32 buckets, with a new threshold of 24. The entries are redistributed according to the expanded table. This is different from an ArrayList, which expands a sequent",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ial backing array as it fills. Collisions can also trigger resizing under particular conditions in OpenJDK.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Capacity",
+          "Normal threshold",
+          "Next capacity"
+        ],
+        [
+          "16",
+          "12",
+          "32"
+        ],
+        [
+          "32",
+          "24",
+          "64"
+        ],
+        [
+          "64",
+          "48",
+          "128"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These values describe ordinary growth under the default load factor in ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "OpenJDK 21. Capacity is not the maximum number of elements and is not exposed by the public HashSet API.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. Which constructors are available in HashSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The no-argument constructor uses default capacity and load factor. Other constructors accept an initia",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "l capacity, an initial capacity and load factor, or a collection of existing elements. Initial capacity is a hint, not a fixed limit. Duplicate values in a collection are removed during construction.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "HashSet<Integer> a = new HashSet<>();\nHashSet<Integer> b = new HashSet<>(32);\nHashSet<Integer> c = new HashSet<>(32, 0.75f);\nHashSet<Integer> d = new HashSet<>(List.of(10, 20, 10));"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How does HashSet handle null, mixed types and traversal?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "HashSet permits a single null and can store heterogeneous references ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "when the declared element type allows them, such as Set<Object>. It does not require elements to implement Comparable. Generic types normally restrict a set to a meaningful element type, which reduces errors. The enhanced for loop and Iterator can traverse",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " it, but neither provides guaranteed insertion or sorted order. There is no get(index), first() or last() in the HashSet API.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class HashSetNullDemo {\n    public static void main(String[] args) {\n        HashSet<Object> set = new HashSet<>();\n        System.out.println(set.add(null));\n        System.out.println(set.add(null));\n        set.add(100);\n        set.add(\"Java\");\n        System.out.println(set.contains(\"Java\"));\n        System.out.println(set.size());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected ",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "true\nfalse\ntrue\n3"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. Why is HashSet useful for fast searching and preventing repeated entries?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Under a well-distributed hash function, add(), contains() and remove() have expected constant-time O(1) performance. HashSet can find the relevant ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "bucket rather than scan all elements. Poor hash distribution can reduce performance. For example, a Set<String> of already registered usernames can test whether a username is present before adding it. A database UNIQUE constraint is still required for enfo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rcing uniqueness reliably across different application processes; a local set alone is not sufficient.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What is LinkedHashSet and why is it used?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "LinkedHashSet extends HashSet and maintains a doubly linked encounte",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r-order chain through its entries in addition to hashing. With ordinary add() operations, iteration follows the order in which unique elements were first inserted. Adding a duplicate does not change its position. It is useful for removing duplicates while ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "retaining the original sequence, such as a recently encountered list of unique products or usernames.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class LinkedSetDemo {\n    public static void main(String[] args) {\n        LinkedHashSet<Integer> set = new LinkedHashSet<>();\n        set.addAll(List.of(30, 10, 50, 20, 10));\n        System.out.println(set);\n        System.out.println(set.add(30));\n        System.out.println(set);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[30, 10, 50, 20]\nfalse\n[30, 10, 50, 20]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. How do HashSet and LinkedHashS",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "et differ internally?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both use hashing to locate entries and reject duplicates. LinkedHashSet additionally maintains links that preserve encounter order. This requires extra memory per entry, but iteration follows the linked sequence and does not scan empt",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "y hash-table buckets. HashSet traversal generally depends on both size and table capacity, while LinkedHashSet traversal is proportional to size. Neither guarantees sorted order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. What methods are common to Set implementations?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Set supports collection o",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "perations such as add(), addAll(), contains(), remove(), size(), isEmpty(), clear(), retainAll() and removeAll(). The return value of add() indicates whether the set changed. addAll() can combine unique elements, retainAll() keeps common elements, and remo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "veAll() removes the elements contained in another collection. These operations mutate the receiving set.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\n\npublic class SetOperations {\n    public static void main(String[] args) {\n        Set<Integer> a = new TreeSet<>(List.of(10, 20, 30));\n        Set<Integer> b = new TreeSet<>(List.of(20, 30, 40));\n        Set<Integer> union = new TreeSet<>(a);\n        union.addAll(b);\n        Set<Integer> common = new TreeSet<>(a);\n        common.retainAll(b);\n        Set<Integer> difference = new TreeSet<>(a);\n        difference.removeAll(b);\n        System.out.println(union);\n        System.out.println(common);\n        System.out.println(difference);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[10, 20, 30, 40]\n[20, 30]\n[10]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. How are Set, SortedSet and NavigableSet r",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "elated in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Set extends Collection, which extends Iterable. SortedSet extends Set and provides sorted traversal and range operations. NavigableSet extends SortedSet and adds navigation methods such as lower(), floor(), ceiling() and higher(). TreeSet i",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "mplements NavigableSet. HashSet implements Set and LinkedHashSet extends HashSet. In Java 21, SortedSet also extends SequencedSet, and LinkedHashSet implements SequencedSet, which supports ordered endpoint operations. HashSet does not implement SequencedSe",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Iterable\n  Collection\n    Set\n      SortedSet\n        NavigableSet -> TreeSet\n      HashSet -> LinkedHashSet\n\nJava 21 additional relationships:\nSequencedSet extends Set and SequencedCollection.\nSortedSet extends SequencedSet.\nLinkedHashSet implements SequencedSet."
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The diagram summarizes interface relationships and implementation choices. Classes also have superclass relationships: TreeSet and HashSet extend AbstractSet; LinkedHashSet extends HashSet.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "31. Which collection should be selected for different ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "data requirements?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The correct collection depends on whether data needs indexed access, FIFO processing, priority-based processing, uniqueness, sorting or insertion order. No single collection is best for every application.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Requirement",
+          "Suitable choice",
+          "Reason"
+        ],
+        [
+          "Indexed access",
+          "ArrayList",
+          "Fast get(index)"
+        ],
+        [
+          "FIFO / stack operations",
+          "ArrayDeque",
+          "Efficient end operations"
+        ],
+        [
+          "Priority processing",
+          "PriorityQueue",
+          "Access highest-priority head"
+        ],
+        [
+          "Unique values, fast membership",
+          "HashSet",
+          "Expected O(1) lookup"
+        ],
+        [
+          "Unique sorted values / ranges",
+          "TreeSet",
+          "O(log n) lookup and navigation"
+        ],
+        [
+          "Unique values in insertion order",
+          "LinkedHashSet",
+          "Hashing plus encounter order"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "All three ordinary Set implementations discussed here are not inherently thread-safe. For shared mutable data, appropriate synchr",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "onization or concurrent collections are necessary. A BlockingQueue is a different abstraction: it coordinates producer and consumer threads using operations such as put() and take().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a Set in the Java Collection Framework?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A Set is a collection that does not allow duplicate elements. Unlike a List, it does not provide indexed access such as get(0). It is useful when each value must appea",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r only once, such as unique usernames, registration IDs or visited product IDs. Set is an interface, not a class that can be instantiated directly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How do List, Queue and Set differ?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "All three are collection interfaces, but their purposes differ. A List",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " maintains a sequence and allows repeated elements. A Queue is designed for processing elements according to a particular order or priority. A Set focuses on uniqueness; its ordering depends on the implementation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Collection",
+            "Primary purpose",
+            "Example"
+          ],
+          [
+            "List",
+            "Indexed sequence; duplicates allowed",
+            "ArrayList"
+          ],
+          [
+            "Queue",
+            "Processing by arrival or priority",
+            "PriorityQueue"
+          ],
+          [
+            "Set",
+            "Unique elements",
+            "TreeSet, HashSet"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Which implementations of Set are commonly used in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "TreeSet stores unique elements in sorted order. HashSet ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "stores unique elements without guaranteeing iteration order. LinkedHashSet maintains encounter order, which is insertion order under ordinary add operations. All belong to java.util. The implementation should be chosen according to the required behavior, n",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ot simply because all three prevent duplicates.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is a TreeSet and how is it created?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "TreeSet implements NavigableSet and stores elements according to natural ordering or a supplied Comparator. For Integer values, natural orde",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ring is ascending numerical order. When elements are inserted in an arbitrary order, traversal still produces the sorted sequence. The add() method returns true for a new element and false for a duplicate.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class TreeSetDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>();\n        set.add(30);\n        set.add(10);\n        set.add(50);\n        set.add(20);\n        set.add(40);\n        System.out.println(set.add(30));\n        System.out.println(set);\n        System.out.println(set.size());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "false\n[10, 20, 30, 40, 50]\n5"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How does TreeSet store elements internally?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A TreeSet in OpenJDK is backed by a TreeMap, which uses a red-black tree. Each element acts as a key ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "in the backing map. A red-black tree is a self-balancing binary search tree. Each node has at most two children. Values smaller according to the ordering belong in the left subtree, and larger values belong in the right subtree. Unlike a binary heap, the s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "earch-tree ordering applies to entire subtrees.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Illustrative balanced search tree\n          30\n        /    \\\n      20      40\n     /          \\\n   10            50\n\nIn-order traversal: 10, 20, 30, 40, 50"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The diagram illustrates the search-tree property, n",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ot a guaranteed internal TreeSet shape. Actual red-black balancing can rotate nodes and change the root without changing the sorted traversal.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How are elements inserted and located in a TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Insertion compares the new value with the current node. St",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "arting from the root, a smaller value follows the left branch and a larger value follows the right branch. A comparison result of zero means the existing key is equivalent, so the new value is not inserted. For example, in the illustrative tree above, sear",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ching for 50 compares it ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "with 30, then 40, then finds 50. Inserting 35 follows the right branch from 30 and the left branch from 40. Red-black balancing may then rearrange the tree to preserve logarithmic height.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is a red-black tree and why is bala",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ncing important?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A red-black tree associates a red or black color with each node. The root and conceptual empty leaves are black, no red node has a red child, and paths from a node to its descendant empty leaves contain the same number of black nodes. Inse",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rtion and deletion can trigger recoloring and rotations. These rules keep the height proportional to log n even when elements arrive in sorted order. TreeSet guarantees O(log n) time for add(), remove() and contains(). An ordinary unbalanced search tree ca",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n become a long chain, requiring O(n) operations in the worst case.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How is TreeSet different from PriorityQueue?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "PriorityQueue is generally backed by a binary heap. It guarantees that the head is the least element under its ordering, but iteration does ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "not guarantee a fully sorted sequence. Repeated poll() operations extract elements in priority order and remove them. TreeSet maintains sorted unique keys and allows ordered traversal without removal. PriorityQueue permits duplicates; TreeSet rejects equiv",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "alent keys.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class OrderingDemo {\n    public static void main(String[] args) {\n        List<Integer> values = List.of(30, 10, 20, 10);\n        PriorityQueue<Integer> queue = new PriorityQueue<>(values);\n        TreeSet<Integer> set = new TreeSet<>(values);\n        System.out.println(set);\n        while (!queue.isEmpty()) {\n            System.out.print(queue.poll() + \" \");\n        }\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[10, 20, 30]\n10 10 20 30"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Which constructors are available in TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Tr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eeSet can be created empty using natural ordering, empty using a custom comparator, from another Collection, or from a SortedSet. The SortedSet constructor preserves the source set’s ordering. Unlike ArrayList or HashSet, TreeSet has no initial-capacity co",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nstructor because its tree grows by adding nodes rather than filling a backing array.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "TreeSet<Integer> a = new TreeSet<>();\nTreeSet<Integer> b = new TreeSet<>(Comparator.reverseOrder());\nTreeSet<Integer> c = new TreeSet<>(List.of(30, 10, 20));\nTreeSet<Integer> d = new TreeSet<>(b);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Can TreeSet contain duplicate, heterogeneous or null values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Duplicates are rejected based on the comparison result, not merely reference identity. A natural-order TreeSet requires elements that can be mutually compared. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "For instance, Integer and String cannot be compared using their natural ordering; attempting to mix them may cause ClassCastException. Generic type parameters help prevent such errors at compile time. A natural-order TreeSet does not permit null because nu",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ll cannot be naturally compared. A custom comparator that explicitly supports null can permit it. HashSet and LinkedHashSet use different rules, so the restriction is not true of every Set.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can TreeSet store elements in descending order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A Comparat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "or defines the ordering used by TreeSet. Comparator.reverseOrder() reverses the natural ordering. This changes iteration order and the interpretation of first(), last() and navigational methods. It does not introduce duplicates.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class ReverseTreeDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(Comparator.reverseOrder());\n        set.addAll(List.of(30, 10, 40, 20));\n        System.out.println(set);\n        System.out.println(set.first());\n        System.out.println(set.last());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[40, 30, 20, 10]\n40\n10"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How are the smallest and largest elements accessed or removed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a TreeSet with natural ascending ordering, first() returns the smallest element and last() ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "returns the largest, without removing either. pollFirst() removes and returns the smallest, and pollLast() removes and returns the largest. On an empty TreeSet, first() and last() throw NoSuchElementException, while the poll methods return null.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class EndValuesDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(List.of(30, 10, 50, 20));\n        System.out.println(set.first());\n        System.out.println(set.last());\n        System.out.println(set.pollFirst());\n        System.out.println(set.pollLast());\n        System.out.println(set);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "10\n50\n10\n50\n[20, 30]"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What are lower(), floor(), ceiling() and higher() in TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These methods locate neighboring elements",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " using the set’s comparator. With natural ascending order, lower(x) finds the greatest ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "value strictly less than x; floor(x) includes equality. ceiling(x) finds the smallest value greater than or equal to x; higher(x) excludes equality. They return null if ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "no suitable value exists. This is navigation by value, not access by index.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Method",
+            "For x = 30",
+            "For x = 25"
+          ],
+          [
+            "lower(x)",
+            "20",
+            "20"
+          ],
+          [
+            "floor(x)",
+            "30",
+            "20"
+          ],
+          [
+            "ceiling(x)",
+            "30",
+            "30"
+          ],
+          [
+            "higher(x)",
+            "40",
+            "30"
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class NavigationDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(List.of(10, 20, 30, 40, 50));\n        System.out.println(set.lower(30));\n        System.out.println(set.floor(30));\n        System.out.println(set.ceiling(30));\n        System.out.println(set.higher(30));\n        System.out.println(set.lower(10));\n        System.out.println(set.higher(50));\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "20\n30\n30\n40\nnull\nnull"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How are ranges of elements obtained from TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "headSet(), tailSet() and subS",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "et() return sorted views of selected ranges. By default headSet(to) excludes the upper boundary, tailSet(from) includes the lower boundary, and subSet(from, to) includes the lower boundary but excludes the upper. Overloads allow inclusion or exclusion of e",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ach boundary. These operations use the set ordering.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class RangeDemo {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(List.of(10, 20, 30, 40, 50));\n        System.out.println(set.headSet(30));\n        System.out.println(set.tailSet(30));\n        System.out.println(set.subSet(20, 50));\n        System.out.println(set.subSet(20, false, 50, true));\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[10, 20]\n[30, 40, 50]\n[20, 30, 40]\n[30, 40, 50]"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A range is a backed v",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "iew, not an independent copy. Removing an element from the view removes it from the original set. Adding a value outside the view’s boundaries throws IllegalArgumentException. A new TreeSet<>(view) creates an independent set.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How do we traverse a TreeS",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "et in ascending and descending order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "TreeSet does not implement List and has no get(index) or ListIterator. The enhanced for loop and Iterator traverse according to the set’s ordering; descendingIterator() traverses the reverse ordering. descendingSet() r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eturns a reverse-order view without deleting elements.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class TreeTraversal {\n    public static void main(String[] args) {\n        TreeSet<Integer> set = new TreeSet<>(List.of(40, 10, 30));\n        for (int value : set) {\n            System.out.print(value + \" \");\n        }\n        System.out.println();\n        Iterator<Integer> it = set.descendingIterator();\n        while (it.hasNext()) {\n            System.out.print(it.next() + \" \");\n        }\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "10 30 40\n40 30 10"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. When is TreeSet a suitable choice for an application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "It is useful when data must remain unique and sorted while new values are inserted. Examples include maintaining distinct prices in a price filter, sorted available appointment times, or a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "set of unique identifiers with range searches. For products that can share a price, a set of prices is appropriate, but storing products by price alone can discard distinct products. A comparator for products should include an additional distinguishing key",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ", such as product ID, if each product must be retained.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What is HashSet and how does it differ from TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "HashSet is a Set implementation backed by a hash table (a HashMap in OpenJDK). It does not guarantee insertion order or ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "sorted order. It uses hashCode() and equals() to identify equivalent elements. It is a suitable choice when membership testing and duplicate prevention are more important than ordered traversal. A HashSet permits one null element.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class HashSetDemo {\n    public static void main(String[] args) {\n        HashSet<Integer> set = new HashSet<>();\n        System.out.println(set.add(100));\n        System.out.println(set.add(200));\n        System.out.println(set.add(100));\n        System.out.println(set.contains(200));\n        System.out.println(set.size());\n        System.out.println(set.remove(100));\n        System.out.println(set.contains(100));\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\ntrue\nfalse\ntrue\n2\ntrue\nfalse"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How does HashSet store eleme",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nts internally?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In OpenJDK 21, HashSet uses a HashMap in which each set element is stored as a map key, with a shared placeholder value. The hash table contains buckets. A hash value is calculated from an element’s hashCode(), and the bucket index is deriv",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ed from that hash and the current table capacity. A bucket can contain multiple entries when different keys are assigned to the same bucket. The hash table does not store elements in their insertion sequence.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How is a bucket index calculated in a HashS",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "et?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In OpenJDK 21, HashMap spreads the bits of a non-null key’s hash code using h ^ (h >>> 16), then uses (capacity - 1) & hash to obtain a bucket index. For a table with capacity 16, valid bucket indexes are 0 through 15. For small nonnegative Integer val",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ues the spread hash is the integer itself, so 10 goes to bucket 10 and 26 also goes to bucket 10. These are internal implementation details, not public API guarantees.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Capacity = 16\nIndex for 10: (16 - 1) & 10 = 10\nIndex for 26: (16 - 1) & 26 = 10\n\nBucket 10: 10 -> 26\nOther buckets may be empty."
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a conceptual bucket diagram. The exact iteration order and internal arrangement are not part of the HashSet contract.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What is a hash collision and how are duplicates detected?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A hash collision can occur ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "when two different values have the same hash code or are mapped to the same bucket. HashSet compares relevant stored keys to distinguish them. Two elements with the same hash code can both be stored if equals() returns false. A duplicate is rejected when t",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "he keys are equal according to the equality contract. In OpenJDK, heavily populated buckets can become tree bins under specific capacity and collision conditions, instead of remaining linked lists.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class CollisionDemo {\n    public static void main(String[] args) {\n        String a = \"FB\";\n        String b = \"Ea\";\n        Set<String> set = new HashSet<>();\n        System.out.println(a.hashCode() == b.hashCode());\n        System.out.println(a.equals(b));\n        System.out.println(set.add(a));\n        System.out.println(set.add(b));\n        System.out.println(set.add(new String(\"FB\")));\n        System.out.println(set.size());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\nfalse\ntrue\ntrue\nfalse\n2"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What is the relationship between equals() and hash",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Code()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If two objects are equal according to equals(), they must return the same hash code. The reverse is not required: unequal objects may share a hash code. When custom objects are stored in a HashSet, their equals() and hashCode() methods must follow ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "this contract. Otherwise, a logically duplicate object may be retained, or an existing object may not be found. A record automatically supplies value-based equals() and hashCode() for its components.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class UniqueUserDemo {\n    public static void main(String[] args) {\n        record User(int id, String name) {}\n        Set<User> users = new HashSet<>();\n        System.out.println(users.add(new User(101, \"Ravi\")));\n        System.out.println(users.add(new User(101, \"Ravi\")));\n        System.out.println(users.contains(new User(101, \"Ravi\")));\n        System.out.println(users.size());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\nfalse\ntrue\n1"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For uniqueness based only on user ID, use a Set<Integer> of IDs or implement equality based on the ID. Do not",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " change fields used by equals() and hashCode() while an object is stored in a HashSet.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. What are initial capacity and load factor in HashSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Capacity is the number of buckets in the backing hash table, whereas size is the number of unique elements stor",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ed. The usual default initial capacity is 16 buckets and the default load factor is 0.75. In OpenJDK 21 the default table is allocated lazily when the first element is added. The load factor controls when the table grows: a lower factor typically uses more",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " memory and reduces collisions; a higher factor may save memory but increase collisions.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How does HashSet resize when the load factor threshold is reached?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For the default capacity of 16 and load factor of 0.75, the normal resize threshold is 16 × 0.75",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " = 12. When the number of distinct entries exceeds 12, the backing table normally doubles to 32 buckets, with a new threshold of 24. The entries are redistributed according to the expanded table. This is different from an ArrayList, which expands a sequent",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ial backing array as it fills. Collisions can also trigger resizing under particular conditions in OpenJDK.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Capacity",
+            "Normal threshold",
+            "Next capacity"
+          ],
+          [
+            "16",
+            "12",
+            "32"
+          ],
+          [
+            "32",
+            "24",
+            "64"
+          ],
+          [
+            "64",
+            "48",
+            "128"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These values describe ordinary growth under the default load factor in ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "OpenJDK 21. Capacity is not the maximum number of elements and is not exposed by the public HashSet API.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. Which constructors are available in HashSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The no-argument constructor uses default capacity and load factor. Other constructors accept an initia",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "l capacity, an initial capacity and load factor, or a collection of existing elements. Initial capacity is a hint, not a fixed limit. Duplicate values in a collection are removed during construction.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "HashSet<Integer> a = new HashSet<>();\nHashSet<Integer> b = new HashSet<>(32);\nHashSet<Integer> c = new HashSet<>(32, 0.75f);\nHashSet<Integer> d = new HashSet<>(List.of(10, 20, 10));"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How does HashSet handle null, mixed types and traversal?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "HashSet permits a single null and can store heterogeneous references ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "when the declared element type allows them, such as Set<Object>. It does not require elements to implement Comparable. Generic types normally restrict a set to a meaningful element type, which reduces errors. The enhanced for loop and Iterator can traverse",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " it, but neither provides guaranteed insertion or sorted order. There is no get(index), first() or last() in the HashSet API.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class HashSetNullDemo {\n    public static void main(String[] args) {\n        HashSet<Object> set = new HashSet<>();\n        System.out.println(set.add(null));\n        System.out.println(set.add(null));\n        set.add(100);\n        set.add(\"Java\");\n        System.out.println(set.contains(\"Java\"));\n        System.out.println(set.size());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected ",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "true\nfalse\ntrue\n3"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. Why is HashSet useful for fast searching and preventing repeated entries?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Under a well-distributed hash function, add(), contains() and remove() have expected constant-time O(1) performance. HashSet can find the relevant ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "bucket rather than scan all elements. Poor hash distribution can reduce performance. For example, a Set<String> of already registered usernames can test whether a username is present before adding it. A database UNIQUE constraint is still required for enfo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rcing uniqueness reliably across different application processes; a local set alone is not sufficient.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What is LinkedHashSet and why is it used?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "LinkedHashSet extends HashSet and maintains a doubly linked encounte",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r-order chain through its entries in addition to hashing. With ordinary add() operations, iteration follows the order in which unique elements were first inserted. Adding a duplicate does not change its position. It is useful for removing duplicates while ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "retaining the original sequence, such as a recently encountered list of unique products or usernames.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class LinkedSetDemo {\n    public static void main(String[] args) {\n        LinkedHashSet<Integer> set = new LinkedHashSet<>();\n        set.addAll(List.of(30, 10, 50, 20, 10));\n        System.out.println(set);\n        System.out.println(set.add(30));\n        System.out.println(set);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[30, 10, 50, 20]\nfalse\n[30, 10, 50, 20]"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. How do HashSet and LinkedHashS",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "et differ internally?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both use hashing to locate entries and reject duplicates. LinkedHashSet additionally maintains links that preserve encounter order. This requires extra memory per entry, but iteration follows the linked sequence and does not scan empt",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "y hash-table buckets. HashSet traversal generally depends on both size and table capacity, while LinkedHashSet traversal is proportional to size. Neither guarantees sorted order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. What methods are common to Set implementations?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Set supports collection o",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "perations such as add(), addAll(), contains(), remove(), size(), isEmpty(), clear(), retainAll() and removeAll(). The return value of add() indicates whether the set changed. addAll() can combine unique elements, retainAll() keeps common elements, and remo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "veAll() removes the elements contained in another collection. These operations mutate the receiving set.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\n\npublic class SetOperations {\n    public static void main(String[] args) {\n        Set<Integer> a = new TreeSet<>(List.of(10, 20, 30));\n        Set<Integer> b = new TreeSet<>(List.of(20, 30, 40));\n        Set<Integer> union = new TreeSet<>(a);\n        union.addAll(b);\n        Set<Integer> common = new TreeSet<>(a);\n        common.retainAll(b);\n        Set<Integer> difference = new TreeSet<>(a);\n        difference.removeAll(b);\n        System.out.println(union);\n        System.out.println(common);\n        System.out.println(difference);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[10, 20, 30, 40]\n[20, 30]\n[10]"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. How are Set, SortedSet and NavigableSet r",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "elated in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Set extends Collection, which extends Iterable. SortedSet extends Set and provides sorted traversal and range operations. NavigableSet extends SortedSet and adds navigation methods such as lower(), floor(), ceiling() and higher(). TreeSet i",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "mplements NavigableSet. HashSet implements Set and LinkedHashSet extends HashSet. In Java 21, SortedSet also extends SequencedSet, and LinkedHashSet implements SequencedSet, which supports ordered endpoint operations. HashSet does not implement SequencedSe",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Iterable\n  Collection\n    Set\n      SortedSet\n        NavigableSet -> TreeSet\n      HashSet -> LinkedHashSet\n\nJava 21 additional relationships:\nSequencedSet extends Set and SequencedCollection.\nSortedSet extends SequencedSet.\nLinkedHashSet implements SequencedSet."
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The diagram summarizes interface relationships and implementation choices. Classes also have superclass relationships: TreeSet and HashSet extend AbstractSet; LinkedHashSet extends HashSet.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "31. Which collection should be selected for different ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "data requirements?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The correct collection depends on whether data needs indexed access, FIFO processing, priority-based processing, uniqueness, sorting or insertion order. No single collection is best for every application.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Requirement",
+            "Suitable choice",
+            "Reason"
+          ],
+          [
+            "Indexed access",
+            "ArrayList",
+            "Fast get(index)"
+          ],
+          [
+            "FIFO / stack operations",
+            "ArrayDeque",
+            "Efficient end operations"
+          ],
+          [
+            "Priority processing",
+            "PriorityQueue",
+            "Access highest-priority head"
+          ],
+          [
+            "Unique values, fast membership",
+            "HashSet",
+            "Expected O(1) lookup"
+          ],
+          [
+            "Unique sorted values / ranges",
+            "TreeSet",
+            "O(log n) lookup and navigation"
+          ],
+          [
+            "Unique values in insertion order",
+            "LinkedHashSet",
+            "Hashing plus encounter order"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "All three ordinary Set implementations discussed here are not inherently thread-safe. For shared mutable data, appropriate synchr",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "onization or concurrent collections are necessary. A BlockingQueue is a different abstraction: it coordinates producer and consumer threads using operations such as put() and take().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "title": "Notes Java Set Based Classes",
+  "itemsPerPage": 2,
+  "source": "notes-java-set-based-classes.docx",
+  "items": [
+    {
+      "question": "What is a Set in the Java Collection Framework?",
+      "answer": "Answer: A Set is a collection that does not allow duplicate elements. Unlike a List, it does not provide indexed access such as get(0). It is useful when each value must appear only once, such as unique usernames, registration IDs or visited product IDs. Set is an interface, not a class that can be instantiated directly."
+    },
+    {
+      "question": "How do List, Queue and Set differ?",
+      "answer": "Answer: All three are collection interfaces, but their purposes differ. A List maintains a sequence and allows repeated elements. A Queue is designed for processing elements according to a particular order or priority. A Set focuses on uniqueness; its ordering depends on the implementation. Collection Primary purpose Example List Indexed sequence; duplicates allowed ArrayList Queue Processing by arrival or priority PriorityQueue Set Unique elements TreeSet, HashSet"
+    },
+    {
+      "question": "Which implementations of Set are commonly used in Java?",
+      "answer": "Answer: TreeSet stores unique elements in sorted order. HashSet stores unique elements without guaranteeing iteration order. LinkedHashSet maintains encounter order, which is insertion order under ordinary add operations. All belong to java.util. The implementation should be chosen according to the required behavior, not simply because all three prevent duplicates."
+    },
+    {
+      "question": "What is a TreeSet and how is it created?",
+      "answer": "Answer: TreeSet implements NavigableSet and stores elements according to natural ordering or a supplied Comparator. For Integer values, natural ordering is ascending numerical order. When elements are inserted in an arbitrary order, traversal still produces the sorted sequence. The add() method returns true for a new element and false for a duplicate.\n\n```java\nimport java.util.*;public class TreeSetDemo {    public static void main(String[] args) {        TreeSet<Integer> set = new TreeSet<>();        set.add(30);        set.add(10);        set.add(50);        set.add(20);        set.add(40);        System.out.println(set.add(30));        System.out.println(set);        System.out.println(set.size());    }}\n```\n\nExpected output: false[10, 20, 30, 40, 50]5"
+    },
+    {
+      "question": "How does TreeSet store elements internally?",
+      "answer": "Answer: A TreeSet in OpenJDK is backed by a TreeMap, which uses a red-black tree. Each element acts as a key in the backing map. A red-black tree is a self-balancing binary search tree. Each node has at most two children. Values smaller according to the ordering belong in the left subtree, and larger values belong in the right subtree. Unlike a binary heap, the search-tree ordering applies to entire subtrees. Illustrative balanced search tree 30 / \\ 20 40 / \\ 10 50In-order traversal: 10, 20, 30, 40, 50 The diagram illustrates the search-tree property, not a guaranteed internal TreeSet shape. Actual red-black balancing can rotate nodes and change the root without changing the sorted traversal."
+    },
+    {
+      "question": "How are elements inserted and located in a TreeSet?",
+      "answer": "Answer: Insertion compares the new value with the current node. Starting from the root, a smaller value follows the left branch and a larger value follows the right branch. A comparison result of zero means the existing key is equivalent, so the new value is not inserted. For example, in the illustrative tree above, searching for 50 compares it with 30, then 40, then finds 50. Inserting 35 follows the right branch from 30 and the left branch from 40. Red-black balancing may then rearrange the tree to preserve logarithmic height."
+    },
+    {
+      "question": "What is a red-black tree and why is balancing important?",
+      "answer": "Answer: A red-black tree associates a red or black color with each node. The root and conceptual empty leaves are black, no red node has a red child, and paths from a node to its descendant empty leaves contain the same number of black nodes. Insertion and deletion can trigger recoloring and rotations. These rules keep the height proportional to log n even when elements arrive in sorted order. TreeSet guarantees O(log n) time for add(), remove() and contains(). An ordinary unbalanced search tree can become a long chain, requiring O(n) operations in the worst case."
+    },
+    {
+      "question": "How is TreeSet different from PriorityQueue?",
+      "answer": "Answer: PriorityQueue is generally backed by a binary heap. It guarantees that the head is the least element under its ordering, but iteration does not guarantee a fully sorted sequence. Repeated poll() operations extract elements in priority order and remove them. TreeSet maintains sorted unique keys and allows ordered traversal without removal. PriorityQueue permits duplicates; TreeSet rejects equivalent keys.\n\n```java\nimport java.util.*;public class OrderingDemo {    public static void main(String[] args) {        List<Integer> values = List.of(30, 10, 20, 10);        PriorityQueue<Integer> queue = new PriorityQueue<>(values);        TreeSet<Integer> set = new TreeSet<>(values);        System.out.println(set);        while (!queue.isEmpty()) {            System.out.print(queue.poll() + \" \");        }    }}\n```\n\nExpected output: [10, 20, 30]10 10 20 30"
+    },
+    {
+      "question": "Which constructors are available in TreeSet?",
+      "answer": "Answer: TreeSet can be created empty using natural ordering, empty using a custom comparator, from another Collection, or from a SortedSet. The SortedSet constructor preserves the source set’s ordering. Unlike ArrayList or HashSet, TreeSet has no initial-capacity constructor because its tree grows by adding nodes rather than filling a backing array.\n\n```java\nTreeSet<Integer> a = new TreeSet<>();TreeSet<Integer> b = new TreeSet<>(Comparator.reverseOrder());TreeSet<Integer> c = new TreeSet<>(List.of(30, 10, 20));TreeSet<Integer> d = new TreeSet<>(b);\n```"
+    },
+    {
+      "question": "Can TreeSet contain duplicate, heterogeneous or null values?",
+      "answer": "Answer: Duplicates are rejected based on the comparison result, not merely reference identity. A natural-order TreeSet requires elements that can be mutually compared. For instance, Integer and String cannot be compared using their natural ordering; attempting to mix them may cause ClassCastException. Generic type parameters help prevent such errors at compile time. A natural-order TreeSet does not permit null because null cannot be naturally compared. A custom comparator that explicitly supports null can permit it. HashSet and LinkedHashSet use different rules, so the restriction is not true of every Set."
+    },
+    {
+      "question": "How can TreeSet store elements in descending order?",
+      "answer": "Answer: A Comparator defines the ordering used by TreeSet. Comparator.reverseOrder() reverses the natural ordering. This changes iteration order and the interpretation of first(), last() and navigational methods. It does not introduce duplicates.\n\n```java\nimport java.util.*;public class ReverseTreeDemo {    public static void main(String[] args) {        TreeSet<Integer> set = new TreeSet<>(Comparator.reverseOrder());        set.addAll(List.of(30, 10, 40, 20));        System.out.println(set);        System.out.println(set.first());        System.out.println(set.last());    }}\n```\n\nExpected output: [40, 30, 20, 10]4010"
+    },
+    {
+      "question": "How are the smallest and largest elements accessed or removed?",
+      "answer": "Answer: For a TreeSet with natural ascending ordering, first() returns the smallest element and last() returns the largest, without removing either. pollFirst() removes and returns the smallest, and pollLast() removes and returns the largest. On an empty TreeSet, first() and last() throw NoSuchElementException, while the poll methods return null.\n\n```java\nimport java.util.*;public class EndValuesDemo {    public static void main(String[] args) {        TreeSet<Integer> set = new TreeSet<>(List.of(30, 10, 50, 20));        System.out.println(set.first());        System.out.println(set.last());        System.out.println(set.pollFirst());        System.out.println(set.pollLast());        System.out.println(set);    }}\n```\n\nExpected output: 10501050[20, 30]"
+    },
+    {
+      "question": "What are lower(), floor(), ceiling() and higher() in TreeSet?",
+      "answer": "Answer: These methods locate neighboring elements using the set’s comparator. With natural ascending order, lower(x) finds the greatest value strictly less than x; floor(x) includes equality. ceiling(x) finds the smallest value greater than or equal to x; higher(x) excludes equality. They return null if no suitable value exists. This is navigation by value, not access by index. Method For x = 30 For x = 25 lower(x) 20 20 floor(x) 30 20 ceiling(x) 30 30 higher(x) 40 30\n\n```java\nimport java.util.*;public class NavigationDemo {    public static void main(String[] args) {        TreeSet<Integer> set = new TreeSet<>(List.of(10, 20, 30, 40, 50));        System.out.println(set.lower(30));        System.out.println(set.floor(30));        System.out.println(set.ceiling(30));        System.out.println(set.higher(30));        System.out.println(set.lower(10));        System.out.println(set.higher(50));    }}\n```\n\nExpected output: 20303040nullnull"
+    },
+    {
+      "question": "How are ranges of elements obtained from TreeSet?",
+      "answer": "Answer: headSet(), tailSet() and subSet() return sorted views of selected ranges. By default headSet(to) excludes the upper boundary, tailSet(from) includes the lower boundary, and subSet(from, to) includes the lower boundary but excludes the upper. Overloads allow inclusion or exclusion of each boundary. These operations use the set ordering.\n\n```java\nimport java.util.*;public class RangeDemo {    public static void main(String[] args) {        TreeSet<Integer> set = new TreeSet<>(List.of(10, 20, 30, 40, 50));        System.out.println(set.headSet(30));        System.out.println(set.tailSet(30));        System.out.println(set.subSet(20, 50));        System.out.println(set.subSet(20, false, 50, true));    }}\n```\n\nExpected output: [10, 20][30, 40, 50][20, 30, 40][30, 40, 50] A range is a backed view, not an independent copy. Removing an element from the view removes it from the original set. Adding a value outside the view’s boundaries throws IllegalArgumentException. A new TreeSet<>(view) creates an independent set."
+    },
+    {
+      "question": "How do we traverse a TreeSet in ascending and descending order?",
+      "answer": "Answer: TreeSet does not implement List and has no get(index) or ListIterator. The enhanced for loop and Iterator traverse according to the set’s ordering; descendingIterator() traverses the reverse ordering. descendingSet() returns a reverse-order view without deleting elements.\n\n```java\nimport java.util.*;public class TreeTraversal {    public static void main(String[] args) {        TreeSet<Integer> set = new TreeSet<>(List.of(40, 10, 30));        for (int value : set) {            System.out.print(value + \" \");        }        System.out.println();        Iterator<Integer> it = set.descendingIterator();        while (it.hasNext()) {            System.out.print(it.next() + \" \");        }    }}\n```\n\nExpected output: 10 30 4040 30 10"
+    },
+    {
+      "question": "When is TreeSet a suitable choice for an application?",
+      "answer": "Answer: It is useful when data must remain unique and sorted while new values are inserted. Examples include maintaining distinct prices in a price filter, sorted available appointment times, or a set of unique identifiers with range searches. For products that can share a price, a set of prices is appropriate, but storing products by price alone can discard distinct products. A comparator for products should include an additional distinguishing key, such as product ID, if each product must be retained."
+    },
+    {
+      "question": "What is HashSet and how does it differ from TreeSet?",
+      "answer": "Answer: HashSet is a Set implementation backed by a hash table (a HashMap in OpenJDK). It does not guarantee insertion order or sorted order. It uses hashCode() and equals() to identify equivalent elements. It is a suitable choice when membership testing and duplicate prevention are more important than ordered traversal. A HashSet permits one null element.\n\n```java\nimport java.util.*;public class HashSetDemo {    public static void main(String[] args) {        HashSet<Integer> set = new HashSet<>();        System.out.println(set.add(100));        System.out.println(set.add(200));        System.out.println(set.add(100));        System.out.println(set.contains(200));        System.out.println(set.size());        System.out.println(set.remove(100));        System.out.println(set.contains(100));    }}\n```\n\nExpected output: truetruefalsetrue2truefalse"
+    },
+    {
+      "question": "How does HashSet store elements internally?",
+      "answer": "Answer: In OpenJDK 21, HashSet uses a HashMap in which each set element is stored as a map key, with a shared placeholder value. The hash table contains buckets. A hash value is calculated from an element’s hashCode(), and the bucket index is derived from that hash and the current table capacity. A bucket can contain multiple entries when different keys are assigned to the same bucket. The hash table does not store elements in their insertion sequence."
+    },
+    {
+      "question": "How is a bucket index calculated in a HashSet?",
+      "answer": "Answer: In OpenJDK 21, HashMap spreads the bits of a non-null key’s hash code using h ^ (h >>> 16), then uses (capacity - 1) & hash to obtain a bucket index. For a table with capacity 16, valid bucket indexes are 0 through 15. For small nonnegative Integer values the spread hash is the integer itself, so 10 goes to bucket 10 and 26 also goes to bucket 10. These are internal implementation details, not public API guarantees. Capacity = 16Index for 10: (16 - 1) & 10 = 10Index for 26: (16 - 1) & 26 = 10Bucket 10: 10 -> 26Other buckets may be empty. This is a conceptual bucket diagram. The exact iteration order and internal arrangement are not part of the HashSet contract."
+    },
+    {
+      "question": "What is a hash collision and how are duplicates detected?",
+      "answer": "Answer: A hash collision can occur when two different values have the same hash code or are mapped to the same bucket. HashSet compares relevant stored keys to distinguish them. Two elements with the same hash code can both be stored if equals() returns false. A duplicate is rejected when the keys are equal according to the equality contract. In OpenJDK, heavily populated buckets can become tree bins under specific capacity and collision conditions, instead of remaining linked lists.\n\n```java\nimport java.util.*;public class CollisionDemo {    public static void main(String[] args) {        String a = \"FB\";        String b = \"Ea\";        Set<String> set = new HashSet<>();        System.out.println(a.hashCode() == b.hashCode());        System.out.println(a.equals(b));        System.out.println(set.add(a));        System.out.println(set.add(b));        System.out.println(set.add(new String(\"FB\")));        System.out.println(set.size());    }}\n```\n\nExpected output: truefalsetruetruefalse2"
+    },
+    {
+      "question": "What is the relationship between equals() and hashCode()?",
+      "answer": "Answer: If two objects are equal according to equals(), they must return the same hash code. The reverse is not required: unequal objects may share a hash code. When custom objects are stored in a HashSet, their equals() and hashCode() methods must follow this contract. Otherwise, a logically duplicate object may be retained, or an existing object may not be found. A record automatically supplies value-based equals() and hashCode() for its components.\n\n```java\nimport java.util.*;public class UniqueUserDemo {    public static void main(String[] args) {        record User(int id, String name) {}        Set<User> users = new HashSet<>();        System.out.println(users.add(new User(101, \"Ravi\")));        System.out.println(users.add(new User(101, \"Ravi\")));        System.out.println(users.contains(new User(101, \"Ravi\")));        System.out.println(users.size());    }}\n```\n\nExpected output: truefalsetrue1 For uniqueness based only on user ID, use a Set<Integer> of IDs or implement equality based on the ID. Do not change fields used by equals() and hashCode() while an object is stored in a HashSet."
+    },
+    {
+      "question": "What are initial capacity and load factor in HashSet?",
+      "answer": "Answer: Capacity is the number of buckets in the backing hash table, whereas size is the number of unique elements stored. The usual default initial capacity is 16 buckets and the default load factor is 0.75. In OpenJDK 21 the default table is allocated lazily when the first element is added. The load factor controls when the table grows: a lower factor typically uses more memory and reduces collisions; a higher factor may save memory but increase collisions."
+    },
+    {
+      "question": "How does HashSet resize when the load factor threshold is reached?",
+      "answer": "Answer: For the default capacity of 16 and load factor of 0.75, the normal resize threshold is 16 × 0.75 = 12. When the number of distinct entries exceeds 12, the backing table normally doubles to 32 buckets, with a new threshold of 24. The entries are redistributed according to the expanded table. This is different from an ArrayList, which expands a sequential backing array as it fills. Collisions can also trigger resizing under particular conditions in OpenJDK. Capacity Normal threshold Next capacity 16 12 32 32 24 64 64 48 128 These values describe ordinary growth under the default load factor in OpenJDK 21. Capacity is not the maximum number of elements and is not exposed by the public HashSet API."
+    },
+    {
+      "question": "Which constructors are available in HashSet?",
+      "answer": "Answer: The no-argument constructor uses default capacity and load factor. Other constructors accept an initial capacity, an initial capacity and load factor, or a collection of existing elements. Initial capacity is a hint, not a fixed limit. Duplicate values in a collection are removed during construction.\n\n```java\nHashSet<Integer> a = new HashSet<>();HashSet<Integer> b = new HashSet<>(32);HashSet<Integer> c = new HashSet<>(32, 0.75f);HashSet<Integer> d = new HashSet<>(List.of(10, 20, 10));\n```"
+    },
+    {
+      "question": "How does HashSet handle null, mixed types and traversal?",
+      "answer": "Answer: HashSet permits a single null and can store heterogeneous references when the declared element type allows them, such as Set<Object>. It does not require elements to implement Comparable. Generic types normally restrict a set to a meaningful element type, which reduces errors. The enhanced for loop and Iterator can traverse it, but neither provides guaranteed insertion or sorted order. There is no get(index), first() or last() in the HashSet API.\n\n```java\nimport java.util.*;public class HashSetNullDemo {    public static void main(String[] args) {        HashSet<Object> set = new HashSet<>();        System.out.println(set.add(null));        System.out.println(set.add(null));        set.add(100);        set.add(\"Java\");        System.out.println(set.contains(\"Java\"));        System.out.println(set.size());    }}\n```\n\nExpected output: truefalsetrue3"
+    },
+    {
+      "question": "Why is HashSet useful for fast searching and preventing repeated entries?",
+      "answer": "Answer: Under a well-distributed hash function, add(), contains() and remove() have expected constant-time O(1) performance. HashSet can find the relevant bucket rather than scan all elements. Poor hash distribution can reduce performance. For example, a Set<String> of already registered usernames can test whether a username is present before adding it. A database UNIQUE constraint is still required for enforcing uniqueness reliably across different application processes; a local set alone is not sufficient."
+    },
+    {
+      "question": "What is LinkedHashSet and why is it used?",
+      "answer": "Answer: LinkedHashSet extends HashSet and maintains a doubly linked encounter-order chain through its entries in addition to hashing. With ordinary add() operations, iteration follows the order in which unique elements were first inserted. Adding a duplicate does not change its position. It is useful for removing duplicates while retaining the original sequence, such as a recently encountered list of unique products or usernames.\n\n```java\nimport java.util.*;public class LinkedSetDemo {    public static void main(String[] args) {        LinkedHashSet<Integer> set = new LinkedHashSet<>();        set.addAll(List.of(30, 10, 50, 20, 10));        System.out.println(set);        System.out.println(set.add(30));        System.out.println(set);    }}\n```\n\nExpected output: [30, 10, 50, 20]false[30, 10, 50, 20]"
+    },
+    {
+      "question": "How do HashSet and LinkedHashSet differ internally?",
+      "answer": "Answer: Both use hashing to locate entries and reject duplicates. LinkedHashSet additionally maintains links that preserve encounter order. This requires extra memory per entry, but iteration follows the linked sequence and does not scan empty hash-table buckets. HashSet traversal generally depends on both size and table capacity, while LinkedHashSet traversal is proportional to size. Neither guarantees sorted order."
+    },
+    {
+      "question": "What methods are common to Set implementations?",
+      "answer": "Answer: Set supports collection operations such as add(), addAll(), contains(), remove(), size(), isEmpty(), clear(), retainAll() and removeAll(). The return value of add() indicates whether the set changed. addAll() can combine unique elements, retainAll() keeps common elements, and removeAll() removes the elements contained in another collection. These operations mutate the receiving set.\n\n```java\nimport java.util.*;public class SetOperations {    public static void main(String[] args) {        Set<Integer> a = new TreeSet<>(List.of(10, 20, 30));        Set<Integer> b = new TreeSet<>(List.of(20, 30, 40));        Set<Integer> union = new TreeSet<>(a);        union.addAll(b);        Set<Integer> common = new TreeSet<>(a);        common.retainAll(b);        Set<Integer> difference = new TreeSet<>(a);        difference.removeAll(b);        System.out.println(union);        System.out.println(common);        System.out.println(difference);    }}\n```\n\nExpected output: [10, 20, 30, 40][20, 30][10]"
+    },
+    {
+      "question": "How are Set, SortedSet and NavigableSet related in Java?",
+      "answer": "Answer: Set extends Collection, which extends Iterable. SortedSet extends Set and provides sorted traversal and range operations. NavigableSet extends SortedSet and adds navigation methods such as lower(), floor(), ceiling() and higher(). TreeSet implements NavigableSet. HashSet implements Set and LinkedHashSet extends HashSet. In Java 21, SortedSet also extends SequencedSet, and LinkedHashSet implements SequencedSet, which supports ordered endpoint operations. HashSet does not implement SequencedSet. Iterable Collection Set SortedSet NavigableSet -> TreeSet HashSet -> LinkedHashSetJava 21 additional relationships:SequencedSet extends Set and SequencedCollection.SortedSet extends SequencedSet.LinkedHashSet implements SequencedSet. The diagram summarizes interface relationships and implementation choices. Classes also have superclass relationships: TreeSet and HashSet extend AbstractSet; LinkedHashSet extends HashSet."
+    },
+    {
+      "question": "Which collection should be selected for different data requirements?",
+      "answer": "Answer: The correct collection depends on whether data needs indexed access, FIFO processing, priority-based processing, uniqueness, sorting or insertion order. No single collection is best for every application. Requirement Suitable choice Reason Indexed access ArrayList Fast get(index) FIFO / stack operations ArrayDeque Efficient end operations Priority processing PriorityQueue Access highest-priority head Unique values, fast membership HashSet Expected O(1) lookup Unique sorted values / ranges TreeSet O(log n) lookup and navigation Unique values in insertion order LinkedHashSet Hashing plus encounter order All three ordinary Set implementations discussed here are not inherently thread-safe. For shared mutable data, appropriate synchronization or concurrent collections are necessary. A BlockingQueue is a different abstraction: it coordinates producer and consumer threads using operations such as put() and take()."
+    }
+  ]
+}
