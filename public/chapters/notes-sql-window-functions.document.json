@@ -1,0 +1,4764 @@
+{
+  "title": "Notes Sql Window Functions",
+  "mode": "document",
+  "source": "notes-sql-window-functions.docx",
+  "pageCount": 15,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Window Functions",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "center",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Aggregate Functions and Data Granularity",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is the difference between joins and set operators?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A join matches rows according to a condition and combines their columns. A set operator combines compatible SELECT results vertically or compares their rows. Neither replaces the other: the correct operation depends on the required result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How are SQL functions classified based on the rows they process?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Single-row functions evaluate an expression for each input row. Examples include UPPER(), ROUND(), date functions and COALESCE(). Aggregate functions summarize a collection of rows, while window functions evaluate related rows and return a result for each current row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What are the basic aggregate functions in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Aggregate functions summarize values across rows. Without GROUP BY, they produce one summary row for the entire filtered input. With GROUP BY, they produce a summary for each group.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Function",
+          "Purpose"
+        ],
+        [
+          "SUM()",
+          "Total of non-NULL values"
+        ],
+        [
+          "AVG()",
+          "Mean of non-NULL values"
+        ],
+        [
+          "MIN()",
+          "Smallest non-NULL value"
+        ],
+        [
+          "MAX()",
+          "Largest non-NULL value"
+        ],
+        [
+          "COUNT(*)",
+          "Number of rows"
+        ],
+        [
+          "COUNT(column)",
+          "Number of non-NULL values"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. Which sample table demonstrates ordinary aggregation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The product_prices table has four price records. Each ID identifies a record; the same product label may occur more than once. The following data reproduces the product-price example.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE product_prices (\n    id INT PRIMARY KEY,\n    product VARCHAR(30) NOT NULL,\n    price INT NOT NULL\n);\nINSERT INTO product_prices VALUES\n(1, 'Bottle', 30), (2, 'Cap', 40),\n(3, 'Gloves', 50), (4, 'Cap', 40);"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "product",
+          "price"
+        ],
+        [
+          "1",
+          "Bottle",
+          "30"
+        ],
+        [
+          "2",
+          "Cap",
+          "40"
+        ],
+        [
+          "3",
+          "Gloves",
+          "50"
+        ],
+        [
+          "4",
+          "Cap",
+          "40"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How do we calculate the total price of all product records?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SUM(price) adds 30 + 40 + 50 + 40 to produce 160. The four individual records are summarized into one result row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT SUM(price) AS total_price\nFROM product_prices;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "total_price"
+        ],
+        [
+          "160"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How does GROUP BY calculate the total price for each product?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "GROUP BY product places records having the same product label into a group. The two Cap records contribute 40 each, producing a combined total of 80. Bottle and Gloves each form a separate group.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product, SUM(price) AS total_price\nFROM product_prices\nGROUP BY product\nORDER BY product;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product",
+          "total_price"
+        ],
+        [
+          "Bottle",
+          "30"
+        ],
+        [
+          "Cap",
+          "80"
+        ],
+        [
+          "Gloves",
+          "50"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Conceptually, each group accumulates its own total. This explains the result, not a required physical execution algorithm: the database optimizer may use different grouping strategies.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is data granularity and how does GROUP BY change it?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Granularity is the level of detail represented by one result row. Before grouping, each row represents one price record. After grouping, each row represents an entire product group. Individual IDs and prices are not represented separately in the grouped result. The original table is unchanged.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How does grouping affect two products with multiple price records?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Consider a second version of the example with two Bottle records (30 and 40) and two Cap records (40 and 50). The total remains 160, but grouping produces just two rows, with totals of 70 and 90.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "UPDATE product_prices SET product = 'Cap' WHERE id = 3;\nUPDATE product_prices SET product = 'Bottle' WHERE id = 4;\nSELECT product, SUM(price) AS total_price\nFROM product_prices GROUP BY product\nORDER BY product;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product",
+          "total_price"
+        ],
+        [
+          "Bottle",
+          "70"
+        ],
+        [
+          "Cap",
+          "90"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Window Function Fundamentals",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. What is a window function in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A window function calculates a value using a set of rows related to the current row. Unlike ordinary grouped aggregation, it does not collapse those input rows into one summary row per group. The output can contain both the original details and a calculated total, rank or comparison value.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How can product totals be displayed without removing individual records?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use SUM(price) with OVER(PARTITION BY product). Each row retains its ID, product and original price, and receives the total for its product group.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, product, price,\n       SUM(price) OVER (PARTITION BY product)\n           AS product_total\nFROM product_prices\nORDER BY id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "product",
+          "price",
+          "product_total"
+        ],
+        [
+          "1",
+          "Bottle",
+          "30",
+          "70"
+        ],
+        [
+          "2",
+          "Cap",
+          "40",
+          "90"
+        ],
+        [
+          "3",
+          "Cap",
+          "50",
+          "90"
+        ],
+        [
+          "4",
+          "Bottle",
+          "40",
+          "70"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The four rows are preserved. Adding the original price column gives 160. Adding the repeated product_total column instead gives 320, because each product total is repeated twice. Window totals must not be added again without accounting for this repetition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What are the main categories of window functions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The main categories used for these calculations are aggregate, ranking and value functions. Aggregate window functions calculate totals or statistics. Ranking and distribution functions establish positions or relative standings. Value functions retrieve related values from ordered rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Category",
+          "Examples"
+        ],
+        [
+          "Aggregate",
+          "SUM, AVG, MIN, MAX, COUNT"
+        ],
+        [
+          "Ranking / distribution",
+          "ROW_NUMBER, RANK, DENSE_RANK, CUME_DIST, PERCENT_RANK, NTILE"
+        ],
+        [
+          "Value",
+          "LEAD, LAG, FIRST_VALUE, LAST_VALUE"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is the general syntax of a window function?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Write the function call followed by the OVER clause. The contents of OVER describe which rows are available for the calculation and how they are ordered. Bracketed portions in the syntax below indicate optional components, not literal SQL brackets.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function_name(arguments) OVER (\n    [PARTITION BY expression]\n    [ORDER BY expression ASC | DESC]\n    [frame_clause]\n)"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "OVER is required for a window function. PARTITION BY, ORDER BY and the frame specification depend on the chosen function and calculation. For meaningful ranking or previous/next comparisons, specify an appropriate ordering.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What does the OVER() clause do when it is empty?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "With no partitioning or ordering, SUM(price) OVER() calculates the total over the entire input result and repeats that total on each row. It is not a per-product total.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, product, price,\n       SUM(price) OVER () AS overall_total\nFROM product_prices ORDER BY id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "product",
+          "price",
+          "overall_total"
+        ],
+        [
+          "1",
+          "Bottle",
+          "30",
+          "160"
+        ],
+        [
+          "2",
+          "Cap",
+          "40",
+          "160"
+        ],
+        [
+          "3",
+          "Cap",
+          "50",
+          "160"
+        ],
+        [
+          "4",
+          "Bottle",
+          "40",
+          "160"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What is the purpose of PARTITION BY?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "PARTITION BY divides the input rows into logical groups, such as one partition for each product. The calculation is performed independently for each partition, while the individual rows remain in the output. Without PARTITION BY, the entire input is treated as one partition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. What is the purpose of ORDER BY inside OVER()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "It specifies the order used by the window calculation. For ranking marks, use ORDER BY marks DESC so the highest score receives the best rank. For a running total, use the order date or a unique sequential ID. It does not guarantee the display order of the result; an outer ORDER BY controls that.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What is a window frame?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A frame selects a subset of the current partition relative to the current row. For example, a running total can include all rows from the start of the partition through the current row. This is an introductory clarification of the frame component; not every window function uses a frame.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, price,\n       SUM(price) OVER (ORDER BY id\n           ROWS BETWEEN UNBOUNDED PRECEDING\n           AND CURRENT ROW) AS running_total\nFROM product_prices ORDER BY id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id",
+          "price",
+          "running_total"
+        ],
+        [
+          "1",
+          "30",
+          "30"
+        ],
+        [
+          "2",
+          "40",
+          "70"
+        ],
+        [
+          "3",
+          "50",
+          "120"
+        ],
+        [
+          "4",
+          "40",
+          "160"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For aggregate windows, adding ORDER BY can change the default frame from the entire partition to a cumulative frame. The explicit ROWS frame above makes the intended calculation clear.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Ranking and Value Function Overview",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How do ROW_NUMBER(), RANK() and DENSE_RANK() handle equal scores?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ROW_NUMBER assigns a separate sequential number to each row. RANK assigns equal ranks to ties and leaves a gap after a tied group. DENSE_RANK assigns equal ranks to ties without leaving gaps. Consider two students who both score 575 out of 600, followed by a student scoring 560. The third score is an illustrative value.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE scores (student_id INT PRIMARY KEY, marks INT);\nINSERT INTO scores VALUES (1,575),(2,575),(3,560);\nSELECT student_id, marks,\n       ROW_NUMBER() OVER (ORDER BY marks DESC,\n           student_id) AS row_no,\n       RANK() OVER (ORDER BY marks DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY marks DESC) AS drnk\nFROM scores ORDER BY marks DESC, student_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "student_id",
+          "marks",
+          "row_no",
+          "rnk",
+          "drnk"
+        ],
+        [
+          "1",
+          "575",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "575",
+          "2",
+          "1",
+          "1"
+        ],
+        [
+          "3",
+          "560",
+          "3",
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The student_id tie-breaker makes ROW_NUMBER deterministic. Do not add that unique ID to the RANK or DENSE_RANK ordering if equal marks must share a rank.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How can ranking functions be used for a sprint result?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In a hypothetical sprint, two runners finish in 9.6800 seconds and a third finishes in 9.6835 seconds. Lower time is better. Under competition ranking, the first two share rank 1 and the third receives rank 3. Dense ranking assigns rank 2 to the third distinct time. Actual medal allocation must follow the applicable sporting rules; this is a ranking illustration, not a claim about a real Olympic result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Runner",
+          "Time (s)",
+          "RANK",
+          "DENSE_RANK"
+        ],
+        [
+          "A",
+          "9.6800",
+          "1",
+          "1"
+        ],
+        [
+          "B",
+          "9.6800",
+          "1",
+          "1"
+        ],
+        [
+          "C",
+          "9.6835",
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What are CUME_DIST(), PERCENT_RANK() and NTILE()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These are useful for distribution and relative-position analysis. CUME_DIST gives the proportion of partition rows preceding or tied with the current row in the specified order. PERCENT_RANK gives (rank − 1) / (partition size − 1), or 0 for a single-row partition. NTILE(n) divides ordered rows into approximately equal-sized buckets numbered from 1 to n. Unlike the three primary ranking functions, these are introduced here only at an overview level.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What are LEAD(), LAG(), FIRST_VALUE() and LAST_VALUE()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "LAG accesses an earlier row and LEAD accesses a later row in the window ordering. FIRST_VALUE and LAST_VALUE return values from the first and last rows of the current frame. These functions help compare sequential records or identify boundary values. The frame matters for LAST_VALUE, because its default frame may end at the current row rather than the end of the partition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sales Analysis with Window Functions",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. Which orders dataset can demonstrate product-wise and overall sales totals?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following illustrative reconstruction uses ten orders and product IDs 101, 102, 104 and 105, with total sales of 380. The product totals are 140, 105, 75 and 60 respectively. Individual sale amounts and dates are illustrative because the complete original result grid is unavailable. Product 103 has no order in this dataset.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    order_date DATE NOT NULL,\n    product_id INT NOT NULL,\n    sales INT NOT NULL\n);\nINSERT INTO orders VALUES\n(1, '2026-01-01', 101, 20),\n(2, '2026-01-02', 102, 30),\n(3, '2026-01-03', 101, 40),\n(4, '2026-01-04', 104, 35),\n(5, '2026-01-05', 104, 40),\n(6, '2026-01-06', 105, 60),\n(7, '2026-01-07', 102, 35),\n(8, '2026-01-08', 101, 30),\n(9, '2026-01-09', 101, 50),\n(10, '2026-01-10', 102, 40);"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "order_date",
+          "product_id",
+          "sales"
+        ],
+        [
+          "1",
+          "2026-01-01",
+          "101",
+          "20"
+        ],
+        [
+          "2",
+          "2026-01-02",
+          "102",
+          "30"
+        ],
+        [
+          "3",
+          "2026-01-03",
+          "101",
+          "40"
+        ],
+        [
+          "4",
+          "2026-01-04",
+          "104",
+          "35"
+        ],
+        [
+          "5",
+          "2026-01-05",
+          "104",
+          "40"
+        ],
+        [
+          "6",
+          "2026-01-06",
+          "105",
+          "60"
+        ],
+        [
+          "7",
+          "2026-01-07",
+          "102",
+          "35"
+        ],
+        [
+          "8",
+          "2026-01-08",
+          "101",
+          "30"
+        ],
+        [
+          "9",
+          "2026-01-09",
+          "101",
+          "50"
+        ],
+        [
+          "10",
+          "2026-01-10",
+          "102",
+          "40"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can total sales be calculated for each product using GROUP BY?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Select product_id and SUM(sales), and group by product_id. The result has one row for each product represented in the orders table. Although the product catalog may contain five products, product 103 has no orders and does not appear in this result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY product_id\nORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product_id",
+          "total_sales"
+        ],
+        [
+          "101",
+          "140"
+        ],
+        [
+          "102",
+          "105"
+        ],
+        [
+          "104",
+          "75"
+        ],
+        [
+          "105",
+          "60"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. Why does adding order_id and order_date to the grouped SELECT cause a problem?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If the requirement is to show the total for each product together with each individual order ID and date, the following query cannot identify a unique order ID or date for a product group. In MySQL with ONLY_FULL_GROUP_BY enabled, this query is rejected because those detail columns are neither aggregated nor functionally dependent on product_id.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "-- Invalid under MySQL ONLY_FULL_GROUP_BY\nSELECT product_id, order_id, order_date,\n       SUM(sales) AS total_sales\nFROM orders\nGROUP BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A grouped column need not appear in SELECT. Nonaggregated selected columns must satisfy the grouping rules, including permitted functional dependencies. Disabling strict grouping does not solve the business requirement: it may return arbitrary detail values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. Does adding the detail columns to GROUP BY solve the requirement?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "It makes the query valid but changes the granularity. Since order_id is unique, each group represents an individual order rather than an entire product. For example, order 1 for product 101 contributes 20, not the product total of 140.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, order_date,\n       SUM(sales) AS total_sales\nFROM orders\nGROUP BY order_id, product_id, order_date\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "product_id",
+          "order_date",
+          "total_sales"
+        ],
+        [
+          "1",
+          "101",
+          "2026-01-01",
+          "20"
+        ],
+        [
+          "2",
+          "102",
+          "2026-01-02",
+          "30"
+        ],
+        [
+          "3",
+          "101",
+          "2026-01-03",
+          "40"
+        ],
+        [
+          "4",
+          "104",
+          "2026-01-04",
+          "35"
+        ],
+        [
+          "5",
+          "104",
+          "2026-01-05",
+          "40"
+        ],
+        [
+          "6",
+          "105",
+          "2026-01-06",
+          "60"
+        ],
+        [
+          "7",
+          "102",
+          "2026-01-07",
+          "35"
+        ],
+        [
+          "8",
+          "101",
+          "2026-01-08",
+          "30"
+        ],
+        [
+          "9",
+          "101",
+          "2026-01-09",
+          "50"
+        ],
+        [
+          "10",
+          "102",
+          "2026-01-10",
+          "40"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How can overall sales be displayed alongside every order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use SUM(sales) OVER() and keep the order details in SELECT. The query returns ten rows, with overall_sales equal to 380 on every row. The window calculation preserves the order-level details.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales,\n       SUM(sales) OVER () AS overall_sales\nFROM orders ORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "product_id",
+          "sales",
+          "overall_sales"
+        ],
+        [
+          "1",
+          "101",
+          "20",
+          "380"
+        ],
+        [
+          "2",
+          "102",
+          "30",
+          "380"
+        ],
+        [
+          "3",
+          "101",
+          "40",
+          "380"
+        ],
+        [
+          "4",
+          "104",
+          "35",
+          "380"
+        ],
+        [
+          "5",
+          "104",
+          "40",
+          "380"
+        ],
+        [
+          "6",
+          "105",
+          "60",
+          "380"
+        ],
+        [
+          "7",
+          "102",
+          "35",
+          "380"
+        ],
+        [
+          "8",
+          "101",
+          "30",
+          "380"
+        ],
+        [
+          "9",
+          "101",
+          "50",
+          "380"
+        ],
+        [
+          "10",
+          "102",
+          "40",
+          "380"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How can product-wise sales and overall sales be displayed together for each order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use two window calculations in the same SELECT. SUM(sales) OVER() calculates the overall total. SUM(sales) OVER(PARTITION BY product_id) calculates the product total for the current row. There is no GROUP BY, so all ten orders remain visible.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales,\n       SUM(sales) OVER () AS overall_sales,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_sales\nFROM orders ORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "product_id",
+          "sales",
+          "overall_sales",
+          "product_sales"
+        ],
+        [
+          "1",
+          "101",
+          "20",
+          "380",
+          "140"
+        ],
+        [
+          "2",
+          "102",
+          "30",
+          "380",
+          "105"
+        ],
+        [
+          "3",
+          "101",
+          "40",
+          "380",
+          "140"
+        ],
+        [
+          "4",
+          "104",
+          "35",
+          "380",
+          "75"
+        ],
+        [
+          "5",
+          "104",
+          "40",
+          "380",
+          "75"
+        ],
+        [
+          "6",
+          "105",
+          "60",
+          "380",
+          "60"
+        ],
+        [
+          "7",
+          "102",
+          "35",
+          "380",
+          "105"
+        ],
+        [
+          "8",
+          "101",
+          "30",
+          "380",
+          "140"
+        ],
+        [
+          "9",
+          "101",
+          "50",
+          "380",
+          "140"
+        ],
+        [
+          "10",
+          "102",
+          "40",
+          "380",
+          "105"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For product 101, orders 1, 3, 8 and 9 contribute 20 + 40 + 30 + 50 = 140. Product 102 contributes 30 + 35 + 40 = 105. Product 104 contributes 35 + 40 = 75, and product 105 contributes 60. Their sum is 380. The repeated product_sales values are not separate sales transactions.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. How can the order date also be included in the result?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Window functions allow detail columns in the same SELECT without forcing them into GROUP BY. Adding order_date to the previous query does not change the window partitions or totals.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, order_date, product_id, sales,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_sales\nFROM orders ORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "order_date",
+          "product_id",
+          "sales",
+          "product_sales"
+        ],
+        [
+          "1",
+          "2026-01-01",
+          "101",
+          "20",
+          "140"
+        ],
+        [
+          "2",
+          "2026-01-02",
+          "102",
+          "30",
+          "105"
+        ],
+        [
+          "3",
+          "2026-01-03",
+          "101",
+          "40",
+          "140"
+        ],
+        [
+          "4",
+          "2026-01-04",
+          "104",
+          "35",
+          "75"
+        ],
+        [
+          "5",
+          "2026-01-05",
+          "104",
+          "40",
+          "75"
+        ],
+        [
+          "6",
+          "2026-01-06",
+          "105",
+          "60",
+          "60"
+        ],
+        [
+          "7",
+          "2026-01-07",
+          "102",
+          "35",
+          "105"
+        ],
+        [
+          "8",
+          "2026-01-08",
+          "101",
+          "30",
+          "140"
+        ],
+        [
+          "9",
+          "2026-01-09",
+          "101",
+          "50",
+          "140"
+        ],
+        [
+          "10",
+          "2026-01-10",
+          "102",
+          "40",
+          "105"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. Why does DISTINCT product_id not calculate product-wise sales?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DISTINCT removes duplicate complete result rows. It does not create partitions or recalculate SUM. For example, selecting distinct product_id with the overall window total gives four products, each associated with 380. If order_id is also selected, each order row remains distinct.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT DISTINCT product_id,\n       SUM(sales) OVER () AS overall_sales\nFROM orders ORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product_id",
+          "overall_sales"
+        ],
+        [
+          "101",
+          "380"
+        ],
+        [
+          "102",
+          "380"
+        ],
+        [
+          "104",
+          "380"
+        ],
+        [
+          "105",
+          "380"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a single row per product with the overall total, GROUP BY can be combined with a window function on the grouped totals:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, SUM(sales) AS product_sales,\n       SUM(SUM(sales)) OVER () AS overall_sales\nFROM orders GROUP BY product_id\nORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product_id",
+          "product_sales",
+          "overall_sales"
+        ],
+        [
+          "101",
+          "140",
+          "380"
+        ],
+        [
+          "102",
+          "105",
+          "380"
+        ],
+        [
+          "104",
+          "75",
+          "380"
+        ],
+        [
+          "105",
+          "60",
+          "380"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. How can AVG(), MIN(), MAX() and COUNT() be used as window functions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These functions can operate on each product partition without collapsing the original order rows. The following query displays order-level sales with the corresponding average, smallest sale, largest sale and number of orders in that product partition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales,\n       ROUND(AVG(sales) OVER w, 2) AS avg_sales,\n       MIN(sales) OVER w AS min_sales,\n       MAX(sales) OVER w AS max_sales,\n       COUNT(*) OVER w AS order_count\nFROM orders\nWINDOW w AS (PARTITION BY product_id)\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "product_id",
+          "sales",
+          "avg_sales",
+          "min_sales",
+          "max_sales",
+          "order_count"
+        ],
+        [
+          "1",
+          "101",
+          "20",
+          "35.0",
+          "20",
+          "50",
+          "4"
+        ],
+        [
+          "2",
+          "102",
+          "30",
+          "35.0",
+          "30",
+          "40",
+          "3"
+        ],
+        [
+          "3",
+          "101",
+          "40",
+          "35.0",
+          "20",
+          "50",
+          "4"
+        ],
+        [
+          "4",
+          "104",
+          "35",
+          "37.5",
+          "35",
+          "40",
+          "2"
+        ],
+        [
+          "5",
+          "104",
+          "40",
+          "37.5",
+          "35",
+          "40",
+          "2"
+        ],
+        [
+          "6",
+          "105",
+          "60",
+          "60.0",
+          "60",
+          "60",
+          "1"
+        ],
+        [
+          "7",
+          "102",
+          "35",
+          "35.0",
+          "30",
+          "40",
+          "3"
+        ],
+        [
+          "8",
+          "101",
+          "30",
+          "35.0",
+          "20",
+          "50",
+          "4"
+        ],
+        [
+          "9",
+          "101",
+          "50",
+          "35.0",
+          "20",
+          "50",
+          "4"
+        ],
+        [
+          "10",
+          "102",
+          "40",
+          "35.0",
+          "30",
+          "40",
+          "3"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The named window w is a shorthand for the same partition definition used by all four functions.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. How can product totals help identify the best-selling product by revenue?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First summarize the order sales by product, then sort the total in descending order. Product 101 has the highest revenue of 140. Revenue alone does not establish profitability or whether a product should be discontinued; cost, quantity and other business factors also matter.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, SUM(sales) AS total_sales\nFROM orders GROUP BY product_id\nORDER BY total_sales DESC, product_id\nLIMIT 1;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "product_id",
+          "total_sales"
+        ],
+        [
+          "101",
+          "140"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "31. Where can window functions be used in a SQL query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In MySQL, window functions may appear in the SELECT list and ORDER BY clause. They cannot be used directly in WHERE, GROUP BY or HAVING because those operations occur before window calculation. To filter a calculated rank, use an outer SELECT over a derived table or CTE.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For example, a derived table can return the highest-selling individual order per product. This is a supplementary illustration of filtering window results.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales\nFROM (\n    SELECT order_id, product_id, sales,\n           ROW_NUMBER() OVER (\n               PARTITION BY product_id\n               ORDER BY sales DESC, order_id\n           ) AS row_no\n    FROM orders\n) AS ranked_orders\nWHERE row_no = 1\nORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "order_id",
+          "product_id",
+          "sales"
+        ],
+        [
+          "9",
+          "101",
+          "50"
+        ],
+        [
+          "10",
+          "102",
+          "40"
+        ],
+        [
+          "5",
+          "104",
+          "40"
+        ],
+        [
+          "6",
+          "105",
+          "60"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "32. When should GROUP BY be used instead of a window function?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use GROUP BY when the report needs a single summary row per group. Use a window function when each detail row must remain visible together with a group total, overall total, rank or related value. Window functions operate on the rows available after filtering and grouping; they do not restore rows already removed by earlier operations.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Feature",
+          "GROUP BY",
+          "Window function"
+        ],
+        [
+          "Result grain",
+          "One row per group",
+          "One per input result row"
+        ],
+        [
+          "Individual order data",
+          "Not retained separately",
+          "Can remain visible"
+        ],
+        [
+          "Product totals",
+          "One total per product",
+          "Repeated per product row"
+        ],
+        [
+          "Ranking / running total",
+          "Not directly",
+          "Supported via OVER"
+        ],
+        [
+          "Typical use",
+          "Summary report",
+          "Detail-level analytics"
+        ]
+      ]
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Window Functions",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "center",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Aggregate Functions and Data Granularity",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is the difference between joins and set operators?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A join matches rows according to a condition and combines their columns. A set operator combines compatible SELECT results vertically or compares their rows. Neither replaces the other: the correct operation depends on the required result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How are SQL functions classified based on the rows they process?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Single-row functions evaluate an expression for each input row. Examples include UPPER(), ROUND(), date functions and COALESCE(). Aggregate functions summarize a collection of rows, while window functions evaluate related rows and return a result for each current row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What are the basic aggregate functions in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Aggregate functions summarize values across rows. Without GROUP BY, they produce one summary row for the entire filtered input. With GROUP BY, they produce a summary for each group.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Function",
+            "Purpose"
+          ],
+          [
+            "SUM()",
+            "Total of non-NULL values"
+          ],
+          [
+            "AVG()",
+            "Mean of non-NULL values"
+          ],
+          [
+            "MIN()",
+            "Smallest non-NULL value"
+          ],
+          [
+            "MAX()",
+            "Largest non-NULL value"
+          ],
+          [
+            "COUNT(*)",
+            "Number of rows"
+          ],
+          [
+            "COUNT(column)",
+            "Number of non-NULL values"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. Which sample table demonstrates ordinary aggregation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The product_prices table has four price records. Each ID identifies a record; the same product label may occur more than once. The following data reproduces the product-price example.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE product_prices (\n    id INT PRIMARY KEY,\n    product VARCHAR(30) NOT NULL,\n    price INT NOT NULL\n);\nINSERT INTO product_prices VALUES\n(1, 'Bottle', 30), (2, 'Cap', 40),\n(3, 'Gloves', 50), (4, 'Cap', 40);"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "product",
+            "price"
+          ],
+          [
+            "1",
+            "Bottle",
+            "30"
+          ],
+          [
+            "2",
+            "Cap",
+            "40"
+          ],
+          [
+            "3",
+            "Gloves",
+            "50"
+          ],
+          [
+            "4",
+            "Cap",
+            "40"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How do we calculate the total price of all product records?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SUM(price) adds 30 + 40 + 50 + 40 to produce 160. The four individual records are summarized into one result row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT SUM(price) AS total_price\nFROM product_prices;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "total_price"
+          ],
+          [
+            "160"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How does GROUP BY calculate the total price for each product?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "GROUP BY product places records having the same product label into a group. The two Cap records contribute 40 each, producing a combined total of 80. Bottle and Gloves each form a separate group.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product, SUM(price) AS total_price\nFROM product_prices\nGROUP BY product\nORDER BY product;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product",
+            "total_price"
+          ],
+          [
+            "Bottle",
+            "30"
+          ],
+          [
+            "Cap",
+            "80"
+          ],
+          [
+            "Gloves",
+            "50"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Conceptually, each group accumulates its own total. This explains the result, not a required physical execution algorithm: the database optimizer may use different grouping strategies.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is data granularity and how does GROUP BY change it?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Granularity is the level of detail represented by one result row. Before grouping, each row represents one price record. After grouping, each row represents an entire product group. Individual IDs and prices are not represented separately in the grouped result. The original table is unchanged.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How does grouping affect two products with multiple price records?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Consider a second version of the example with two Bottle records (30 and 40) and two Cap records (40 and 50). The total remains 160, but grouping produces just two rows, with totals of 70 and 90.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "UPDATE product_prices SET product = 'Cap' WHERE id = 3;\nUPDATE product_prices SET product = 'Bottle' WHERE id = 4;\nSELECT product, SUM(price) AS total_price\nFROM product_prices GROUP BY product\nORDER BY product;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product",
+            "total_price"
+          ],
+          [
+            "Bottle",
+            "70"
+          ],
+          [
+            "Cap",
+            "90"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Window Function Fundamentals",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. What is a window function in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A window function calculates a value using a set of rows related to the current row. Unlike ordinary grouped aggregation, it does not collapse those input rows into one summary row per group. The output can contain both the original details and a calculated total, rank or comparison value.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How can product totals be displayed without removing individual records?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use SUM(price) with OVER(PARTITION BY product). Each row retains its ID, product and original price, and receives the total for its product group.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, product, price,\n       SUM(price) OVER (PARTITION BY product)\n           AS product_total\nFROM product_prices\nORDER BY id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "product",
+            "price",
+            "product_total"
+          ],
+          [
+            "1",
+            "Bottle",
+            "30",
+            "70"
+          ],
+          [
+            "2",
+            "Cap",
+            "40",
+            "90"
+          ],
+          [
+            "3",
+            "Cap",
+            "50",
+            "90"
+          ],
+          [
+            "4",
+            "Bottle",
+            "40",
+            "70"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The four rows are preserved. Adding the original price column gives 160. Adding the repeated product_total column instead gives 320, because each product total is repeated twice. Window totals must not be added again without accounting for this repetition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What are the main categories of window functions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The main categories used for these calculations are aggregate, ranking and value functions. Aggregate window functions calculate totals or statistics. Ranking and distribution functions establish positions or relative standings. Value functions retrieve related values from ordered rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Category",
+            "Examples"
+          ],
+          [
+            "Aggregate",
+            "SUM, AVG, MIN, MAX, COUNT"
+          ],
+          [
+            "Ranking / distribution",
+            "ROW_NUMBER, RANK, DENSE_RANK, CUME_DIST, PERCENT_RANK, NTILE"
+          ],
+          [
+            "Value",
+            "LEAD, LAG, FIRST_VALUE, LAST_VALUE"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is the general syntax of a window function?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Write the function call followed by the OVER clause. The contents of OVER describe which rows are available for the calculation and how they are ordered. Bracketed portions in the syntax below indicate optional components, not literal SQL brackets.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function_name(arguments) OVER (\n    [PARTITION BY expression]\n    [ORDER BY expression ASC | DESC]\n    [frame_clause]\n)"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "OVER is required for a window function. PARTITION BY, ORDER BY and the frame specification depend on the chosen function and calculation. For meaningful ranking or previous/next comparisons, specify an appropriate ordering.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What does the OVER() clause do when it is empty?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "With no partitioning or ordering, SUM(price) OVER() calculates the total over the entire input result and repeats that total on each row. It is not a per-product total.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, product, price,\n       SUM(price) OVER () AS overall_total\nFROM product_prices ORDER BY id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "product",
+            "price",
+            "overall_total"
+          ],
+          [
+            "1",
+            "Bottle",
+            "30",
+            "160"
+          ],
+          [
+            "2",
+            "Cap",
+            "40",
+            "160"
+          ],
+          [
+            "3",
+            "Cap",
+            "50",
+            "160"
+          ],
+          [
+            "4",
+            "Bottle",
+            "40",
+            "160"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What is the purpose of PARTITION BY?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "PARTITION BY divides the input rows into logical groups, such as one partition for each product. The calculation is performed independently for each partition, while the individual rows remain in the output. Without PARTITION BY, the entire input is treated as one partition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. What is the purpose of ORDER BY inside OVER()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "It specifies the order used by the window calculation. For ranking marks, use ORDER BY marks DESC so the highest score receives the best rank. For a running total, use the order date or a unique sequential ID. It does not guarantee the display order of the result; an outer ORDER BY controls that.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What is a window frame?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A frame selects a subset of the current partition relative to the current row. For example, a running total can include all rows from the start of the partition through the current row. This is an introductory clarification of the frame component; not every window function uses a frame.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, price,\n       SUM(price) OVER (ORDER BY id\n           ROWS BETWEEN UNBOUNDED PRECEDING\n           AND CURRENT ROW) AS running_total\nFROM product_prices ORDER BY id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id",
+            "price",
+            "running_total"
+          ],
+          [
+            "1",
+            "30",
+            "30"
+          ],
+          [
+            "2",
+            "40",
+            "70"
+          ],
+          [
+            "3",
+            "50",
+            "120"
+          ],
+          [
+            "4",
+            "40",
+            "160"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For aggregate windows, adding ORDER BY can change the default frame from the entire partition to a cumulative frame. The explicit ROWS frame above makes the intended calculation clear.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Ranking and Value Function Overview",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How do ROW_NUMBER(), RANK() and DENSE_RANK() handle equal scores?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ROW_NUMBER assigns a separate sequential number to each row. RANK assigns equal ranks to ties and leaves a gap after a tied group. DENSE_RANK assigns equal ranks to ties without leaving gaps. Consider two students who both score 575 out of 600, followed by a student scoring 560. The third score is an illustrative value.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE scores (student_id INT PRIMARY KEY, marks INT);\nINSERT INTO scores VALUES (1,575),(2,575),(3,560);\nSELECT student_id, marks,\n       ROW_NUMBER() OVER (ORDER BY marks DESC,\n           student_id) AS row_no,\n       RANK() OVER (ORDER BY marks DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY marks DESC) AS drnk\nFROM scores ORDER BY marks DESC, student_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "student_id",
+            "marks",
+            "row_no",
+            "rnk",
+            "drnk"
+          ],
+          [
+            "1",
+            "575",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "575",
+            "2",
+            "1",
+            "1"
+          ],
+          [
+            "3",
+            "560",
+            "3",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The student_id tie-breaker makes ROW_NUMBER deterministic. Do not add that unique ID to the RANK or DENSE_RANK ordering if equal marks must share a rank.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How can ranking functions be used for a sprint result?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In a hypothetical sprint, two runners finish in 9.6800 seconds and a third finishes in 9.6835 seconds. Lower time is better. Under competition ranking, the first two share rank 1 and the third receives rank 3. Dense ranking assigns rank 2 to the third distinct time. Actual medal allocation must follow the applicable sporting rules; this is a ranking illustration, not a claim about a real Olympic result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Runner",
+            "Time (s)",
+            "RANK",
+            "DENSE_RANK"
+          ],
+          [
+            "A",
+            "9.6800",
+            "1",
+            "1"
+          ],
+          [
+            "B",
+            "9.6800",
+            "1",
+            "1"
+          ],
+          [
+            "C",
+            "9.6835",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What are CUME_DIST(), PERCENT_RANK() and NTILE()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These are useful for distribution and relative-position analysis. CUME_DIST gives the proportion of partition rows preceding or tied with the current row in the specified order. PERCENT_RANK gives (rank − 1) / (partition size − 1), or 0 for a single-row partition. NTILE(n) divides ordered rows into approximately equal-sized buckets numbered from 1 to n. Unlike the three primary ranking functions, these are introduced here only at an overview level.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What are LEAD(), LAG(), FIRST_VALUE() and LAST_VALUE()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "LAG accesses an earlier row and LEAD accesses a later row in the window ordering. FIRST_VALUE and LAST_VALUE return values from the first and last rows of the current frame. These functions help compare sequential records or identify boundary values. The frame matters for LAST_VALUE, because its default frame may end at the current row rather than the end of the partition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sales Analysis with Window Functions",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. Which orders dataset can demonstrate product-wise and overall sales totals?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following illustrative reconstruction uses ten orders and product IDs 101, 102, 104 and 105, with total sales of 380. The product totals are 140, 105, 75 and 60 respectively. Individual sale amounts and dates are illustrative because the complete original result grid is unavailable. Product 103 has no order in this dataset.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    order_date DATE NOT NULL,\n    product_id INT NOT NULL,\n    sales INT NOT NULL\n);\nINSERT INTO orders VALUES\n(1, '2026-01-01', 101, 20),\n(2, '2026-01-02', 102, 30),\n(3, '2026-01-03', 101, 40),\n(4, '2026-01-04', 104, 35),\n(5, '2026-01-05', 104, 40),\n(6, '2026-01-06', 105, 60),\n(7, '2026-01-07', 102, 35),\n(8, '2026-01-08', 101, 30),\n(9, '2026-01-09', 101, 50),\n(10, '2026-01-10', 102, 40);"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "order_date",
+            "product_id",
+            "sales"
+          ],
+          [
+            "1",
+            "2026-01-01",
+            "101",
+            "20"
+          ],
+          [
+            "2",
+            "2026-01-02",
+            "102",
+            "30"
+          ],
+          [
+            "3",
+            "2026-01-03",
+            "101",
+            "40"
+          ],
+          [
+            "4",
+            "2026-01-04",
+            "104",
+            "35"
+          ],
+          [
+            "5",
+            "2026-01-05",
+            "104",
+            "40"
+          ],
+          [
+            "6",
+            "2026-01-06",
+            "105",
+            "60"
+          ],
+          [
+            "7",
+            "2026-01-07",
+            "102",
+            "35"
+          ],
+          [
+            "8",
+            "2026-01-08",
+            "101",
+            "30"
+          ],
+          [
+            "9",
+            "2026-01-09",
+            "101",
+            "50"
+          ],
+          [
+            "10",
+            "2026-01-10",
+            "102",
+            "40"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can total sales be calculated for each product using GROUP BY?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Select product_id and SUM(sales), and group by product_id. The result has one row for each product represented in the orders table. Although the product catalog may contain five products, product 103 has no orders and does not appear in this result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY product_id\nORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product_id",
+            "total_sales"
+          ],
+          [
+            "101",
+            "140"
+          ],
+          [
+            "102",
+            "105"
+          ],
+          [
+            "104",
+            "75"
+          ],
+          [
+            "105",
+            "60"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. Why does adding order_id and order_date to the grouped SELECT cause a problem?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If the requirement is to show the total for each product together with each individual order ID and date, the following query cannot identify a unique order ID or date for a product group. In MySQL with ONLY_FULL_GROUP_BY enabled, this query is rejected because those detail columns are neither aggregated nor functionally dependent on product_id.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "-- Invalid under MySQL ONLY_FULL_GROUP_BY\nSELECT product_id, order_id, order_date,\n       SUM(sales) AS total_sales\nFROM orders\nGROUP BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A grouped column need not appear in SELECT. Nonaggregated selected columns must satisfy the grouping rules, including permitted functional dependencies. Disabling strict grouping does not solve the business requirement: it may return arbitrary detail values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. Does adding the detail columns to GROUP BY solve the requirement?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "It makes the query valid but changes the granularity. Since order_id is unique, each group represents an individual order rather than an entire product. For example, order 1 for product 101 contributes 20, not the product total of 140.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, order_date,\n       SUM(sales) AS total_sales\nFROM orders\nGROUP BY order_id, product_id, order_date\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "product_id",
+            "order_date",
+            "total_sales"
+          ],
+          [
+            "1",
+            "101",
+            "2026-01-01",
+            "20"
+          ],
+          [
+            "2",
+            "102",
+            "2026-01-02",
+            "30"
+          ],
+          [
+            "3",
+            "101",
+            "2026-01-03",
+            "40"
+          ],
+          [
+            "4",
+            "104",
+            "2026-01-04",
+            "35"
+          ],
+          [
+            "5",
+            "104",
+            "2026-01-05",
+            "40"
+          ],
+          [
+            "6",
+            "105",
+            "2026-01-06",
+            "60"
+          ],
+          [
+            "7",
+            "102",
+            "2026-01-07",
+            "35"
+          ],
+          [
+            "8",
+            "101",
+            "2026-01-08",
+            "30"
+          ],
+          [
+            "9",
+            "101",
+            "2026-01-09",
+            "50"
+          ],
+          [
+            "10",
+            "102",
+            "2026-01-10",
+            "40"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How can overall sales be displayed alongside every order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use SUM(sales) OVER() and keep the order details in SELECT. The query returns ten rows, with overall_sales equal to 380 on every row. The window calculation preserves the order-level details.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales,\n       SUM(sales) OVER () AS overall_sales\nFROM orders ORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "product_id",
+            "sales",
+            "overall_sales"
+          ],
+          [
+            "1",
+            "101",
+            "20",
+            "380"
+          ],
+          [
+            "2",
+            "102",
+            "30",
+            "380"
+          ],
+          [
+            "3",
+            "101",
+            "40",
+            "380"
+          ],
+          [
+            "4",
+            "104",
+            "35",
+            "380"
+          ],
+          [
+            "5",
+            "104",
+            "40",
+            "380"
+          ],
+          [
+            "6",
+            "105",
+            "60",
+            "380"
+          ],
+          [
+            "7",
+            "102",
+            "35",
+            "380"
+          ],
+          [
+            "8",
+            "101",
+            "30",
+            "380"
+          ],
+          [
+            "9",
+            "101",
+            "50",
+            "380"
+          ],
+          [
+            "10",
+            "102",
+            "40",
+            "380"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How can product-wise sales and overall sales be displayed together for each order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use two window calculations in the same SELECT. SUM(sales) OVER() calculates the overall total. SUM(sales) OVER(PARTITION BY product_id) calculates the product total for the current row. There is no GROUP BY, so all ten orders remain visible.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales,\n       SUM(sales) OVER () AS overall_sales,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_sales\nFROM orders ORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "product_id",
+            "sales",
+            "overall_sales",
+            "product_sales"
+          ],
+          [
+            "1",
+            "101",
+            "20",
+            "380",
+            "140"
+          ],
+          [
+            "2",
+            "102",
+            "30",
+            "380",
+            "105"
+          ],
+          [
+            "3",
+            "101",
+            "40",
+            "380",
+            "140"
+          ],
+          [
+            "4",
+            "104",
+            "35",
+            "380",
+            "75"
+          ],
+          [
+            "5",
+            "104",
+            "40",
+            "380",
+            "75"
+          ],
+          [
+            "6",
+            "105",
+            "60",
+            "380",
+            "60"
+          ],
+          [
+            "7",
+            "102",
+            "35",
+            "380",
+            "105"
+          ],
+          [
+            "8",
+            "101",
+            "30",
+            "380",
+            "140"
+          ],
+          [
+            "9",
+            "101",
+            "50",
+            "380",
+            "140"
+          ],
+          [
+            "10",
+            "102",
+            "40",
+            "380",
+            "105"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For product 101, orders 1, 3, 8 and 9 contribute 20 + 40 + 30 + 50 = 140. Product 102 contributes 30 + 35 + 40 = 105. Product 104 contributes 35 + 40 = 75, and product 105 contributes 60. Their sum is 380. The repeated product_sales values are not separate sales transactions.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. How can the order date also be included in the result?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Window functions allow detail columns in the same SELECT without forcing them into GROUP BY. Adding order_date to the previous query does not change the window partitions or totals.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, order_date, product_id, sales,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_sales\nFROM orders ORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "order_date",
+            "product_id",
+            "sales",
+            "product_sales"
+          ],
+          [
+            "1",
+            "2026-01-01",
+            "101",
+            "20",
+            "140"
+          ],
+          [
+            "2",
+            "2026-01-02",
+            "102",
+            "30",
+            "105"
+          ],
+          [
+            "3",
+            "2026-01-03",
+            "101",
+            "40",
+            "140"
+          ],
+          [
+            "4",
+            "2026-01-04",
+            "104",
+            "35",
+            "75"
+          ],
+          [
+            "5",
+            "2026-01-05",
+            "104",
+            "40",
+            "75"
+          ],
+          [
+            "6",
+            "2026-01-06",
+            "105",
+            "60",
+            "60"
+          ],
+          [
+            "7",
+            "2026-01-07",
+            "102",
+            "35",
+            "105"
+          ],
+          [
+            "8",
+            "2026-01-08",
+            "101",
+            "30",
+            "140"
+          ],
+          [
+            "9",
+            "2026-01-09",
+            "101",
+            "50",
+            "140"
+          ],
+          [
+            "10",
+            "2026-01-10",
+            "102",
+            "40",
+            "105"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. Why does DISTINCT product_id not calculate product-wise sales?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DISTINCT removes duplicate complete result rows. It does not create partitions or recalculate SUM. For example, selecting distinct product_id with the overall window total gives four products, each associated with 380. If order_id is also selected, each order row remains distinct.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT DISTINCT product_id,\n       SUM(sales) OVER () AS overall_sales\nFROM orders ORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product_id",
+            "overall_sales"
+          ],
+          [
+            "101",
+            "380"
+          ],
+          [
+            "102",
+            "380"
+          ],
+          [
+            "104",
+            "380"
+          ],
+          [
+            "105",
+            "380"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a single row per product with the overall total, GROUP BY can be combined with a window function on the grouped totals:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, SUM(sales) AS product_sales,\n       SUM(SUM(sales)) OVER () AS overall_sales\nFROM orders GROUP BY product_id\nORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product_id",
+            "product_sales",
+            "overall_sales"
+          ],
+          [
+            "101",
+            "140",
+            "380"
+          ],
+          [
+            "102",
+            "105",
+            "380"
+          ],
+          [
+            "104",
+            "75",
+            "380"
+          ],
+          [
+            "105",
+            "60",
+            "380"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. How can AVG(), MIN(), MAX() and COUNT() be used as window functions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These functions can operate on each product partition without collapsing the original order rows. The following query displays order-level sales with the corresponding average, smallest sale, largest sale and number of orders in that product partition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales,\n       ROUND(AVG(sales) OVER w, 2) AS avg_sales,\n       MIN(sales) OVER w AS min_sales,\n       MAX(sales) OVER w AS max_sales,\n       COUNT(*) OVER w AS order_count\nFROM orders\nWINDOW w AS (PARTITION BY product_id)\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "product_id",
+            "sales",
+            "avg_sales",
+            "min_sales",
+            "max_sales",
+            "order_count"
+          ],
+          [
+            "1",
+            "101",
+            "20",
+            "35.0",
+            "20",
+            "50",
+            "4"
+          ],
+          [
+            "2",
+            "102",
+            "30",
+            "35.0",
+            "30",
+            "40",
+            "3"
+          ],
+          [
+            "3",
+            "101",
+            "40",
+            "35.0",
+            "20",
+            "50",
+            "4"
+          ],
+          [
+            "4",
+            "104",
+            "35",
+            "37.5",
+            "35",
+            "40",
+            "2"
+          ],
+          [
+            "5",
+            "104",
+            "40",
+            "37.5",
+            "35",
+            "40",
+            "2"
+          ],
+          [
+            "6",
+            "105",
+            "60",
+            "60.0",
+            "60",
+            "60",
+            "1"
+          ],
+          [
+            "7",
+            "102",
+            "35",
+            "35.0",
+            "30",
+            "40",
+            "3"
+          ],
+          [
+            "8",
+            "101",
+            "30",
+            "35.0",
+            "20",
+            "50",
+            "4"
+          ],
+          [
+            "9",
+            "101",
+            "50",
+            "35.0",
+            "20",
+            "50",
+            "4"
+          ],
+          [
+            "10",
+            "102",
+            "40",
+            "35.0",
+            "30",
+            "40",
+            "3"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The named window w is a shorthand for the same partition definition used by all four functions.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. How can product totals help identify the best-selling product by revenue?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First summarize the order sales by product, then sort the total in descending order. Product 101 has the highest revenue of 140. Revenue alone does not establish profitability or whether a product should be discontinued; cost, quantity and other business factors also matter.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, SUM(sales) AS total_sales\nFROM orders GROUP BY product_id\nORDER BY total_sales DESC, product_id\nLIMIT 1;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "product_id",
+            "total_sales"
+          ],
+          [
+            "101",
+            "140"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "31. Where can window functions be used in a SQL query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In MySQL, window functions may appear in the SELECT list and ORDER BY clause. They cannot be used directly in WHERE, GROUP BY or HAVING because those operations occur before window calculation. To filter a calculated rank, use an outer SELECT over a derived table or CTE.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For example, a derived table can return the highest-selling individual order per product. This is a supplementary illustration of filtering window results.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales\nFROM (\n    SELECT order_id, product_id, sales,\n           ROW_NUMBER() OVER (\n               PARTITION BY product_id\n               ORDER BY sales DESC, order_id\n           ) AS row_no\n    FROM orders\n) AS ranked_orders\nWHERE row_no = 1\nORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "order_id",
+            "product_id",
+            "sales"
+          ],
+          [
+            "9",
+            "101",
+            "50"
+          ],
+          [
+            "10",
+            "102",
+            "40"
+          ],
+          [
+            "5",
+            "104",
+            "40"
+          ],
+          [
+            "6",
+            "105",
+            "60"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "32. When should GROUP BY be used instead of a window function?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use GROUP BY when the report needs a single summary row per group. Use a window function when each detail row must remain visible together with a group total, overall total, rank or related value. Window functions operate on the rows available after filtering and grouping; they do not restore rows already removed by earlier operations.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Feature",
+            "GROUP BY",
+            "Window function"
+          ],
+          [
+            "Result grain",
+            "One row per group",
+            "One per input result row"
+          ],
+          [
+            "Individual order data",
+            "Not retained separately",
+            "Can remain visible"
+          ],
+          [
+            "Product totals",
+            "One total per product",
+            "Repeated per product row"
+          ],
+          [
+            "Ranking / running total",
+            "Not directly",
+            "Supported via OVER"
+          ],
+          [
+            "Typical use",
+            "Summary report",
+            "Detail-level analytics"
+          ]
+        ]
+      }
+    ]
+  ]
+}

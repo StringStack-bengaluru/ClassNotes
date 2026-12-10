@@ -1,0 +1,135 @@
+{
+  "title": "Notes Sql Window Functions",
+  "itemsPerPage": 2,
+  "source": "notes-sql-window-functions.docx",
+  "items": [
+    {
+      "question": "What is the difference between joins and set operators?",
+      "answer": "Answer: A join matches rows according to a condition and combines their columns. A set operator combines compatible SELECT results vertically or compares their rows. Neither replaces the other: the correct operation depends on the required result."
+    },
+    {
+      "question": "How are SQL functions classified based on the rows they process?",
+      "answer": "Answer: Single-row functions evaluate an expression for each input row. Examples include UPPER(), ROUND(), date functions and COALESCE(). Aggregate functions summarize a collection of rows, while window functions evaluate related rows and return a result for each current row."
+    },
+    {
+      "question": "What are the basic aggregate functions in SQL?",
+      "answer": "Answer: Aggregate functions summarize values across rows. Without GROUP BY, they produce one summary row for the entire filtered input. With GROUP BY, they produce a summary for each group. Function Purpose SUM() Total of non-NULL values AVG() Mean of non-NULL values MIN() Smallest non-NULL value MAX() Largest non-NULL value COUNT(*) Number of rows COUNT(column) Number of non-NULL values"
+    },
+    {
+      "question": "Which sample table demonstrates ordinary aggregation?",
+      "answer": "Answer: The product_prices table has four price records. Each ID identifies a record; the same product label may occur more than once. The following data reproduces the product-price example.\n\n```java\nCREATE TABLE product_prices (    id INT PRIMARY KEY,    product VARCHAR(30) NOT NULL,    price INT NOT NULL);INSERT INTO product_prices VALUES(1, 'Bottle', 30), (2, 'Cap', 40),(3, 'Gloves', 50), (4, 'Cap', 40);\n```\n\nid product price 1 Bottle 30 2 Cap 40 3 Gloves 50 4 Cap 40"
+    },
+    {
+      "question": "How do we calculate the total price of all product records?",
+      "answer": "Answer: SUM(price) adds 30 + 40 + 50 + 40 to produce 160. The four individual records are summarized into one result row.\n\n```java\nSELECT SUM(price) AS total_priceFROM product_prices;\n```\n\nExpected result: total_price 160"
+    },
+    {
+      "question": "How does GROUP BY calculate the total price for each product?",
+      "answer": "Answer: GROUP BY product places records having the same product label into a group. The two Cap records contribute 40 each, producing a combined total of 80. Bottle and Gloves each form a separate group.\n\n```java\nSELECT product, SUM(price) AS total_priceFROM product_pricesGROUP BY productORDER BY product;\n```\n\nExpected result: product total_price Bottle 30 Cap 80 Gloves 50 Conceptually, each group accumulates its own total. This explains the result, not a required physical execution algorithm: the database optimizer may use different grouping strategies."
+    },
+    {
+      "question": "What is data granularity and how does GROUP BY change it?",
+      "answer": "Answer: Granularity is the level of detail represented by one result row. Before grouping, each row represents one price record. After grouping, each row represents an entire product group. Individual IDs and prices are not represented separately in the grouped result. The original table is unchanged."
+    },
+    {
+      "question": "How does grouping affect two products with multiple price records?",
+      "answer": "Answer: Consider a second version of the example with two Bottle records (30 and 40) and two Cap records (40 and 50). The total remains 160, but grouping produces just two rows, with totals of 70 and 90.\n\n```java\nUPDATE product_prices SET product = 'Cap' WHERE id = 3;UPDATE product_prices SET product = 'Bottle' WHERE id = 4;\nSELECT product, SUM(price) AS total_priceFROM product_prices GROUP BY productORDER BY product;\n```\n\nExpected result: product total_price Bottle 70 Cap 90 Window Function Fundamentals"
+    },
+    {
+      "question": "What is a window function in SQL?",
+      "answer": "Answer: A window function calculates a value using a set of rows related to the current row. Unlike ordinary grouped aggregation, it does not collapse those input rows into one summary row per group. The output can contain both the original details and a calculated total, rank or comparison value."
+    },
+    {
+      "question": "How can product totals be displayed without removing individual records?",
+      "answer": "Answer: Use SUM(price) with OVER(PARTITION BY product). Each row retains its ID, product and original price, and receives the total for its product group.\n\n```java\nSELECT id, product, price,       SUM(price) OVER (PARTITION BY product)           AS product_totalFROM product_pricesORDER BY id;\n```\n\nExpected result: id product price product_total 1 Bottle 30 70 2 Cap 40 90 3 Cap 50 90 4 Bottle 40 70 The four rows are preserved. Adding the original price column gives 160. Adding the repeated product_total column instead gives 320, because each product total is repeated twice. Window totals must not be added again without accounting for this repetition."
+    },
+    {
+      "question": "What are the main categories of window functions?",
+      "answer": "Answer: The main categories used for these calculations are aggregate, ranking and value functions. Aggregate window functions calculate totals or statistics. Ranking and distribution functions establish positions or relative standings. Value functions retrieve related values from ordered rows. Category Examples Aggregate SUM, AVG, MIN, MAX, COUNT Ranking / distribution ROW_NUMBER, RANK, DENSE_RANK, CUME_DIST, PERCENT_RANK, NTILE Value LEAD, LAG, FIRST_VALUE, LAST_VALUE"
+    },
+    {
+      "question": "What is the general syntax of a window function?",
+      "answer": "Answer: Write the function call followed by the OVER clause. The contents of OVER describe which rows are available for the calculation and how they are ordered. Bracketed portions in the syntax below indicate optional components, not literal SQL brackets. function_name(arguments) OVER ( [PARTITION BY expression] [ORDER BY expression ASC | DESC] [frame_clause]) OVER is required for a window function. PARTITION BY, ORDER BY and the frame specification depend on the chosen function and calculation. For meaningful ranking or previous/next comparisons, specify an appropriate ordering."
+    },
+    {
+      "question": "What does the OVER() clause do when it is empty?",
+      "answer": "Answer: With no partitioning or ordering, SUM(price) OVER() calculates the total over the entire input result and repeats that total on each row. It is not a per-product total.\n\n```java\nSELECT id, product, price,       SUM(price) OVER () AS overall_totalFROM product_prices ORDER BY id;\n```\n\nExpected result: id product price overall_total 1 Bottle 30 160 2 Cap 40 160 3 Cap 50 160 4 Bottle 40 160"
+    },
+    {
+      "question": "What is the purpose of PARTITION BY?",
+      "answer": "Answer: PARTITION BY divides the input rows into logical groups, such as one partition for each product. The calculation is performed independently for each partition, while the individual rows remain in the output. Without PARTITION BY, the entire input is treated as one partition."
+    },
+    {
+      "question": "What is the purpose of ORDER BY inside OVER()?",
+      "answer": "Answer: It specifies the order used by the window calculation. For ranking marks, use ORDER BY marks DESC so the highest score receives the best rank. For a running total, use the order date or a unique sequential ID. It does not guarantee the display order of the result; an outer ORDER BY controls that."
+    },
+    {
+      "question": "What is a window frame?",
+      "answer": "Answer: A frame selects a subset of the current partition relative to the current row. For example, a running total can include all rows from the start of the partition through the current row. This is an introductory clarification of the frame component; not every window function uses a frame.\n\n```java\nSELECT id, price,       SUM(price) OVER (ORDER BY id           ROWS BETWEEN UNBOUNDED PRECEDING           AND CURRENT ROW) AS running_totalFROM product_prices ORDER BY id;\n```\n\nExpected result: id price running_total 1 30 30 2 40 70 3 50 120 4 40 160 For aggregate windows, adding ORDER BY can change the default frame from the entire partition to a cumulative frame. The explicit ROWS frame above makes the intended calculation clear. Ranking and Value Function Overview"
+    },
+    {
+      "question": "How do ROW_NUMBER(), RANK() and DENSE_RANK() handle equal scores?",
+      "answer": "Answer: ROW_NUMBER assigns a separate sequential number to each row. RANK assigns equal ranks to ties and leaves a gap after a tied group. DENSE_RANK assigns equal ranks to ties without leaving gaps. Consider two students who both score 575 out of 600, followed by a student scoring 560. The third score is an illustrative value.\n\n```java\nCREATE TABLE scores (student_id INT PRIMARY KEY, marks INT);INSERT INTO scores VALUES (1,575),(2,575),(3,560);\nSELECT student_id, marks,       ROW_NUMBER() OVER (ORDER BY marks DESC,           student_id) AS row_no,       RANK() OVER (ORDER BY marks DESC) AS rnk,       DENSE_RANK() OVER (ORDER BY marks DESC) AS drnkFROM scores ORDER BY marks DESC, student_id;\n```\n\nExpected result: student_id marks row_no rnk drnk 1 575 1 1 1 2 575 2 1 1 3 560 3 3 2 The student_id tie-breaker makes ROW_NUMBER deterministic. Do not add that unique ID to the RANK or DENSE_RANK ordering if equal marks must share a rank."
+    },
+    {
+      "question": "How can ranking functions be used for a sprint result?",
+      "answer": "Answer: In a hypothetical sprint, two runners finish in 9.6800 seconds and a third finishes in 9.6835 seconds. Lower time is better. Under competition ranking, the first two share rank 1 and the third receives rank 3. Dense ranking assigns rank 2 to the third distinct time. Actual medal allocation must follow the applicable sporting rules; this is a ranking illustration, not a claim about a real Olympic result. Runner Time (s) RANK DENSE_RANK A 9.6800 1 1 B 9.6800 1 1 C 9.6835 3 2"
+    },
+    {
+      "question": "What are CUME_DIST(), PERCENT_RANK() and NTILE()?",
+      "answer": "Answer: These are useful for distribution and relative-position analysis. CUME_DIST gives the proportion of partition rows preceding or tied with the current row in the specified order. PERCENT_RANK gives (rank − 1) / (partition size − 1), or 0 for a single-row partition. NTILE(n) divides ordered rows into approximately equal-sized buckets numbered from 1 to n. Unlike the three primary ranking functions, these are introduced here only at an overview level."
+    },
+    {
+      "question": "What are LEAD(), LAG(), FIRST_VALUE() and LAST_VALUE()?",
+      "answer": "Answer: LAG accesses an earlier row and LEAD accesses a later row in the window ordering. FIRST_VALUE and LAST_VALUE return values from the first and last rows of the current frame. These functions help compare sequential records or identify boundary values. The frame matters for LAST_VALUE, because its default frame may end at the current row rather than the end of the partition. Sales Analysis with Window Functions"
+    },
+    {
+      "question": "Which orders dataset can demonstrate product-wise and overall sales totals?",
+      "answer": "Answer: The following illustrative reconstruction uses ten orders and product IDs 101, 102, 104 and 105, with total sales of 380. The product totals are 140, 105, 75 and 60 respectively. Individual sale amounts and dates are illustrative because the complete original result grid is unavailable. Product 103 has no order in this dataset.\n\n```java\nCREATE TABLE orders (    order_id INT PRIMARY KEY,    order_date DATE NOT NULL,    product_id INT NOT NULL,    sales INT NOT NULL);\nINSERT INTO orders VALUES(1, '2026-01-01', 101, 20),(2, '2026-01-02', 102, 30),(3, '2026-01-03', 101, 40),(4, '2026-01-04', 104, 35),(5, '2026-01-05', 104, 40),(6, '2026-01-06', 105, 60),(7, '2026-01-07', 102, 35),(8, '2026-01-08', 101, 30),(9, '2026-01-09', 101, 50),(10, '2026-01-10', 102, 40);\n```\n\norder_id order_date product_id sales 1 2026-01-01 101 20 2 2026-01-02 102 30 3 2026-01-03 101 40 4 2026-01-04 104 35 5 2026-01-05 104 40 6 2026-01-06 105 60 7 2026-01-07 102 35 8 2026-01-08 101 30 9 2026-01-09 101 50 10 2026-01-10 102 40"
+    },
+    {
+      "question": "How can total sales be calculated for each product using GROUP BY?",
+      "answer": "Answer: Select product_id and SUM(sales), and group by product_id. The result has one row for each product represented in the orders table. Although the product catalog may contain five products, product 103 has no orders and does not appear in this result.\n\n```java\nSELECT product_id, SUM(sales) AS total_salesFROM ordersGROUP BY product_idORDER BY product_id;\n```\n\nExpected result: product_id total_sales 101 140 102 105 104 75 105 60"
+    },
+    {
+      "question": "Why does adding order_id and order_date to the grouped SELECT cause a problem?",
+      "answer": "Answer: If the requirement is to show the total for each product together with each individual order ID and date, the following query cannot identify a unique order ID or date for a product group. In MySQL with ONLY_FULL_GROUP_BY enabled, this query is rejected because those detail columns are neither aggregated nor functionally dependent on product_id.\n\n```java\n-- Invalid under MySQL ONLY_FULL_GROUP_BYSELECT product_id, order_id, order_date,       SUM(sales) AS total_salesFROM ordersGROUP BY product_id;\n```\n\nA grouped column need not appear in SELECT. Nonaggregated selected columns must satisfy the grouping rules, including permitted functional dependencies. Disabling strict grouping does not solve the business requirement: it may return arbitrary detail values."
+    },
+    {
+      "question": "Does adding the detail columns to GROUP BY solve the requirement?",
+      "answer": "Answer: It makes the query valid but changes the granularity. Since order_id is unique, each group represents an individual order rather than an entire product. For example, order 1 for product 101 contributes 20, not the product total of 140.\n\n```java\nSELECT order_id, product_id, order_date,       SUM(sales) AS total_salesFROM ordersGROUP BY order_id, product_id, order_dateORDER BY order_id;\n```\n\nExpected result: order_id product_id order_date total_sales 1 101 2026-01-01 20 2 102 2026-01-02 30 3 101 2026-01-03 40 4 104 2026-01-04 35 5 104 2026-01-05 40 6 105 2026-01-06 60 7 102 2026-01-07 35 8 101 2026-01-08 30 9 101 2026-01-09 50 10 102 2026-01-10 40"
+    },
+    {
+      "question": "How can overall sales be displayed alongside every order?",
+      "answer": "Answer: Use SUM(sales) OVER() and keep the order details in SELECT. The query returns ten rows, with overall_sales equal to 380 on every row. The window calculation preserves the order-level details.\n\n```java\nSELECT order_id, product_id, sales,       SUM(sales) OVER () AS overall_salesFROM orders ORDER BY order_id;\n```\n\nExpected result: order_id product_id sales overall_sales 1 101 20 380 2 102 30 380 3 101 40 380 4 104 35 380 5 104 40 380 6 105 60 380 7 102 35 380 8 101 30 380 9 101 50 380 10 102 40 380"
+    },
+    {
+      "question": "How can product-wise sales and overall sales be displayed together for each order?",
+      "answer": "Answer: Use two window calculations in the same SELECT. SUM(sales) OVER() calculates the overall total. SUM(sales) OVER(PARTITION BY product_id) calculates the product total for the current row. There is no GROUP BY, so all ten orders remain visible.\n\n```java\nSELECT order_id, product_id, sales,       SUM(sales) OVER () AS overall_sales,       SUM(sales) OVER (PARTITION BY product_id)           AS product_salesFROM orders ORDER BY order_id;\n```\n\nExpected result: order_id product_id sales overall_sales product_sales 1 101 20 380 140 2 102 30 380 105 3 101 40 380 140 4 104 35 380 75 5 104 40 380 75 6 105 60 380 60 7 102 35 380 105 8 101 30 380 140 9 101 50 380 140 10 102 40 380 105 For product 101, orders 1, 3, 8 and 9 contribute 20 + 40 + 30 + 50 = 140. Product 102 contributes 30 + 35 + 40 = 105. Product 104 contributes 35 + 40 = 75, and product 105 contributes 60. Their sum is 380. The repeated product_sales values are not separate sales transactions."
+    },
+    {
+      "question": "How can the order date also be included in the result?",
+      "answer": "Answer: Window functions allow detail columns in the same SELECT without forcing them into GROUP BY. Adding order_date to the previous query does not change the window partitions or totals.\n\n```java\nSELECT order_id, order_date, product_id, sales,       SUM(sales) OVER (PARTITION BY product_id)           AS product_salesFROM orders ORDER BY order_id;\n```\n\nExpected result: order_id order_date product_id sales product_sales 1 2026-01-01 101 20 140 2 2026-01-02 102 30 105 3 2026-01-03 101 40 140 4 2026-01-04 104 35 75 5 2026-01-05 104 40 75 6 2026-01-06 105 60 60 7 2026-01-07 102 35 105 8 2026-01-08 101 30 140 9 2026-01-09 101 50 140 10 2026-01-10 102 40 105"
+    },
+    {
+      "question": "Why does DISTINCT product_id not calculate product-wise sales?",
+      "answer": "Answer: DISTINCT removes duplicate complete result rows. It does not create partitions or recalculate SUM. For example, selecting distinct product_id with the overall window total gives four products, each associated with 380. If order_id is also selected, each order row remains distinct.\n\n```java\nSELECT DISTINCT product_id,       SUM(sales) OVER () AS overall_salesFROM orders ORDER BY product_id;\n```\n\nExpected result: product_id overall_sales 101 380 102 380 104 380 105 380 For a single row per product with the overall total, GROUP BY can be combined with a window function on the grouped totals:\n\n```java\nSELECT product_id, SUM(sales) AS product_sales,       SUM(SUM(sales)) OVER () AS overall_salesFROM orders GROUP BY product_idORDER BY product_id;\n```\n\nExpected result: product_id product_sales overall_sales 101 140 380 102 105 380 104 75 380 105 60 380"
+    },
+    {
+      "question": "How can AVG(), MIN(), MAX() and COUNT() be used as window functions?",
+      "answer": "Answer: These functions can operate on each product partition without collapsing the original order rows. The following query displays order-level sales with the corresponding average, smallest sale, largest sale and number of orders in that product partition.\n\n```java\nSELECT order_id, product_id, sales,       ROUND(AVG(sales) OVER w, 2) AS avg_sales,       MIN(sales) OVER w AS min_sales,       MAX(sales) OVER w AS max_sales,       COUNT(*) OVER w AS order_countFROM ordersWINDOW w AS (PARTITION BY product_id)ORDER BY order_id;\n```\n\nExpected result: order_id product_id sales avg_sales min_sales max_sales order_count 1 101 20 35.0 20 50 4 2 102 30 35.0 30 40 3 3 101 40 35.0 20 50 4 4 104 35 37.5 35 40 2 5 104 40 37.5 35 40 2 6 105 60 60.0 60 60 1 7 102 35 35.0 30 40 3 8 101 30 35.0 20 50 4 9 101 50 35.0 20 50 4 10 102 40 35.0 30 40 3 The named window w is a shorthand for the same partition definition used by all four functions."
+    },
+    {
+      "question": "How can product totals help identify the best-selling product by revenue?",
+      "answer": "Answer: First summarize the order sales by product, then sort the total in descending order. Product 101 has the highest revenue of 140. Revenue alone does not establish profitability or whether a product should be discontinued; cost, quantity and other business factors also matter.\n\n```java\nSELECT product_id, SUM(sales) AS total_salesFROM orders GROUP BY product_idORDER BY total_sales DESC, product_idLIMIT 1;\n```\n\nExpected result: product_id total_sales 101 140"
+    },
+    {
+      "question": "Where can window functions be used in a SQL query?",
+      "answer": "Answer: In MySQL, window functions may appear in the SELECT list and ORDER BY clause. They cannot be used directly in WHERE, GROUP BY or HAVING because those operations occur before window calculation. To filter a calculated rank, use an outer SELECT over a derived table or CTE. For example, a derived table can return the highest-selling individual order per product. This is a supplementary illustration of filtering window results.\n\n```java\nSELECT order_id, product_id, salesFROM (    SELECT order_id, product_id, sales,           ROW_NUMBER() OVER (               PARTITION BY product_id               ORDER BY sales DESC, order_id           ) AS row_no    FROM orders) AS ranked_ordersWHERE row_no = 1ORDER BY product_id;\n```\n\nExpected result: order_id product_id sales 9 101 50 10 102 40 5 104 40 6 105 60"
+    },
+    {
+      "question": "When should GROUP BY be used instead of a window function?",
+      "answer": "Answer: Use GROUP BY when the report needs a single summary row per group. Use a window function when each detail row must remain visible together with a group total, overall total, rank or related value. Window functions operate on the rows available after filtering and grouping; they do not restore rows already removed by earlier operations. Feature GROUP BY Window function Result grain One row per group One per input result row Individual order data Not retained separately Can remain visible Product totals One total per product Repeated per product row Ranking / running total Not directly Supported via OVER Typical use Summary report Detail-level analytics"
+    }
+  ]
+}
