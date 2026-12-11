@@ -1,0 +1,103 @@
+{
+  "title": "Notes Dsa Twosum Problem And Matrix",
+  "itemsPerPage": 2,
+  "source": "notes-dsa-twosum-problem-and-matrix.docx",
+  "items": [
+    {
+      "question": "What is the Two Sum problem?",
+      "answer": "Answer: Given an integer array and a target integer, find two distinct array positions whose values add up to the target. Return their zero-based indices. The same position cannot be used twice. In this version, return [-1, -1] when no valid pair exists. Other problem variants may specify a different return convention."
+    },
+    {
+      "question": "How can the Two Sum problem be understood using a shopping coupon?",
+      "answer": "Answer: Suppose a shop sells seven items priced at 10, 20, 25, 35, 45, 60 and 70 rupees. A coupon worth 65 rupees must be spent on exactly two different items, without paying extra or leaving money unused. The items priced at 20 and 45 satisfy the requirement because 20 + 45 = 65."
+    },
+    {
+      "question": "What are the input and output for the Two Sum example?",
+      "answer": "Answer: Index 0 1 2 3 4 5 6 Price 10 20 25 35 45 60 70 Input:710 20 25 35 45 60 7065Output:1 4 The first line gives the array length, the second gives the elements, and the third gives the target. Index 1 contains 20 and index 4 contains 45. The answer is the indices, not the item prices. The positions are different even if two items happen to have the same price. Brute-force approach"
+    },
+    {
+      "question": "How does the brute-force approach solve Two Sum?",
+      "answer": "Answer: The brute-force approach fixes one element and compares it with each element that follows it. It checks whether their sum equals the target. If not, it tries another pair. Once a valid pair is found, it returns the two indices immediately. If all pairs are exhausted, it returns [-1, -1]. This approach works whether or not the array is sorted."
+    },
+    {
+      "question": "Why does the inner loop start at j = i + 1?",
+      "answer": "Answer: Starting j immediately after i ensures that i and j refer to different elements and that a pair is tested only once. For example, after testing indices (0, 1), there is no need to test (1, 0) because addition is commutative. The outer loop stops at the second-last element because the last element has no later partner.\n\n```java\nfor (int i = 0; i < arr.length - 1; i++) {    for (int j = i + 1; j < arr.length; j++) {        // Check arr[i] + arr[j] against target.    }}\n```"
+    },
+    {
+      "question": "How does brute force execute on the sample array?",
+      "answer": "Answer: For target 65, the outer loop first fixes index 0 (value 10). After all six later values have been checked, it fixes index 1 (value 20). It finds a match when j reaches 4. Check i j Addition Result 1 0 1 10 + 20 = 30 No match 2 0 2 10 + 25 = 35 No match 3 0 3 10 + 35 = 45 No match 4 0 4 10 + 45 = 55 No match 5 0 5 10 + 60 = 70 No match 6 0 6 10 + 70 = 80 No match 7 1 2 20 + 25 = 45 No match 8 1 3 20 + 35 = 55 No match 9 1 4 20 + 45 = 65 Match The method returns [1, 4] on check 9. It does not need to examine any further pairs."
+    },
+    {
+      "question": "How many pairs can brute force examine in the worst case?",
+      "answer": "Answer: For seven elements, the numbers of candidate pairs for successive outer-loop positions are 6, 5, 4, 3, 2 and 1. The total is 21. For n elements, the total number of distinct pairs is n × (n − 1) / 2. An early return can reduce the actual number of checks. Array length Maximum pair checks 7 21 100 4950 1000 499500 100000 4,999,950,000"
+    },
+    {
+      "question": "What is the complete Java program for the brute-force approach?",
+      "answer": "Answer: ```java\nimport java.util.Scanner;public class TwoSum {    public int[] twoSumSolution(int[] arr, int target) {        for (int i = 0; i < arr.length - 1; i++) {            for (int j = i + 1; j < arr.length; j++) {                if ((long) arr[i] + arr[j] == target) {                    return new int[] {i, j};                }            }        }        return new int[] {-1, -1};    }    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        int n = sc.nextInt();        int[] arr = new int[n];        for (int i = 0; i < n; i++) {            arr[i] = sc.nextInt();        }        int target = sc.nextInt();        TwoSum ts = new TwoSum();        int[] result = ts.twoSumSolution(arr, target);        System.out.println(result[0] + \" \" + result[1]);        sc.close();    }}\n```\n\nExpected output: 1 4 The long conversion prevents overflow when adding two int values."
+    },
+    {
+      "question": "Why is an object created in main, and how is the returned array used?",
+      "answer": "Answer: twoSumSolution() is an instance method, whereas main() is static. Creating a TwoSum object lets main invoke the instance method. The return type int[] means the method returns a reference to an integer array. The result variable stores that reference. The two indices can be printed individually using result[0] and result[1], or together using Arrays.toString(result)."
+    },
+    {
+      "question": "Why is the no-match return placed after both loops?",
+      "answer": "Answer: Returning [-1, -1] inside either loop after an unsuccessful comparison would stop the search prematurely. Only after all candidate pairs have been examined can the method conclude that there is no match. A successful return inside the inner loop exits the entire method, not just the loop."
+    },
+    {
+      "question": "What is the time and auxiliary space complexity of brute force?",
+      "answer": "Answer: Worst-case time is O(n²), because up to n(n − 1)/2 pairs are checked. Best-case time is O(1), when the first pair matches. The algorithm uses O(1) auxiliary space: two indices and a fixed-size result array. The input array itself requires O(n) storage, but it is not counted as extra space used by the search. Two-pointer approach"
+    },
+    {
+      "question": "What is the two-pointer approach for Two Sum?",
+      "answer": "Answer: For an array sorted in nondecreasing order, keep one index at the beginning and another at the end. Add the values at these positions and compare the sum with the target. Use the ordering of the array to eliminate impossible pairs by moving one index inward. These indices are called pointers in the algorithm; they are ordinary integer indices in Java, not memory addresses. Index: 0 1 2 3 4 5 6Value: 10 20 25 35 45 60 70 left = 0 right = 6"
+    },
+    {
+      "question": "How do the two pointers move depending on the sum?",
+      "answer": "Answer: Condition Action Reason sum == target Return {left, right} The pair matches. sum < target left++ A larger left value may increase the sum. sum > target right-- A smaller right value may decrease the sum. This is similar to balancing a scale: if the total is too low, increase it; if the total is too high, decrease it. The sorted ordering makes each movement meaningful. Equal adjacent values are allowed, so a movement may leave the sum unchanged."
+    },
+    {
+      "question": "Why is it safe to discard one pointer position after each comparison?",
+      "answer": "Answer: If arr[left] + arr[right] is smaller than the target, pairing arr[left] with any other remaining element cannot produce a larger sum, because arr[right] is the largest remaining value. Therefore, no remaining pair using left can match, and left can be advanced. If the sum is larger than the target, pairing arr[right] with any other remaining element cannot produce a smaller sum, because arr[left] is the smallest remaining value. Therefore, right can be reduced. These rules are valid even when some values are negative or duplicated."
+    },
+    {
+      "question": "What is the step-by-step dry run of the two-pointer approach for target 65?",
+      "answer": "Answer: Check left right Sum Action 1 0 6 10 + 70 = 80 right-- 2 0 5 10 + 60 = 70 right-- 3 0 4 10 + 45 = 55 left++ 4 1 4 20 + 45 = 65 Return [1, 4] Four pair checks are needed, including the match. Brute force uses nine checks here (21 at most)."
+    },
+    {
+      "question": "Why is the loop condition left < right used?",
+      "answer": "Answer: The two positions must be distinct. When left equals right, only one candidate position remains. Using left <= right could incorrectly select the same element twice. If the pointers meet or cross without finding a match, the remaining search space has no valid pair."
+    },
+    {
+      "question": "How does the two-pointer method handle target 200 when no pair exists?",
+      "answer": "Answer: Check left right Sum Action 1 0 6 10 + 70 = 80 left++ 2 1 6 20 + 70 = 90 left++ 3 2 6 25 + 70 = 95 left++ 4 3 6 35 + 70 = 105 left++ 5 4 6 45 + 70 = 115 left++ 6 5 6 60 + 70 = 130 left++ Every sum is below 200. After six checks, left becomes 6, which is equal to right. The condition left < right becomes false, and the method returns [-1, -1]. The largest possible pair sum in this array is 60 + 70 = 130."
+    },
+    {
+      "question": "What is the time and auxiliary space complexity of the two-pointer approach?",
+      "answer": "Answer: Technical clarification: its worst-case time complexity is O(n), not O(1). Each unsuccessful check moves exactly one pointer inward, so the gap decreases by one. Starting with a gap of n − 1, there can be at most n − 1 pair checks for n ≥ 2. Best-case time is O(1) if the first pair matches. Auxiliary space is O(1), because the search uses a fixed number of variables and returns only two indices."
+    },
+    {
+      "question": "What is the complete Java program for the two-pointer approach?",
+      "answer": "Answer: The input must already be sorted in nondecreasing order.\n\n```java\nimport java.util.Scanner;public class TwoSumSorted {    public int[] twoSumSolution(int[] arr, int target) {        int left = 0;        int right = arr.length - 1;        while (left < right) {            long sum = (long) arr[left] + arr[right];            if (sum == target) {                return new int[] {left, right};            } else if (sum < target) {                left++;            } else {                right--;            }        }        return new int[] {-1, -1};    }    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        int n = sc.nextInt();        int[] arr = new int[n];        for (int i = 0; i < n; i++) {            arr[i] = sc.nextInt();        }        int target = sc.nextInt();        TwoSumSorted ts = new TwoSumSorted();        int[] result = ts.twoSumSolution(arr, target);        System.out.println(result[0] + \" \" + result[1]);        sc.close();    }}\n```\n\nExpected output: 1 4"
+    },
+    {
+      "question": "Can the two-pointer approach be used directly on an unsorted array?",
+      "answer": "Answer: No. Without sorted ordering, moving a pointer does not guarantee that impossible pairs are removed. For instance, [3, 8, 2, 1] with target 10 has a valid pair at indices 1 and 2. A direct two-pointer search starts at 3 + 1 = 4, then 8 + 1 = 9, then 2 + 1 = 3 and incorrectly finds no pair. Sorting first makes the approach valid for finding values, but the indices in the sorted array may differ from the original indices. To return original positions, sort value/index pairs together or use an alternative algorithm. Comparison sorting generally costs O(n log n), followed by O(n) searching. Auxiliary space depends on the sort and how original indices are retained."
+    },
+    {
+      "question": "How do brute force and two pointers compare?",
+      "answer": "Answer: Property Brute force Two pointers Required ordering None Sorted ascending or equal Worst-case time O(n²) O(n) if already sorted Worst-case pair checks n(n − 1)/2 At most n − 1 (n ≥ 2) Auxiliary space O(1) O(1) for search Sample target 65 9 checks 4 checks No valid pair [-1, -1] [-1, -1] Boundary cases and related applications"
+    },
+    {
+      "question": "What test cases verify both Two Sum algorithms?",
+      "answer": "Answer: The following examples use sorted inputs so both implementations can be applied. Each valid result contains distinct zero-based positions; if multiple pairs are possible, any valid pair is acceptable under this problem definition. Array Target Expected result [10, 20, 25, 35, 45, 60, 70] 65 [1, 4] Same array 100 [-1, -1] Same array 200 [-1, -1] [5, 5] 10 [0, 1] [-5, -2, 3, 8] 1 [1, 2] [7] 14 [-1, -1] [] 0 [-1, -1] [1, 2] 3 [0, 1] [0, 0] 0 [0, 1] For the negative-number case, -2 + 3 = 1. The pair 5 + 5 is valid because the two 5s occupy different positions. Empty and single-element arrays cannot contain a pair."
+    },
+    {
+      "question": "What common mistakes can occur in Two Sum implementations?",
+      "answer": "Answer: Common mistakes include returning values rather than indices, using one position twice, ending the search after the first failed comparison, using two pointers on an unsorted array, and returning sorted indices when original indices are requested. Another mistake is computing the sum as an int when the sum could exceed its range. Casting one operand to long before addition avoids this overflow."
+    },
+    {
+      "question": "How is the Two Sum pattern related to other DSA problems?",
+      "answer": "Answer: Two Sum illustrates how sorted ordering helps reduce a pair search. Matrix rotation and spiral traversal are separate two-dimensional array problems that also depend on understanding index movement. Rotation rearranges row and column positions; spiral traversal visits the outer boundary and then moves inward."
+    }
+  ]
+}
