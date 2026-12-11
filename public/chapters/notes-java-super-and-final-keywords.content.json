@@ -1,0 +1,67 @@
+{
+  "title": "Notes Java Super And Final Keywords",
+  "itemsPerPage": 2,
+  "source": "notes-java-super-and-final-keywords.docx",
+  "items": [
+    {
+      "question": "What is an annotation in Java?",
+      "answer": "Answer: An annotation is metadata that provides additional information about a program element, such as a class, method, field or parameter. It begins with the @ symbol followed by an annotation type name. An annotation does not by itself execute a block of code."
+    },
+    {
+      "question": "How can annotations be understood using a real-world example?",
+      "answer": "Answer: A notice attached to a classroom door can communicate that an activity has moved to another room. A sticky note on a coffee cup can communicate a message without the writer being present. Similarly, an annotation attaches information to a program element. The compiler, a tool or a framework can interpret that information when it is designed to do so."
+    },
+    {
+      "question": "How are annotations different from ordinary comments?",
+      "answer": "Answer: Comments are written mainly for humans to understand the source code. Annotations have defined Java syntax and a declared annotation type. Depending on their retention and purpose, annotations can be processed by the compiler, development tools or runtime frameworks. For example, @Override requests a compiler check; it is not simply an English comment."
+    },
+    {
+      "question": "How does @Override help verify method overriding?",
+      "answer": "Answer: A subclass can provide a new implementation of an inherited instance method. In this example, the method name, parameter list and void return type remain the same. The subclass retains public visibility. The annotation is optional for a valid override, but it helps detect mistakes. Program: App.java\n\n```java\nclass Demo {    public void display() {        System.out.println(\"From Demo\");    }}class Demo1 extends Demo {    @Override    public void display() {        System.out.println(\"From Demo1\");    }}public class App {    public static void main(String[] args) {        Demo1 d1 = new Demo1();        d1.display();    }}\n```\n\nExpected output: From Demo1"
+    },
+    {
+      "question": "What happens when @Override is used on a method with an incorrect signature?",
+      "answer": "Answer: The compiler rejects an incorrect override. Here display(int) overloads display(); it does not override it.\n\n```java\nclass Demo {    public void display() { }}class Demo1 extends Demo {    @Override    public void display(int x) { }}\n```"
+    },
+    {
+      "question": "How can constructor chaining be used to initialize a Mobile object with default, brand-only and full details?",
+      "answer": "Answer: This illustrative Mobile example uses three overloaded constructors and supplies defaults for missing details. Program: MobileApp.java\n\n```java\nclass Mobile {    String brand, model;    int price;    Mobile() { this(\"Unknown\"); }    Mobile(String brand) {        this(brand, \"Not specified\", 0);    }    Mobile(String brand, String model, int price) {        this.brand = brand;        this.model = model;        this.price = price;    }    void displayDetails() {        System.out.println(brand + \" | \" + model                + \" | \" + price);    }}public class MobileApp {    public static void main(String[] args) {        Mobile m1 = new Mobile();        Mobile m2 = new Mobile(\"Samsung\");        Mobile m3 = new Mobile(\"Apple\", \"iPhone\", 60000);        m1.displayDetails();        m2.displayDetails();        m3.displayDetails();    }}\n```\n\nExpected output: Unknown | Not specified | 0Samsung | Not specified | 0Apple | iPhone | 60000"
+    },
+    {
+      "question": "What is the execution order for the three Mobile constructors?",
+      "answer": "Answer: The arguments supplied to new Mobile determine which overloaded constructor is selected. If that constructor invokes this(...), execution first enters the target constructor. When the target finishes, control returns to the calling constructor.\n\n```java\nnew Mobile()    Mobile()        Mobile(\"Unknown\")            Mobile(\"Unknown\", \"Not specified\", 0)\n```\n\nFor m1, the full constructor initializes the fields, then control returns through the brand-only and no-argument constructors. For m2, only the brand-only and full Mobile constructors execute. For m3, the full Mobile constructor executes directly. Each new expression creates one Mobile object, not one object for each constructor call. The superclass constructor chain also runs."
+    },
+    {
+      "question": "What is the difference between this and this() in the Mobile example?",
+      "answer": "Answer: this is a reference to the current object. The expression this.brand identifies its instance field, while brand identifies the constructor parameter. this(...) is an explicit call to another constructor of the same class. Constructor chaining avoids repeating the same field assignments in every constructor."
+    },
+    {
+      "question": "What rules apply to constructor chaining using this()?",
+      "answer": "Answer: The arguments must match another constructor in the same class. A constructor chain must not form a cycle. It must eventually reach a constructor that invokes a superclass constructor, explicitly or implicitly. In Java 21, this(...) or super(...) must be the first statement in a constructor when explicitly used. Later Java versions allow limited statements before the constructor invocation."
+    },
+    {
+      "question": "What happens when Demo1 overrides display() and declares a field with the same name as Demo?",
+      "answer": "Answer: In this reconstructed example, the superclass Demo has an instance field a = 10. The subclass Demo1 declares its own a = 20 and overrides display(). Both fields exist in the same subclass object; the subclass declaration hides the superclass field. Program: App.java\n\n```java\nclass Demo {    int a = 10;    public void display() {        System.out.println(\"From Demo\");        System.out.println(\"a value is \" + a);    }}class Demo1 extends Demo {    int a = 20;    @Override    public void display() {        System.out.println(\"From Demo1\");        System.out.println(\"a value is \" + a);    }}public class App {    public static void main(String[] args) {        Demo1 d1 = new Demo1();        d1.display();    }}\n```\n\nExpected output: From Demo1a value is 20"
+    },
+    {
+      "question": "Why does d1.display() print 20 instead of 10?",
+      "answer": "Answer: The object is an instance of Demo1, so the overriding display() method executes. Inside that method, the unqualified name a refers to Demo1.a, which holds 20. The superclass implementation is not called automatically, and Demo.a still holds 10. Fields are selected according to the declared reference type and access context, while overridden instance methods are selected by the actual object type."
+    },
+    {
+      "question": "How can super be used to access a hidden superclass field and invoke an overridden method?",
+      "answer": "Answer: The super keyword allows an instance method in a subclass to access an accessible member of its superclass. In the following illustrative extension, super.a selects the superclass field and super.display() invokes the superclass implementation on the current object. Program: App.java\n\n```java\nclass Demo {    int a = 10;    public void display() {        System.out.println(\"From Demo: \" + a);    }}class Demo1 extends Demo {    int a = 20;    @Override    public void display() {        System.out.println(\"From Demo1: \" + this.a);        System.out.println(\"Superclass a: \" + super.a);        super.display();    }}public class App {    public static void main(String[] args) {        new Demo1().display();    }}\n```\n\nExpected output: From Demo1: 20Superclass a: 10From Demo: 10"
+    },
+    {
+      "question": "Does super refer to a separate superclass object?",
+      "answer": "Answer: No. A Demo1 object contains the instance state defined by Demo and Demo1. super selects the accessible superclass implementation or member of the current object. It does not create another Demo object."
+    },
+    {
+      "question": "How is changing an inherited field different from declaring a new field?",
+      "answer": "Answer: Field hiding occurs when the subclass declares a field with the same name. If the subclass does not declare a new field, assigning to the inherited field changes the existing field. The following supplementary example demonstrates that distinction. Program: App.java\n\n```java\nclass Demo {    int a = 10;}class Demo1 extends Demo {    void change() {        a = 20;        System.out.println(this.a);        System.out.println(super.a);    }}public class App {    public static void main(String[] args) {        new Demo1().change();    }}\n```\n\nExpected output: 2020"
+    },
+    {
+      "question": "How do this, this(), super and super() differ?",
+      "answer": "Answer: Expression Purpose this.a Access a field of the current object. this(...) Call another constructor of the same class. super.a Access an accessible superclass field. super.display() Call the superclass method implementation. super(...) Invoke a superclass constructor."
+    }
+  ]
+}
