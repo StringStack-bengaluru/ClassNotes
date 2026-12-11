@@ -1,0 +1,99 @@
+{
+  "title": "Notes Java Map Classes",
+  "itemsPerPage": 2,
+  "source": "notes-java-map-classes.docx",
+  "items": [
+    {
+      "question": "How is the Java Collections Framework organized?",
+      "answer": "Answer: The Collections Framework provides interfaces, implementations and algorithms for storing, accessing and processing groups of objects. Its main collection families are List, Queue and Set. Map is a separate interface within the framework that stores associations between keys and values. Iterable Collection List (ArrayList, LinkedList) Queue (PriorityQueue, LinkedList) Deque (ArrayDeque, LinkedList) Set (HashSet, LinkedHashSet, TreeSet)Map (HashMap, LinkedHashMap, TreeMap) This is a simplified grouping by interface. Deque extends Queue; LinkedList belongs to both the List and Deque families. Java 21 also includes sequenced interfaces in the full hierarchy."
+    },
+    {
+      "question": "How do List, Queue, Set and Map differ?",
+      "answer": "Answer: Interface Organization Typical operation List Ordered elements; duplicates allowed Access by index Queue Elements for processing Offer, peek, poll Set Unique elements Membership test Map Unique keys associated with values Lookup by key"
+    },
+    {
+      "question": "Why is it useful to declare a variable using an interface type?",
+      "answer": "Answer: An interface describes available operations independently of the implementation. For example, Map<Integer, String> m = new HashMap<>(); allows the program to use Map operations. The implementation can be changed when ordering or other requirements change."
+    },
+    {
+      "question": "What is a Map in Java?",
+      "answer": "Answer: A Map stores a relationship between a key and a value. Each key can have at most one associated value. Different keys may have the same value. An individual key–value association is called a mapping or entry. Illustrative example: employee IDs act as keys and employee names act as values. Key (ID) Value (name) 101 Ravi 102 Asha 103 Ravi The key 101 identifies a specific mapping. Names need not be unique. A new value for key 101 replaces its existing value instead of creating a second entry for that key."
+    },
+    {
+      "question": "Why do we use Map instead of List when retrieving a record by ID?",
+      "answer": "Answer: A list can store employee objects, but retrieving an employee by ID usually requires searching the objects. A map uses the ID as a key, so the associated object or name can be retrieved directly using get(id). A key is not a positional index."
+    },
+    {
+      "question": "How do generics specify the key and value types?",
+      "answer": "Answer: Map<K, V> has two type parameters: K for keys and V for values. Integer and String specify integer keys and string values. Primitive int cannot be a generic type argument; Integer is used instead, with autoboxing when needed.\n\n```java\nMap<Integer, String> employees = new HashMap<>();employees.put(101, \"Ravi\");String name = employees.get(101);\n```\n\nMap is an interface and cannot be instantiated directly. HashMap is one concrete implementation."
+    },
+    {
+      "question": "What is HashMap and how do put() and get() work?",
+      "answer": "Answer: HashMap stores key–value pairs using hashing. It does not guarantee insertion order or sorted key order. put(key, value) inserts or replaces a mapping. It returns the previous value, or null if no previous non-null value exists. get(key) returns the associated value, or null when the key is absent. Illustrative program: MapDemo.java\n\n```java\nimport java.util.HashMap;import java.util.Map;public class MapDemo {    public static void main(String[] args) {        Map<Integer, String> m = new HashMap<>();        m.put(101, \"Ravi\");        m.put(102, \"Asha\");        m.put(103, \"Ravi\");        System.out.println(m.get(102));        System.out.println(m.put(101, \"Kiran\"));        System.out.println(m.get(101));        System.out.println(m.size());        System.out.println(m.get(999));    }}\n```\n\nExpected output: AshaRaviKiran3null"
+    },
+    {
+      "question": "Can a HashMap contain duplicate keys or duplicate values?",
+      "answer": "Answer: Duplicate keys are not stored as separate entries. Reusing an equal key replaces its value, so the number of entries stays the same. Duplicate values are permitted. In the program, keys 101 and 103 initially share the name Ravi, but changing 101 does not modify the mapping for 103."
+    },
+    {
+      "question": "What are the commonly used Map methods?",
+      "answer": "Answer: Method Purpose / return value put(K, V) Insert or replace; previous value get(Object key) Value for a key, or null containsKey(Object key) Whether a mapping exists for the key containsValue(Object value) Whether any mapping has this value remove(Object key) Remove mapping; previous value size() / isEmpty() Number of mappings / empty check clear() Remove all mappings putAll(Map) Copy mappings from another map getOrDefault(key, value) Value if present; fallback if absent putIfAbsent(K, V) Insert if absent or mapped to null"
+    },
+    {
+      "question": "How can we distinguish a missing key from a key mapped to null?",
+      "answer": "Answer: HashMap permits one null key and multiple null values. get() returning null cannot alone distinguish absence from a stored null. containsKey() checks whether the mapping exists. Illustrative program: NullDemo.java\n\n```java\nimport java.util.HashMap;public class NullDemo {    public static void main(String[] args) {        HashMap<Integer, String> m = new HashMap<>();        m.put(101, null);        System.out.println(m.get(101));        System.out.println(m.containsKey(101));        System.out.println(m.containsKey(102));        System.out.println(            m.getOrDefault(102, \"Unknown\"));    }}\n```\n\nExpected output: nulltruefalseUnknown"
+    },
+    {
+      "question": "How can a Map be traversed using keySet() and values()?",
+      "answer": "Answer: A Map is not an Iterable of entries. Its keySet() method returns a Set<K> view of its unique keys. values() returns a Collection<V> view of all mapped values, which may contain duplicates. Both views can be traversed using an enhanced for loop. LinkedHashMap is used here so the output follows insertion order. Illustrative program: ViewDemo.java\n\n```java\nimport java.util.*;public class ViewDemo {    public static void main(String[] args) {        Map<Integer, String> m = new LinkedHashMap<>();        m.put(101, \"Ravi\");        m.put(102, \"Asha\");        m.put(103, \"Ravi\");        Set<Integer> keys = m.keySet();        Collection<String> names = m.values();        for (Integer key : keys) {            System.out.println(key);        }        for (String name : names) {            System.out.println(name);        }    }}\n```\n\nExpected output: 101102103RaviAshaRavi"
+    },
+    {
+      "question": "Why does keySet() return Set but values() return Collection?",
+      "answer": "Answer: Keys are unique, which matches the Set contract. Values need not be unique, so values() does not promise a Set. The return type Collection allows traversal without requiring list-style indexing."
+    },
+    {
+      "question": "What is Map.Entry and how does entrySet() work?",
+      "answer": "Answer: Map.Entry<K, V> represents one association. entrySet() returns a Set<Map.Entry<K, V>> view. Each entry exposes getKey() and getValue(). For a mutable map, supported entry objects can also update the value using setValue(). Traversing entries avoids performing a separate get() lookup for each key. Illustrative program: EntryDemo.java\n\n```java\nimport java.util.*;public class EntryDemo {    public static void main(String[] args) {        Map<Integer, String> m = new LinkedHashMap<>();        m.put(101, \"Ravi\");        m.put(102, \"Asha\");        for (Map.Entry<Integer, String> e : m.entrySet()) {            System.out.println(                e.getKey() + \": \" + e.getValue());        }        Iterator<Map.Entry<Integer, String>> it =            m.entrySet().iterator();        while (it.hasNext()) {            if (it.next().getKey() == 101) {                it.remove();            }        }        System.out.println(m);    }}\n```\n\nExpected output: 101: Ravi102: Asha{102=Asha}"
+    },
+    {
+      "question": "Can an Iterator be used directly on a Map?",
+      "answer": "Answer: No. Map does not provide iterator() itself. An iterator can be obtained from keySet(), values() or entrySet(). When traversing a HashMap, structural changes through the map itself can cause ConcurrentModificationException. Iterator.remove() is the supported removal operation in the example."
+    },
+    {
+      "question": "Are the key, value and entry collections separate copies?",
+      "answer": "Answer: No. These are backed views of the original map. Changes to the map are reflected in them. Supported removal operations on a view also remove the corresponding mapping. Adding a key or value directly to these views is unsupported because a full association is required. Illustrative program: BackedViewDemo.java\n\n```java\nimport java.util.*;public class BackedViewDemo {    public static void main(String[] args) {        Map<Integer, String> m = new LinkedHashMap<>();        m.put(101, \"Ravi\");        Set<Integer> keys = m.keySet();        m.put(102, \"Asha\");        System.out.println(keys);        keys.remove(101);        System.out.println(m);    }}\n```\n\nExpected output: [101, 102]{102=Asha}"
+    },
+    {
+      "question": "How does HashMap locate a key internally?",
+      "answer": "Answer: HashMap uses the key hash code to identify a bucket in an internal table. It then checks equality among candidate keys using equals(). A hash collision occurs when distinct keys are assigned to the same bucket. Equal keys represent the same mapping, but a matching hash code alone does not establish equality. key -> hashCode() -> bucket -> equals() -> value This is a conceptual lookup flow, not a fixed physical memory layout. HashMap can resize its table as the number of mappings increases. Well-distributed hashes allow expected constant-time lookup and insertion."
+    },
+    {
+      "question": "What are the ordering differences between HashMap, LinkedHashMap and TreeMap?",
+      "answer": "Answer: These are alternative implementations of Map. The ordering requirements determine which implementation is appropriate. LinkedHashMap preserves insertion order by default and also supports access-order mode. TreeMap sorts keys according to their natural order or a supplied Comparator. Implementation Order Typical get/put HashMap No guaranteed order Expected O(1) LinkedHashMap Insertion order by default Expected O(1) TreeMap Sorted keys O(log n)"
+    },
+    {
+      "question": "How can mappings be sorted by key?",
+      "answer": "Answer: Illustrative program: SortedMapDemo.java\n\n```java\nimport java.util.*;public class SortedMapDemo {    public static void main(String[] args) {        Map<Integer, String> m = new LinkedHashMap<>();        m.put(103, \"Kiran\");        m.put(101, \"Ravi\");        m.put(102, \"Asha\");        System.out.println(m);        Map<Integer, String> sorted = new TreeMap<>(m);        System.out.println(sorted);    }}\n```\n\nExpected output: {103=Kiran, 101=Ravi, 102=Asha}{101=Ravi, 102=Asha, 103=Kiran} The TreeMap constructor copies the mappings and orders them by key. The original LinkedHashMap retains its original order. TreeMap normally rejects null keys when using natural ordering; a comparator may define different behavior."
+    },
+    {
+      "question": "How can a Map store complete objects as values?",
+      "answer": "Answer: A value can be an object rather than only a name or number. For example, an employee ID may refer to an Employee object containing its name and salary. This preserves related properties together and supports ID-based retrieval. Illustrative program: EmployeeMapDemo.java\n\n```java\nimport java.util.*;record Employee(String name, int salary) { }public class EmployeeMapDemo {    public static void main(String[] args) {        Map<Integer, Employee> employees =            new HashMap<>();        employees.put(101, new Employee(\"Ravi\", 35000));        employees.put(102, new Employee(\"Asha\", 42000));        Employee e = employees.get(102);        System.out.println(e.name());        System.out.println(e.salary());    }}\n```\n\nExpected output: Asha42000 The record is a compact Java 21 data-carrier example. An ordinary class with fields, a constructor and getter methods can also be used."
+    },
+    {
+      "question": "What should be considered when using an object as a HashMap key?",
+      "answer": "Answer: The key must have consistent equals() and hashCode() behavior. Two equal objects must have equal hash codes. Avoid changing the fields that determine equality and hash code while an object is used as a key; otherwise lookup may fail. Immutable keys such as String, Integer and suitable records are convenient choices."
+    },
+    {
+      "question": "How can a Map be used to count repeated values?",
+      "answer": "Answer: A map can store a value as its key and the number of occurrences as its mapped value. This supplementary example connects key-based lookup with frequency counting. getOrDefault() supplies zero before an element has been encountered. Illustrative program: FrequencyDemo.java\n\n```java\nimport java.util.*;public class FrequencyDemo {    public static void main(String[] args) {        int[] numbers = {10, 20, 10, 30, 20, 10};        Map<Integer, Integer> counts = new TreeMap<>();        for (int x : numbers) {            counts.put(x, counts.getOrDefault(x, 0) + 1);        }        System.out.println(counts);    }}\n```\n\nExpected output: {10=3, 20=2, 30=1}"
+    },
+    {
+      "question": "How do collection marker interfaces relate to objects and serialization?",
+      "answer": "Answer: Some implementations, including HashMap, implement Serializable and Cloneable. Serializable identifies objects that support Java object serialization, subject to the serializability of their stored object graph. Cloneable permits cloning through supported clone methods. HashMap.clone() returns a shallow copy: the map structure is copied, but the key and value objects are shared. These are distinct from Map operations."
+    },
+    {
+      "question": "What determines the choice of Map implementation?",
+      "answer": "Answer: Choose HashMap for efficient key lookup without a required order, LinkedHashMap for predictable insertion order, and TreeMap for sorted keys or key-range operations. Ordinary instances are not inherently thread-safe; shared concurrent updates need an appropriate synchronization strategy or concurrent implementation."
+    }
+  ]
+}

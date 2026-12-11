@@ -1,0 +1,2748 @@
+{
+  "title": "Notes Java Map Classes",
+  "mode": "document",
+  "source": "notes-java-map-classes.docx",
+  "pageCount": 9,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. How is the Java Collections Framework organized?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Collections Framework provides interfaces, implementations and algorithms for storing, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "accessing and processing groups of objects. Its main collection families are List, Queue and Set. Map is a separate interface within the framework that stores associations between keys and values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Iterable\n  Collection\n    List       (ArrayList, LinkedList)\n    Queue      (PriorityQueue, LinkedList)\n      Deque    (ArrayDeque, LinkedList)\n    Set        (HashSet, LinkedHashSet, TreeSet)\n\nMap             (HashMap, LinkedHashMap, TreeMap)"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a simplified grouping by interface. Deque extends Queue; Linked",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "List belongs to both the List and Deque families. Java 21 also includes sequenced interfaces in the full hierarchy.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How do List, Queue, Set and Map differ?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Interface",
+          "Organization",
+          "Typical operation"
+        ],
+        [
+          "List",
+          "Ordered elements; duplicates allowed",
+          "Access by index"
+        ],
+        [
+          "Queue",
+          "Elements for processing",
+          "Offer, peek, poll"
+        ],
+        [
+          "Set",
+          "Unique elements",
+          "Membership test"
+        ],
+        [
+          "Map",
+          "Unique keys associated with values",
+          "Lookup by key"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why is it useful to declare a variable using an interface type?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An interface describes available ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "operations independently of the implementation. For example, Map<Integer, String> m = new HashMap<>(); allows the program to use Map operations. The implementation can be changed when ordering or other requirements change.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is a Map in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A Map",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " stores a relationship between a key and a value. Each key can have at most one associated value. Different keys may have the same value. An individual key–value association is called a mapping or entry.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative example: employee IDs act as keys and e",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "mployee names act as values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Key (ID)",
+          "Value (name)"
+        ],
+        [
+          "101",
+          "Ravi"
+        ],
+        [
+          "102",
+          "Asha"
+        ],
+        [
+          "103",
+          "Ravi"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The key 101 identifies a specific mapping. Names need not be unique. A new value for key 101 replaces its existing value instead of creating a second entry for that key.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Why do we use Map instead of List when retrieving a record by ID?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A list can store employee objects, but retrieving an employee by ID usually requires searching the objects. A map uses the ID as a key, so the associated object or name can be retrieved dire",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ctly using get(id). A key is not a positional index.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How do generics specify the key and value types?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Map<K, V> has two type parameters: K for keys and V for values. Integer and String specify integer keys and string values. Primitive int cannot be a ge",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "neric type argument; Integer is used instead, with autoboxing when needed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Map<Integer, String> employees = new HashMap<>();\nemployees.put(101, \"Ravi\");\nString name = employees.get(101);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Map is an interface and cannot be instantiated directly. HashMap is ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "one concrete implementation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is HashMap and how do put() and get() work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "HashMap stores key–value pairs using hashing. It does not guarantee insertion order or sorted key order. put(key, value) inserts or replaces a mapping. It returns the previo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "us value, or null if no previous non-null value exists. get(key) returns the associated value, or null when the key is absent.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative program: MapDemo.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.HashMap;\nimport java.util.Map;\npublic class MapDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new HashMap<>();\n        m.put(101, \"Ravi\");\n        m.put(102, \"Asha\");\n        m.put(103, \"Ravi\");\n        System.out.println(m.get(102));\n        System.out.println(m.put(101, \"Kiran\"));\n        System.out.println(m.get(101));\n        System.out.println(m.size());\n        System.out.println(m.get(999));\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Asha\nRavi\nKiran\n3\nnull"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. Can a HashMap contain duplicate keys or duplicate values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Duplicate keys are not stored as separat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e entries. Reusing an equal key replaces its value, so the number of entries stays the same. Duplicate values are permitted. In the program, keys 101 and 103 initially share the name Ravi, but changing 101 does not modify the mapping for 103.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. What are",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " the commonly used Map methods?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Method",
+          "Purpose / return value"
+        ],
+        [
+          "put(K, V)",
+          "Insert or replace; previous value"
+        ],
+        [
+          "get(Object key)",
+          "Value for a key, or null"
+        ],
+        [
+          "containsKey(Object key)",
+          "Whether a mapping exists for the key"
+        ],
+        [
+          "containsValue(Object value)",
+          "Whether any mapping has this value"
+        ],
+        [
+          "remove(Object key)",
+          "Remove mapping; previous value"
+        ],
+        [
+          "size() / isEmpty()",
+          "Number of mappings / empty check"
+        ],
+        [
+          "clear()",
+          "Remove all mappings"
+        ],
+        [
+          "putAll(Map)",
+          "Copy mappings from another map"
+        ],
+        [
+          "getOrDefault(key, value)",
+          "Value if present; fallback if absent"
+        ],
+        [
+          "putIfAbsent(K, V)",
+          "Insert if absent or mapped to null"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How can we distinguish a missing key from a key mapped to null?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "HashMap permits one null key and multiple null values. get() returning null cannot alone distinguish absence from a stored ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "null. containsKey() checks whether the mapping exists.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative program: NullDemo.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.HashMap;\npublic class NullDemo {\n    public static void main(String[] args) {\n        HashMap<Integer, String> m = new HashMap<>();\n        m.put(101, null);\n        System.out.println(m.get(101));\n        System.out.println(m.containsKey(101));\n        System.out.println(m.containsKey(102));\n        System.out.println(\n            m.getOrDefault(102, \"Unknown\"));\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "null\ntrue\nfalse\nUnknown"
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can a Map be traversed using keySet() and values()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A Map is not an Iterable of entries. Its keySet() method returns a Set<K> view of its unique keys. values() returns a Collection<V> view of all mapped values, which may contain ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "duplicates. Both views can be traversed using an enhanced for loop. LinkedHashMap is used here so the output follows insertion order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative program: ViewDemo.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\npublic class ViewDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new LinkedHashMap<>();\n        m.put(101, \"Ravi\");\n        m.put(102, \"Asha\");\n        m.put(103, \"Ravi\");\n        Set<Integer> keys = m.keySet();\n        Collection<String> names = m.values();\n        for (Integer key : keys) {\n            System.out.println(key);\n        }\n        for (String name : names) {\n            System.out.println(name);\n        }\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "101\n102\n103\nRavi\nAsha\nRavi"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. Why does keySet() return Set but values() return Collection?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Keys are unique, which matches the Set contract. Values need not be unique, so values() does not promise a Set. The return type Collection allows traversal without requiring list-style indexing.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What is Map.Entry and how does entrySet() work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Map.En",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "try<K, V> represents one association. entrySet() returns a Set<Map.Entry<K, V>> view. Each entry exposes getKey() and getValue(). For a mutable map, supported entry objects can also update the value using setValue(). Traversing entries avoids performing a ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "separate get() lookup for each key.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative program: EntryDemo.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\npublic class EntryDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new LinkedHashMap<>();\n        m.put(101, \"Ravi\");\n        m.put(102, \"Asha\");\n        for (Map.Entry<Integer, String> e : m.entrySet()) {\n            System.out.println(\n                e.getKey() + \": \" + e.getValue());\n        }\n        Iterator<Map.Entry<Integer, String>> it =\n            m.entrySet().iterator();\n        while (it.hasNext()) {\n            if (it.next().getKey() == 101) {\n                it.remove();\n            }\n        }\n        System.out.println(m);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "101: Ravi\n102: Asha\n{102=Asha}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. Can an Iterator be used directly ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "on a Map?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. Map does not provide iterator() itself. An iterator can be obtained from keySet(), values() or entrySet(). When traversing a HashMap, structural changes through the map itself can cause ConcurrentModificationException. Iterator.remove() is th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e supported removal operation in the example.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. Are the key, value and entry collections separate copies?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. These are backed views of the original map. Changes to the map are reflected in them. Supported removal operations on a view also remove the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "corresponding mapping. Adding a key or value directly to these views is unsupported because a full association is required.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative program: BackedViewDemo.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\npublic class BackedViewDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new LinkedHashMap<>();\n        m.put(101, \"Ravi\");\n        Set<Integer> keys = m.keySet();\n        m.put(102, \"Asha\");\n        System.out.println(keys);\n        keys.remove(101);\n        System.out.println(m);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[101, 102]\n{102=Asha}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How does HashMap locate a key internally?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "HashMap uses the key hash code to identify a bucket in an internal table. It then checks equality among candidate keys using equals(). A hash collision occurs when distinc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t keys are assigned to the same bucket. Equal keys represent the same mapping, but a matching hash code alone does not establish equality.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "key -> hashCode() -> bucket -> equals() -> value"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a conceptual lookup flow, not a fixed physical memory layout",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ". HashMap can resize its table as the number of mappings increases. Well-distributed hashes allow expected constant-time lookup and insertion.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What are the ordering differences between HashMap, LinkedHashMap and TreeMap?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "These are alternative impleme",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ntations of Map. The ordering requirements determine which implementation is appropriate. LinkedHashMap preserves insertion order by default and also supports access-order mode. TreeMap sorts keys according to their natural order or a supplied Comparator.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Implementation",
+          "Order",
+          "Typical get/put"
+        ],
+        [
+          "HashMap",
+          "No guaranteed order",
+          "Expected O(1)"
+        ],
+        [
+          "LinkedHashMap",
+          "Insertion order by default",
+          "Expected O(1)"
+        ],
+        [
+          "TreeMap",
+          "Sorted keys",
+          "O(log n)"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How can mappings be sorted by key?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative program: SortedMapDemo.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\npublic class SortedMapDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new LinkedHashMap<>();\n        m.put(103, \"Kiran\");\n        m.put(101, \"Ravi\");\n        m.put(102, \"Asha\");\n        System.out.println(m);\n        Map<Integer, String> sorted = new TreeMap<>(m);\n        System.out.println(sorted);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "{103=Kiran, 101=Ravi, 102=Asha}\n{101=Ravi, 102=Asha, 103=Kiran}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The TreeMap constructor copies the mappings and orders them by key. The ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "original LinkedHashMap retains its original order. TreeMap normally rejects null keys when using natural ordering; a comparator may define different behavior.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How can a Map store complete objects as values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A value can be an object rather than only a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " name or number. For example, an employee ID may refer to an Employee object containing its name and salary. This preserves related properties together and supports ID-based retrieval.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative program: EmployeeMapDemo.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\nrecord Employee(String name, int salary) { }\npublic class EmployeeMapDemo {\n    public static void main(String[] args) {\n        Map<Integer, Employee> employees =\n            new HashMap<>();\n        employees.put(101, new Employee(\"Ravi\", 35000));\n        employees.put(102, new Employee(\"Asha\", 42000));\n        Employee e = employees.get(102);\n        System.out.println(e.name());\n        System.out.println(e.salary());\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Asha\n42000"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The record is a compact Java 21 data-carrier example. An ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ordinary class with fields, a constructor and getter methods can also be used.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. What should be considered when using an object as a HashMap key?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The key must have consistent equals() and hashCode() behavior. Two equal objects must have equal hash codes.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " Avoid changing the fields that determine equality and hash code while an object is used as a key; otherwise lookup may fail. Immutable keys such as String, Integer and suitable records are convenient choices.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can a Map be used to count repeated ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A map can store a value as its key and the number of occurrences as its mapped value. This supplementary example connects key-based lookup with frequency counting. getOrDefault() supplies zero before an element has been encountered.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative pr",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ogram: FrequencyDemo.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import java.util.*;\npublic class FrequencyDemo {\n    public static void main(String[] args) {\n        int[] numbers = {10, 20, 10, 30, 20, 10};\n        Map<Integer, Integer> counts = new TreeMap<>();\n        for (int x : numbers) {\n            counts.put(x, counts.getOrDefault(x, 0) + 1);\n        }\n        System.out.println(counts);\n    }\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "{10=3, 20=2, 30=1}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How do collection marker interfaces relate to objects and serialization?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Some implementations, includi",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ng HashMap, implement Serializable and Cloneable. Serializable identifies objects that support Java object serialization, subject to the serializability of their stored object graph. Cloneable permits cloning through supported clone methods. HashMap.clone(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ") returns a shallow copy: the map structure is copied, but the key and value objects are shared. These are distinct from Map operations.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What determines the choice of Map implementation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Choose HashMap for efficient key lookup without a required order,",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " LinkedHashMap for predictable insertion order, and TreeMap for sorted keys or key-range operations. Ordinary instances are not inherently thread-safe; shared concurrent updates need an appropriate synchronization strategy or concurrent implementation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. How is the Java Collections Framework organized?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Collections Framework provides interfaces, implementations and algorithms for storing, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "accessing and processing groups of objects. Its main collection families are List, Queue and Set. Map is a separate interface within the framework that stores associations between keys and values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Iterable\n  Collection\n    List       (ArrayList, LinkedList)\n    Queue      (PriorityQueue, LinkedList)\n      Deque    (ArrayDeque, LinkedList)\n    Set        (HashSet, LinkedHashSet, TreeSet)\n\nMap             (HashMap, LinkedHashMap, TreeMap)"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a simplified grouping by interface. Deque extends Queue; Linked",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "List belongs to both the List and Deque families. Java 21 also includes sequenced interfaces in the full hierarchy.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How do List, Queue, Set and Map differ?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Interface",
+            "Organization",
+            "Typical operation"
+          ],
+          [
+            "List",
+            "Ordered elements; duplicates allowed",
+            "Access by index"
+          ],
+          [
+            "Queue",
+            "Elements for processing",
+            "Offer, peek, poll"
+          ],
+          [
+            "Set",
+            "Unique elements",
+            "Membership test"
+          ],
+          [
+            "Map",
+            "Unique keys associated with values",
+            "Lookup by key"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why is it useful to declare a variable using an interface type?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An interface describes available ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "operations independently of the implementation. For example, Map<Integer, String> m = new HashMap<>(); allows the program to use Map operations. The implementation can be changed when ordering or other requirements change.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is a Map in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A Map",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " stores a relationship between a key and a value. Each key can have at most one associated value. Different keys may have the same value. An individual key–value association is called a mapping or entry.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative example: employee IDs act as keys and e",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "mployee names act as values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Key (ID)",
+            "Value (name)"
+          ],
+          [
+            "101",
+            "Ravi"
+          ],
+          [
+            "102",
+            "Asha"
+          ],
+          [
+            "103",
+            "Ravi"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The key 101 identifies a specific mapping. Names need not be unique. A new value for key 101 replaces its existing value instead of creating a second entry for that key.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Why do we use Map instead of List when retrieving a record by ID?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A list can store employee objects, but retrieving an employee by ID usually requires searching the objects. A map uses the ID as a key, so the associated object or name can be retrieved dire",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ctly using get(id). A key is not a positional index.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How do generics specify the key and value types?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Map<K, V> has two type parameters: K for keys and V for values. Integer and String specify integer keys and string values. Primitive int cannot be a ge",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "neric type argument; Integer is used instead, with autoboxing when needed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Map<Integer, String> employees = new HashMap<>();\nemployees.put(101, \"Ravi\");\nString name = employees.get(101);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Map is an interface and cannot be instantiated directly. HashMap is ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "one concrete implementation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is HashMap and how do put() and get() work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "HashMap stores key–value pairs using hashing. It does not guarantee insertion order or sorted key order. put(key, value) inserts or replaces a mapping. It returns the previo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "us value, or null if no previous non-null value exists. get(key) returns the associated value, or null when the key is absent.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative program: MapDemo.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.HashMap;\nimport java.util.Map;\npublic class MapDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new HashMap<>();\n        m.put(101, \"Ravi\");\n        m.put(102, \"Asha\");\n        m.put(103, \"Ravi\");\n        System.out.println(m.get(102));\n        System.out.println(m.put(101, \"Kiran\"));\n        System.out.println(m.get(101));\n        System.out.println(m.size());\n        System.out.println(m.get(999));\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Asha\nRavi\nKiran\n3\nnull"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. Can a HashMap contain duplicate keys or duplicate values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Duplicate keys are not stored as separat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e entries. Reusing an equal key replaces its value, so the number of entries stays the same. Duplicate values are permitted. In the program, keys 101 and 103 initially share the name Ravi, but changing 101 does not modify the mapping for 103.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. What are",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " the commonly used Map methods?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Method",
+            "Purpose / return value"
+          ],
+          [
+            "put(K, V)",
+            "Insert or replace; previous value"
+          ],
+          [
+            "get(Object key)",
+            "Value for a key, or null"
+          ],
+          [
+            "containsKey(Object key)",
+            "Whether a mapping exists for the key"
+          ],
+          [
+            "containsValue(Object value)",
+            "Whether any mapping has this value"
+          ],
+          [
+            "remove(Object key)",
+            "Remove mapping; previous value"
+          ],
+          [
+            "size() / isEmpty()",
+            "Number of mappings / empty check"
+          ],
+          [
+            "clear()",
+            "Remove all mappings"
+          ],
+          [
+            "putAll(Map)",
+            "Copy mappings from another map"
+          ],
+          [
+            "getOrDefault(key, value)",
+            "Value if present; fallback if absent"
+          ],
+          [
+            "putIfAbsent(K, V)",
+            "Insert if absent or mapped to null"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How can we distinguish a missing key from a key mapped to null?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "HashMap permits one null key and multiple null values. get() returning null cannot alone distinguish absence from a stored ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "null. containsKey() checks whether the mapping exists.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative program: NullDemo.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.HashMap;\npublic class NullDemo {\n    public static void main(String[] args) {\n        HashMap<Integer, String> m = new HashMap<>();\n        m.put(101, null);\n        System.out.println(m.get(101));\n        System.out.println(m.containsKey(101));\n        System.out.println(m.containsKey(102));\n        System.out.println(\n            m.getOrDefault(102, \"Unknown\"));\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "null\ntrue\nfalse\nUnknown"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can a Map be traversed using keySet() and values()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A Map is not an Iterable of entries. Its keySet() method returns a Set<K> view of its unique keys. values() returns a Collection<V> view of all mapped values, which may contain ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "duplicates. Both views can be traversed using an enhanced for loop. LinkedHashMap is used here so the output follows insertion order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative program: ViewDemo.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\npublic class ViewDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new LinkedHashMap<>();\n        m.put(101, \"Ravi\");\n        m.put(102, \"Asha\");\n        m.put(103, \"Ravi\");\n        Set<Integer> keys = m.keySet();\n        Collection<String> names = m.values();\n        for (Integer key : keys) {\n            System.out.println(key);\n        }\n        for (String name : names) {\n            System.out.println(name);\n        }\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "101\n102\n103\nRavi\nAsha\nRavi"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. Why does keySet() return Set but values() return Collection?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Keys are unique, which matches the Set contract. Values need not be unique, so values() does not promise a Set. The return type Collection allows traversal without requiring list-style indexing.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What is Map.Entry and how does entrySet() work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Map.En",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "try<K, V> represents one association. entrySet() returns a Set<Map.Entry<K, V>> view. Each entry exposes getKey() and getValue(). For a mutable map, supported entry objects can also update the value using setValue(). Traversing entries avoids performing a ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "separate get() lookup for each key.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative program: EntryDemo.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\npublic class EntryDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new LinkedHashMap<>();\n        m.put(101, \"Ravi\");\n        m.put(102, \"Asha\");\n        for (Map.Entry<Integer, String> e : m.entrySet()) {\n            System.out.println(\n                e.getKey() + \": \" + e.getValue());\n        }\n        Iterator<Map.Entry<Integer, String>> it =\n            m.entrySet().iterator();\n        while (it.hasNext()) {\n            if (it.next().getKey() == 101) {\n                it.remove();\n            }\n        }\n        System.out.println(m);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "101: Ravi\n102: Asha\n{102=Asha}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. Can an Iterator be used directly ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "on a Map?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. Map does not provide iterator() itself. An iterator can be obtained from keySet(), values() or entrySet(). When traversing a HashMap, structural changes through the map itself can cause ConcurrentModificationException. Iterator.remove() is th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e supported removal operation in the example.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. Are the key, value and entry collections separate copies?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. These are backed views of the original map. Changes to the map are reflected in them. Supported removal operations on a view also remove the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "corresponding mapping. Adding a key or value directly to these views is unsupported because a full association is required.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative program: BackedViewDemo.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\npublic class BackedViewDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new LinkedHashMap<>();\n        m.put(101, \"Ravi\");\n        Set<Integer> keys = m.keySet();\n        m.put(102, \"Asha\");\n        System.out.println(keys);\n        keys.remove(101);\n        System.out.println(m);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[101, 102]\n{102=Asha}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How does HashMap locate a key internally?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "HashMap uses the key hash code to identify a bucket in an internal table. It then checks equality among candidate keys using equals(). A hash collision occurs when distinc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t keys are assigned to the same bucket. Equal keys represent the same mapping, but a matching hash code alone does not establish equality.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "key -> hashCode() -> bucket -> equals() -> value"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a conceptual lookup flow, not a fixed physical memory layout",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ". HashMap can resize its table as the number of mappings increases. Well-distributed hashes allow expected constant-time lookup and insertion.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What are the ordering differences between HashMap, LinkedHashMap and TreeMap?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "These are alternative impleme",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ntations of Map. The ordering requirements determine which implementation is appropriate. LinkedHashMap preserves insertion order by default and also supports access-order mode. TreeMap sorts keys according to their natural order or a supplied Comparator.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Implementation",
+            "Order",
+            "Typical get/put"
+          ],
+          [
+            "HashMap",
+            "No guaranteed order",
+            "Expected O(1)"
+          ],
+          [
+            "LinkedHashMap",
+            "Insertion order by default",
+            "Expected O(1)"
+          ],
+          [
+            "TreeMap",
+            "Sorted keys",
+            "O(log n)"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How can mappings be sorted by key?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative program: SortedMapDemo.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\npublic class SortedMapDemo {\n    public static void main(String[] args) {\n        Map<Integer, String> m = new LinkedHashMap<>();\n        m.put(103, \"Kiran\");\n        m.put(101, \"Ravi\");\n        m.put(102, \"Asha\");\n        System.out.println(m);\n        Map<Integer, String> sorted = new TreeMap<>(m);\n        System.out.println(sorted);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "{103=Kiran, 101=Ravi, 102=Asha}\n{101=Ravi, 102=Asha, 103=Kiran}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The TreeMap constructor copies the mappings and orders them by key. The ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "original LinkedHashMap retains its original order. TreeMap normally rejects null keys when using natural ordering; a comparator may define different behavior.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How can a Map store complete objects as values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A value can be an object rather than only a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " name or number. For example, an employee ID may refer to an Employee object containing its name and salary. This preserves related properties together and supports ID-based retrieval.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative program: EmployeeMapDemo.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\nrecord Employee(String name, int salary) { }\npublic class EmployeeMapDemo {\n    public static void main(String[] args) {\n        Map<Integer, Employee> employees =\n            new HashMap<>();\n        employees.put(101, new Employee(\"Ravi\", 35000));\n        employees.put(102, new Employee(\"Asha\", 42000));\n        Employee e = employees.get(102);\n        System.out.println(e.name());\n        System.out.println(e.salary());\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Asha\n42000"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The record is a compact Java 21 data-carrier example. An ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ordinary class with fields, a constructor and getter methods can also be used.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. What should be considered when using an object as a HashMap key?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The key must have consistent equals() and hashCode() behavior. Two equal objects must have equal hash codes.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " Avoid changing the fields that determine equality and hash code while an object is used as a key; otherwise lookup may fail. Immutable keys such as String, Integer and suitable records are convenient choices.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can a Map be used to count repeated ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A map can store a value as its key and the number of occurrences as its mapped value. This supplementary example connects key-based lookup with frequency counting. getOrDefault() supplies zero before an element has been encountered.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative pr",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ogram: FrequencyDemo.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import java.util.*;\npublic class FrequencyDemo {\n    public static void main(String[] args) {\n        int[] numbers = {10, 20, 10, 30, 20, 10};\n        Map<Integer, Integer> counts = new TreeMap<>();\n        for (int x : numbers) {\n            counts.put(x, counts.getOrDefault(x, 0) + 1);\n        }\n        System.out.println(counts);\n    }\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "{10=3, 20=2, 30=1}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How do collection marker interfaces relate to objects and serialization?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Some implementations, includi",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ng HashMap, implement Serializable and Cloneable. Serializable identifies objects that support Java object serialization, subject to the serializability of their stored object graph. Cloneable permits cloning through supported clone methods. HashMap.clone(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ") returns a shallow copy: the map structure is copied, but the key and value objects are shared. These are distinct from Map operations.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What determines the choice of Map implementation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Choose HashMap for efficient key lookup without a required order,",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " LinkedHashMap for predictable insertion order, and TreeMap for sorted keys or key-range operations. Ordinary instances are not inherently thread-safe; shared concurrent updates need an appropriate synchronization strategy or concurrent implementation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
