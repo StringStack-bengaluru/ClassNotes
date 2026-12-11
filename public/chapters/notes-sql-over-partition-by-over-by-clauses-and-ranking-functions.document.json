@@ -1,0 +1,5210 @@
+{
+  "title": "Notes Sql Over Partition By Over By Clauses And Ranking Functions",
+  "mode": "document",
+  "source": "notes-sql-over-partition-by-over-by-clauses-and-ranking-functions.docx",
+  "pageCount": 16,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is the difference between GROUP BY and a window function?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "GROUP BY produces one summary row for each ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "group. A window function computes a value using related rows while retaining each input row at its existing level of detail. Neither operation deletes data from the underlying table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What is the general syntax of a window function?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The OVER clause defin",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "es the rows used in the calculation. PARTITION BY divides rows into groups, ORDER BY establishes the calculation order, and the frame specifies a subset of those rows. The clauses are optional where the function permits them.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function_name(arguments) OVER (\n    [PARTITION BY expression]\n    [ORDER BY expression [ASC | DESC]]\n    [frame_clause]\n)"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Which orders dataset can be used to demonstrate partitioning?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following reconstructed dataset preserves the ten orders, product totals and recoverable minimu",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "m sales values. Individual amounts, dates and customer IDs that cannot be recovered are illustrative. Product 103 has no orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Date",
+          "Product ID",
+          "Customer ID",
+          "Sales"
+        ],
+        [
+          "1",
+          "2026-01-01",
+          "101",
+          "1",
+          "10"
+        ],
+        [
+          "2",
+          "2026-01-02",
+          "102",
+          "2",
+          "15"
+        ],
+        [
+          "3",
+          "2026-01-03",
+          "101",
+          "1",
+          "40"
+        ],
+        [
+          "4",
+          "2026-01-04",
+          "105",
+          "3",
+          "60"
+        ],
+        [
+          "5",
+          "2026-01-05",
+          "104",
+          "2",
+          "25"
+        ],
+        [
+          "6",
+          "2026-01-06",
+          "104",
+          "4",
+          "50"
+        ],
+        [
+          "7",
+          "2026-01-07",
+          "102",
+          "3",
+          "30"
+        ],
+        [
+          "8",
+          "2026-01-08",
+          "101",
+          "1",
+          "40"
+        ],
+        [
+          "9",
+          "2026-01-09",
+          "101",
+          "4",
+          "50"
+        ],
+        [
+          "10",
+          "2026-01-10",
+          "102",
+          "2",
+          "60"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How can the orders table be created and populated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following SQL statements create a standalone ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "practice table. Each order has a unique identifier, an order date, a product identifier, a customer identifier and its sales amount.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    order_date DATE NOT NULL,\n    product_id INT NOT NULL,\n    customer_id INT NOT NULL,\n    sales INT NOT NULL\n);\nINSERT INTO orders VALUES\n(1, '2026-01-01', 101, 1, 10),\n(2, '2026-01-02', 102, 2, 15),\n(3, '2026-01-03', 101, 1, 40),\n(4, '2026-01-04', 105, 3, 60),\n(5, '2026-01-05', 104, 2, 25),\n(6, '2026-01-06', 104, 4, 50),\n(7, '2026-01-07', 102, 3, 30),\n(8, '2026-01-08', 101, 1, 40),\n(9, '2026-01-09', 101, 4, 50),\n(10, '2026-01-10', 102, 2, 60);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can we calculate total sales with and without a window function?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SUM(sales) returns one total of 380. SUM(sales) OVER () use",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s the entire input as one window and repeats 380 on every order row. It does not change the original sales column.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT SUM(sales) AS total_sales FROM orders;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Total sales"
+        ],
+        [
+          "380"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales,\n       SUM(sales) OVER () AS total_sales\nFROM orders\nORDER BY order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Sales",
+          "Total sales"
+        ],
+        [
+          "1",
+          "10",
+          "380"
+        ],
+        [
+          "2",
+          "15",
+          "380"
+        ],
+        [
+          "3",
+          "40",
+          "380"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The result contains all 10 orders; the first three are shown.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How does PARTITION BY calculate sales separately for each product?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "PARTITION BY product_id creates a logical group",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " of rows for every distinct product ID in the input. For example, a total of 100 split between two products with sales of 70 and 30 becomes a total of 70 in the first partition and 30 in the second. No extra summary rows are created.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_total\nFROM orders\nORDER BY product_id, order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Product ID",
+          "Sales",
+          "Product total"
+        ],
+        [
+          "1",
+          "101",
+          "10",
+          "140"
+        ],
+        [
+          "3",
+          "101",
+          "40",
+          "140"
+        ],
+        [
+          "8",
+          "101",
+          "40",
+          "140"
+        ],
+        [
+          "9",
+          "101",
+          "50",
+          "140"
+        ],
+        [
+          "2",
+          "102",
+          "15",
+          "105"
+        ],
+        [
+          "7",
+          "102",
+          "30",
+          "105"
+        ],
+        [
+          "10",
+          "102",
+          "60",
+          "105"
+        ],
+        [
+          "5",
+          "104",
+          "25",
+          "75"
+        ],
+        [
+          "6",
+          "104",
+          "50",
+          "75"
+        ],
+        [
+          "4",
+          "105",
+          "60",
+          "60"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How does a product-wise GROUP BY result differ?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The four products that have orders produce four summary rows. The window query retains ten rows. Product 103 is absent because neither query ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "introduces products that are missing from the orders input.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, SUM(sales) AS product_total\nFROM orders\nGROUP BY product_id\nORDER BY product_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Product ID",
+          "Product total"
+        ],
+        [
+          "101",
+          "140"
+        ],
+        [
+          "102",
+          "105"
+        ],
+        [
+          "104",
+          "75"
+        ],
+        [
+          "105",
+          "60"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. Where can PARTITION BY be used in",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " a window calculation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "PARTITION BY belongs to the window specification inside OVER, or a named window defined by the WINDOW clause. It cannot be inserted as an independent SELECT, WHERE or GROUP BY clause to perform window calculations. A different use of",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " the same words exists in table-partitioning DDL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How can multiple partitions or partitioning columns be specified?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A partition is formed for every distinct combination of the listed expressions. PARTITION BY product_id, customer_id calculates separate ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "results for each product and customer combination. Omitting PARTITION BY uses a single partition containing all input rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, customer_id, order_id,\n       SUM(sales) OVER (\n           PARTITION BY product_id, customer_id\n       ) AS product_customer_total\nFROM orders\nWHERE product_id = 101\nORDER BY order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Product",
+          "Customer",
+          "Order",
+          "Total"
+        ],
+        [
+          "101",
+          "1",
+          "1",
+          "90"
+        ],
+        [
+          "101",
+          "1",
+          "3",
+          "90"
+        ],
+        [
+          "101",
+          "1",
+          "8",
+          "90"
+        ],
+        [
+          "101",
+          "4",
+          "9",
+          "50"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is the difference between the two ORDER BY clauses?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ORDER BY inside OVER controls the sequence of",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " rows used by the window function. ORDER BY at the end of the SELECT statement controls the order in which result rows are displayed. A window ordering does not guarantee the final display order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_total\nFROM orders\nORDER BY product_id, order_date DESC, order_id DESC;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This displays the most recent orders first within each product while keeping the complete product total on each row. The date is used ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "because order IDs alone do not necessarily indicate chronology.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. Why does adding ORDER BY inside ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "SUM(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ") OVER change the result?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: PARTITION BY and ORDER BY can be combined correctly. In MySQL, the default",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " frame with a window ORDER BY extends from the first row through the current row and its peers (rows with the same ordering value). The result is therefore cumulative rather than a constant partition total.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales,\n       SUM(sales) OVER (\n           PARTITION BY product_id\n           ORDER BY order_date DESC, order_id DESC\n       ) AS running_sales\nFROM orders\nWHERE product_id = 101\nORDER BY order_date DESC, order_id DESC;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Sales",
+          "Running sales"
+        ],
+        [
+          "9",
+          "50",
+          "50"
+        ],
+        [
+          "8",
+          "40",
+          "90"
+        ],
+        [
+          "3",
+          "40",
+          "130"
+        ],
+        [
+          "1",
+          "10",
+          "140"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is a window frame, and how can the whole partition be retained?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A partition identifies related rows, and a frame identifies which of those rows contribute to a frame-sensitive calculation for the current row. To retain the whole partition while sp",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ecifying an ordering, explicitly extend the frame from its first row to its last row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales,\n       SUM(sales) OVER (\n           PARTITION BY product_id\n           ORDER BY order_date DESC, order_id DESC\n           ROWS BETWEEN UNBOUNDED PRECEDING\n                    AND UNBOUNDED FOLLOWING\n       ) AS product_total\nFROM orders\nWHERE product_id = 101\nORDER BY order_date DESC, order_id DESC;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Sales",
+          "Product total"
+        ],
+        [
+          "9",
+          "50",
+          "140"
+        ],
+        [
+          "8",
+          "40",
+          "140"
+        ],
+        [
+          "3",
+          "40",
+          "140"
+        ],
+        [
+          "1",
+          "10",
+          "140"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What happens if ORDER BY is",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " used without PARTITION BY?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The entire input is one partition, so SUM(sales) accumulates across all orders in the specified order. It does not produce a separate total for each product. The final cumulative value is the overall total, 380.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales,\n       SUM(sales) OVER (ORDER BY order_id)\n           AS running_sales\nFROM orders\nORDER BY order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Sales",
+          "Running sales"
+        ],
+        [
+          "1",
+          "10",
+          "10"
+        ],
+        [
+          "2",
+          "15",
+          "25"
+        ],
+        [
+          "3",
+          "40",
+          "65"
+        ],
+        [
+          "4",
+          "60",
+          "125"
+        ],
+        [
+          "5",
+          "25",
+          "150"
+        ],
+        [
+          "6",
+          "50",
+          "200"
+        ],
+        [
+          "7",
+          "30",
+          "230"
+        ],
+        [
+          "8",
+          "40",
+          "270"
+        ],
+        [
+          "9",
+          "50",
+          "320"
+        ],
+        [
+          "10",
+          "60",
+          "380"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can rows ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "be ordered without changing the window aggregate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Keep the window unordered when a full-partition aggregate is required, and sort the final output using the outer ORDER BY. Separate queries are not required for this task. A subquery, common table expressio",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "n (CTE), view, or CREATE TABLE AS SELECT can be useful when an intermediate result must be filtered, reused or stored.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_total\nFROM orders\nORDER BY product_total DESC, order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The displayed rows are sorted by product total from highest to lowest, with ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "order_id",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " breaking ties.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. What are SQL ranking functions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Ranking functions assign positions or ranks to rows according to a specified ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ordering. ROW_NUMBER(), RANK() and DENSE_RANK() are window functions with no arguments inside their function parentheses. The ranking expression belongs inside OVER. For example, RANK() OVER (ORDER BY score DESC) ranks the highest score first.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Which da",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "taset can be used to compare ranking functions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Consider six students. The illustrative sixth score and the order of values complete the example with ties at 86 and 71. The scores are not stored in descending order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE scores (\n    student_id INT PRIMARY KEY,\n    score INT NOT NULL\n);\nINSERT INTO scores VALUES\n(1,99), (2,86), (3,86),\n(4,71), (5,75), (6,71);"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student ID",
+          "Score"
+        ],
+        [
+          "1",
+          "99"
+        ],
+        [
+          "2",
+          "86"
+        ],
+        [
+          "3",
+          "86"
+        ],
+        [
+          "4",
+          "71"
+        ],
+        [
+          "5",
+          "75"
+        ],
+        [
+          "6",
+          "71"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How does ROW_NUMBER() work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ROW_NUMBER() assigns consecutive numbers starting at 1 ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "within a partition, even when scores tie. A unique tie-breaker makes the order reproducible. Without window ORDER BY, row numbers need not follow insertion order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT student_id, score,\n       ROW_NUMBER() OVER (\n           ORDER BY score DESC, student_id\n       ) AS row_num\nFROM scores\nORDER BY row_num;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student ID",
+          "Score",
+          "Row number"
+        ],
+        [
+          "1",
+          "99",
+          "1"
+        ],
+        [
+          "2",
+          "86",
+          "2"
+        ],
+        [
+          "3",
+          "86",
+          "3"
+        ],
+        [
+          "5",
+          "75",
+          "4"
+        ],
+        [
+          "4",
+          "71",
+          "5"
+        ],
+        [
+          "6",
+          "71",
+          "6"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How does RANK() assign ranks when scores are tied?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "RANK() assigns equal ranks to ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rows with equal ordering values. The next distinct score receives its position in the ordered rows, so rank numbers can be skipped. Two students with rank 2 occupy positions 2 and 3; the next score receives rank 4.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT student_id, score,\n       RANK() OVER (ORDER BY score DESC) AS rnk\nFROM scores\nORDER BY rnk, student_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student ID",
+          "Score",
+          "Rank"
+        ],
+        [
+          "1",
+          "99",
+          "1"
+        ],
+        [
+          "2",
+          "86",
+          "2"
+        ],
+        [
+          "3",
+          "86",
+          "2"
+        ],
+        [
+          "5",
+          "75",
+          "4"
+        ],
+        [
+          "4",
+          "71",
+          "5"
+        ],
+        [
+          "6",
+          "71",
+          "5"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How does DENSE_RANK() handle equal scores?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DENSE_RANK() assigns equal ranks to ties but increases the rank by ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "exactly one for the next distinct score. No rank number is skipped. After two students receive rank 2, the next distinct score receives rank 3.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT student_id, score,\n       DENSE_RANK() OVER (ORDER BY score DESC)\n           AS dense_rnk\nFROM scores\nORDER BY dense_rnk, student_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student ID",
+          "Score",
+          "Dense rank"
+        ],
+        [
+          "1",
+          "99",
+          "1"
+        ],
+        [
+          "2",
+          "86",
+          "2"
+        ],
+        [
+          "3",
+          "86",
+          "2"
+        ],
+        [
+          "5",
+          "75",
+          "3"
+        ],
+        [
+          "4",
+          "71",
+          "4"
+        ],
+        [
+          "6",
+          "71",
+          "4"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If a seventh student scores below 71, RANK() assigns rank 7, whereas DENSE_RANK() assigns rank 5. A ranking gap is an intentional ranking policy, not ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "an error.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can all three ranking functions be compared in one query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use the same score ordering for the three calculations. Add a unique student ID only to ROW_NUMBER() to resolve ties reproducibly. Adding it to RANK() or DENSE_RANK() would make eq",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ual scores distinct ordering combinations and remove the score-based ties.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT student_id, score,\n       ROW_NUMBER() OVER (ORDER BY score DESC,\n                                  student_id) AS row_num,\n       RANK() OVER (ORDER BY score DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY score DESC)\n           AS dense_rnk\nFROM scores\nORDER BY score DESC, student_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student ID",
+          "Score",
+          "Row no.",
+          "Rank",
+          "Dense rank"
+        ],
+        [
+          "1",
+          "99",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "86",
+          "2",
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "86",
+          "3",
+          "2",
+          "2"
+        ],
+        [
+          "5",
+          "75",
+          "4",
+          "4",
+          "3"
+        ],
+        [
+          "4",
+          "71",
+          "5",
+          "5",
+          "4"
+        ],
+        [
+          "6",
+          "71",
+          "6",
+          "5",
+          "4"
+        ],
+        [
+          "Function",
+          "Ties",
+          "Gaps",
+          "Typical use"
+        ],
+        [
+          "ROW_NUMBER()",
+          "Different numbers",
+          "None",
+          "Unique sequence"
+        ],
+        [
+          "RANK()",
+          "Same rank",
+          "Possible",
+          "Competition positions"
+        ],
+        [
+          "DENSE_RANK()",
+          "Same rank",
+          "None",
+          "Distinct score levels"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. Which data types can be used for ranking?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Technical clarification: ranking can use any ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "supported sortable expression, including integers, decimals, dates and text. Rank 1 can mean the highest score, earliest or latest order, or the first value alphabetically. The business rule determines whether such a rank is meaningful. For example, a loya",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lty discount may depend on customer spending rather than the latest purchase date.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. Is ORDER BY mandatory for a ranking function?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A meaningful ranking requires an ordering rule. In MySQL, omission is syntactically allowed: ROW_NUMBER() numbering is nond",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "eterministic, while RANK() and DENSE_RANK() treat all rows as peers and return 1. Use an explicit window ORDER BY whenever meaningful positions are required.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Customer and Product Analysis",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How can customers be ranked based on their total sales?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First ag",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "gregate the order sales for each customer, then rank the customer totals from highest to lowest. The GROUP BY result contains one row per customer. The ranking window operates on those grouped rows, not on the original orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "WITH customer_totals AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT customer_id, total_sales,\n       RANK() OVER (ORDER BY total_sales DESC)\n           AS customer_rank,\n       DENSE_RANK() OVER (ORDER BY total_sales DESC)\n           AS sales_level\nFROM customer_totals\nORDER BY customer_rank, customer_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Customer ID",
+          "Total sales",
+          "Rank",
+          "Sales level"
+        ],
+        [
+          "2",
+          "100",
+          "1",
+          "1"
+        ],
+        [
+          "4",
+          "100",
+          "1",
+          "1"
+        ],
+        [
+          "1",
+          "90",
+          "3",
+          "2"
+        ],
+        [
+          "3",
+          "90",
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Customers 2 and 4 tie for highest spending. Customers 1 and 3 tie at the next distinct ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "spending level.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How can the rank be restarted for every product?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "PARTITION BY product_id divides the order records by product. Ranking by sales descending assigns rank 1 to the highest sale in each product, including ties.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, order_id, sales,\n       RANK() OVER (PARTITION BY product_id\n                    ORDER BY sales DESC) AS rnk\nFROM orders\nORDER BY product_id, rnk, order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Product ID",
+          "Order ID",
+          "Sales",
+          "Rank"
+        ],
+        [
+          "101",
+          "9",
+          "50",
+          "1"
+        ],
+        [
+          "101",
+          "3",
+          "40",
+          "2"
+        ],
+        [
+          "101",
+          "8",
+          "40",
+          "2"
+        ],
+        [
+          "101",
+          "1",
+          "10",
+          "4"
+        ],
+        [
+          "102",
+          "10",
+          "60",
+          "1"
+        ],
+        [
+          "102",
+          "7",
+          "30",
+          "2"
+        ],
+        [
+          "102",
+          "2",
+          "15",
+          "3"
+        ],
+        [
+          "104",
+          "6",
+          "50",
+          "1"
+        ],
+        [
+          "104",
+          "5",
+          "25",
+          "2"
+        ],
+        [
+          "105",
+          "4",
+          "60",
+          "1"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. Why does MIN(sales) alone not identify the order that has the lowest sales?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MIN(sales) returns the smallest non-NULL sales value in the selected rows. It does not return the corresponding order ID. Selecting ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "an unrelated order_id alongside this aggregate without grouping is invalid under MySQL’s normal ONLY_FULL_GROUP_BY rules because one row cannot be determined from the aggregate alone.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT MIN(sales) AS lowest_sales FROM orders;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Lowest sales"
+        ],
+        [
+          "10"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "text": "-- Invalid under ONLY_FULL_GROUP_BY\nSELECT order_id, MIN(sales) FROM orders;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. Why does grouping by order_id fail to find the overall minimum order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Each order ID is unique in this table, so grouping by order_id gives the minimum within each individual orde",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "r. This produces ten rows instead of identifying the single overall lowest sale. The query is valid but does not meet the requirement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, MIN(sales) AS min_sales\nFROM orders\nGROUP BY order_id\nORDER BY order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Min sales"
+        ],
+        [
+          "1",
+          "10"
+        ],
+        [
+          "2",
+          "15"
+        ],
+        [
+          "3",
+          "40"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First three of ten rows shown.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. How can the overall minimum be displayed alongside each order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MIN(sales) OVER () finds the smallest sales amount across the entire input and displays it for each order. The original sales value is retained so each",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " order can be compared with the minimum.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales,\n       MIN(sales) OVER () AS lowest_sales\nFROM orders\nORDER BY order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Product ID",
+          "Sales",
+          "Lowest sales"
+        ],
+        [
+          "1",
+          "101",
+          "10",
+          "10"
+        ],
+        [
+          "2",
+          "102",
+          "15",
+          "10"
+        ],
+        [
+          "3",
+          "101",
+          "40",
+          "10"
+        ],
+        [
+          "4",
+          "105",
+          "60",
+          "10"
+        ],
+        [
+          "5",
+          "104",
+          "25",
+          "10"
+        ],
+        [
+          "6",
+          "104",
+          "50",
+          "10"
+        ],
+        [
+          "7",
+          "102",
+          "30",
+          "10"
+        ],
+        [
+          "8",
+          "101",
+          "40",
+          "10"
+        ],
+        [
+          "9",
+          "101",
+          "50",
+          "10"
+        ],
+        [
+          "10",
+          "102",
+          "60",
+          "10"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. How can the lowest sales value be calculated for every product?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use MIN(sales) with a partition defined by product_id. The minimum is repeated for every order belonging to that product. A",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " second window expression can show the overall minimum in the same result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales,\n       MIN(sales) OVER () AS overall_min,\n       MIN(sales) OVER (PARTITION BY product_id)\n           AS product_min\nFROM orders\nORDER BY product_id, order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order",
+          "Product",
+          "Sales",
+          "Overall min",
+          "Product min"
+        ],
+        [
+          "1",
+          "101",
+          "10",
+          "10",
+          "10"
+        ],
+        [
+          "3",
+          "101",
+          "40",
+          "10",
+          "10"
+        ],
+        [
+          "8",
+          "101",
+          "40",
+          "10",
+          "10"
+        ],
+        [
+          "9",
+          "101",
+          "50",
+          "10",
+          "10"
+        ],
+        [
+          "2",
+          "102",
+          "15",
+          "10",
+          "15"
+        ],
+        [
+          "7",
+          "102",
+          "30",
+          "10",
+          "15"
+        ],
+        [
+          "10",
+          "102",
+          "60",
+          "10",
+          "15"
+        ],
+        [
+          "5",
+          "104",
+          "25",
+          "10",
+          "25"
+        ],
+        [
+          "6",
+          "104",
+          "50",
+          "10",
+          "25"
+        ],
+        [
+          "4",
+          "105",
+          "60",
+          "10",
+          "60"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. How can we retrieve only the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "order or orders with the lowest sales?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A window result is calculated after WHERE in the same query block. Use a CTE to calculate the overall minimum, then filter the resulting rows. This completes the minimum-order requirement and preserves all ties. A sca",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lar subquery comparing sales with SELECT MIN(sales) is another valid solution.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "WITH order_minimums AS (\n    SELECT order_id, product_id, sales,\n           MIN(sales) OVER () AS lowest_sales\n    FROM orders\n)\nSELECT order_id, product_id, sales\nFROM order_minimums\nWHERE sales = lowest_sales\nORDER BY order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order",
+          "Product",
+          "Sales"
+        ],
+        [
+          "1",
+          "101",
+          "10"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. How can we identify the lowest-selling order within each product?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Calculate a minimum for each product partition, and then filter orders whose sales equal that minimum.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " This returns every tied minimum order, not merely a single number per partition. RANK() with ascending sales followed by filtering rank 1 is an equivalent approach for this non-NULL dataset.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "WITH product_minimums AS (\n    SELECT order_id, product_id, sales,\n           MIN(sales) OVER (PARTITION BY product_id)\n               AS product_min\n    FROM orders\n)\nSELECT product_id, order_id, sales\nFROM product_minimums\nWHERE sales = product_min\nORDER BY product_id, order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Product ID",
+          "Order ID",
+          "Sales"
+        ],
+        [
+          "101",
+          "1",
+          "10"
+        ],
+        [
+          "102",
+          "2",
+          "15"
+        ],
+        [
+          "104",
+          "5",
+          "25"
+        ],
+        [
+          "105",
+          "4",
+          "60"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "31. How can the maximum, average and count of orders be calculated for each product?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The same window specification can be used with MAX(), AVG() and COUNT(). MAX() returns the largest sales ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "amount, AVG() returns the mean, and COUNT(*) counts all rows. SUM() gives the product total. COUNT(sales) would count only non-NULL sales values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, product_id, sales,\n       MAX(sales) OVER (PARTITION BY product_id) AS max_sales,\n       AVG(sales) OVER (PARTITION BY product_id) AS avg_sales,\n       COUNT(*) OVER (PARTITION BY product_id) AS order_count\nFROM orders\nORDER BY product_id, order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order",
+          "Product",
+          "Sales",
+          "Max",
+          "Average",
+          "Count"
+        ],
+        [
+          "1",
+          "101",
+          "10",
+          "50",
+          "35.0",
+          "4"
+        ],
+        [
+          "3",
+          "101",
+          "40",
+          "50",
+          "35.0",
+          "4"
+        ],
+        [
+          "8",
+          "101",
+          "40",
+          "50",
+          "35.0",
+          "4"
+        ],
+        [
+          "9",
+          "101",
+          "50",
+          "50",
+          "35.0",
+          "4"
+        ],
+        [
+          "2",
+          "102",
+          "15",
+          "60",
+          "35.0",
+          "3"
+        ],
+        [
+          "7",
+          "102",
+          "30",
+          "60",
+          "35.0",
+          "3"
+        ],
+        [
+          "10",
+          "102",
+          "60",
+          "60",
+          "35.0",
+          "3"
+        ],
+        [
+          "5",
+          "104",
+          "25",
+          "50",
+          "37.5",
+          "2"
+        ],
+        [
+          "6",
+          "104",
+          "50",
+          "50",
+          "37.5",
+          "2"
+        ],
+        [
+          "4",
+          "105",
+          "60",
+          "60",
+          "60.0",
+          "1"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "32. What is a running total?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A running total accumulates values from the first row through the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "current row in a specified sequence. For daily sales, the first day contains its own sales; the second contains the first two days combined; the third contains the first three days combined, and so on. It is useful for tracking monthly revenue progress.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "33",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ". How can daily running sales be calculated in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First group orders by date to obtain daily sales. Then calculate the cumulative sum using an ordered window with an explicit ROWS frame. This supplementary solution implements the running-total requiremen",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t without assuming that each day contains exactly one order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "WITH daily_sales AS (\n    SELECT order_date, SUM(sales) AS day_sales\n    FROM orders\n    GROUP BY order_date\n)\nSELECT order_date, day_sales,\n       SUM(day_sales) OVER (\n           ORDER BY order_date\n           ROWS BETWEEN UNBOUNDED PRECEDING\n                    AND CURRENT ROW\n       ) AS running_total\nFROM daily_sales\nORDER BY order_date;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Date",
+          "Daily sales",
+          "Running total"
+        ],
+        [
+          "2026-01-01",
+          "10",
+          "10"
+        ],
+        [
+          "2026-01-02",
+          "15",
+          "25"
+        ],
+        [
+          "2026-01-03",
+          "40",
+          "65"
+        ],
+        [
+          "2026-01-04",
+          "60",
+          "125"
+        ],
+        [
+          "2026-01-05",
+          "25",
+          "150"
+        ],
+        [
+          "2026-01-06",
+          "50",
+          "200"
+        ],
+        [
+          "2026-01-07",
+          "30",
+          "230"
+        ],
+        [
+          "2026-01-08",
+          "40",
+          "270"
+        ],
+        [
+          "2026-01-09",
+          "50",
+          "320"
+        ],
+        [
+          "2026-01-10",
+          "60",
+          "380"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "34. How can a running total restart for each product?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use PARTITION BY product_id and ORDER BY order_date, order_id in the same window. The ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "explicit frame accumulates sales within each product, while the outer ORDER BY controls presentation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, order_id, sales,\n       SUM(sales) OVER (PARTITION BY product_id\n           ORDER BY order_date, order_id\n           ROWS UNBOUNDED PRECEDING) AS running_total\nFROM orders\nORDER BY product_id, order_date, order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For product 101, the running totals are 10, 50, 90 and 140.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is the difference between GROUP BY and a window function?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "GROUP BY produces one summary row for each ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "group. A window function computes a value using related rows while retaining each input row at its existing level of detail. Neither operation deletes data from the underlying table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What is the general syntax of a window function?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The OVER clause defin",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "es the rows used in the calculation. PARTITION BY divides rows into groups, ORDER BY establishes the calculation order, and the frame specifies a subset of those rows. The clauses are optional where the function permits them.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function_name(arguments) OVER (\n    [PARTITION BY expression]\n    [ORDER BY expression [ASC | DESC]]\n    [frame_clause]\n)"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Which orders dataset can be used to demonstrate partitioning?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following reconstructed dataset preserves the ten orders, product totals and recoverable minimu",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "m sales values. Individual amounts, dates and customer IDs that cannot be recovered are illustrative. Product 103 has no orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Date",
+            "Product ID",
+            "Customer ID",
+            "Sales"
+          ],
+          [
+            "1",
+            "2026-01-01",
+            "101",
+            "1",
+            "10"
+          ],
+          [
+            "2",
+            "2026-01-02",
+            "102",
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "2026-01-03",
+            "101",
+            "1",
+            "40"
+          ],
+          [
+            "4",
+            "2026-01-04",
+            "105",
+            "3",
+            "60"
+          ],
+          [
+            "5",
+            "2026-01-05",
+            "104",
+            "2",
+            "25"
+          ],
+          [
+            "6",
+            "2026-01-06",
+            "104",
+            "4",
+            "50"
+          ],
+          [
+            "7",
+            "2026-01-07",
+            "102",
+            "3",
+            "30"
+          ],
+          [
+            "8",
+            "2026-01-08",
+            "101",
+            "1",
+            "40"
+          ],
+          [
+            "9",
+            "2026-01-09",
+            "101",
+            "4",
+            "50"
+          ],
+          [
+            "10",
+            "2026-01-10",
+            "102",
+            "2",
+            "60"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How can the orders table be created and populated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following SQL statements create a standalone ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "practice table. Each order has a unique identifier, an order date, a product identifier, a customer identifier and its sales amount.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    order_date DATE NOT NULL,\n    product_id INT NOT NULL,\n    customer_id INT NOT NULL,\n    sales INT NOT NULL\n);\nINSERT INTO orders VALUES\n(1, '2026-01-01', 101, 1, 10),\n(2, '2026-01-02', 102, 2, 15),\n(3, '2026-01-03', 101, 1, 40),\n(4, '2026-01-04', 105, 3, 60),\n(5, '2026-01-05', 104, 2, 25),\n(6, '2026-01-06', 104, 4, 50),\n(7, '2026-01-07', 102, 3, 30),\n(8, '2026-01-08', 101, 1, 40),\n(9, '2026-01-09', 101, 4, 50),\n(10, '2026-01-10', 102, 2, 60);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can we calculate total sales with and without a window function?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SUM(sales) returns one total of 380. SUM(sales) OVER () use",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s the entire input as one window and repeats 380 on every order row. It does not change the original sales column.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT SUM(sales) AS total_sales FROM orders;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Total sales"
+          ],
+          [
+            "380"
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales,\n       SUM(sales) OVER () AS total_sales\nFROM orders\nORDER BY order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Sales",
+            "Total sales"
+          ],
+          [
+            "1",
+            "10",
+            "380"
+          ],
+          [
+            "2",
+            "15",
+            "380"
+          ],
+          [
+            "3",
+            "40",
+            "380"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The result contains all 10 orders; the first three are shown.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How does PARTITION BY calculate sales separately for each product?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "PARTITION BY product_id creates a logical group",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " of rows for every distinct product ID in the input. For example, a total of 100 split between two products with sales of 70 and 30 becomes a total of 70 in the first partition and 30 in the second. No extra summary rows are created.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_total\nFROM orders\nORDER BY product_id, order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Product ID",
+            "Sales",
+            "Product total"
+          ],
+          [
+            "1",
+            "101",
+            "10",
+            "140"
+          ],
+          [
+            "3",
+            "101",
+            "40",
+            "140"
+          ],
+          [
+            "8",
+            "101",
+            "40",
+            "140"
+          ],
+          [
+            "9",
+            "101",
+            "50",
+            "140"
+          ],
+          [
+            "2",
+            "102",
+            "15",
+            "105"
+          ],
+          [
+            "7",
+            "102",
+            "30",
+            "105"
+          ],
+          [
+            "10",
+            "102",
+            "60",
+            "105"
+          ],
+          [
+            "5",
+            "104",
+            "25",
+            "75"
+          ],
+          [
+            "6",
+            "104",
+            "50",
+            "75"
+          ],
+          [
+            "4",
+            "105",
+            "60",
+            "60"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How does a product-wise GROUP BY result differ?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The four products that have orders produce four summary rows. The window query retains ten rows. Product 103 is absent because neither query ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "introduces products that are missing from the orders input.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, SUM(sales) AS product_total\nFROM orders\nGROUP BY product_id\nORDER BY product_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Product ID",
+            "Product total"
+          ],
+          [
+            "101",
+            "140"
+          ],
+          [
+            "102",
+            "105"
+          ],
+          [
+            "104",
+            "75"
+          ],
+          [
+            "105",
+            "60"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. Where can PARTITION BY be used in",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " a window calculation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "PARTITION BY belongs to the window specification inside OVER, or a named window defined by the WINDOW clause. It cannot be inserted as an independent SELECT, WHERE or GROUP BY clause to perform window calculations. A different use of",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " the same words exists in table-partitioning DDL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How can multiple partitions or partitioning columns be specified?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A partition is formed for every distinct combination of the listed expressions. PARTITION BY product_id, customer_id calculates separate ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "results for each product and customer combination. Omitting PARTITION BY uses a single partition containing all input rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, customer_id, order_id,\n       SUM(sales) OVER (\n           PARTITION BY product_id, customer_id\n       ) AS product_customer_total\nFROM orders\nWHERE product_id = 101\nORDER BY order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Product",
+            "Customer",
+            "Order",
+            "Total"
+          ],
+          [
+            "101",
+            "1",
+            "1",
+            "90"
+          ],
+          [
+            "101",
+            "1",
+            "3",
+            "90"
+          ],
+          [
+            "101",
+            "1",
+            "8",
+            "90"
+          ],
+          [
+            "101",
+            "4",
+            "9",
+            "50"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is the difference between the two ORDER BY clauses?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ORDER BY inside OVER controls the sequence of",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " rows used by the window function. ORDER BY at the end of the SELECT statement controls the order in which result rows are displayed. A window ordering does not guarantee the final display order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_total\nFROM orders\nORDER BY product_id, order_date DESC, order_id DESC;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This displays the most recent orders first within each product while keeping the complete product total on each row. The date is used ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "because order IDs alone do not necessarily indicate chronology.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. Why does adding ORDER BY inside ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "SUM(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ") OVER change the result?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: PARTITION BY and ORDER BY can be combined correctly. In MySQL, the default",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " frame with a window ORDER BY extends from the first row through the current row and its peers (rows with the same ordering value). The result is therefore cumulative rather than a constant partition total.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales,\n       SUM(sales) OVER (\n           PARTITION BY product_id\n           ORDER BY order_date DESC, order_id DESC\n       ) AS running_sales\nFROM orders\nWHERE product_id = 101\nORDER BY order_date DESC, order_id DESC;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Sales",
+            "Running sales"
+          ],
+          [
+            "9",
+            "50",
+            "50"
+          ],
+          [
+            "8",
+            "40",
+            "90"
+          ],
+          [
+            "3",
+            "40",
+            "130"
+          ],
+          [
+            "1",
+            "10",
+            "140"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is a window frame, and how can the whole partition be retained?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A partition identifies related rows, and a frame identifies which of those rows contribute to a frame-sensitive calculation for the current row. To retain the whole partition while sp",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ecifying an ordering, explicitly extend the frame from its first row to its last row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales,\n       SUM(sales) OVER (\n           PARTITION BY product_id\n           ORDER BY order_date DESC, order_id DESC\n           ROWS BETWEEN UNBOUNDED PRECEDING\n                    AND UNBOUNDED FOLLOWING\n       ) AS product_total\nFROM orders\nWHERE product_id = 101\nORDER BY order_date DESC, order_id DESC;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Sales",
+            "Product total"
+          ],
+          [
+            "9",
+            "50",
+            "140"
+          ],
+          [
+            "8",
+            "40",
+            "140"
+          ],
+          [
+            "3",
+            "40",
+            "140"
+          ],
+          [
+            "1",
+            "10",
+            "140"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What happens if ORDER BY is",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " used without PARTITION BY?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The entire input is one partition, so SUM(sales) accumulates across all orders in the specified order. It does not produce a separate total for each product. The final cumulative value is the overall total, 380.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales,\n       SUM(sales) OVER (ORDER BY order_id)\n           AS running_sales\nFROM orders\nORDER BY order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Sales",
+            "Running sales"
+          ],
+          [
+            "1",
+            "10",
+            "10"
+          ],
+          [
+            "2",
+            "15",
+            "25"
+          ],
+          [
+            "3",
+            "40",
+            "65"
+          ],
+          [
+            "4",
+            "60",
+            "125"
+          ],
+          [
+            "5",
+            "25",
+            "150"
+          ],
+          [
+            "6",
+            "50",
+            "200"
+          ],
+          [
+            "7",
+            "30",
+            "230"
+          ],
+          [
+            "8",
+            "40",
+            "270"
+          ],
+          [
+            "9",
+            "50",
+            "320"
+          ],
+          [
+            "10",
+            "60",
+            "380"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can rows ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "be ordered without changing the window aggregate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Keep the window unordered when a full-partition aggregate is required, and sort the final output using the outer ORDER BY. Separate queries are not required for this task. A subquery, common table expressio",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "n (CTE), view, or CREATE TABLE AS SELECT can be useful when an intermediate result must be filtered, reused or stored.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id,\n       SUM(sales) OVER (PARTITION BY product_id)\n           AS product_total\nFROM orders\nORDER BY product_total DESC, order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The displayed rows are sorted by product total from highest to lowest, with ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "order_id",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " breaking ties.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. What are SQL ranking functions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Ranking functions assign positions or ranks to rows according to a specified ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ordering. ROW_NUMBER(), RANK() and DENSE_RANK() are window functions with no arguments inside their function parentheses. The ranking expression belongs inside OVER. For example, RANK() OVER (ORDER BY score DESC) ranks the highest score first.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Which da",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "taset can be used to compare ranking functions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Consider six students. The illustrative sixth score and the order of values complete the example with ties at 86 and 71. The scores are not stored in descending order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE scores (\n    student_id INT PRIMARY KEY,\n    score INT NOT NULL\n);\nINSERT INTO scores VALUES\n(1,99), (2,86), (3,86),\n(4,71), (5,75), (6,71);"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student ID",
+            "Score"
+          ],
+          [
+            "1",
+            "99"
+          ],
+          [
+            "2",
+            "86"
+          ],
+          [
+            "3",
+            "86"
+          ],
+          [
+            "4",
+            "71"
+          ],
+          [
+            "5",
+            "75"
+          ],
+          [
+            "6",
+            "71"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How does ROW_NUMBER() work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ROW_NUMBER() assigns consecutive numbers starting at 1 ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "within a partition, even when scores tie. A unique tie-breaker makes the order reproducible. Without window ORDER BY, row numbers need not follow insertion order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT student_id, score,\n       ROW_NUMBER() OVER (\n           ORDER BY score DESC, student_id\n       ) AS row_num\nFROM scores\nORDER BY row_num;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student ID",
+            "Score",
+            "Row number"
+          ],
+          [
+            "1",
+            "99",
+            "1"
+          ],
+          [
+            "2",
+            "86",
+            "2"
+          ],
+          [
+            "3",
+            "86",
+            "3"
+          ],
+          [
+            "5",
+            "75",
+            "4"
+          ],
+          [
+            "4",
+            "71",
+            "5"
+          ],
+          [
+            "6",
+            "71",
+            "6"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How does RANK() assign ranks when scores are tied?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "RANK() assigns equal ranks to ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rows with equal ordering values. The next distinct score receives its position in the ordered rows, so rank numbers can be skipped. Two students with rank 2 occupy positions 2 and 3; the next score receives rank 4.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT student_id, score,\n       RANK() OVER (ORDER BY score DESC) AS rnk\nFROM scores\nORDER BY rnk, student_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student ID",
+            "Score",
+            "Rank"
+          ],
+          [
+            "1",
+            "99",
+            "1"
+          ],
+          [
+            "2",
+            "86",
+            "2"
+          ],
+          [
+            "3",
+            "86",
+            "2"
+          ],
+          [
+            "5",
+            "75",
+            "4"
+          ],
+          [
+            "4",
+            "71",
+            "5"
+          ],
+          [
+            "6",
+            "71",
+            "5"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How does DENSE_RANK() handle equal scores?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DENSE_RANK() assigns equal ranks to ties but increases the rank by ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "exactly one for the next distinct score. No rank number is skipped. After two students receive rank 2, the next distinct score receives rank 3.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT student_id, score,\n       DENSE_RANK() OVER (ORDER BY score DESC)\n           AS dense_rnk\nFROM scores\nORDER BY dense_rnk, student_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student ID",
+            "Score",
+            "Dense rank"
+          ],
+          [
+            "1",
+            "99",
+            "1"
+          ],
+          [
+            "2",
+            "86",
+            "2"
+          ],
+          [
+            "3",
+            "86",
+            "2"
+          ],
+          [
+            "5",
+            "75",
+            "3"
+          ],
+          [
+            "4",
+            "71",
+            "4"
+          ],
+          [
+            "6",
+            "71",
+            "4"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If a seventh student scores below 71, RANK() assigns rank 7, whereas DENSE_RANK() assigns rank 5. A ranking gap is an intentional ranking policy, not ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "an error.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can all three ranking functions be compared in one query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use the same score ordering for the three calculations. Add a unique student ID only to ROW_NUMBER() to resolve ties reproducibly. Adding it to RANK() or DENSE_RANK() would make eq",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ual scores distinct ordering combinations and remove the score-based ties.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT student_id, score,\n       ROW_NUMBER() OVER (ORDER BY score DESC,\n                                  student_id) AS row_num,\n       RANK() OVER (ORDER BY score DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY score DESC)\n           AS dense_rnk\nFROM scores\nORDER BY score DESC, student_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student ID",
+            "Score",
+            "Row no.",
+            "Rank",
+            "Dense rank"
+          ],
+          [
+            "1",
+            "99",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "86",
+            "2",
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "86",
+            "3",
+            "2",
+            "2"
+          ],
+          [
+            "5",
+            "75",
+            "4",
+            "4",
+            "3"
+          ],
+          [
+            "4",
+            "71",
+            "5",
+            "5",
+            "4"
+          ],
+          [
+            "6",
+            "71",
+            "6",
+            "5",
+            "4"
+          ],
+          [
+            "Function",
+            "Ties",
+            "Gaps",
+            "Typical use"
+          ],
+          [
+            "ROW_NUMBER()",
+            "Different numbers",
+            "None",
+            "Unique sequence"
+          ],
+          [
+            "RANK()",
+            "Same rank",
+            "Possible",
+            "Competition positions"
+          ],
+          [
+            "DENSE_RANK()",
+            "Same rank",
+            "None",
+            "Distinct score levels"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. Which data types can be used for ranking?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Technical clarification: ranking can use any ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "supported sortable expression, including integers, decimals, dates and text. Rank 1 can mean the highest score, earliest or latest order, or the first value alphabetically. The business rule determines whether such a rank is meaningful. For example, a loya",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lty discount may depend on customer spending rather than the latest purchase date.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. Is ORDER BY mandatory for a ranking function?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A meaningful ranking requires an ordering rule. In MySQL, omission is syntactically allowed: ROW_NUMBER() numbering is nond",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "eterministic, while RANK() and DENSE_RANK() treat all rows as peers and return 1. Use an explicit window ORDER BY whenever meaningful positions are required.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Customer and Product Analysis",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How can customers be ranked based on their total sales?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First ag",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "gregate the order sales for each customer, then rank the customer totals from highest to lowest. The GROUP BY result contains one row per customer. The ranking window operates on those grouped rows, not on the original orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "WITH customer_totals AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT customer_id, total_sales,\n       RANK() OVER (ORDER BY total_sales DESC)\n           AS customer_rank,\n       DENSE_RANK() OVER (ORDER BY total_sales DESC)\n           AS sales_level\nFROM customer_totals\nORDER BY customer_rank, customer_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Customer ID",
+            "Total sales",
+            "Rank",
+            "Sales level"
+          ],
+          [
+            "2",
+            "100",
+            "1",
+            "1"
+          ],
+          [
+            "4",
+            "100",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "90",
+            "3",
+            "2"
+          ],
+          [
+            "3",
+            "90",
+            "3",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Customers 2 and 4 tie for highest spending. Customers 1 and 3 tie at the next distinct ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "spending level.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How can the rank be restarted for every product?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "PARTITION BY product_id divides the order records by product. Ranking by sales descending assigns rank 1 to the highest sale in each product, including ties.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, order_id, sales,\n       RANK() OVER (PARTITION BY product_id\n                    ORDER BY sales DESC) AS rnk\nFROM orders\nORDER BY product_id, rnk, order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Product ID",
+            "Order ID",
+            "Sales",
+            "Rank"
+          ],
+          [
+            "101",
+            "9",
+            "50",
+            "1"
+          ],
+          [
+            "101",
+            "3",
+            "40",
+            "2"
+          ],
+          [
+            "101",
+            "8",
+            "40",
+            "2"
+          ],
+          [
+            "101",
+            "1",
+            "10",
+            "4"
+          ],
+          [
+            "102",
+            "10",
+            "60",
+            "1"
+          ],
+          [
+            "102",
+            "7",
+            "30",
+            "2"
+          ],
+          [
+            "102",
+            "2",
+            "15",
+            "3"
+          ],
+          [
+            "104",
+            "6",
+            "50",
+            "1"
+          ],
+          [
+            "104",
+            "5",
+            "25",
+            "2"
+          ],
+          [
+            "105",
+            "4",
+            "60",
+            "1"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. Why does MIN(sales) alone not identify the order that has the lowest sales?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MIN(sales) returns the smallest non-NULL sales value in the selected rows. It does not return the corresponding order ID. Selecting ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "an unrelated order_id alongside this aggregate without grouping is invalid under MySQL’s normal ONLY_FULL_GROUP_BY rules because one row cannot be determined from the aggregate alone.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT MIN(sales) AS lowest_sales FROM orders;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Lowest sales"
+          ],
+          [
+            "10"
+          ]
+        ]
+      },
+      {
+        "type": "code",
+        "text": "-- Invalid under ONLY_FULL_GROUP_BY\nSELECT order_id, MIN(sales) FROM orders;"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. Why does grouping by order_id fail to find the overall minimum order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Each order ID is unique in this table, so grouping by order_id gives the minimum within each individual orde",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "r. This produces ten rows instead of identifying the single overall lowest sale. The query is valid but does not meet the requirement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, MIN(sales) AS min_sales\nFROM orders\nGROUP BY order_id\nORDER BY order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Min sales"
+          ],
+          [
+            "1",
+            "10"
+          ],
+          [
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "40"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First three of ten rows shown.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. How can the overall minimum be displayed alongside each order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MIN(sales) OVER () finds the smallest sales amount across the entire input and displays it for each order. The original sales value is retained so each",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " order can be compared with the minimum.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales,\n       MIN(sales) OVER () AS lowest_sales\nFROM orders\nORDER BY order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Product ID",
+            "Sales",
+            "Lowest sales"
+          ],
+          [
+            "1",
+            "101",
+            "10",
+            "10"
+          ],
+          [
+            "2",
+            "102",
+            "15",
+            "10"
+          ],
+          [
+            "3",
+            "101",
+            "40",
+            "10"
+          ],
+          [
+            "4",
+            "105",
+            "60",
+            "10"
+          ],
+          [
+            "5",
+            "104",
+            "25",
+            "10"
+          ],
+          [
+            "6",
+            "104",
+            "50",
+            "10"
+          ],
+          [
+            "7",
+            "102",
+            "30",
+            "10"
+          ],
+          [
+            "8",
+            "101",
+            "40",
+            "10"
+          ],
+          [
+            "9",
+            "101",
+            "50",
+            "10"
+          ],
+          [
+            "10",
+            "102",
+            "60",
+            "10"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. How can the lowest sales value be calculated for every product?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use MIN(sales) with a partition defined by product_id. The minimum is repeated for every order belonging to that product. A",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " second window expression can show the overall minimum in the same result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales,\n       MIN(sales) OVER () AS overall_min,\n       MIN(sales) OVER (PARTITION BY product_id)\n           AS product_min\nFROM orders\nORDER BY product_id, order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order",
+            "Product",
+            "Sales",
+            "Overall min",
+            "Product min"
+          ],
+          [
+            "1",
+            "101",
+            "10",
+            "10",
+            "10"
+          ],
+          [
+            "3",
+            "101",
+            "40",
+            "10",
+            "10"
+          ],
+          [
+            "8",
+            "101",
+            "40",
+            "10",
+            "10"
+          ],
+          [
+            "9",
+            "101",
+            "50",
+            "10",
+            "10"
+          ],
+          [
+            "2",
+            "102",
+            "15",
+            "10",
+            "15"
+          ],
+          [
+            "7",
+            "102",
+            "30",
+            "10",
+            "15"
+          ],
+          [
+            "10",
+            "102",
+            "60",
+            "10",
+            "15"
+          ],
+          [
+            "5",
+            "104",
+            "25",
+            "10",
+            "25"
+          ],
+          [
+            "6",
+            "104",
+            "50",
+            "10",
+            "25"
+          ],
+          [
+            "4",
+            "105",
+            "60",
+            "10",
+            "60"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. How can we retrieve only the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "order or orders with the lowest sales?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A window result is calculated after WHERE in the same query block. Use a CTE to calculate the overall minimum, then filter the resulting rows. This completes the minimum-order requirement and preserves all ties. A sca",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lar subquery comparing sales with SELECT MIN(sales) is another valid solution.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "WITH order_minimums AS (\n    SELECT order_id, product_id, sales,\n           MIN(sales) OVER () AS lowest_sales\n    FROM orders\n)\nSELECT order_id, product_id, sales\nFROM order_minimums\nWHERE sales = lowest_sales\nORDER BY order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order",
+            "Product",
+            "Sales"
+          ],
+          [
+            "1",
+            "101",
+            "10"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. How can we identify the lowest-selling order within each product?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Calculate a minimum for each product partition, and then filter orders whose sales equal that minimum.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " This returns every tied minimum order, not merely a single number per partition. RANK() with ascending sales followed by filtering rank 1 is an equivalent approach for this non-NULL dataset.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "WITH product_minimums AS (\n    SELECT order_id, product_id, sales,\n           MIN(sales) OVER (PARTITION BY product_id)\n               AS product_min\n    FROM orders\n)\nSELECT product_id, order_id, sales\nFROM product_minimums\nWHERE sales = product_min\nORDER BY product_id, order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Product ID",
+            "Order ID",
+            "Sales"
+          ],
+          [
+            "101",
+            "1",
+            "10"
+          ],
+          [
+            "102",
+            "2",
+            "15"
+          ],
+          [
+            "104",
+            "5",
+            "25"
+          ],
+          [
+            "105",
+            "4",
+            "60"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "31. How can the maximum, average and count of orders be calculated for each product?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The same window specification can be used with MAX(), AVG() and COUNT(). MAX() returns the largest sales ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "amount, AVG() returns the mean, and COUNT(*) counts all rows. SUM() gives the product total. COUNT(sales) would count only non-NULL sales values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, product_id, sales,\n       MAX(sales) OVER (PARTITION BY product_id) AS max_sales,\n       AVG(sales) OVER (PARTITION BY product_id) AS avg_sales,\n       COUNT(*) OVER (PARTITION BY product_id) AS order_count\nFROM orders\nORDER BY product_id, order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order",
+            "Product",
+            "Sales",
+            "Max",
+            "Average",
+            "Count"
+          ],
+          [
+            "1",
+            "101",
+            "10",
+            "50",
+            "35.0",
+            "4"
+          ],
+          [
+            "3",
+            "101",
+            "40",
+            "50",
+            "35.0",
+            "4"
+          ],
+          [
+            "8",
+            "101",
+            "40",
+            "50",
+            "35.0",
+            "4"
+          ],
+          [
+            "9",
+            "101",
+            "50",
+            "50",
+            "35.0",
+            "4"
+          ],
+          [
+            "2",
+            "102",
+            "15",
+            "60",
+            "35.0",
+            "3"
+          ],
+          [
+            "7",
+            "102",
+            "30",
+            "60",
+            "35.0",
+            "3"
+          ],
+          [
+            "10",
+            "102",
+            "60",
+            "60",
+            "35.0",
+            "3"
+          ],
+          [
+            "5",
+            "104",
+            "25",
+            "50",
+            "37.5",
+            "2"
+          ],
+          [
+            "6",
+            "104",
+            "50",
+            "50",
+            "37.5",
+            "2"
+          ],
+          [
+            "4",
+            "105",
+            "60",
+            "60",
+            "60.0",
+            "1"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "32. What is a running total?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A running total accumulates values from the first row through the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "current row in a specified sequence. For daily sales, the first day contains its own sales; the second contains the first two days combined; the third contains the first three days combined, and so on. It is useful for tracking monthly revenue progress.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "33",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ". How can daily running sales be calculated in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First group orders by date to obtain daily sales. Then calculate the cumulative sum using an ordered window with an explicit ROWS frame. This supplementary solution implements the running-total requiremen",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t without assuming that each day contains exactly one order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "WITH daily_sales AS (\n    SELECT order_date, SUM(sales) AS day_sales\n    FROM orders\n    GROUP BY order_date\n)\nSELECT order_date, day_sales,\n       SUM(day_sales) OVER (\n           ORDER BY order_date\n           ROWS BETWEEN UNBOUNDED PRECEDING\n                    AND CURRENT ROW\n       ) AS running_total\nFROM daily_sales\nORDER BY order_date;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Date",
+            "Daily sales",
+            "Running total"
+          ],
+          [
+            "2026-01-01",
+            "10",
+            "10"
+          ],
+          [
+            "2026-01-02",
+            "15",
+            "25"
+          ],
+          [
+            "2026-01-03",
+            "40",
+            "65"
+          ],
+          [
+            "2026-01-04",
+            "60",
+            "125"
+          ],
+          [
+            "2026-01-05",
+            "25",
+            "150"
+          ],
+          [
+            "2026-01-06",
+            "50",
+            "200"
+          ],
+          [
+            "2026-01-07",
+            "30",
+            "230"
+          ],
+          [
+            "2026-01-08",
+            "40",
+            "270"
+          ],
+          [
+            "2026-01-09",
+            "50",
+            "320"
+          ],
+          [
+            "2026-01-10",
+            "60",
+            "380"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "34. How can a running total restart for each product?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use PARTITION BY product_id and ORDER BY order_date, order_id in the same window. The ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "explicit frame accumulates sales within each product, while the outer ORDER BY controls presentation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, order_id, sales,\n       SUM(sales) OVER (PARTITION BY product_id\n           ORDER BY order_date, order_id\n           ROWS UNBOUNDED PRECEDING) AS running_total\nFROM orders\nORDER BY product_id, order_date, order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For product 101, the running totals are 10, 50, 90 and 140.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

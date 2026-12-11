@@ -1,0 +1,143 @@
+{
+  "title": "Notes Sql Over Partition By Over By Clauses And Ranking Functions",
+  "itemsPerPage": 2,
+  "source": "notes-sql-over-partition-by-over-by-clauses-and-ranking-functions.docx",
+  "items": [
+    {
+      "question": "What is the difference between GROUP BY and a window function?",
+      "answer": "Answer: GROUP BY produces one summary row for each group. A window function computes a value using related rows while retaining each input row at its existing level of detail. Neither operation deletes data from the underlying table."
+    },
+    {
+      "question": "What is the general syntax of a window function?",
+      "answer": "Answer: The OVER clause defines the rows used in the calculation. PARTITION BY divides rows into groups, ORDER BY establishes the calculation order, and the frame specifies a subset of those rows. The clauses are optional where the function permits them. function_name(arguments) OVER ( [PARTITION BY expression] [ORDER BY expression [ASC | DESC]] [frame_clause])"
+    },
+    {
+      "question": "Which orders dataset can be used to demonstrate partitioning?",
+      "answer": "Answer: The following reconstructed dataset preserves the ten orders, product totals and recoverable minimum sales values. Individual amounts, dates and customer IDs that cannot be recovered are illustrative. Product 103 has no orders. Order ID Date Product ID Customer ID Sales 1 2026-01-01 101 1 10 2 2026-01-02 102 2 15 3 2026-01-03 101 1 40 4 2026-01-04 105 3 60 5 2026-01-05 104 2 25 6 2026-01-06 104 4 50 7 2026-01-07 102 3 30 8 2026-01-08 101 1 40 9 2026-01-09 101 4 50 10 2026-01-10 102 2 60"
+    },
+    {
+      "question": "How can the orders table be created and populated?",
+      "answer": "Answer: The following SQL statements create a standalone practice table. Each order has a unique identifier, an order date, a product identifier, a customer identifier and its sales amount.\n\n```java\nCREATE TABLE orders (    order_id INT PRIMARY KEY,    order_date DATE NOT NULL,    product_id INT NOT NULL,    customer_id INT NOT NULL,    sales INT NOT NULL);\nINSERT INTO orders VALUES(1, '2026-01-01', 101, 1, 10),(2, '2026-01-02', 102, 2, 15),(3, '2026-01-03', 101, 1, 40),(4, '2026-01-04', 105, 3, 60),(5, '2026-01-05', 104, 2, 25),(6, '2026-01-06', 104, 4, 50),(7, '2026-01-07', 102, 3, 30),(8, '2026-01-08', 101, 1, 40),(9, '2026-01-09', 101, 4, 50),(10, '2026-01-10', 102, 2, 60);\n```"
+    },
+    {
+      "question": "How can we calculate total sales with and without a window function?",
+      "answer": "Answer: SUM(sales) returns one total of 380. SUM(sales) OVER () uses the entire input as one window and repeats 380 on every order row. It does not change the original sales column.\n\n```java\nSELECT SUM(sales) AS total_sales FROM orders;\n```\n\nTotal sales 380\n\n```java\nSELECT order_id, sales,       SUM(sales) OVER () AS total_salesFROM ordersORDER BY order_id;\n```\n\nOrder ID Sales Total sales 1 10 380 2 15 380 3 40 380 The result contains all 10 orders; the first three are shown."
+    },
+    {
+      "question": "How does PARTITION BY calculate sales separately for each product?",
+      "answer": "Answer: PARTITION BY product_id creates a logical group of rows for every distinct product ID in the input. For example, a total of 100 split between two products with sales of 70 and 30 becomes a total of 70 in the first partition and 30 in the second. No extra summary rows are created.\n\n```java\nSELECT order_id, product_id, sales,       SUM(sales) OVER (PARTITION BY product_id)           AS product_totalFROM ordersORDER BY product_id, order_id;\n```\n\nOrder ID Product ID Sales Product total 1 101 10 140 3 101 40 140 8 101 40 140 9 101 50 140 2 102 15 105 7 102 30 105 10 102 60 105 5 104 25 75 6 104 50 75 4 105 60 60"
+    },
+    {
+      "question": "How does a product-wise GROUP BY result differ?",
+      "answer": "Answer: The four products that have orders produce four summary rows. The window query retains ten rows. Product 103 is absent because neither query introduces products that are missing from the orders input.\n\n```java\nSELECT product_id, SUM(sales) AS product_totalFROM ordersGROUP BY product_idORDER BY product_id;\n```\n\nProduct ID Product total 101 140 102 105 104 75 105 60"
+    },
+    {
+      "question": "Where can PARTITION BY be used in a window calculation?",
+      "answer": "Answer: PARTITION BY belongs to the window specification inside OVER, or a named window defined by the WINDOW clause. It cannot be inserted as an independent SELECT, WHERE or GROUP BY clause to perform window calculations. A different use of the same words exists in table-partitioning DDL."
+    },
+    {
+      "question": "How can multiple partitions or partitioning columns be specified?",
+      "answer": "Answer: A partition is formed for every distinct combination of the listed expressions. PARTITION BY product_id, customer_id calculates separate results for each product and customer combination. Omitting PARTITION BY uses a single partition containing all input rows.\n\n```java\nSELECT product_id, customer_id, order_id,       SUM(sales) OVER (           PARTITION BY product_id, customer_id       ) AS product_customer_totalFROM ordersWHERE product_id = 101ORDER BY order_id;\n```\n\nProduct Customer Order Total 101 1 1 90 101 1 3 90 101 1 8 90 101 4 9 50"
+    },
+    {
+      "question": "What is the difference between the two ORDER BY clauses?",
+      "answer": "Answer: ORDER BY inside OVER controls the sequence of rows used by the window function. ORDER BY at the end of the SELECT statement controls the order in which result rows are displayed. A window ordering does not guarantee the final display order.\n\n```java\nSELECT order_id, product_id, sales,       SUM(sales) OVER (PARTITION BY product_id)           AS product_totalFROM ordersORDER BY product_id, order_date DESC, order_id DESC;\n```\n\nThis displays the most recent orders first within each product while keeping the complete product total on each row. The date is used because order IDs alone do not necessarily indicate chronology."
+    },
+    {
+      "question": "Why does adding ORDER BY inside SUM() OVER change the result?",
+      "answer": "Answer: Technical clarification: PARTITION BY and ORDER BY can be combined correctly. In MySQL, the default frame with a window ORDER BY extends from the first row through the current row and its peers (rows with the same ordering value). The result is therefore cumulative rather than a constant partition total.\n\n```java\nSELECT order_id, sales,       SUM(sales) OVER (           PARTITION BY product_id           ORDER BY order_date DESC, order_id DESC       ) AS running_salesFROM ordersWHERE product_id = 101ORDER BY order_date DESC, order_id DESC;\n```\n\nOrder ID Sales Running sales 9 50 50 8 40 90 3 40 130 1 10 140"
+    },
+    {
+      "question": "What is a window frame, and how can the whole partition be retained?",
+      "answer": "Answer: A partition identifies related rows, and a frame identifies which of those rows contribute to a frame-sensitive calculation for the current row. To retain the whole partition while specifying an ordering, explicitly extend the frame from its first row to its last row.\n\n```java\nSELECT order_id, sales,       SUM(sales) OVER (           PARTITION BY product_id           ORDER BY order_date DESC, order_id DESC           ROWS BETWEEN UNBOUNDED PRECEDING                    AND UNBOUNDED FOLLOWING       ) AS product_totalFROM ordersWHERE product_id = 101ORDER BY order_date DESC, order_id DESC;\n```\n\nOrder ID Sales Product total 9 50 140 8 40 140 3 40 140 1 10 140"
+    },
+    {
+      "question": "What happens if ORDER BY is used without PARTITION BY?",
+      "answer": "Answer: The entire input is one partition, so SUM(sales) accumulates across all orders in the specified order. It does not produce a separate total for each product. The final cumulative value is the overall total, 380.\n\n```java\nSELECT order_id, sales,       SUM(sales) OVER (ORDER BY order_id)           AS running_salesFROM ordersORDER BY order_id;\n```\n\nOrder ID Sales Running sales 1 10 10 2 15 25 3 40 65 4 60 125 5 25 150 6 50 200 7 30 230 8 40 270 9 50 320 10 60 380"
+    },
+    {
+      "question": "How can rows be ordered without changing the window aggregate?",
+      "answer": "Answer: Keep the window unordered when a full-partition aggregate is required, and sort the final output using the outer ORDER BY. Separate queries are not required for this task. A subquery, common table expression (CTE), view, or CREATE TABLE AS SELECT can be useful when an intermediate result must be filtered, reused or stored.\n\n```java\nSELECT order_id, product_id,       SUM(sales) OVER (PARTITION BY product_id)           AS product_totalFROM ordersORDER BY product_total DESC, order_id;\n```\n\nThe displayed rows are sorted by product total from highest to lowest, with order_id breaking ties."
+    },
+    {
+      "question": "What are SQL ranking functions?",
+      "answer": "Answer: Ranking functions assign positions or ranks to rows according to a specified ordering. ROW_NUMBER(), RANK() and DENSE_RANK() are window functions with no arguments inside their function parentheses. The ranking expression belongs inside OVER. For example, RANK() OVER (ORDER BY score DESC) ranks the highest score first."
+    },
+    {
+      "question": "Which dataset can be used to compare ranking functions?",
+      "answer": "Answer: Consider six students. The illustrative sixth score and the order of values complete the example with ties at 86 and 71. The scores are not stored in descending order.\n\n```java\nCREATE TABLE scores (    student_id INT PRIMARY KEY,    score INT NOT NULL);INSERT INTO scores VALUES(1,99), (2,86), (3,86),(4,71), (5,75), (6,71);\n```\n\nStudent ID Score 1 99 2 86 3 86 4 71 5 75 6 71"
+    },
+    {
+      "question": "How does ROW_NUMBER() work?",
+      "answer": "Answer: ROW_NUMBER() assigns consecutive numbers starting at 1 within a partition, even when scores tie. A unique tie-breaker makes the order reproducible. Without window ORDER BY, row numbers need not follow insertion order.\n\n```java\nSELECT student_id, score,       ROW_NUMBER() OVER (           ORDER BY score DESC, student_id       ) AS row_numFROM scoresORDER BY row_num;\n```\n\nStudent ID Score Row number 1 99 1 2 86 2 3 86 3 5 75 4 4 71 5 6 71 6"
+    },
+    {
+      "question": "How does RANK() assign ranks when scores are tied?",
+      "answer": "Answer: RANK() assigns equal ranks to rows with equal ordering values. The next distinct score receives its position in the ordered rows, so rank numbers can be skipped. Two students with rank 2 occupy positions 2 and 3; the next score receives rank 4.\n\n```java\nSELECT student_id, score,       RANK() OVER (ORDER BY score DESC) AS rnkFROM scoresORDER BY rnk, student_id;\n```\n\nStudent ID Score Rank 1 99 1 2 86 2 3 86 2 5 75 4 4 71 5 6 71 5"
+    },
+    {
+      "question": "How does DENSE_RANK() handle equal scores?",
+      "answer": "Answer: DENSE_RANK() assigns equal ranks to ties but increases the rank by exactly one for the next distinct score. No rank number is skipped. After two students receive rank 2, the next distinct score receives rank 3.\n\n```java\nSELECT student_id, score,       DENSE_RANK() OVER (ORDER BY score DESC)           AS dense_rnkFROM scoresORDER BY dense_rnk, student_id;\n```\n\nStudent ID Score Dense rank 1 99 1 2 86 2 3 86 2 5 75 3 4 71 4 6 71 4 If a seventh student scores below 71, RANK() assigns rank 7, whereas DENSE_RANK() assigns rank 5. A ranking gap is an intentional ranking policy, not an error."
+    },
+    {
+      "question": "How can all three ranking functions be compared in one query?",
+      "answer": "Answer: Use the same score ordering for the three calculations. Add a unique student ID only to ROW_NUMBER() to resolve ties reproducibly. Adding it to RANK() or DENSE_RANK() would make equal scores distinct ordering combinations and remove the score-based ties.\n\n```java\nSELECT student_id, score,       ROW_NUMBER() OVER (ORDER BY score DESC,                                  student_id) AS row_num,       RANK() OVER (ORDER BY score DESC) AS rnk,       DENSE_RANK() OVER (ORDER BY score DESC)           AS dense_rnkFROM scoresORDER BY score DESC, student_id;\n```\n\nStudent ID Score Row no. Rank Dense rank 1 99 1 1 1 2 86 2 2 2 3 86 3 2 2 5 75 4 4 3 4 71 5 5 4 6 71 6 5 4 Function Ties Gaps Typical use ROW_NUMBER() Different numbers None Unique sequence RANK() Same rank Possible Competition positions DENSE_RANK() Same rank None Distinct score levels"
+    },
+    {
+      "question": "Which data types can be used for ranking?",
+      "answer": "Answer: Technical clarification: ranking can use any supported sortable expression, including integers, decimals, dates and text. Rank 1 can mean the highest score, earliest or latest order, or the first value alphabetically. The business rule determines whether such a rank is meaningful. For example, a loyalty discount may depend on customer spending rather than the latest purchase date."
+    },
+    {
+      "question": "Is ORDER BY mandatory for a ranking function?",
+      "answer": "Answer: A meaningful ranking requires an ordering rule. In MySQL, omission is syntactically allowed: ROW_NUMBER() numbering is nondeterministic, while RANK() and DENSE_RANK() treat all rows as peers and return 1. Use an explicit window ORDER BY whenever meaningful positions are required. Customer and Product Analysis"
+    },
+    {
+      "question": "How can customers be ranked based on their total sales?",
+      "answer": "Answer: First aggregate the order sales for each customer, then rank the customer totals from highest to lowest. The GROUP BY result contains one row per customer. The ranking window operates on those grouped rows, not on the original orders.\n\n```java\nWITH customer_totals AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id)SELECT customer_id, total_sales,       RANK() OVER (ORDER BY total_sales DESC)           AS customer_rank,       DENSE_RANK() OVER (ORDER BY total_sales DESC)           AS sales_levelFROM customer_totalsORDER BY customer_rank, customer_id;\n```\n\nCustomer ID Total sales Rank Sales level 2 100 1 1 4 100 1 1 1 90 3 2 3 90 3 2 Customers 2 and 4 tie for highest spending. Customers 1 and 3 tie at the next distinct spending level."
+    },
+    {
+      "question": "How can the rank be restarted for every product?",
+      "answer": "Answer: PARTITION BY product_id divides the order records by product. Ranking by sales descending assigns rank 1 to the highest sale in each product, including ties.\n\n```java\nSELECT product_id, order_id, sales,       RANK() OVER (PARTITION BY product_id                    ORDER BY sales DESC) AS rnkFROM ordersORDER BY product_id, rnk, order_id;\n```\n\nProduct ID Order ID Sales Rank 101 9 50 1 101 3 40 2 101 8 40 2 101 1 10 4 102 10 60 1 102 7 30 2 102 2 15 3 104 6 50 1 104 5 25 2 105 4 60 1"
+    },
+    {
+      "question": "Why does MIN(sales) alone not identify the order that has the lowest sales?",
+      "answer": "Answer: MIN(sales) returns the smallest non-NULL sales value in the selected rows. It does not return the corresponding order ID. Selecting an unrelated order_id alongside this aggregate without grouping is invalid under MySQL’s normal ONLY_FULL_GROUP_BY rules because one row cannot be determined from the aggregate alone.\n\n```java\nSELECT MIN(sales) AS lowest_sales FROM orders;\n```\n\nLowest sales 10\n\n```java\n-- Invalid under ONLY_FULL_GROUP_BYSELECT order_id, MIN(sales) FROM orders;\n```"
+    },
+    {
+      "question": "Why does grouping by order_id fail to find the overall minimum order?",
+      "answer": "Answer: Each order ID is unique in this table, so grouping by order_id gives the minimum within each individual order. This produces ten rows instead of identifying the single overall lowest sale. The query is valid but does not meet the requirement.\n\n```java\nSELECT order_id, MIN(sales) AS min_salesFROM ordersGROUP BY order_idORDER BY order_id;\n```\n\nOrder ID Min sales 1 10 2 15 3 40 First three of ten rows shown."
+    },
+    {
+      "question": "How can the overall minimum be displayed alongside each order?",
+      "answer": "Answer: MIN(sales) OVER () finds the smallest sales amount across the entire input and displays it for each order. The original sales value is retained so each order can be compared with the minimum.\n\n```java\nSELECT order_id, product_id, sales,       MIN(sales) OVER () AS lowest_salesFROM ordersORDER BY order_id;\n```\n\nOrder ID Product ID Sales Lowest sales 1 101 10 10 2 102 15 10 3 101 40 10 4 105 60 10 5 104 25 10 6 104 50 10 7 102 30 10 8 101 40 10 9 101 50 10 10 102 60 10"
+    },
+    {
+      "question": "How can the lowest sales value be calculated for every product?",
+      "answer": "Answer: Use MIN(sales) with a partition defined by product_id. The minimum is repeated for every order belonging to that product. A second window expression can show the overall minimum in the same result.\n\n```java\nSELECT order_id, product_id, sales,       MIN(sales) OVER () AS overall_min,       MIN(sales) OVER (PARTITION BY product_id)           AS product_minFROM ordersORDER BY product_id, order_id;\n```\n\nOrder Product Sales Overall min Product min 1 101 10 10 10 3 101 40 10 10 8 101 40 10 10 9 101 50 10 10 2 102 15 10 15 7 102 30 10 15 10 102 60 10 15 5 104 25 10 25 6 104 50 10 25 4 105 60 10 60"
+    },
+    {
+      "question": "How can we retrieve only the order or orders with the lowest sales?",
+      "answer": "Answer: A window result is calculated after WHERE in the same query block. Use a CTE to calculate the overall minimum, then filter the resulting rows. This completes the minimum-order requirement and preserves all ties. A scalar subquery comparing sales with SELECT MIN(sales) is another valid solution.\n\n```java\nWITH order_minimums AS (    SELECT order_id, product_id, sales,           MIN(sales) OVER () AS lowest_sales    FROM orders)SELECT order_id, product_id, salesFROM order_minimumsWHERE sales = lowest_salesORDER BY order_id;\n```\n\nOrder Product Sales 1 101 10"
+    },
+    {
+      "question": "How can we identify the lowest-selling order within each product?",
+      "answer": "Answer: Calculate a minimum for each product partition, and then filter orders whose sales equal that minimum. This returns every tied minimum order, not merely a single number per partition. RANK() with ascending sales followed by filtering rank 1 is an equivalent approach for this non-NULL dataset.\n\n```java\nWITH product_minimums AS (    SELECT order_id, product_id, sales,           MIN(sales) OVER (PARTITION BY product_id)               AS product_min    FROM orders)SELECT product_id, order_id, salesFROM product_minimumsWHERE sales = product_minORDER BY product_id, order_id;\n```\n\nProduct ID Order ID Sales 101 1 10 102 2 15 104 5 25 105 4 60"
+    },
+    {
+      "question": "How can the maximum, average and count of orders be calculated for each product?",
+      "answer": "Answer: The same window specification can be used with MAX(), AVG() and COUNT(). MAX() returns the largest sales amount, AVG() returns the mean, and COUNT(*) counts all rows. SUM() gives the product total. COUNT(sales) would count only non-NULL sales values.\n\n```java\nSELECT order_id, product_id, sales,       MAX(sales) OVER (PARTITION BY product_id) AS max_sales,       AVG(sales) OVER (PARTITION BY product_id) AS avg_sales,       COUNT(*) OVER (PARTITION BY product_id) AS order_countFROM ordersORDER BY product_id, order_id;\n```\n\nOrder Product Sales Max Average Count 1 101 10 50 35.0 4 3 101 40 50 35.0 4 8 101 40 50 35.0 4 9 101 50 50 35.0 4 2 102 15 60 35.0 3 7 102 30 60 35.0 3 10 102 60 60 35.0 3 5 104 25 50 37.5 2 6 104 50 50 37.5 2 4 105 60 60 60.0 1"
+    },
+    {
+      "question": "What is a running total?",
+      "answer": "Answer: A running total accumulates values from the first row through the current row in a specified sequence. For daily sales, the first day contains its own sales; the second contains the first two days combined; the third contains the first three days combined, and so on. It is useful for tracking monthly revenue progress."
+    },
+    {
+      "question": "How can daily running sales be calculated in SQL?",
+      "answer": "Answer: First group orders by date to obtain daily sales. Then calculate the cumulative sum using an ordered window with an explicit ROWS frame. This supplementary solution implements the running-total requirement without assuming that each day contains exactly one order.\n\n```java\nWITH daily_sales AS (    SELECT order_date, SUM(sales) AS day_sales    FROM orders    GROUP BY order_date)SELECT order_date, day_sales,       SUM(day_sales) OVER (           ORDER BY order_date           ROWS BETWEEN UNBOUNDED PRECEDING                    AND CURRENT ROW       ) AS running_totalFROM daily_salesORDER BY order_date;\n```\n\nDate Daily sales Running total 2026-01-01 10 10 2026-01-02 15 25 2026-01-03 40 65 2026-01-04 60 125 2026-01-05 25 150 2026-01-06 50 200 2026-01-07 30 230 2026-01-08 40 270 2026-01-09 50 320 2026-01-10 60 380"
+    },
+    {
+      "question": "How can a running total restart for each product?",
+      "answer": "Answer: Use PARTITION BY product_id and ORDER BY order_date, order_id in the same window. The explicit frame accumulates sales within each product, while the outer ORDER BY controls presentation.\n\n```java\nSELECT product_id, order_id, sales,       SUM(sales) OVER (PARTITION BY product_id           ORDER BY order_date, order_id           ROWS UNBOUNDED PRECEDING) AS running_totalFROM ordersORDER BY product_id, order_date, order_id;\n```\n\nFor product 101, the running totals are 10, 50, 90 and 140."
+    }
+  ]
+}
