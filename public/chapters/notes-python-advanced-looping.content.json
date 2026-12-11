@@ -1,0 +1,103 @@
+{
+  "title": "Notes Python Advanced Looping",
+  "itemsPerPage": 2,
+  "source": "notes-python-advanced-looping.docx",
+  "items": [
+    {
+      "question": "How can a for loop repeat a single print statement five times?",
+      "answer": "Answer: A loop repeats a block of code without duplicating the statement in the source file. range(5) represents the numbers 0 through 4. Python obtains an iterator from the range, assigns each successive value to i, and executes the indented body once for that value.\n\n```java\nfor i in range(5):    print(\"*\")\n```\n\nOutput:\n\n```java\n*****\n```\n\nThe default end value of print() is a newline, so each star appears on a separate line. The loop ends when the iterator is exhausted."
+    },
+    {
+      "question": "What is nesting in Python?",
+      "answer": "Answer: Nesting means placing one construct inside another construct. For example, a box may contain another box, and a house may contain several rooms. Similarly, an if statement may contain another if statement, and a loop may contain another loop. Indentation determines which statements belong to each block."
+    },
+    {
+      "question": "What is a nested for loop?",
+      "answer": "Answer: A nested for loop is a for loop placed inside the body of another for loop. The outside loop is the outer loop, and the loop inside it is the inner loop. For each iteration of the outer loop, a new execution of the inner loop begins and normally completes before the outer loop advances.\n\n```java\nfor i in range(2):    for j in range(3):        print(i, j)\n```\n\nOutput: 0 00 10 21 01 11 2 This illustrative example executes the inner body six times. For i = 0, j takes 0, 1 and 2. When i becomes 1, j starts again at 0."
+    },
+    {
+      "question": "What are rows, columns and grids in pattern programming?",
+      "answer": "Answer: A row is a horizontal arrangement of positions. A column is a vertical arrangement of positions. A grid consists of rows and columns. A square pattern with five rows and five columns contains 25 positions. The row and column indices can start at zero, as they do with range(5). j: 0 1 2 3 4i = 0 * * * * *i = 1 * * * * *i = 2 * * * * *i = 3 * * * * *i = 4 * * * * * Here, i identifies a row, and j identifies a column within that row. Square, rectangular and triangular arrangements are common patterns. The square has equal row lengths; triangular arrangements generally vary the number of printed positions by row."
+    },
+    {
+      "question": "How do the outer and inner loops represent rows and columns?",
+      "answer": "Answer: The outer loop controls the number of rows. Within each row, the inner loop controls the number of columns. For a five-by-five square, both loops use range(5). The body of the inner loop decides what to display at each position. The outer loop begins a row. The inner loop writes five stars on that row. The final print() moves the cursor to the next line after the inner loop finishes."
+    },
+    {
+      "question": "How can a 5 × 5 square star pattern be printed using nested loops?",
+      "answer": "Answer: Use the outer loop to repeat five rows. For each row, execute the inner loop five times and print one star followed by a space. After the inner loop, print a newline to separate the completed row from the next row.\n\n```java\nfor i in range(5):    for j in range(5):        print(\"*\", end=\" \")    print()\n```\n\nOutput:\n\n```java\n* * * * ** * * * ** * * * ** * * * ** * * * *\n```\n\nThe program prints 25 stars in total. A space follows each star, including the last star in a row; the displayed output does not emphasize trailing spaces."
+    },
+    {
+      "question": "Why is end=\" \" used in the inner loop?",
+      "answer": "Answer: By default, print() adds a newline after the value. Setting end=\" \" replaces that newline with a space, so consecutive stars appear on the same row. Setting end=\"\" produces adjacent stars without a separator.\n\n```java\nfor j in range(5):    print(\"*\", end=\"\")print()for j in range(5):    print(\"*\", end=\" \")print()\n```\n\nOutput:\n\n```java\n****** * * * *\n```"
+    },
+    {
+      "question": "Why is an empty print() placed after the inner loop?",
+      "answer": "Answer: The empty print() uses the default end=\"\\n\" and therefore moves to the next line without printing another value. It must be inside the outer loop but outside the inner loop. That placement executes it once per row, not once per star or just once for the entire grid."
+    },
+    {
+      "question": "How does the first row of the square pattern execute internally?",
+      "answer": "Answer: First, range(5) in the outer loop is evaluated and an iterator is obtained. The first value, 0, is assigned to i. Python then evaluates the inner range and creates its iterator. Each inner iteration assigns a value to j and prints one star on the current line. Outer i Inner j Current row 0 0\n\n```java\n*\n```\n\n0 1\n\n```java\n* *\n```\n\n0 2\n\n```java\n* * *\n```\n\n0 3\n\n```java\n* * * *\n```\n\n0 4\n\n```java\n* * * * *\n```\n\nAfter j = 4, the inner iterator has no more values. Python leaves the inner loop and executes print(), completing the first row. The outer iterator then supplies i = 1."
+    },
+    {
+      "question": "How does execution continue from the second row to the final row?",
+      "answer": "Answer: For each new value of i, the inner loop begins again with j = 0. It prints five stars before the next newline. The outer loop stops only after it has used every value from 0 through 4. Outer i Inner j sequence Stars in row Total stars 0 0, 1, 2, 3, 4 5 5 1 0, 1, 2, 3, 4 5 10 2 0, 1, 2, 3, 4 5 15 3 0, 1, 2, 3, 4 5 20 4 0, 1, 2, 3, 4 5 25 The outer loop runs five times. The inner loop is entered five times, and each inner execution runs five iterations. The final newline executes five times."
+    },
+    {
+      "question": "Does Python check whether i or j belongs to the range at each iteration?",
+      "answer": "Answer: No. Technical clarification: in a for statement, in is part of the iteration syntax, not a membership test. Python obtains an iterator and retrieves the next item until the iterator raises StopIteration. A separate expression such as 0 in range(5) is a membership test and returns a Boolean. values = iter(range(3))print(next(values))print(next(values))print(next(values))print(next(values, \"Finished\")) Output: 012Finished The default argument to next() returns \"Finished\" when the iterator is exhausted. Each nested loop has its own iteration process."
+    },
+    {
+      "question": "What happens if both nested loops use the same variable name?",
+      "answer": "Answer: Python permits this, but the inner loop rebinds the same name. After the inner loop ends, i refers to the last inner value until the next outer iteration assigns a new value. This can make row-dependent calculations incorrect. Distinct names such as i and j, or row and col, make the two positions clear.\n\n```java\nfor i in range(2):    for i in range(3):        pass    print(i)\n```\n\nOutput: 22 The outer iterator still supplies two values, but the inner loop overwrites the name i with 2 on both outer iterations. This illustrative example demonstrates why distinct names are preferable."
+    },
+    {
+      "question": "How do indentation mistakes change the star pattern?",
+      "answer": "Answer: Indentation determines when the newline executes. Without a newline inside the outer loop, the stars continue on a single line. If the empty print() is placed inside the inner loop, every star is followed by a newline, and the square layout is lost.\n\n```java\nfor i in range(2):    for j in range(3):        print(\"*\", end=\" \")print()\n```\n\nOutput:\n\n```java\n* * * * * *\n```\n\nIn this illustrative two-row, three-column example, print() is outside both loops. All six stars appear on one line.\n\n```java\nfor i in range(2):    for j in range(3):        print(\"*\", end=\" \")        print()\n```\n\nOutput:\n\n```java\n******\n```\n\nThe newline is now inside the inner loop, so each star appears on its own line. To produce two rows, the empty print() must have the same indentation as the inner for statement. Number patterns using row and column indices"
+    },
+    {
+      "question": "How can the same number be printed in every position of a square pattern?",
+      "answer": "Answer: A constant expression inside the inner loop produces the same value at every position. Replacing \"*\" with 0 prints 25 zeros in a five-by-five grid. Quoted \"0\" also displays zero, but it is a string rather than an integer.\n\n```java\nfor i in range(5):    for j in range(5):        print(0, end=\" \")    print()\n```\n\nOutput: 0 0 0 0 00 0 0 0 00 0 0 0 00 0 0 0 00 0 0 0 0"
+    },
+    {
+      "question": "How can each row display its own row index?",
+      "answer": "Answer: The outer loop variable i remains unchanged throughout the inner loop. To repeat the row index across all columns, print i instead of a star. The value changes only when the next outer iteration begins.\n\n```java\nfor i in range(5):    for j in range(5):        print(i, end=\" \")    print()\n```\n\nOutput: 0 0 0 0 01 1 1 1 12 2 2 2 23 3 3 3 34 4 4 4 4 Row 0 contains five zeros, row 1 contains five ones, and so on. Each cell contains the outer loop value, regardless of the inner loop value."
+    },
+    {
+      "question": "How does the repeated row-number pattern execute?",
+      "answer": "Answer: For i = 0, the inner loop visits j = 0, 1, 2, 3 and 4. Every visit prints 0 because the statement uses i. Once the inner loop finishes, the program starts a new line. When i becomes 1, the same five inner values produce five ones. i j values Printed row 0 0, 1, 2, 3, 4 0 0 0 0 0 1 0, 1, 2, 3, 4 1 1 1 1 1 2 0, 1, 2, 3, 4 2 2 2 2 2 3 0, 1, 2, 3, 4 3 3 3 3 3 4 0, 1, 2, 3, 4 4 4 4 4 4 The same logic applies to the remaining rows. The inner loop controls the number of repetitions, while the outer loop supplies the displayed number."
+    },
+    {
+      "question": "How can each row display the column indices from 0 to 4?",
+      "answer": "Answer: Print the inner loop variable j. Unlike i, j changes with every inner iteration. Since the inner range starts again from zero for each new row, every row displays the same sequence of numbers.\n\n```java\nfor i in range(5):    for j in range(5):        print(j, end=\" \")    print()\n```\n\nOutput: 0 1 2 3 40 1 2 3 40 1 2 3 40 1 2 3 40 1 2 3 4 Each column has a fixed value across the rows. Column 0 contains zeros, column 1 contains ones, and so on."
+    },
+    {
+      "question": "What is the difference between printing i, j and a quoted value?",
+      "answer": "Answer: Printing i evaluates the current outer loop variable; printing j evaluates the current inner loop variable. Printing \"i\" or \"j\" displays the literal character rather than the value of the variable. Expression Value at row 2, column 3 Pattern behavior \"*\"\n\n```java\n*\n```\n\nConstant star 0 0 Constant zero i 2 Repeated row index j 3 Repeated column index \"i\" i Literal character"
+    },
+    {
+      "question": "How can a number pattern be formed by adding the row and column indices?",
+      "answer": "Answer: The desired value at each grid position can be calculated as i + j. The first row starts with 0 + 0 and ends with 0 + 4. The next row starts with 1 + 0 and ends with 1 + 4. This creates increasing values across rows and columns.\n\n```java\nfor i in range(5):    for j in range(5):        print(i + j, end=\" \")    print()\n```\n\nOutput: 0 1 2 3 41 2 3 4 52 3 4 5 63 4 5 6 74 5 6 7 8 The maximum displayed number is 8, which is 4 + 4 at the bottom-right position."
+    },
+    {
+      "question": "How can the formula i + j be derived and verified?",
+      "answer": "Answer: Identify the row and column coordinates of representative cells, then look for a relationship between the coordinates and the required output. For example, the first row uses i = 0 and increasing column indices. The next row uses i = 1 and the same column indices. The desired value increases by one when either coordinate increases by one. Row i Column j Calculation Value 0 0 0 + 0 0 0 4 0 + 4 4 1 0 1 + 0 1 1 3 1 + 3 4 3 3 3 + 3 6 4 4 4 + 4 8 All these positions follow the same rule. The loop structure remains unchanged; only the expression in the print statement changes. Generalizing nested loop patterns"
+    },
+    {
+      "question": "How can the same approach print a rectangular pattern?",
+      "answer": "Answer: In a rectangle, the number of rows and columns can differ. Use separate range values for the outer and inner loops. The following illustrative example uses three rows and four columns. rows = 3cols = 4for i in range(rows): for j in range(cols): print(\"*\", end=\" \") print() Output:\n\n```java\n* * * ** * * ** * * *\n```\n\nChanging rows or cols changes the dimensions without duplicating print statements."
+    },
+    {
+      "question": "How many times do nested loops execute, and what is their time complexity?",
+      "answer": "Answer: For a rectangular grid of r rows and c columns, the inner print statement executes r × c times. The newline executes r times. For positive dimensions, the running time is O(r × c) when each printed item requires constant work. For an n × n square, this becomes O(n²). The loop itself uses O(1) auxiliary space because only a fixed number of range objects, iterators and loop variables are needed, excluding stored output and integer representation costs."
+    },
+    {
+      "question": "Can more than two loops be nested?",
+      "answer": "Answer: Yes. A loop may be nested within another inner loop, and the depth depends on the required logic. The following illustrative example visits two values at each of three levels. The innermost body executes 2 × 2 × 2 = 8 times.\n\n```java\nfor i in range(2):    for j in range(2):        for k in range(2):            print(i, j, k)\n```\n\nOutput: 0 0 00 0 10 1 00 1 11 0 01 0 11 1 01 1 1"
+    },
+    {
+      "question": "How can a square pattern be compared with a right-triangular pattern?",
+      "answer": "Answer: In a square pattern, the inner loop executes the same number of times for every row. In a right-triangular pattern, the number of stars may increase with the row index. As a supplementary illustration of the shapes, a triangle with five rows can use range(i + 1) in the inner loop, so the row lengths are 1, 2, 3, 4 and 5, totaling 15 stars.\n\n```java\nfor i in range(5):    for j in range(i + 1):        print(\"*\", end=\" \")    print()\n```\n\nOutput:\n\n```java\n** ** * ** * * ** * * * *\n```"
+    }
+  ]
+}
