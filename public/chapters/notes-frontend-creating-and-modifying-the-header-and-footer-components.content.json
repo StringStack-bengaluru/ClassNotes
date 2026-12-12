@@ -1,0 +1,127 @@
+{
+  "title": "Notes Frontend Creating And Modifying The Header And Footer Components",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-creating-and-modifying-the-header-and-footer-components.docx",
+  "items": [
+    {
+      "question": "What is a React component?",
+      "answer": "Answer: A component is a reusable unit of user interface. A function component is a JavaScript function that React calls to obtain a description of the UI to render. Components can represent a small element, such as a movie card, or a larger section, such as the entire application. function Welcome() { return <h1>Welcome to MovieDucks</h1>;} When rendered as <Welcome />, this component displays a heading containing Welcome to MovieDucks."
+    },
+    {
+      "question": "How are components organized in the MovieDucks application?",
+      "answer": "Answer: The App component acts as the main component. Smaller components are composed inside it. The planned movie grid, watchlist and genre-filter sections can be separated from the header and footer. A MovieCard component can be reused in the movie grid and watchlist instead of duplicating its markup. App├── Header├── MovieGrid (planned)│ ├── GenreFilter (planned)│ └── MovieCard (repeated)├── Watchlist (planned)│ └── MovieCard (reused)└── Footer The header and footer are the initial implemented sections. The movie grid, watchlist and filtering behavior are planned components, not completed functionality."
+    },
+    {
+      "question": "What are the benefits of component-based development?",
+      "answer": "Answer: Components allow a developer to separate responsibilities, reuse code and maintain the application more easily. For example, changing the MovieCard definition can change the appearance of cards in both the movie grid and watchlist. Reuse does not mean that all instances share the same data; each rendered instance can receive its own inputs."
+    },
+    {
+      "question": "How does a React function component differ from an ordinary JavaScript function?",
+      "answer": "Answer: Both use JavaScript function syntax. Ordinary functions can calculate or return any JavaScript value. A React function component is used by React to describe UI and must return renderable content (for example, a React element or null). A component used in JSX must start with a capital letter so React distinguishes it from a built-in element such as div. function add(a, b) { return a + b;}function Header() { return <h1>MovieDucks</h1>;}console.log(add(10, 20)); // 30 The lowercase convention for ordinary function names is a naming convention, not a JavaScript language restriction. Header is rendered using <Header />."
+    },
+    {
+      "question": "What is JSX and what does a component return?",
+      "answer": "Answer: JSX is a syntax extension for JavaScript that lets developers describe UI using HTML-like markup. Build tools transform JSX into JavaScript that creates React elements. A React element describes what to render; it is not an HTML string or an already-created DOM node. React DOM uses the description to update the browser DOM. function App() { return ( <div> <h1>Welcome to MovieDucks</h1> <p>Discover your favourite movies.</p> </div> );} Expected visible content: a heading followed by a paragraph. The parentheses group the returned JSX expression."
+    },
+    {
+      "question": "Why must a returned JSX expression have one enclosing structure?",
+      "answer": "Answer: A JavaScript return statement returns one value. JSX siblings must be grouped into one expression, for example with a div or a fragment. A fragment groups children without adding an extra DOM element. function App() { return ( <> <header>MovieDucks</header> <footer>All rights reserved.</footer> </> );}"
+    },
+    {
+      "question": "What is the difference between class and className?",
+      "answer": "Answer: HTML uses the class attribute to associate elements with CSS classes. In React JSX, use className for the same purpose. The browser receives an ordinary HTML class attribute. The CSS class selector is unchanged. HTML: <div class=\"header\">MovieDucks</div> JSX: <div className=\"header\">MovieDucks</div> CSS: .header { text-align: center; color: navy;}"
+    },
+    {
+      "question": "How is the MovieDucks project started locally?",
+      "answer": "Answer: Open the existing movie-ducks project folder in VS Code. The following commands apply to a Create React App project, starting from its parent directory. The start script starts the development server, usually on port 3000. cd movie-ducksnpm start Open http://localhost:3000 in the browser if it does not open automatically. Changes saved in source files are normally reflected through the development tooling. Ctrl+C in the terminal stops the server. The server is for development, not a production deployment."
+    },
+    {
+      "question": "What is the folder structure for separate Header and Footer components?",
+      "answer": "Answer: The following illustrative layout extends the existing React project. Source files and CSS are kept under src. The public folder contains files served directly, including the public logo and HTML template. The exact original resource names and styles are not available; the examples below use consistent replacement names. movie-ducks/├── public/│ ├── index.html│ └── logo.svg├── src/│ ├── components/│ │ ├── Header.js│ │ └── Footer.js│ ├── App.js│ ├── index.js│ └── style.css├── package.json└── package-lock.json"
+    },
+    {
+      "question": "Why are separate component files used instead of writing everything in App.js?",
+      "answer": "Answer: App.js can compose the main page by rendering components such as Header and Footer. Each child component contains the markup and behavior for its own section. This makes it easier to maintain the application as more sections are added. App.js may also contain state or logic shared by its children; it is not limited to alignment or imports."
+    },
+    {
+      "question": "How is a component made available to another JavaScript file?",
+      "answer": "Answer: A JavaScript module must export a component if other modules need to import it. A default export identifies the primary exported value of a module. It does not restrict which components may use it. A module can contain one default export and multiple named exports.\n\n```java\n// Header.jsfunction Header() {    return <h1>MovieDucks</h1>;}export default Header;\n```\n\nThe equivalent shorthand is export default function Header() { ... }. The importing module can choose its local name, although keeping the same capitalized name is clearer."
+    },
+    {
+      "question": "What is the difference between default and named imports and exports?",
+      "answer": "Answer: Default imports are written without braces. Named imports use braces and must match an exported name unless an alias is provided. Both can be used by any module that imports them.\n\n```java\n// components/Example.jsexport default function Header() {    return <h1>MovieDucks</h1>;}export function Footer() {    return <p>All rights reserved.</p>;}\n// App.jsimport Header, { Footer } from './components/Example';export default function App() {    return <><Header /><Footer /></>;}\n```"
+    },
+    {
+      "question": "Is import React from react required in every component file?",
+      "answer": "Answer: The traditional JSX transform requires React to be in scope, commonly through import React from 'react'. Modern projects using the automatic JSX transform can use JSX without this import. React APIs such as useState must still be imported when referenced. The reconstructed examples keep the traditional import for consistency with the existing project.\n\n```java\nimport React from 'react';\n```"
+    },
+    {
+      "question": "How are relative import paths resolved in React projects?",
+      "answer": "Answer: A relative path is resolved from the location of the importing file. ./ refers to the current folder and ../ refers to its parent folder. Each additional ../ moves up one directory; adding more dots alone does not move up additional levels. Importing file Target file Import path src/App.js src/style.css ./style.css src/App.js src/components/Header.js ./components/Header src/components/Header.js src/style.css ../style.css src/components/ui/Card.js src/style.css ../../style.css File and directory spelling must match. Case sensitivity depends on the file system; code that works on Windows may fail on a case-sensitive Linux deployment. These are module paths, not HTTP API endpoints."
+    },
+    {
+      "question": "How can a stylesheet be applied to a React component?",
+      "answer": "Answer: A CSS import causes the project build tooling to load the stylesheet. The JSX className must match the CSS selector. Ordinary imported CSS is global, not automatically scoped to one component. A shared stylesheet may be imported once at the application level or imported by the relevant components.\n\n```java\n// src/components/Header.jsimport '../style.css';\n```\n\n<header className=\"header\"> <h1>MovieDucks</h1></header> A selector named .header in style.css applies to this element. If the class is misspelled or the CSS import is missing, the intended styling may not appear."
+    },
+    {
+      "question": "How can a public image be displayed in JSX?",
+      "answer": "Answer: The img element uses src for the image location and alt for its text alternative. In a CRA project served at the root URL, a file placed at public/logo.svg can be referenced as /logo.svg. For CRA deployment under a subpath, process.env.PUBLIC_URL can be used to include the configured public base path. The public directory name itself is not part of the browser URL. <img className=\"logo\" src={process.env.PUBLIC_URL + '/logo.svg'} alt=\"MovieDucks logo\"/> JSX requires the img element to be closed with />. The alt attribute provides an accessible text alternative and can appear if the image fails to load. An image stored inside src can instead be imported as a module and used through its imported URL."
+    },
+    {
+      "question": "How can a separate Header component be created?",
+      "answer": "Answer: The Header component contains the application logo and the tagline “It’s time for the popcorn”. The reconstructed markup uses a semantic header element and CSS classes header, logo and app-subtitle. The original CSS and logo are not available, so the following example includes replacement resources later. src/components/Header.js\n\n```java\nimport React from 'react';import '../style.css';function Header() {    return (        <header className=\"header\">            <img className=\"logo\"                src={process.env.PUBLIC_URL + '/logo.svg'}                alt=\"MovieDucks logo\" />            <h2 className=\"app-subtitle\">                It's time for the popcorn            </h2>        </header>    );}export default Header;\n```\n\nExpected result: the MovieDucks logo and tagline appear when App renders Header. The stylesheet controls their alignment and appearance."
+    },
+    {
+      "question": "How is the Header component rendered inside App.js?",
+      "answer": "Answer: Import the default export using a relative path and include the component in the returned JSX. Importing alone does not display anything. React renders the component where <Header /> appears in the tree.\n\n```java\nimport React from 'react';import Header from './components/Header';function App() {    return <Header />;}export default App;\n```\n\nUsing <Header /> is the normal component-rendering syntax. Calling Header() directly is not the recommended way to render components, because React must manage component identity, rendering and hooks."
+    },
+    {
+      "question": "How can a footer display the copyright symbol?",
+      "answer": "Answer: A footer is a suitable location for copyright information. HTML character references can be included directly in JSX text. For example, &copy; renders the copyright character ©. The same character may also be written directly as Unicode. <footer className=\"footer\"> <p className=\"footer-text\"> Copyright &copy; 2026 MovieDucks. All rights reserved. </p></footer> Expected text: Copyright © 2026 MovieDucks. All rights reserved. This version has a hard-coded year, so it will not change automatically in a later year."
+    },
+    {
+      "question": "How can the current year be obtained dynamically in JavaScript?",
+      "answer": "Answer: The built-in Date constructor creates a Date object representing the current time when called without arguments. The getFullYear() method returns the full calendar year using local time. The result is a number and can be stored in a constant.\n\n```java\nconst year = new Date().getFullYear();console.log(year);\n```\n\nExpected output in 2026: 2026. When evaluated during 2027, it returns 2027 instead. It uses the device’s local time, so an incorrect device clock may give an incorrect year."
+    },
+    {
+      "question": "What are the common methods of the JavaScript Date object?",
+      "answer": "Answer: Date methods retrieve different parts of a date and time. getDay() returns the weekday index, not the date of the month. getMonth() is zero-based, so December returns 11. These methods use local time. const date = new Date(2026, 11, 11, 10, 30, 45);console.log(date.getFullYear()); // 2026console.log(date.getMonth()); // 11console.log(date.getDate()); // 11console.log(date.getDay()); // 5 (Friday)console.log(date.getHours()); // 10console.log(date.getMinutes()); // 30console.log(date.getSeconds()); // 45 Method Meaning getFullYear() Full year, such as 2026 getMonth() Month index: 0 to 11 getDate() Day of month: 1 to 31 getDay() Weekday: 0 (Sunday) to 6 (Saturday) getHours() Hour: 0 to 23 getMinutes() Minute: 0 to 59 getSeconds() Second: 0 to 59 getTime() Milliseconds since Unix epoch The fixed date makes the example reproducible. A human-readable month number is date.getMonth() + 1. The month index does not depend on the country’s date format."
+    },
+    {
+      "question": "How can Date methods be explored in the browser console?",
+      "answer": "Answer: Browser developer tools include a Console where JavaScript expressions can be evaluated. Object.getPrototypeOf() shows the prototype from which Date instances inherit methods. Expanding the object in the console also allows inspection of available methods. Prefer Object.getPrototypeOf() to the legacy __proto__ accessor.\n\n```java\nconst now = new Date();console.log(now.getFullYear());console.log(Object.getPrototypeOf(now) === Date.prototype);\n```\n\nExpected second output: true. The first output depends on the current local year. The methods can be called directly on the Date instance."
+    },
+    {
+      "question": "How can JavaScript values be inserted into JSX?",
+      "answer": "Answer: JSX uses curly braces to evaluate a JavaScript expression inside markup. A variable, method call or arithmetic expression can be placed inside braces. The evaluated result is rendered as content or used as an attribute value. This is expression interpolation, not HTML string injection. function Example() { const year = 2026; return <p>Copyright &copy; {year}</p>;} Expected output: Copyright © 2026. Without braces, the text year would be displayed literally. JavaScript statements such as if declarations cannot be placed directly inside JSX expression braces; calculate the value before return or use a conditional expression."
+    },
+    {
+      "question": "How can a reusable Footer component show the current year?",
+      "answer": "Answer: The Footer component computes the current year when rendered and inserts it into the paragraph using JSX braces. This avoids editing the source code every year. The component must render again or the page must reload to recalculate the year; an open tab does not automatically update at midnight without additional logic. src/components/Footer.js\n\n```java\nimport React from 'react';import '../style.css';function Footer() {    const year = new Date().getFullYear();    return (        <footer className=\"footer\">            <p className=\"footer-text\">                Copyright &copy; {year} MovieDucks.                All rights reserved.            </p>        </footer>    );}export default Footer;\n```\n\nExpected text during 2026: Copyright © 2026 MovieDucks. All rights reserved."
+    },
+    {
+      "question": "How are the Header and Footer components composed in the main application?",
+      "answer": "Answer: The main application imports both components and renders them in the intended order. A main element reserves the central area for the future movie grid and watchlist. This example reconstructs the initial page and does not implement the planned movie features. src/App.js\n\n```java\nimport React from 'react';import Header from './components/Header';import Footer from './components/Footer';function App() {    return (        <div className=\"app-shell\">            <Header />            <main className=\"main-content\" />            <Footer />        </div>    );}export default App;\n```"
+    },
+    {
+      "question": "How can the MovieDucks header and footer be styled and aligned?",
+      "answer": "Answer: The following replacement stylesheet provides a dark header and footer, a centered logo and tagline, and a flexible middle area. Flexbox lets the footer remain at the bottom of a short page without covering content on longer pages. These styles are illustrative rather than a reproduction of the unavailable project stylesheet. src/style.css body { margin: 0; font-family: Arial, sans-serif;}.app-shell { min-height: 100vh; display: flex; flex-direction: column;}.header, .footer { background: #171717; color: #ffffff; text-align: center; padding: 16px;}.logo { width: 180px; max-width: 100%; display: block; margin: 0 auto;}.app-subtitle { margin: 12px 0 0;}.main-content { flex: 1;}.footer-text { margin: 0;} The header and footer have a shared dark background. The main-content element grows to fill available height. A fixed-position footer is not required for this layout."
+    },
+    {
+      "question": "What additional files make the reconstructed starter page runnable?",
+      "answer": "Answer: The existing Create React App project supplies its dependencies and public/index.html. The root element in index.html provides a mounting point for React. The following minimal replacements are sufficient when used with the Header.js, Footer.js, App.js and style.css files above. Keep the existing package.json and package-lock.json.\n\n```java\npublic/index.html\n```\n\n<!DOCTYPE html><html lang=\"en\"><head> <meta charset=\"UTF-8\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <title>MovieDucks</title></head><body> <div id=\"root\"></div></body></html> src/index.js\n\n```java\nimport React from 'react';import { createRoot } from 'react-dom/client';import App from './App';const root = createRoot(document.getElementById('root'));root.render(<App />);\npublic/logo.svg (illustrative replacement)\n```\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 60\"> <rect width=\"240\" height=\"60\" rx=\"8\" fill=\"#f4c542\"/> <text x=\"120\" y=\"38\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"25\" fill=\"#171717\"> MovieDucks </text></svg> The development server is started with npm start in the existing CRA project. This is a complete minimal page for the covered stage, not the full movie application."
+    },
+    {
+      "question": "What is the expected result of the reconstructed MovieDucks application?",
+      "answer": "Answer: The browser tab is titled MovieDucks. The header shows a centered text-based logo and the popcorn tagline. The middle of the page is intentionally empty. The footer shows the copyright symbol, current year and application name. MovieDucks It's time for the popcorn (future movie content)Copyright © 2026 MovieDucks. All rights reserved. This is a text representation of the expected layout, with 2026 as an example year. The real page uses the stylesheet and a year calculated at render time."
+    },
+    {
+      "question": "What common mistakes can prevent React components from displaying correctly?",
+      "answer": "Answer: The following problems can be diagnosed using the development-server terminal, browser console and Elements panel. Problem Correction Component imported but not displayed Render it using <Header /> or <Footer />. Component is not defined Check the import, exported name and file path. Wrong module path Resolve ./ and ../ from the importing file. Styles missing Check the CSS import and matching className. Logo missing Check the public URL, filename and Network panel. Year appears literally Use {year} inside JSX. Month appears one less Use getMonth() + 1 for a human-readable month."
+    },
+    {
+      "question": "Which MovieDucks features are implemented, and which are still pending?",
+      "answer": "Answer: The initial component structure, header, logo, tagline, footer, CSS integration and dynamic copyright year are implemented in the reconstructed starter. Movie cards, the movie grid, watchlist, buttons, search and genre filtering are the intended next sections. Props pass inputs into components, and state represents changing data that can trigger a re-render. These concepts are introduced as upcoming functionality, not implemented in this starter page."
+    }
+  ]
+}
