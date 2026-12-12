@@ -1,0 +1,99 @@
+{
+  "title": "Notes Java Introduction To Has A Relationship",
+  "itemsPerPage": 2,
+  "source": "notes-java-introduction-to-has-a-relationship.docx",
+  "items": [
+    {
+      "question": "What is a Has-A relationship in Java?",
+      "answer": "Answer: A Has-A relationship exists when an object holds a reference to another object as one of its members. The containing object can use the referenced object to perform a part of its work. For example, a student has a book, and a car has an engine."
+    },
+    {
+      "question": "How is Has-A different from Is-A?",
+      "answer": "Answer: Is-A represents a type relationship, usually expressed through inheritance or interface implementation. Has-A represents a relationship between objects. For example, a Pilot is a Human, but a Car has an Engine. A car is not a type of engine.\n\n```java\nclass Human { }class Pilot extends Human { }  // Is-Aclass Engine { }class Car {    private Engine engine;    // Has-A}\n```"
+    },
+    {
+      "question": "What are aggregation and composition?",
+      "answer": "Answer: Both describe whole–part relationships. Aggregation describes a part that can exist independently of the whole. Composition describes stronger ownership, in which the part belongs to the whole within the chosen object model. Java does not provide separate keywords for either relationship. Illustrative examples: the programs use sample class designs and values to demonstrate the relationships."
+    },
+    {
+      "question": "How can a student and a book demonstrate aggregation?",
+      "answer": "Answer: A book can exist before a student receives it, and it may be used by another student later. A Student object can store a reference to an existing Book object without creating or owning that book exclusively.\n\n```java\nclass Book {    private final String title;    Book(String title) { this.title = title; }    String getTitle() { return title; }}class Student {    private final Book book;    Student(Book book) { this.book = book; }    void read() {        System.out.println(\"Reading: \" + book.getTitle());    }}public class StudentApp {    public static void main(String[] args) {        Book b = new Book(\"Java Basics\");        Student s = new Student(b);        s.read();        System.out.println(b.getTitle());    }}\n```\n\nExpected output: Reading: Java BasicsJava Basics"
+    },
+    {
+      "question": "How does the Student constructor receive the Book object?",
+      "answer": "Answer: The Book is created first. Its reference is passed to the Student constructor, which stores a copy of that reference in this.book. No new Book is created by the constructor. Both b and the Student field refer to the same Book object. b ------------------> Book(\"Java Basics\")s --> Student.book --^"
+    },
+    {
+      "question": "How can a car and an engine demonstrate composition?",
+      "answer": "Answer: In this simplified design, each Car creates and privately owns its Engine. The engine is an internal part of that car, and the car delegates engine-related work to it. Actual vehicles can have replaceable engines; the relationship depends on the software model, not merely the real-world objects.\n\n```java\nclass Engine {    void start() {        System.out.println(\"Engine started\");    }}class Car {    private final Engine engine = new Engine();    void start() {        engine.start();        System.out.println(\"Car ready\");    }}public class CarApp {    public static void main(String[] args) {        Car car = new Car();        car.start();    }}\n```\n\nExpected output: Engine startedCar ready"
+    },
+    {
+      "question": "When is the Engine object created?",
+      "answer": "Answer: During creation of a Car object, its instance field initializer executes new Engine(). Each Car created this way receives its own Engine reference. The constructor can also initialize the field instead of using a field initializer."
+    },
+    {
+      "question": "Does creating a part inside a class always mean composition?",
+      "answer": "Answer: No. Internal creation is a common implementation technique, not a complete definition. Composition concerns ownership and lifecycle. An externally supplied object can be composition if its ownership is transferred exclusively; an internally created object can later be shared."
+    },
+    {
+      "question": "How can a MotorBike store its brand, color and price?",
+      "answer": "Answer: A MotorBike can contain fields for its state. A parameterized constructor sets their initial values. Getter methods let other objects read private fields without exposing those fields directly.\n\n```java\nclass MotorBike {    private String brand;    private String color;    private int price;    MotorBike(String brand, String color, int price) {        this.brand = brand;        this.color = color;        this.price = price;    }    String getBrand() { return brand; }    String getColor() { return color; }    int getPrice() { return price; }}public class BikeApp {    public static void main(String[] args) {        MotorBike bike = new MotorBike(            \"Honda\", \"Black\", 85000);        System.out.println(bike.getBrand());        System.out.println(bike.getColor());        System.out.println(bike.getPrice());    }}\n```\n\nExpected output: HondaBlack85000"
+    },
+    {
+      "question": "Can another class directly access a private field of MotorBike?",
+      "answer": "Answer: No. For example, bike.brand is not accessible from an unrelated class. The class can expose a getter such as getBrand() to provide controlled access. Access also depends on the visibility of the getter itself."
+    },
+    {
+      "question": "How can a mobile use an operating-system object?",
+      "answer": "Answer: A mobile can hold a reference to an operating-system object and call its methods. In this illustrative aggregation model, the operating system is supplied through the constructor and is independently available. The code does not model the full installation or operation of an actual operating system.\n\n```java\nclass OperatingSystem {    private final String name;    OperatingSystem(String name) { this.name = name; }    String getName() { return name; }    void boot() { System.out.println(name + \" started\"); }}class Mobile {    private final OperatingSystem os;    Mobile(OperatingSystem os) { this.os = os; }    String getOSName() { return os.getName(); }    void powerOn() { os.boot(); }}public class MobileApp {    public static void main(String[] args) {        OperatingSystem os = new OperatingSystem(\"Android\");        Mobile m = new Mobile(os);        System.out.println(m.getOSName());        m.powerOn();    }}\n```\n\nExpected output: AndroidAndroid started"
+    },
+    {
+      "question": "What is delegation in a Has-A relationship?",
+      "answer": "Answer: Delegation means asking a contained or referenced object to do a task instead of implementing that task again in the containing class. Here, Mobile.powerOn() calls os.boot(). The Mobile does not need to repeat the boot logic."
+    },
+    {
+      "question": "How can a student have both an aggregated and a composed object?",
+      "answer": "Answer: A Student may hold a reference to an independently existing Book and own a Brain object in a simplified model. The book may be transferred or shared. The brain is modeled as a private, exclusive part of that student. These relationships may coexist in the same class.\n\n```java\nclass Book {    String title = \"Java Basics\";}class Brain {    void think() { System.out.println(\"Thinking\"); }}class Student {    private final Book book;    private final Brain brain = new Brain();    Student(Book book) { this.book = book; }    void study() {        System.out.println(book.title);        brain.think();    }}public class OwnershipApp {    public static void main(String[] args) {        Book book = new Book();        Student s = new Student(book);        s.study();    }}\n```\n\nExpected output: Java BasicsThinking"
+    },
+    {
+      "question": "How can multiple objects share the same aggregated part?",
+      "answer": "Answer: Passing the same Book reference to two Student constructors lets both students refer to that one Book object. Passing two separately created Book objects gives each student a different object. Sharing is permitted by aggregation, but is not required.\n\n```java\nBook b = new Book();Student s1 = new Student(b);Student s2 = new Student(b);\n```"
+    },
+    {
+      "question": "How can a contained object be accessed through a getter?",
+      "answer": "Answer: If a class provides a getter returning its component reference, the caller can use accessible methods of that component. For example, mobile.getOS().getName() first retrieves the operating-system reference and then calls its getName() method. This works only if the methods exist and the returned reference is not null.\n\n```java\n// Inside Mobile, if direct access is intended:public OperatingSystem getOS() {    return os;}\n```"
+    },
+    {
+      "question": "Why might a class avoid returning an internal object directly?",
+      "answer": "Answer: Exposing an internal mutable object may allow callers to modify it or retain its reference. Instead, a class can expose specific methods, such as getOSName() and powerOn(), or return a defensive copy when appropriate. A private field alone does not guarantee exclusive ownership if its reference escapes."
+    },
+    {
+      "question": "What happens to a component when its containing object is no longer used?",
+      "answer": "Answer: Java uses garbage collection rather than explicit object destruction. An object becomes eligible for collection when it is no longer reachable through live references. If an independently referenced Book is still reachable, it can remain usable even after the Student becomes unreachable. An exclusively owned part may become unreachable with its owner. Collection is not necessarily immediate."
+    },
+    {
+      "question": "Does final make a component immutable?",
+      "answer": "Answer: No. A final reference cannot be reassigned after initialization, but the referenced object may still contain mutable fields. For example, final Book book prevents replacing the Book reference, not changing the book itself. Immutability and ownership require additional design decisions."
+    },
+    {
+      "question": "What happens if the referenced component is null?",
+      "answer": "Answer: Calling an instance method through a null reference throws NullPointerException. A required component can be checked in its constructor using Objects.requireNonNull(book). Optional components need an appropriate null check before use."
+    },
+    {
+      "question": "How are aggregation and composition different?",
+      "answer": "Answer: The most important distinction is the ownership and intended lifetime of the part. The following table compares common implementations, rather than rules automatically enforced by Java. Aspect Aggregation Composition Ownership Independent part Strong whole–part ownership Creation Often supplied from outside Often created by the whole Sharing May be shared Normally exclusive to the whole Lifetime May outlive the whole Tied to the whole in the model Example Student and Book Car and owned Engine"
+    },
+    {
+      "question": "How do we represent these relationships in UML?",
+      "answer": "Answer: A hollow diamond at the whole end represents shared aggregation. A filled diamond at the whole end represents composition. A solid line with a hollow triangular arrowhead toward the superclass represents class inheritance. These symbols express design intent, not Java syntax. Student [hollow diamond] ---- BookCar [filled diamond] ---- EnginePilot ---------[triangle] > Human"
+    },
+    {
+      "question": "How can we choose a suitable relationship for a real-world example?",
+      "answer": "Answer: Identify whether one object is a type of the other or holds/uses it. A Pilot is a Human, so inheritance may be appropriate. A Car has an Engine, so a Has-A relationship is appropriate. For the Has-A case, choose aggregation if the part has an independent role and composition if the whole owns the part in the intended model."
+    },
+    {
+      "question": "Can a class use both inheritance and Has-A relationships?",
+      "answer": "Answer: Yes. A class may extend a superclass and also contain references to other objects. For example, a Pilot can extend Human and hold a reference to a FlightManual. Inheritance provides the type relationship; the manual is a separate object used by the pilot.\n\n```java\nclass Human { }class FlightManual { }class Pilot extends Human {    private FlightManual manual;    Pilot(FlightManual manual) {        this.manual = manual;    }}\n```"
+    }
+  ]
+}
