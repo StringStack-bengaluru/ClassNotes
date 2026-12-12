@@ -1,0 +1,119 @@
+{
+  "title": "Notes Dsa Matrix Rotation",
+  "itemsPerPage": 2,
+  "source": "notes-dsa-matrix-rotation.docx",
+  "items": [
+    {
+      "question": "What is a matrix in Java?",
+      "answer": "Answer: A matrix is a rectangular arrangement of values in rows and columns. In Java, it can be represented using a two-dimensional array (an array of arrays). A square matrix has the same number of rows and columns. For example, a 3 × 3 matrix contains nine elements.\n\n```java\nint[][] a = {    {1, 2, 3},    {4, 5, 6},    {7, 8, 9}};\n```"
+    },
+    {
+      "question": "How are the elements of a matrix accessed?",
+      "answer": "Answer: a[i][j] accesses the element in row i and column j. Indexing starts from zero. In this example, a[0][0] is 1, a[1][2] is 6 and a[2][1] is 8. The largest valid row or column index in an n × n matrix is n - 1. Row / column 0 1 2 0 1 2 3 1 4 5 6 2 7 8 9"
+    },
+    {
+      "question": "What is the 90-degree clockwise matrix rotation problem?",
+      "answer": "Answer: Given a square integer matrix, rotate its elements 90 degrees clockwise. The first row becomes the last column, the last row becomes the first column, and the other rows become the corresponding columns in reverse column order. The values themselves do not change. Original matrix Rotated matrix1 2 3 7 4 14 5 6 8 5 27 8 9 9 6 3"
+    },
+    {
+      "question": "How can a square matrix be read from the user?",
+      "answer": "Answer: Read the size n once using Scanner, allocate an n × n array and read the elements row by row. The outer loop controls rows, and the inner loop controls columns. The following program assumes a positive n and valid integer input. Scanner sc = new Scanner(System.in);int n = sc.nextInt();int[][] a = new int[n][n];for (int i = 0; i < n; i++) { for (int j = 0; j < n; j++) { a[i][j] = sc.nextInt(); }}"
+    },
+    {
+      "question": "How can the same method print both original and rotated matrices?",
+      "answer": "Answer: A reusable printMatrix method accepts a two-dimensional array. It prints the elements of each row on one line and then moves to the next line. The same method can print the input, transpose or final result.\n\n```java\npublic static void printMatrix(int[][] a) {    for (int[] row : a) {        for (int j = 0; j < row.length; j++) {            if (j > 0) System.out.print(\" \");            System.out.print(row[j]);        }        System.out.println();    }}\n```"
+    },
+    {
+      "question": "What are the input and expected output for the sample problem?",
+      "answer": "Answer: The first integer gives n; the next nine integers fill the matrix row by row. Input: Output:3 Original matrix:1 2 3 1 2 34 5 6 4 5 67 8 9 7 8 9 Rotated matrix: 7 4 1 8 5 2 9 6 3"
+    },
+    {
+      "question": "How do the indices change during clockwise rotation?",
+      "answer": "Answer: For a matrix of size n, an element at original row i and column j moves to new row j and new column n - 1 - i. The original column becomes the new row. The original row is reversed to obtain the new column.\n\n```java\nrotated[j][n - 1 - i] = a[i][j];\n```\n\nValue Original (i, j) Destination (row, col) 1 (0, 0) (0, 2) 2 (0, 1) (1, 2) 3 (0, 2) (2, 2) 4 (1, 0) (0, 1) 5 (1, 1) (1, 1) 6 (1, 2) (2, 1) 7 (2, 0) (0, 0) 8 (2, 1) (1, 0) 9 (2, 2) (2, 0)"
+    },
+    {
+      "question": "Why is the new column calculated as n - 1 - i?",
+      "answer": "Answer: The final column index is n - 1, not n. As the original row index increases, the destination column decreases. For n = 3, row 0 becomes column 2, row 1 becomes column 1 and row 2 becomes column 0."
+    },
+    {
+      "question": "How does the formula work for the element 6?",
+      "answer": "Answer: The value 6 is stored at a[1][2]. Here i = 1, j = 2 and n = 3. The new row is 2 and the new column is 3 - 1 - 1 = 1. Therefore, 6 moves to rotated[2][1]."
+    },
+    {
+      "question": "Why is a separate matrix created in the first approach?",
+      "answer": "Answer: Writing directly into the original matrix using the mapping may overwrite values that are still needed. A new n × n matrix stores all relocated elements safely while the original matrix remains unchanged."
+    },
+    {
+      "question": "How can a complete Java program rotate a matrix using direct index mapping?",
+      "answer": "Answer: The rotate90Degree method returns a new matrix. The main method reads the input, calls the rotation method and uses printMatrix for both matrices.\n\n```java\nimport java.util.Scanner;public class MatrixRotation {    public static int[][] rotate90Degree(int[][] a) {        int n = a.length;        int[][] rotated = new int[n][n];        for (int i = 0; i < n; i++) {            for (int j = 0; j < n; j++) {                rotated[j][n - 1 - i] = a[i][j];            }        }        return rotated;    }    public static void printMatrix(int[][] a) {        for (int[] row : a) {            for (int j = 0; j < row.length; j++) {                if (j > 0) System.out.print(\" \");                System.out.print(row[j]);            }            System.out.println();        }    }    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        int n = sc.nextInt();        int[][] a = new int[n][n];        for (int i = 0; i < n; i++) {            for (int j = 0; j < n; j++) {                a[i][j] = sc.nextInt();            }        }        System.out.println(\"Original matrix:\");        printMatrix(a);        int[][] rotated = rotate90Degree(a);        System.out.println(\"Rotated matrix:\");        printMatrix(rotated);        sc.close();    }}\n```"
+    },
+    {
+      "question": "How does the destination matrix fill during the first approach?",
+      "answer": "Answer: Initially, Java initializes all elements of the new int array to zero. After processing each source row, another destination column is filled. In this dry run, the zero values represent positions not yet written; an actual input may also contain zeros. After row 0 After row 1 After row 20 0 1 0 4 1 7 4 10 0 2 0 5 2 8 5 20 0 3 0 6 3 9 6 3"
+    },
+    {
+      "question": "What is the time and space complexity of direct index mapping?",
+      "answer": "Answer: The nested loops visit n × n elements once, so the rotation takes O(n²) time. The additional n × n array requires O(n²) extra space, including the returned matrix. Printing and reading also take O(n²) time. If the returned output is excluded from auxiliary-space accounting, only a constant number of extra variables is used. Approach 2: Transpose and reverse each row"
+    },
+    {
+      "question": "What is the transpose of a matrix?",
+      "answer": "Answer: Transposing a matrix exchanges rows and columns. Every element at a[i][j] moves to transpose[j][i]. The main diagonal is unchanged. Original Transpose1 2 3 1 4 74 5 6 2 5 87 8 9 3 6 9"
+    },
+    {
+      "question": "How does reversing each transposed row produce clockwise rotation?",
+      "answer": "Answer: After transposition, reverse the elements within every row. In the 3 × 3 case, swap the first and last columns across all rows. This is equivalent to reversing the column order of the transposed matrix. Transpose Reverse every row1 4 7 7 4 12 5 8 8 5 23 6 9 9 6 3"
+    },
+    {
+      "question": "Why is the order of transposition and row reversal important?",
+      "answer": "Answer: Transposing first and then reversing each row produces clockwise rotation. Reversing the elements within each row first and then transposing produces counterclockwise rotation. Transposition alone is not a 90-degree rotation."
+    },
+    {
+      "question": "How is the transpose created using an additional array?",
+      "answer": "Answer: Allocate another square matrix and copy a[i][j] into transposed[j][i]. This creates the transpose without changing the source matrix.\n\n```java\npublic static int[][] transpose(int[][] a) {    int n = a.length;    int[][] transposed = new int[n][n];    for (int i = 0; i < n; i++) {        for (int j = 0; j < n; j++) {            transposed[j][i] = a[i][j];        }    }    return transposed;}\n```"
+    },
+    {
+      "question": "How can each row be reversed for a matrix of any size?",
+      "answer": "Answer: For each row, swap the element at column j with the element at column n - 1 - j. Only the first half of the columns must be visited; otherwise, each pair is swapped twice and the row returns to its original order. A temporary variable prevents the first value from being lost.\n\n```java\npublic static void reverseRows(int[][] a) {    int n = a.length;    for (int i = 0; i < n; i++) {        for (int j = 0; j < n / 2; j++) {            int temp = a[i][j];            a[i][j] = a[i][n - 1 - j];            a[i][n - 1 - j] = temp;        }    }}\n```"
+    },
+    {
+      "question": "How does row reversal work for odd and even matrix sizes?",
+      "answer": "Answer: For n = 3, the loop swaps columns 0 and 2 and leaves column 1 unchanged. For n = 4, it swaps columns 0 and 3, then columns 1 and 2. Swapping only the outermost columns is insufficient for larger matrices. Before: 1 2 3 4Swap: 4 2 3 1Swap: 4 3 2 1"
+    },
+    {
+      "question": "How can the second approach be implemented as a complete Java program?",
+      "answer": "Answer: The transpose method creates a new matrix, reverseRows modifies it, and rotate90Degree returns the result. The printMatrix method is reused.\n\n```java\nimport java.util.Scanner;public class MatrixRotation2 {    public static int[][] transpose(int[][] a) {        int n = a.length;        int[][] t = new int[n][n];        for (int i = 0; i < n; i++)            for (int j = 0; j < n; j++)                t[j][i] = a[i][j];        return t;    }    public static void reverseRows(int[][] a) {        int n = a.length;        for (int i = 0; i < n; i++) {            for (int j = 0; j < n / 2; j++) {                int temp = a[i][j];                a[i][j] = a[i][n - 1 - j];                a[i][n - 1 - j] = temp;            }        }    }    public static int[][] rotate90Degree(int[][] a) {        int[][] t = transpose(a);        reverseRows(t);        return t;    }\n```\n\nMatrixRotation2.java (continued): remaining methods in the same class.\n\n```java\npublic static void printMatrix(int[][] a) {        for (int[] row : a) {            for (int j = 0; j < row.length; j++) {                if (j > 0) System.out.print(\" \");                System.out.print(row[j]);            }            System.out.println();        }    }    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        int n = sc.nextInt();        int[][] a = new int[n][n];        for (int i = 0; i < n; i++) {            for (int j = 0; j < n; j++) {                a[i][j] = sc.nextInt();            }        }        System.out.println(\"Original matrix:\");        printMatrix(a);        int[][] rotated = rotate90Degree(a);        System.out.println(\"Rotated matrix:\");        printMatrix(rotated);        sc.close();    }}\n```"
+    },
+    {
+      "question": "What are the important boundary conditions and common mistakes?",
+      "answer": "Answer: Use a square matrix, read n² values, and use n - 1 - i for the destination column. Transpose only one side of the diagonal and reverse only half of each row using swaps. Reversing the order of whole rows is not the same operation. Rectangular or jagged arrays need separate handling."
+    },
+    {
+      "question": "How can the extra matrix be eliminated?",
+      "answer": "Answer: For a square matrix, transpose the original array in place by swapping a[i][j] with a[j][i] only above the main diagonal. Then reverse each row of that same array. No additional matrix is allocated. This completes the space-saving approach."
+    },
+    {
+      "question": "Why must an in-place transpose visit only one side of the diagonal?",
+      "answer": "Answer: Each off-diagonal pair must be exchanged exactly once. With j starting at i + 1, the algorithm visits only positions above the main diagonal. Visiting every pair twice would undo the transpose. The diagonal elements do not need to move during transposition. Pair Values before Values after (0,1) ↔ (1,0) 2, 4 4, 2 (0,2) ↔ (2,0) 3, 7 7, 3 (1,2) ↔ (2,1) 6, 8 8, 6"
+    },
+    {
+      "question": "How does an in-place rotation change the input matrix?",
+      "answer": "Answer: It modifies the same array object supplied to the method. Java passes a copy of the reference value, so assigning elements through that reference changes the original array. The method can have a void return type because the caller already holds the reference to the updated matrix.\n\n```java\n// Starting array: a = {{1,2,3},{4,5,6},{7,8,9}}rotate90Degree(a);printMatrix(a);\n```\n\nOutput:7 4 18 5 29 6 3"
+    },
+    {
+      "question": "What is the complete Java program for in-place matrix rotation?",
+      "answer": "Answer: The following example uses a fixed input matrix to focus on the optimization. It transposes and reverses the same array.\n\n```java\npublic class MatrixRotationInPlace {    public static void transpose(int[][] a) {        int n = a.length;        for (int i = 0; i < n; i++) {            for (int j = i + 1; j < n; j++) {                int temp = a[i][j];                a[i][j] = a[j][i];                a[j][i] = temp;            }        }    }    public static void reverseRows(int[][] a) {        int n = a.length;        for (int i = 0; i < n; i++) {            for (int j = 0; j < n / 2; j++) {                int temp = a[i][j];                a[i][j] = a[i][n - 1 - j];                a[i][n - 1 - j] = temp;            }        }    }    public static void rotate90Degree(int[][] a) {        transpose(a);        reverseRows(a);    }    public static void printMatrix(int[][] a) {        for (int[] row : a) {            for (int j = 0; j < row.length; j++) {                if (j > 0) System.out.print(\" \");                System.out.print(row[j]);            }            System.out.println();        }    }    public static void main(String[] args) {        int[][] a = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};        rotate90Degree(a);        printMatrix(a);    }}\n```"
+    },
+    {
+      "question": "How do the three rotation approaches compare?",
+      "answer": "Answer: All three approaches visit a number of elements proportional to n². The in-place solution reduces additional memory, rather than changing the asymptotic time complexity. Approach Time Extra space*"
+    },
+    {
+      "question": "Changes input?",
+      "answer": "Answer: Direct index mapping O(n²) O(n²) No Transpose copy + reversal O(n²) O(n²) No In-place transpose + reversal O(n²) O(1) Yes\n\n```java\n*Extra space includes newly allocated result arrays but excludes the input matrix. In-place methods use only a constant number of loop and temporary variables.\n```"
+    },
+    {
+      "question": "What test cases verify clockwise rotation?",
+      "answer": "Answer: A correct implementation must work for single-element matrices, even and odd dimensions, and values that are negative, zero or repeated. Input matrix Expected rotated matrix [5] [5] 1 23 4 3 14 2 1 2 34 5 67 8 9 7 4 18 5 29 6 3 0 -10 -1 0 0-1 -1"
+    }
+  ]
+}
