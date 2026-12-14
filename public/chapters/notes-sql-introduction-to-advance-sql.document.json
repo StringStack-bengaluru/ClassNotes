@@ -1,0 +1,3470 @@
+{
+  "title": "Notes Sql Introduction To Advance Sql",
+  "mode": "document",
+  "source": "notes-sql-introduction-to-advance-sql.docx",
+  "pageCount": 9,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. How do GROUP BY and window functions differ?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "GROUP BY combines rows into groups and returns one result row per",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " group. Window functions calculate a value across a set of rows without removing the individual rows. For example, SUM(sales) OVER () repeats the grand total beside every order. This is useful when both order details and aggregate values are required.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. W",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "hat is the purpose of OVER(), PARTITION BY and ORDER BY?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "OVER() identifies a window function and defines its calculation context. PARTITION BY divides the input rows into separate groups; without it, the entire result is one partition. ORDER BY inside OVER",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "() determines the calculation order. Use it to define meaningful rankings. An aggregate with an ordered window may calculate a running value instead of a full-partition total.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function_name(arguments) OVER (\n    [PARTITION BY column]\n    [ORDER BY column ASC | DESC]\n)"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Which functions can assign ranks to rows?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ROW_NUMBER(), RANK() and DENSE_RANK() are ranking window functions. They take no arguments. Supply the ranking criterion inside OVER(), such as ORDER BY sales DESC. DESC places the largest sales val",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ue first. The functions differ in how they handle tied values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How can an orders table be prepared for ranking examples?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following illustrative dataset contains ten orders, five customers and repeated sales amounts. Each order ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "is unique. The amounts are reconstructed to demonstrate ties; sales are stored as whole-number units for simplicity.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT NOT NULL,\n    sales INT NOT NULL\n);\nINSERT INTO orders VALUES\n(1, 101, 100),\n(2, 102, 90),\n(3, 103, 90),\n(4, 104, 80),\n(5, 105, 70),\n(6, 105, 70),\n(7, 104, 60),\n(8, 103, 50),\n(9, 102, 40),\n(10, 101, 30);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can selected order details be retrieved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SELECT * retrieves all columns. Selecting only the required columns kee",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ps the result focused. ORDER BY order_id makes the display predictable.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, customer_id, sales\nFROM orders\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result: the ten inserted rows, ordered by order_id.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How does ROW_",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "NUMBER(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ") ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "assign a number to each order?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ROW_NUMBER() assigns a unique sequential number to every row, beginning at 1. Equal sales amounts still receive different numbers. order_id is included as a secondary sorting column to make numbering deterministic when sales ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "are equal.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, customer_id, sales,\n       ROW_NUMBER() OVER (\n           ORDER BY sales DESC, order_id\n       ) AS row_num\nFROM orders\nORDER BY sales DESC, order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How does RANK() handle duplicate sales values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "RANK() assigns the same ran",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "k to all rows with the same ordering value and skips the corresponding positions after a tie. For example, two orders at rank 2 are followed by rank 4. Do not include order_id in the window ordering if equal sales must share a rank.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales,\n       RANK() OVER (ORDER BY sales DESC) AS sales_rank\nFROM orders\nORDER BY sales DESC, order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The sales value 90 receives rank 2 twice. The following value 80 receives rank 4, because three rows precede it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How does DENS",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "E_",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "RANK(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ") differ from RANK()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DENSE_RANK() assigns equal ranks to equal values without leaving gaps. The ranks are consecutive across distinct sales values. Both ranking functions use only sales to identify ties in this example.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales,\n       ROW_NUMBER() OVER (\n           ORDER BY sales DESC, order_id) AS row_num,\n       RANK() OVER (ORDER BY sales DESC) AS sales_rank,\n       DENSE_RANK() OVER (\n           ORDER BY sales DESC) AS dense_sales_rank\nFROM orders\nORDER BY sales DESC, order_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Order ID",
+          "Sales",
+          "Row number",
+          "Rank",
+          "Dense rank"
+        ],
+        [
+          "1",
+          "100",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "90",
+          "2",
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "90",
+          "3",
+          "2",
+          "2"
+        ],
+        [
+          "4",
+          "80",
+          "4",
+          "4",
+          "3"
+        ],
+        [
+          "5",
+          "70",
+          "5",
+          "5",
+          "4"
+        ],
+        [
+          "6",
+          "70",
+          "6",
+          "5",
+          "4"
+        ],
+        [
+          "7",
+          "60",
+          "7",
+          "7",
+          "5"
+        ],
+        [
+          "8",
+          "50",
+          "8",
+          "8",
+          "6"
+        ],
+        [
+          "9",
+          "40",
+          "9",
+          "9",
+          "7"
+        ],
+        [
+          "10",
+          "30",
+          "10",
+          "10",
+          "8"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Which ranking function is appropriate for a requirement?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use ROW_NUMBER() for distinct ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "row positions; RANK() for competition-style positions with gaps; and DENSE_RANK() for consecutive ranks of distinct values. For an unspecified ranking requirement, confirm how ties should be handled. The outer ORDER BY controls presentation independently o",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "f the window ordering.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How can total sales be calculated for every customer?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The required unit of ranking is the customer, not the order. First combine the orders of each customer using GROUP BY and SUM(sales). The resu",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "lt has one row per customer.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY total_sales DESC, customer_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Customer ID",
+          "Total sales"
+        ],
+        [
+          "103",
+          "140"
+        ],
+        [
+          "104",
+          "140"
+        ],
+        [
+          "105",
+          "140"
+        ],
+        [
+          "101",
+          "130"
+        ],
+        [
+          "102",
+          "130"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can customers be ranked based ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "on total sales?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Apply a ranking window function to the grouped totals. DENSE_RANK() is used here so customers with the same total receive the same rank, and the next distinct total gets the next consecutive rank.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, SUM(sales) AS total_sales,\n       DENSE_RANK() OVER (\n           ORDER BY SUM(sales) DESC) AS customer_rank\nFROM orders\nGROUP BY customer_id\nORDER BY total_sales DESC, customer_id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Customer ID",
+          "Total sales",
+          "Customer rank"
+        ],
+        [
+          "103",
+          "140",
+          "1"
+        ],
+        [
+          "104",
+          "140",
+          "1"
+        ],
+        [
+          "105",
+          "140",
+          "1"
+        ],
+        [
+          "101",
+          "130",
+          "2"
+        ],
+        [
+          "102",
+          "130",
+          "2"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is meant by the deviation of each sale from the maximum and minimum sales?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In this requirement, deviation means the arithmetic distance from a reference value, not statistical standard deviation. Consider f",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ive sales: 60, 40, 50, 55 and 30. Maximum = 60 and minimum = 30. To obtain nonnegative differences, subtract each sale from the maximum and subtract the minimum from each sale.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Deviation from maximum = maximum - sales\nDeviation from minimum = sales - minimum"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How can the five sales values be stored for the calculation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use a separate table to retain the exact values in this example. The ID identifies each sales record.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE sales_example (\n    id INT PRIMARY KEY,\n    sales INT NOT NULL\n);\nINSERT INTO sales_example VALUES\n(1, 60), (2, 40), (3, 50), (4, 55), (5, 30);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. Why are window functions useful for this calculation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MAX(sales) and MIN(sales) alone return one aggregate row. Adding OVER() calculates the maximum and minimum over all five rows w",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "hile preserving the ID and sales of every row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, sales,\n       MAX(sales) OVER () AS max_sales,\n       MIN(sales) OVER () AS min_sales\nFROM sales_example\nORDER BY id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "Sales",
+          "Max sales",
+          "Min sales"
+        ],
+        [
+          "1",
+          "60",
+          "60",
+          "30"
+        ],
+        [
+          "2",
+          "40",
+          "60",
+          "30"
+        ],
+        [
+          "3",
+          "50",
+          "60",
+          "30"
+        ],
+        [
+          "4",
+          "55",
+          "60",
+          "30"
+        ],
+        [
+          "5",
+          "30",
+          "60",
+          "30"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can both deviations be calculated in a single SQL query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Calculate the maximum and minimum using window functions, then subtract the appropriate values. No GROUP BY or ORDER BY inside OVER() is needed ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "because the reference is the entire sales dataset.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, sales,\n       MAX(sales) OVER () - sales AS max_deviation,\n       sales - MIN(sales) OVER () AS min_deviation\nFROM sales_example\nORDER BY id;"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ID",
+          "Sales",
+          "Max deviation",
+          "Min deviation"
+        ],
+        [
+          "1",
+          "60",
+          "0",
+          "30"
+        ],
+        [
+          "2",
+          "40",
+          "20",
+          "10"
+        ],
+        [
+          "3",
+          "50",
+          "10",
+          "20"
+        ],
+        [
+          "4",
+          "55",
+          "5",
+          "25"
+        ],
+        [
+          "5",
+          "30",
+          "30",
+          "0"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For ID 4, sales = 55: the maximum deviation is 60 - 55 = 5, and the minimum deviation is 55 - 30 = 25. The highest sale has maximum deviation 0; the lowest sale has minimum deviation 0.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How can the same ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "result be obtained using scalar subqueries?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Supplementary equivalent solution: each scalar subquery returns one value, which can be used in the arithmetic expression for every sales row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT id, sales,\n       (SELECT MAX(sales) FROM sales_example)\n           - sales AS max_deviation,\n       sales - (SELECT MIN(sales) FROM sales_example)\n           AS min_deviation\nFROM sales_example\nORDER BY id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result: the same five rows shown above. The optimizer determines the physical execution strategy",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ".",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What are database objects?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A relational database stores data in tables consisting of rows and columns. A table is a database object. Other objects include views, indexes and stored routines. A database or sc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "hema acts as a named container for these objects in MySQL. Relationships between tables may be enforced using foreign keys.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. Which teams interact with a shared database?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Different teams use data for different business requirements. They may access the s",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ame logical data through applications, reporting tools or authorized database connections.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Role",
+          "Typical database-related work"
+        ],
+        [
+          "Software developer",
+          "Build application features and data-access queries."
+        ],
+        [
+          "Data analyst",
+          "Prepare sales reports and business insights."
+        ],
+        [
+          "Data engineer",
+          "Extract, transform and load data (ETL), or load and then transform (ELT)."
+        ],
+        [
+          "Data scientist",
+          "Prepare and analyze datasets for models."
+        ],
+        [
+          "Database administrator (DBA)",
+          "Maintain access, availability, backups and performance."
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What does a databa",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "se administrator do?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A DBA manages database configuration, accounts, privileges, backups, recovery, availability and performance. One DBA or team may support several databases or projects. For example, a service provider may manage separate banking-project",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " databases with isolated access. The DBA defines and maintains policies; the DBMS automatically enforces permissions and handles query execution. A DBA does not manually approve every SQL request.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How does an ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "application communicate with a database?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a typical login flow, a user submits credentials to a backend API. The backend queries the user account using a parameterized statement and verifies the supplied password against a stored password hash. The back",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "end then sends an appropriate authentication response. The browser normally does not execute SQL directly against the application database.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Browser -> Backend API -> Database\nBrowser <- Backend API <- Database"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. Can multiple users execute the same query ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "simultaneously?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. A DBMS supports concurrent sessions. For example, a developer and an analyst can both request a customer report. The database engine manages execution, access checks, transactions, locking and resource use. Identical query text does no",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t mean that the two requests will automatically share a cached result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. Why do repeated queries and large result sets create problems?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Repeated expensive queries consume CPU, memory and I/O resources. Large result sets also require network transfer. Man",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "y simultaneous requests may increase response time or cause timeouts. Repeated execution is redundant work, which is different from storing duplicate data in a table. Overload can affect availability, but concurrent access by itself does not mean the datab",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ase will crash.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. Why should SELECT * be avoided when only a few columns are needed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Unnecessary columns and rows increase data transfer and may expose sensitive fields. Select required columns and filter rows. SELECT * is reasonable for controlled explo",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ration.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales\nFROM orders\nWHERE customer_id = 101\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: orders 1 (100) and 10 (30).",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What problems can query-writing techniques help address?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Long queries can become difficult to read, ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "maintain and reuse, especially when joining multiple tables or repeating calculations. Subqueries, common table expressions (CTEs), views, CREATE TABLE AS SELECT (CTAS) and temporary tables organize logic in different ways. These are introductory technique",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s; their suitability depends on the requirement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. What is a subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A subquery is a query nested within another SQL statement. It can supply a scalar value, a set of values or a derived table. This example retrieves orders with sales above the overall",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " average.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT order_id, sales\nFROM orders\nWHERE sales > (SELECT AVG(sales) FROM orders)\nORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Average sales = 68. Result: orders 1 through 6.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. What is a Common Table Expression (CTE)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A CTE is a named result defined using WITH and availa",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ble within the statement. It can separate aggregation from ranking to improve readability. It is not automatically a stored table or a faster query.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "WITH customer_totals AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT customer_id, total_sales,\n       DENSE_RANK() OVER (\n           ORDER BY total_sales DESC) AS customer_rank\nFROM customer_totals\nORDER BY total_sales DESC, customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result: customers 103, 104 and 105 share rank 1; customers ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "101 and 102 share rank 2.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What is a view and how does it support query reuse?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An ordinary view stores a named query definition. It can present selected columns or a standard report to authorized users. A view generally doe",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "s not store its result rows permanently; it is evaluated using the underlying data. Access restrictions still depend on database privileges.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE VIEW customer_sales AS\nSELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id;\nSELECT * FROM customer_sales\nORDER BY total_sales DESC, customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Result: the five customer totals shown earlier.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What is CREATE TABLE AS SELECT (CTAS)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CTAS creates a new table using the result of a SELECT query. Unlike a normal view, the new table ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "contains stored rows at creation time and does not automatically reflect later changes to the source. Define required keys, indexes and constraints explicitly; they are not automatically copied in full.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE sales_snapshot AS\nSELECT * FROM customer_sales;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. What is a temporary table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A temporary table can hold intermediate rows for reuse across statements in the current session. In MySQL it is session-specific and automatically removed when the session ends. It consumes resources and is appropriat",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e only when storing intermediate data is useful.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TEMPORARY TABLE high_sales AS\nSELECT order_id, sales FROM orders\nWHERE sales >= 90;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The temporary table contains orders 1 (100), 2 (90) and 3 (90).",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. What is a stored",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " procedure?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A stored procedure is a named routine stored in the database. It can package reusable SQL operations, parameters and business logic. In MySQL, it is invoked with CALL. It may simplify access and reduce application round trips for multi-step tas",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ks, but does not automatically make the enclosed queries faster.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE PROCEDURE get_customer_sales()\nSELECT customer_id, total_sales\nFROM customer_sales;\n\nCALL get_customer_sales();"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This is a MySQL-specific introductory routine. The expected result conta",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ins the five customer totals shown earlier; row order is unspecified.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "31. What is an index and how does it improve performance?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An index is an auxiliary data structure that may help the database find matching rows without scanning every row. Indexes can as",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "sist filtering, joins or ordering, but need storage and maintenance during writes. An index on customer_id can help customer-specific order queries.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE INDEX idx_orders_customer\nON orders(customer_id);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "32. How can query performance and security be mana",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ged effectively?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use EXPLAIN to examine a query plan. Choose suitable indexes, select required data, avoid unnecessary processing and measure actual performance. Use least-privilege accounts, parameterized queries and controlled access to sensitive data. C",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "TEs, subqueries and views may be merged or materialized by the optimizer; none is universally faster. Stored procedures and indexes solve different problems.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "EXPLAIN SELECT order_id, sales\nFROM orders WHERE customer_id = 101;"
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. How do GROUP BY and window functions differ?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "GROUP BY combines rows into groups and returns one result row per",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " group. Window functions calculate a value across a set of rows without removing the individual rows. For example, SUM(sales) OVER () repeats the grand total beside every order. This is useful when both order details and aggregate values are required.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. W",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "hat is the purpose of OVER(), PARTITION BY and ORDER BY?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "OVER() identifies a window function and defines its calculation context. PARTITION BY divides the input rows into separate groups; without it, the entire result is one partition. ORDER BY inside OVER",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "() determines the calculation order. Use it to define meaningful rankings. An aggregate with an ordered window may calculate a running value instead of a full-partition total.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function_name(arguments) OVER (\n    [PARTITION BY column]\n    [ORDER BY column ASC | DESC]\n)"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Which functions can assign ranks to rows?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ROW_NUMBER(), RANK() and DENSE_RANK() are ranking window functions. They take no arguments. Supply the ranking criterion inside OVER(), such as ORDER BY sales DESC. DESC places the largest sales val",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ue first. The functions differ in how they handle tied values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How can an orders table be prepared for ranking examples?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following illustrative dataset contains ten orders, five customers and repeated sales amounts. Each order ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "is unique. The amounts are reconstructed to demonstrate ties; sales are stored as whole-number units for simplicity.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT NOT NULL,\n    sales INT NOT NULL\n);\nINSERT INTO orders VALUES\n(1, 101, 100),\n(2, 102, 90),\n(3, 103, 90),\n(4, 104, 80),\n(5, 105, 70),\n(6, 105, 70),\n(7, 104, 60),\n(8, 103, 50),\n(9, 102, 40),\n(10, 101, 30);"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can selected order details be retrieved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SELECT * retrieves all columns. Selecting only the required columns kee",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ps the result focused. ORDER BY order_id makes the display predictable.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, customer_id, sales\nFROM orders\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result: the ten inserted rows, ordered by order_id.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How does ROW_",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "NUMBER(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ") ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "assign a number to each order?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ROW_NUMBER() assigns a unique sequential number to every row, beginning at 1. Equal sales amounts still receive different numbers. order_id is included as a secondary sorting column to make numbering deterministic when sales ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "are equal.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, customer_id, sales,\n       ROW_NUMBER() OVER (\n           ORDER BY sales DESC, order_id\n       ) AS row_num\nFROM orders\nORDER BY sales DESC, order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How does RANK() handle duplicate sales values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "RANK() assigns the same ran",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "k to all rows with the same ordering value and skips the corresponding positions after a tie. For example, two orders at rank 2 are followed by rank 4. Do not include order_id in the window ordering if equal sales must share a rank.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales,\n       RANK() OVER (ORDER BY sales DESC) AS sales_rank\nFROM orders\nORDER BY sales DESC, order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The sales value 90 receives rank 2 twice. The following value 80 receives rank 4, because three rows precede it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How does DENS",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "E_",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "RANK(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ") differ from RANK()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DENSE_RANK() assigns equal ranks to equal values without leaving gaps. The ranks are consecutive across distinct sales values. Both ranking functions use only sales to identify ties in this example.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales,\n       ROW_NUMBER() OVER (\n           ORDER BY sales DESC, order_id) AS row_num,\n       RANK() OVER (ORDER BY sales DESC) AS sales_rank,\n       DENSE_RANK() OVER (\n           ORDER BY sales DESC) AS dense_sales_rank\nFROM orders\nORDER BY sales DESC, order_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Order ID",
+            "Sales",
+            "Row number",
+            "Rank",
+            "Dense rank"
+          ],
+          [
+            "1",
+            "100",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "90",
+            "2",
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "90",
+            "3",
+            "2",
+            "2"
+          ],
+          [
+            "4",
+            "80",
+            "4",
+            "4",
+            "3"
+          ],
+          [
+            "5",
+            "70",
+            "5",
+            "5",
+            "4"
+          ],
+          [
+            "6",
+            "70",
+            "6",
+            "5",
+            "4"
+          ],
+          [
+            "7",
+            "60",
+            "7",
+            "7",
+            "5"
+          ],
+          [
+            "8",
+            "50",
+            "8",
+            "8",
+            "6"
+          ],
+          [
+            "9",
+            "40",
+            "9",
+            "9",
+            "7"
+          ],
+          [
+            "10",
+            "30",
+            "10",
+            "10",
+            "8"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Which ranking function is appropriate for a requirement?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use ROW_NUMBER() for distinct ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "row positions; RANK() for competition-style positions with gaps; and DENSE_RANK() for consecutive ranks of distinct values. For an unspecified ranking requirement, confirm how ties should be handled. The outer ORDER BY controls presentation independently o",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "f the window ordering.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How can total sales be calculated for every customer?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The required unit of ranking is the customer, not the order. First combine the orders of each customer using GROUP BY and SUM(sales). The resu",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "lt has one row per customer.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY total_sales DESC, customer_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Customer ID",
+            "Total sales"
+          ],
+          [
+            "103",
+            "140"
+          ],
+          [
+            "104",
+            "140"
+          ],
+          [
+            "105",
+            "140"
+          ],
+          [
+            "101",
+            "130"
+          ],
+          [
+            "102",
+            "130"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can customers be ranked based ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "on total sales?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Apply a ranking window function to the grouped totals. DENSE_RANK() is used here so customers with the same total receive the same rank, and the next distinct total gets the next consecutive rank.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, SUM(sales) AS total_sales,\n       DENSE_RANK() OVER (\n           ORDER BY SUM(sales) DESC) AS customer_rank\nFROM orders\nGROUP BY customer_id\nORDER BY total_sales DESC, customer_id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Customer ID",
+            "Total sales",
+            "Customer rank"
+          ],
+          [
+            "103",
+            "140",
+            "1"
+          ],
+          [
+            "104",
+            "140",
+            "1"
+          ],
+          [
+            "105",
+            "140",
+            "1"
+          ],
+          [
+            "101",
+            "130",
+            "2"
+          ],
+          [
+            "102",
+            "130",
+            "2"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is meant by the deviation of each sale from the maximum and minimum sales?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In this requirement, deviation means the arithmetic distance from a reference value, not statistical standard deviation. Consider f",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ive sales: 60, 40, 50, 55 and 30. Maximum = 60 and minimum = 30. To obtain nonnegative differences, subtract each sale from the maximum and subtract the minimum from each sale.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Deviation from maximum = maximum - sales\nDeviation from minimum = sales - minimum"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How can the five sales values be stored for the calculation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use a separate table to retain the exact values in this example. The ID identifies each sales record.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE sales_example (\n    id INT PRIMARY KEY,\n    sales INT NOT NULL\n);\nINSERT INTO sales_example VALUES\n(1, 60), (2, 40), (3, 50), (4, 55), (5, 30);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. Why are window functions useful for this calculation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MAX(sales) and MIN(sales) alone return one aggregate row. Adding OVER() calculates the maximum and minimum over all five rows w",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "hile preserving the ID and sales of every row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, sales,\n       MAX(sales) OVER () AS max_sales,\n       MIN(sales) OVER () AS min_sales\nFROM sales_example\nORDER BY id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "Sales",
+            "Max sales",
+            "Min sales"
+          ],
+          [
+            "1",
+            "60",
+            "60",
+            "30"
+          ],
+          [
+            "2",
+            "40",
+            "60",
+            "30"
+          ],
+          [
+            "3",
+            "50",
+            "60",
+            "30"
+          ],
+          [
+            "4",
+            "55",
+            "60",
+            "30"
+          ],
+          [
+            "5",
+            "30",
+            "60",
+            "30"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can both deviations be calculated in a single SQL query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Calculate the maximum and minimum using window functions, then subtract the appropriate values. No GROUP BY or ORDER BY inside OVER() is needed ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "because the reference is the entire sales dataset.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, sales,\n       MAX(sales) OVER () - sales AS max_deviation,\n       sales - MIN(sales) OVER () AS min_deviation\nFROM sales_example\nORDER BY id;"
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ID",
+            "Sales",
+            "Max deviation",
+            "Min deviation"
+          ],
+          [
+            "1",
+            "60",
+            "0",
+            "30"
+          ],
+          [
+            "2",
+            "40",
+            "20",
+            "10"
+          ],
+          [
+            "3",
+            "50",
+            "10",
+            "20"
+          ],
+          [
+            "4",
+            "55",
+            "5",
+            "25"
+          ],
+          [
+            "5",
+            "30",
+            "30",
+            "0"
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For ID 4, sales = 55: the maximum deviation is 60 - 55 = 5, and the minimum deviation is 55 - 30 = 25. The highest sale has maximum deviation 0; the lowest sale has minimum deviation 0.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How can the same ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "result be obtained using scalar subqueries?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Supplementary equivalent solution: each scalar subquery returns one value, which can be used in the arithmetic expression for every sales row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT id, sales,\n       (SELECT MAX(sales) FROM sales_example)\n           - sales AS max_deviation,\n       sales - (SELECT MIN(sales) FROM sales_example)\n           AS min_deviation\nFROM sales_example\nORDER BY id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result: the same five rows shown above. The optimizer determines the physical execution strategy",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ".",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What are database objects?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A relational database stores data in tables consisting of rows and columns. A table is a database object. Other objects include views, indexes and stored routines. A database or sc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "hema acts as a named container for these objects in MySQL. Relationships between tables may be enforced using foreign keys.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. Which teams interact with a shared database?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Different teams use data for different business requirements. They may access the s",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ame logical data through applications, reporting tools or authorized database connections.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Role",
+            "Typical database-related work"
+          ],
+          [
+            "Software developer",
+            "Build application features and data-access queries."
+          ],
+          [
+            "Data analyst",
+            "Prepare sales reports and business insights."
+          ],
+          [
+            "Data engineer",
+            "Extract, transform and load data (ETL), or load and then transform (ELT)."
+          ],
+          [
+            "Data scientist",
+            "Prepare and analyze datasets for models."
+          ],
+          [
+            "Database administrator (DBA)",
+            "Maintain access, availability, backups and performance."
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What does a databa",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "se administrator do?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A DBA manages database configuration, accounts, privileges, backups, recovery, availability and performance. One DBA or team may support several databases or projects. For example, a service provider may manage separate banking-project",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " databases with isolated access. The DBA defines and maintains policies; the DBMS automatically enforces permissions and handles query execution. A DBA does not manually approve every SQL request.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How does an ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "application communicate with a database?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a typical login flow, a user submits credentials to a backend API. The backend queries the user account using a parameterized statement and verifies the supplied password against a stored password hash. The back",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "end then sends an appropriate authentication response. The browser normally does not execute SQL directly against the application database.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Browser -> Backend API -> Database\nBrowser <- Backend API <- Database"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. Can multiple users execute the same query ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "simultaneously?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. A DBMS supports concurrent sessions. For example, a developer and an analyst can both request a customer report. The database engine manages execution, access checks, transactions, locking and resource use. Identical query text does no",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t mean that the two requests will automatically share a cached result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. Why do repeated queries and large result sets create problems?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Repeated expensive queries consume CPU, memory and I/O resources. Large result sets also require network transfer. Man",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "y simultaneous requests may increase response time or cause timeouts. Repeated execution is redundant work, which is different from storing duplicate data in a table. Overload can affect availability, but concurrent access by itself does not mean the datab",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ase will crash.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. Why should SELECT * be avoided when only a few columns are needed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Unnecessary columns and rows increase data transfer and may expose sensitive fields. Select required columns and filter rows. SELECT * is reasonable for controlled explo",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ration.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales\nFROM orders\nWHERE customer_id = 101\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: orders 1 (100) and 10 (30).",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What problems can query-writing techniques help address?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Long queries can become difficult to read, ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "maintain and reuse, especially when joining multiple tables or repeating calculations. Subqueries, common table expressions (CTEs), views, CREATE TABLE AS SELECT (CTAS) and temporary tables organize logic in different ways. These are introductory technique",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s; their suitability depends on the requirement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. What is a subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A subquery is a query nested within another SQL statement. It can supply a scalar value, a set of values or a derived table. This example retrieves orders with sales above the overall",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " average.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT order_id, sales\nFROM orders\nWHERE sales > (SELECT AVG(sales) FROM orders)\nORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Average sales = 68. Result: orders 1 through 6.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. What is a Common Table Expression (CTE)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A CTE is a named result defined using WITH and availa",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ble within the statement. It can separate aggregation from ranking to improve readability. It is not automatically a stored table or a faster query.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "WITH customer_totals AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT customer_id, total_sales,\n       DENSE_RANK() OVER (\n           ORDER BY total_sales DESC) AS customer_rank\nFROM customer_totals\nORDER BY total_sales DESC, customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result: customers 103, 104 and 105 share rank 1; customers ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "101 and 102 share rank 2.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What is a view and how does it support query reuse?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An ordinary view stores a named query definition. It can present selected columns or a standard report to authorized users. A view generally doe",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "s not store its result rows permanently; it is evaluated using the underlying data. Access restrictions still depend on database privileges.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE VIEW customer_sales AS\nSELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id;\nSELECT * FROM customer_sales\nORDER BY total_sales DESC, customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Result: the five customer totals shown earlier.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What is CREATE TABLE AS SELECT (CTAS)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CTAS creates a new table using the result of a SELECT query. Unlike a normal view, the new table ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "contains stored rows at creation time and does not automatically reflect later changes to the source. Define required keys, indexes and constraints explicitly; they are not automatically copied in full.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE sales_snapshot AS\nSELECT * FROM customer_sales;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. What is a temporary table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A temporary table can hold intermediate rows for reuse across statements in the current session. In MySQL it is session-specific and automatically removed when the session ends. It consumes resources and is appropriat",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e only when storing intermediate data is useful.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TEMPORARY TABLE high_sales AS\nSELECT order_id, sales FROM orders\nWHERE sales >= 90;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The temporary table contains orders 1 (100), 2 (90) and 3 (90).",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. What is a stored",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " procedure?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A stored procedure is a named routine stored in the database. It can package reusable SQL operations, parameters and business logic. In MySQL, it is invoked with CALL. It may simplify access and reduce application round trips for multi-step tas",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ks, but does not automatically make the enclosed queries faster.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE PROCEDURE get_customer_sales()\nSELECT customer_id, total_sales\nFROM customer_sales;\n\nCALL get_customer_sales();"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This is a MySQL-specific introductory routine. The expected result conta",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ins the five customer totals shown earlier; row order is unspecified.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "31. What is an index and how does it improve performance?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An index is an auxiliary data structure that may help the database find matching rows without scanning every row. Indexes can as",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "sist filtering, joins or ordering, but need storage and maintenance during writes. An index on customer_id can help customer-specific order queries.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE INDEX idx_orders_customer\nON orders(customer_id);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "32. How can query performance and security be mana",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ged effectively?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use EXPLAIN to examine a query plan. Choose suitable indexes, select required data, avoid unnecessary processing and measure actual performance. Use least-privilege accounts, parameterized queries and controlled access to sensitive data. C",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "TEs, subqueries and views may be merged or materialized by the optimizer; none is universally faster. Stored procedures and indexes solve different problems.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "EXPLAIN SELECT order_id, sales\nFROM orders WHERE customer_id = 101;"
+      }
+    ]
+  ]
+}

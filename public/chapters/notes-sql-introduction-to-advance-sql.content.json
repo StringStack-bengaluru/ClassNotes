@@ -1,0 +1,135 @@
+{
+  "title": "Notes Sql Introduction To Advance Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-introduction-to-advance-sql.docx",
+  "items": [
+    {
+      "question": "How do GROUP BY and window functions differ?",
+      "answer": "Answer: GROUP BY combines rows into groups and returns one result row per group. Window functions calculate a value across a set of rows without removing the individual rows. For example, SUM(sales) OVER () repeats the grand total beside every order. This is useful when both order details and aggregate values are required."
+    },
+    {
+      "question": "What is the purpose of OVER(), PARTITION BY and ORDER BY?",
+      "answer": "Answer: OVER() identifies a window function and defines its calculation context. PARTITION BY divides the input rows into separate groups; without it, the entire result is one partition. ORDER BY inside OVER() determines the calculation order. Use it to define meaningful rankings. An aggregate with an ordered window may calculate a running value instead of a full-partition total. function_name(arguments) OVER ( [PARTITION BY column] [ORDER BY column ASC | DESC])"
+    },
+    {
+      "question": "Which functions can assign ranks to rows?",
+      "answer": "Answer: ROW_NUMBER(), RANK() and DENSE_RANK() are ranking window functions. They take no arguments. Supply the ranking criterion inside OVER(), such as ORDER BY sales DESC. DESC places the largest sales value first. The functions differ in how they handle tied values."
+    },
+    {
+      "question": "How can an orders table be prepared for ranking examples?",
+      "answer": "Answer: The following illustrative dataset contains ten orders, five customers and repeated sales amounts. Each order is unique. The amounts are reconstructed to demonstrate ties; sales are stored as whole-number units for simplicity.\n\n```java\nCREATE TABLE orders (    order_id INT PRIMARY KEY,    customer_id INT NOT NULL,    sales INT NOT NULL);\nINSERT INTO orders VALUES(1, 101, 100),(2, 102, 90),(3, 103, 90),(4, 104, 80),(5, 105, 70),(6, 105, 70),(7, 104, 60),(8, 103, 50),(9, 102, 40),(10, 101, 30);\n```"
+    },
+    {
+      "question": "How can selected order details be retrieved?",
+      "answer": "Answer: SELECT * retrieves all columns. Selecting only the required columns keeps the result focused. ORDER BY order_id makes the display predictable. SELECT order_id, customer_id, salesFROM ordersORDER BY order_id; Expected result: the ten inserted rows, ordered by order_id."
+    },
+    {
+      "question": "How does ROW_NUMBER() assign a number to each order?",
+      "answer": "Answer: ROW_NUMBER() assigns a unique sequential number to every row, beginning at 1. Equal sales amounts still receive different numbers. order_id is included as a secondary sorting column to make numbering deterministic when sales are equal.\n\n```java\nSELECT order_id, customer_id, sales,       ROW_NUMBER() OVER (           ORDER BY sales DESC, order_id       ) AS row_numFROM ordersORDER BY sales DESC, order_id;\n```"
+    },
+    {
+      "question": "How does RANK() handle duplicate sales values?",
+      "answer": "Answer: RANK() assigns the same rank to all rows with the same ordering value and skips the corresponding positions after a tie. For example, two orders at rank 2 are followed by rank 4. Do not include order_id in the window ordering if equal sales must share a rank.\n\n```java\nSELECT order_id, sales,       RANK() OVER (ORDER BY sales DESC) AS sales_rankFROM ordersORDER BY sales DESC, order_id;\n```\n\nThe sales value 90 receives rank 2 twice. The following value 80 receives rank 4, because three rows precede it."
+    },
+    {
+      "question": "How does DENSE_RANK() differ from RANK()?",
+      "answer": "Answer: DENSE_RANK() assigns equal ranks to equal values without leaving gaps. The ranks are consecutive across distinct sales values. Both ranking functions use only sales to identify ties in this example.\n\n```java\nSELECT order_id, sales,       ROW_NUMBER() OVER (           ORDER BY sales DESC, order_id) AS row_num,       RANK() OVER (ORDER BY sales DESC) AS sales_rank,       DENSE_RANK() OVER (           ORDER BY sales DESC) AS dense_sales_rankFROM ordersORDER BY sales DESC, order_id;\n```\n\nOrder ID Sales Row number Rank Dense rank 1 100 1 1 1 2 90 2 2 2 3 90 3 2 2 4 80 4 4 3 5 70 5 5 4 6 70 6 5 4 7 60 7 7 5 8 50 8 8 6 9 40 9 9 7 10 30 10 10 8"
+    },
+    {
+      "question": "Which ranking function is appropriate for a requirement?",
+      "answer": "Answer: Use ROW_NUMBER() for distinct row positions; RANK() for competition-style positions with gaps; and DENSE_RANK() for consecutive ranks of distinct values. For an unspecified ranking requirement, confirm how ties should be handled. The outer ORDER BY controls presentation independently of the window ordering."
+    },
+    {
+      "question": "How can total sales be calculated for every customer?",
+      "answer": "Answer: The required unit of ranking is the customer, not the order. First combine the orders of each customer using GROUP BY and SUM(sales). The result has one row per customer.\n\n```java\nSELECT customer_id, SUM(sales) AS total_salesFROM ordersGROUP BY customer_idORDER BY total_sales DESC, customer_id;\n```\n\nCustomer ID Total sales 103 140 104 140 105 140 101 130 102 130"
+    },
+    {
+      "question": "How can customers be ranked based on total sales?",
+      "answer": "Answer: Apply a ranking window function to the grouped totals. DENSE_RANK() is used here so customers with the same total receive the same rank, and the next distinct total gets the next consecutive rank.\n\n```java\nSELECT customer_id, SUM(sales) AS total_sales,       DENSE_RANK() OVER (           ORDER BY SUM(sales) DESC) AS customer_rankFROM ordersGROUP BY customer_idORDER BY total_sales DESC, customer_id;\n```\n\nCustomer ID Total sales Customer rank 103 140 1 104 140 1 105 140 1 101 130 2 102 130 2"
+    },
+    {
+      "question": "What is meant by the deviation of each sale from the maximum and minimum sales?",
+      "answer": "Answer: In this requirement, deviation means the arithmetic distance from a reference value, not statistical standard deviation. Consider five sales: 60, 40, 50, 55 and 30. Maximum = 60 and minimum = 30. To obtain nonnegative differences, subtract each sale from the maximum and subtract the minimum from each sale. Deviation from maximum = maximum - salesDeviation from minimum = sales - minimum"
+    },
+    {
+      "question": "How can the five sales values be stored for the calculation?",
+      "answer": "Answer: Use a separate table to retain the exact values in this example. The ID identifies each sales record.\n\n```java\nCREATE TABLE sales_example (    id INT PRIMARY KEY,    sales INT NOT NULL);\nINSERT INTO sales_example VALUES(1, 60), (2, 40), (3, 50), (4, 55), (5, 30);\n```"
+    },
+    {
+      "question": "Why are window functions useful for this calculation?",
+      "answer": "Answer: MAX(sales) and MIN(sales) alone return one aggregate row. Adding OVER() calculates the maximum and minimum over all five rows while preserving the ID and sales of every row.\n\n```java\nSELECT id, sales,       MAX(sales) OVER () AS max_sales,       MIN(sales) OVER () AS min_salesFROM sales_exampleORDER BY id;\n```\n\nID Sales Max sales Min sales 1 60 60 30 2 40 60 30 3 50 60 30 4 55 60 30 5 30 60 30"
+    },
+    {
+      "question": "How can both deviations be calculated in a single SQL query?",
+      "answer": "Answer: Calculate the maximum and minimum using window functions, then subtract the appropriate values. No GROUP BY or ORDER BY inside OVER() is needed because the reference is the entire sales dataset.\n\n```java\nSELECT id, sales,       MAX(sales) OVER () - sales AS max_deviation,       sales - MIN(sales) OVER () AS min_deviationFROM sales_exampleORDER BY id;\n```\n\nID Sales Max deviation Min deviation 1 60 0 30 2 40 20 10 3 50 10 20 4 55 5 25 5 30 30 0 For ID 4, sales = 55: the maximum deviation is 60 - 55 = 5, and the minimum deviation is 55 - 30 = 25. The highest sale has maximum deviation 0; the lowest sale has minimum deviation 0."
+    },
+    {
+      "question": "How can the same result be obtained using scalar subqueries?",
+      "answer": "Answer: Supplementary equivalent solution: each scalar subquery returns one value, which can be used in the arithmetic expression for every sales row.\n\n```java\nSELECT id, sales,       (SELECT MAX(sales) FROM sales_example)           - sales AS max_deviation,       sales - (SELECT MIN(sales) FROM sales_example)           AS min_deviationFROM sales_exampleORDER BY id;\n```\n\nExpected result: the same five rows shown above. The optimizer determines the physical execution strategy."
+    },
+    {
+      "question": "What are database objects?",
+      "answer": "Answer: A relational database stores data in tables consisting of rows and columns. A table is a database object. Other objects include views, indexes and stored routines. A database or schema acts as a named container for these objects in MySQL. Relationships between tables may be enforced using foreign keys."
+    },
+    {
+      "question": "Which teams interact with a shared database?",
+      "answer": "Answer: Different teams use data for different business requirements. They may access the same logical data through applications, reporting tools or authorized database connections. Role Typical database-related work Software developer Build application features and data-access queries. Data analyst Prepare sales reports and business insights. Data engineer Extract, transform and load data (ETL), or load and then transform (ELT). Data scientist Prepare and analyze datasets for models. Database administrator (DBA) Maintain access, availability, backups and performance."
+    },
+    {
+      "question": "What does a database administrator do?",
+      "answer": "Answer: A DBA manages database configuration, accounts, privileges, backups, recovery, availability and performance. One DBA or team may support several databases or projects. For example, a service provider may manage separate banking-project databases with isolated access. The DBA defines and maintains policies; the DBMS automatically enforces permissions and handles query execution. A DBA does not manually approve every SQL request."
+    },
+    {
+      "question": "How does an application communicate with a database?",
+      "answer": "Answer: For a typical login flow, a user submits credentials to a backend API. The backend queries the user account using a parameterized statement and verifies the supplied password against a stored password hash. The backend then sends an appropriate authentication response. The browser normally does not execute SQL directly against the application database. Browser -> Backend API -> DatabaseBrowser <- Backend API <- Database"
+    },
+    {
+      "question": "Can multiple users execute the same query simultaneously?",
+      "answer": "Answer: Yes. A DBMS supports concurrent sessions. For example, a developer and an analyst can both request a customer report. The database engine manages execution, access checks, transactions, locking and resource use. Identical query text does not mean that the two requests will automatically share a cached result."
+    },
+    {
+      "question": "Why do repeated queries and large result sets create problems?",
+      "answer": "Answer: Repeated expensive queries consume CPU, memory and I/O resources. Large result sets also require network transfer. Many simultaneous requests may increase response time or cause timeouts. Repeated execution is redundant work, which is different from storing duplicate data in a table. Overload can affect availability, but concurrent access by itself does not mean the database will crash."
+    },
+    {
+      "question": "Why should SELECT * be avoided when only a few columns are needed?",
+      "answer": "Answer: Unnecessary columns and rows increase data transfer and may expose sensitive fields. Select required columns and filter rows. SELECT * is reasonable for controlled exploration.\n\n```java\nSELECT order_id, salesFROM ordersWHERE customer_id = 101ORDER BY order_id;\n```\n\nResult: orders 1 (100) and 10 (30)."
+    },
+    {
+      "question": "What problems can query-writing techniques help address?",
+      "answer": "Answer: Long queries can become difficult to read, maintain and reuse, especially when joining multiple tables or repeating calculations. Subqueries, common table expressions (CTEs), views, CREATE TABLE AS SELECT (CTAS) and temporary tables organize logic in different ways. These are introductory techniques; their suitability depends on the requirement."
+    },
+    {
+      "question": "What is a subquery?",
+      "answer": "Answer: A subquery is a query nested within another SQL statement. It can supply a scalar value, a set of values or a derived table. This example retrieves orders with sales above the overall average.\n\n```java\nSELECT order_id, salesFROM ordersWHERE sales > (SELECT AVG(sales) FROM orders)ORDER BY order_id;\n```\n\nAverage sales = 68. Result: orders 1 through 6."
+    },
+    {
+      "question": "What is a Common Table Expression (CTE)?",
+      "answer": "Answer: A CTE is a named result defined using WITH and available within the statement. It can separate aggregation from ranking to improve readability. It is not automatically a stored table or a faster query.\n\n```java\nWITH customer_totals AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id)SELECT customer_id, total_sales,       DENSE_RANK() OVER (           ORDER BY total_sales DESC) AS customer_rankFROM customer_totalsORDER BY total_sales DESC, customer_id;\n```\n\nExpected result: customers 103, 104 and 105 share rank 1; customers 101 and 102 share rank 2."
+    },
+    {
+      "question": "What is a view and how does it support query reuse?",
+      "answer": "Answer: An ordinary view stores a named query definition. It can present selected columns or a standard report to authorized users. A view generally does not store its result rows permanently; it is evaluated using the underlying data. Access restrictions still depend on database privileges.\n\n```java\nCREATE VIEW customer_sales ASSELECT customer_id, SUM(sales) AS total_salesFROM ordersGROUP BY customer_id;\n```\n\nSELECT * FROM customer_salesORDER BY total_sales DESC, customer_id; Result: the five customer totals shown earlier."
+    },
+    {
+      "question": "What is CREATE TABLE AS SELECT (CTAS)?",
+      "answer": "Answer: CTAS creates a new table using the result of a SELECT query. Unlike a normal view, the new table contains stored rows at creation time and does not automatically reflect later changes to the source. Define required keys, indexes and constraints explicitly; they are not automatically copied in full. CREATE TABLE sales_snapshot ASSELECT * FROM customer_sales;"
+    },
+    {
+      "question": "What is a temporary table?",
+      "answer": "Answer: A temporary table can hold intermediate rows for reuse across statements in the current session. In MySQL it is session-specific and automatically removed when the session ends. It consumes resources and is appropriate only when storing intermediate data is useful.\n\n```java\nCREATE TEMPORARY TABLE high_sales ASSELECT order_id, sales FROM ordersWHERE sales >= 90;\n```\n\nThe temporary table contains orders 1 (100), 2 (90) and 3 (90)."
+    },
+    {
+      "question": "What is a stored procedure?",
+      "answer": "Answer: A stored procedure is a named routine stored in the database. It can package reusable SQL operations, parameters and business logic. In MySQL, it is invoked with CALL. It may simplify access and reduce application round trips for multi-step tasks, but does not automatically make the enclosed queries faster.\n\n```java\nCREATE PROCEDURE get_customer_sales()SELECT customer_id, total_salesFROM customer_sales;CALL get_customer_sales();\n```\n\nThis is a MySQL-specific introductory routine. The expected result contains the five customer totals shown earlier; row order is unspecified."
+    },
+    {
+      "question": "What is an index and how does it improve performance?",
+      "answer": "Answer: An index is an auxiliary data structure that may help the database find matching rows without scanning every row. Indexes can assist filtering, joins or ordering, but need storage and maintenance during writes. An index on customer_id can help customer-specific order queries.\n\n```java\nCREATE INDEX idx_orders_customerON orders(customer_id);\n```"
+    },
+    {
+      "question": "How can query performance and security be managed effectively?",
+      "answer": "Answer: Use EXPLAIN to examine a query plan. Choose suitable indexes, select required data, avoid unnecessary processing and measure actual performance. Use least-privilege accounts, parameterized queries and controlled access to sensitive data. CTEs, subqueries and views may be merged or materialized by the optimizer; none is universally faster. Stored procedures and indexes solve different problems.\n\n```java\nEXPLAIN SELECT order_id, salesFROM orders WHERE customer_id = 101;\n```"
+    }
+  ]
+}
