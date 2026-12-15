@@ -1,0 +1,103 @@
+{
+  "title": "Notes Introduction To Props In React And Refactoring The App And Document Properties",
+  "itemsPerPage": 2,
+  "source": "notes-introduction-to-props-in-react-and-refactoring-the-app-and-document-properties.docx",
+  "items": [
+    {
+      "question": "How is the MovieDucks interface divided into components?",
+      "answer": "Answer: The App component combines the Header, MovieGrid and Footer. MovieGrid displays the collection of movies, while each movie card presents the details of one movie. This separates the page layout from the repeated movie information. App Header MovieGrid MovieCard (movie 1) MovieCard (movie 2) MovieCard (movie 3) Footer"
+    },
+    {
+      "question": "How can movie information be represented in JSON?",
+      "answer": "Answer: A JSON array contains movie records with properties such as id, title, image, genre and rating. Each record represents one movie. The following illustrative dataset reconstructs the movie-card structure; the original data and images are unavailable. Save it as public/movies.json in a Create React App project. [ { \"id\": 1, \"title\": \"Dark Storm\", \"genre\": \"Drama\", \"rating\": 8.5, \"image\": \"images/dark.svg\" }, { \"id\": 2, \"title\": \"Whisper of Fate\", \"genre\": \"Mystery\", \"rating\": 7.8, \"image\": \"images/whisper.svg\" }, { \"id\": 3, \"title\": \"Beyond the Edge\", \"genre\": \"Adventure\", \"rating\": 8.2, \"image\": \"images/edge.svg\" }]"
+    },
+    {
+      "question": "Why should every movie have a unique ID?",
+      "answer": "Answer: An ID identifies a particular record independently of its position in the array. Movie titles need not be unique. A stable ID is useful when locating, filtering or updating records, and can be used as the React key when rendering a list."
+    },
+    {
+      "question": "How does the browser obtain JSON from the public folder?",
+      "answer": "Answer: The development server serves files in public as static resources. For example, public/movies.json can be requested at /movies.json when the application is hosted at the domain root. Fetch sends an HTTP request, and response.json() converts the JSON response body into JavaScript data. This does not require a backend database for the local demonstration. async function loadMovies() { const response = await fetch(\"/movies.json\"); if (!response.ok) { throw new Error(`HTTP ${response.status}`); } return await response.json();}"
+    },
+    {
+      "question": "Why are useState and useEffect useful in MovieGrid?",
+      "answer": "Answer: useState retains the movie array between renders. useEffect can synchronize the component with an external resource by requesting JSON after the component is committed. The setter schedules another render with the received data. useEffect is not required for every state update; event handlers can update state directly.\n\n```java\nconst [movies, setMovies] = useState([]);\n```"
+    },
+    {
+      "question": "How can MovieGrid load movie records when it mounts?",
+      "answer": "Answer: The effect below requests the JSON file and updates state on success. An empty dependency array means the effect has no reactive dependencies. React may run an extra setup/cleanup cycle in development Strict Mode. Cleanup prevents an obsolete request from updating this component.\n\n```java\nuseEffect(() => {  const controller = new AbortController();  fetch(\"/movies.json\", { signal: controller.signal })    .then(response => {      if (!response.ok) throw new Error(\"Load failed\");      return response.json();    })    .then(data => {      if (!controller.signal.aborted) setMovies(data);    })    .catch(error => {      if (!controller.signal.aborted) setError(error.message);    });  return () => controller.abort();}, []);\n```\n\nThis fragment assumes that movies/setMovies and error/setError have already been declared with useState. The complete component is provided below."
+    },
+    {
+      "question": "How does map() help generate movie cards?",
+      "answer": "Answer: The map() method visits each element in an array and returns a new array of transformed values. In React, each callback can return JSX for one movie. React then renders the resulting list. It is not necessary to write a separate hard-coded card for each movie.\n\n```java\nconst titles = movies.map(movie => movie.title);console.log(titles);\n```\n\nExpected output: [\"Dark Storm\", \"Whisper of Fate\", \"Beyond the Edge\"]"
+    },
+    {
+      "question": "How can JSX display the properties of an individual movie?",
+      "answer": "Answer: JavaScript expressions are placed inside JSX curly braces. For example, movie.title produces the title, and movie.rating produces the rating. The img element uses src and alt attributes, and CSS classes are assigned using className. function MovieCard({ movie }) { return ( <article className=\"movie-card\"> <img src={`/${movie.image}`} alt={movie.title} /> <h2>{movie.title}</h2> <p>{movie.genre}</p> <p>Rating: {movie.rating}</p> </article> );}"
+    },
+    {
+      "question": "How does MovieGrid create one MovieCard for every record?",
+      "answer": "Answer: The callback receives a movie object and returns a MovieCard element. The movie prop passes the record to that component, and key identifies the corresponding item among its siblings. function MovieGrid({ movies }) { return ( <section className=\"movie-grid\"> {movies.map(movie => ( <MovieCard key={movie.id} movie={movie} /> ))} </section> );} Expected output: Dark Storm Whisper of Fate Beyond the EdgeDrama Mystery AdventureRating: 8.5 Rating: 7.8 Rating: 8.2"
+    },
+    {
+      "question": "What is the purpose of the key prop in a React list?",
+      "answer": "Answer: React uses keys to match list elements between renders, especially when items are inserted, removed or reordered. A key should be stable and unique among siblings. Using movie.id is preferable to using the array index for a changing movie list. movies.map(movie => ( <MovieCard key={movie.id} movie={movie} />))"
+    },
+    {
+      "question": "What happens if the key is missing or duplicated?",
+      "answer": "Answer: React can display the list but may report a warning. Missing or duplicate keys can cause incorrect matching of component instances when the list changes. Keys do not have to be globally unique. They should not be generated randomly on every render, because doing so destroys their stability."
+    },
+    {
+      "question": "What is the difference between a key and a normal prop?",
+      "answer": "Answer: A key is special information used by React and is not passed to the child as a normal prop. If MovieCard needs the ID, it should read movie.id from its movie prop or receive a separate id prop. Props are read-only inputs from the parent; state is managed by the component that owns it."
+    },
+    {
+      "question": "How can object destructuring simplify a MovieCard component?",
+      "answer": "Answer: Destructuring extracts the values needed from a movie object. The resulting local variables can be used directly inside JSX. This is a supplementary alternative to repeatedly writing movie.title and movie.genre. function MovieCard({ movie }) { const { title, image, genre, rating } = movie; return ( <article> <img src={`/${image}`} alt={title} /> <h2>{title}</h2> <p>{genre} | {rating}</p> </article> );}"
+    },
+    {
+      "question": "How are movie poster images connected to movie records?",
+      "answer": "Answer: The image field stores a file path, rather than the image pixels. If images are in public/images, a record with image: \"images/dark.svg\" can be displayed using the URL /images/dark.svg. This root-relative example assumes deployment at the domain root. A subdirectory deployment must use its configured base URL. Images in src can instead be imported through the build system. <img src={`/${movie.image}`} alt={movie.title} />"
+    },
+    {
+      "question": "How does CSS Grid arrange movie cards?",
+      "answer": "Answer: The movie-grid container uses CSS Grid to position cards in rows and columns. The repeat(auto-fit, minmax(...)) rule allows the number of columns to change with available space. The gap property creates space between cards. .movie-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 16px;} .movie-card { border: 1px solid #ccc; border-radius: 8px; padding: 12px;}.movie-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block;}"
+    },
+    {
+      "question": "What is the difference between the movie-grid and movie-card CSS classes?",
+      "answer": "Answer: movie-grid styles the parent container and controls how multiple cards are arranged. movie-card styles an individual card, including its border, padding and poster image. The JSX className must match the corresponding CSS selector."
+    },
+    {
+      "question": "Why might movie images or movie details fail to appear?",
+      "answer": "Answer: The JSON file or image path may be incorrect, the property names may not match the data, or the fetch request may have failed. Inspect the Network panel for the resource URL and status code, and the Console for JavaScript errors. For a missing image, the alt text provides an accessible text alternative. Ensure that the JSON data is an array before calling map()."
+    },
+    {
+      "question": "What files are required for a minimal MovieDucks movie grid?",
+      "answer": "Answer: The following reconstructed implementation combines the recoverable concepts into a complete starter page. It assumes an existing Create React App project and its React entry point. The JSON data is provided in Question 2, and the stylesheet in Question 15. The example uses three placeholder poster files instead of the unavailable original assets. movieducks/ public/ movies.json images/ dark.svg whisper.svg edge.svg src/ components/ MovieGrid.js MovieCard.js App.js MovieGrid.css index.js A minimal placeholder poster can be saved as each of the three SVG filenames. The same simple image may be used for all three; the card title is displayed separately. <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 300\"> <rect width=\"200\" height=\"300\" fill=\"#dce5ee\" /> <text x=\"100\" y=\"150\" text-anchor=\"middle\" font-size=\"20\">Movie</text></svg>"
+    },
+    {
+      "question": "How is the reusable MovieCard component implemented?",
+      "answer": "Answer: The child component receives one movie object through props and displays its poster, title, genre and rating. Save the following as src/components/MovieCard.js.\n\n```java\nimport React from \"react\";export default function MovieCard({ movie }) {  return (    <article className=\"movie-card\">      <img src={`/${movie.image}`} alt={movie.title} />      <h2>{movie.title}</h2>      <p>Genre: {movie.genre}</p>      <p>Rating: {movie.rating}</p>    </article>  );}\n```"
+    },
+    {
+      "question": "How is the data-loading MovieGrid component implemented?",
+      "answer": "Answer: Save this component as src/components/MovieGrid.js. The state begins as an empty array. The effect loads the JSON and handles request errors. After the data has been received, map() creates the movie cards. Loading, error and empty states are supplementary safeguards.\n\n```java\nimport React, { useState, useEffect } from \"react\";import MovieCard from \"./MovieCard\";import \"../MovieGrid.css\";export default function MovieGrid() {  const [movies, setMovies] = useState([]);  const [loading, setLoading] = useState(true);  const [error, setError] = useState(null);  useEffect(() => {    const controller = new AbortController();    async function load() {      try {        const response = await fetch(\"/movies.json\", {          signal: controller.signal        });        if (!response.ok) {          throw new Error(`HTTP ${response.status}`);        }        const data = await response.json();        if (!Array.isArray(data)) {          throw new Error(\"Expected a movie array\");        }        if (!controller.signal.aborted) setMovies(data);      } catch (err) {        if (!controller.signal.aborted) setError(err.message);      } finally {        if (!controller.signal.aborted) setLoading(false);      }    }    load();    return () => controller.abort();  }, []);\n```\n\nMovieGrid.js (continued):\n\n```java\nif (loading) return <p>Loading movies...</p>;  if (error) return <p>{error}</p>;  if (movies.length === 0) return <p>No movies found.</p>;  return (    <section className=\"movie-grid\">      {movies.map(movie => (        <MovieCard key={movie.id} movie={movie} />      ))}    </section>  );}\n```"
+    },
+    {
+      "question": "How is MovieGrid integrated into the main App component?",
+      "answer": "Answer: App renders the main heading, MovieGrid and footer. This minimal reconstructed App uses inline header and footer markup; existing Header and Footer components can be retained instead. Save the following as src/App.js.\n\n```java\nimport React from \"react\";import MovieGrid from \"./components/MovieGrid\";export default function App() {  return (    <>      <header><h1>MovieDucks</h1></header>      <main><MovieGrid /></main>      <footer>MovieDucks</footer>    </>  );}\n```\n\nThe existing index.js mounts App into the root element in public/index.html. A minimal React 18+ entry point is:\n\n```java\nimport React from \"react\";import { createRoot } from \"react-dom/client\";import App from \"./App\";createRoot(document.getElementById(\"root\"))  .render(<App />);\n```"
+    },
+    {
+      "question": "What output does the completed movie grid produce?",
+      "answer": "Answer: With the development server running using npm start, the page initially displays Loading movies... and then shows three cards. Each card includes an image, title, genre and rating. The layout is responsive, so the cards may wrap into multiple rows on a narrow screen. Expected output: MovieDucks[Movie poster] [Movie poster]Dark Storm Whisper of FateGenre: Drama Genre: MysteryRating: 8.5 Rating: 7.8[Movie poster]Beyond the EdgeGenre: AdventureRating: 8.2MovieDucks"
+    },
+    {
+      "question": "How can the same grid display only movies of a selected genre?",
+      "answer": "Answer: As a supplementary application of filter() and map(), filter the movie array by genre and then map the matching records to cards. The original movie state remains unchanged. For a dynamic selection, store the selected genre in state and derive the filtered list during rendering.\n\n```java\nconst selectedGenre = \"Drama\";const visibleMovies = movies.filter(  movie => movie.genre === selectedGenre);return (  <section className=\"movie-grid\">    {visibleMovies.map(movie => (      <MovieCard key={movie.id} movie={movie} />    ))}  </section>);\n```\n\nExpected output: Dark StormGenre: DramaRating: 8.5"
+    },
+    {
+      "question": "How does the complete data-to-interface workflow operate?",
+      "answer": "Answer: The browser loads the React application. App renders MovieGrid, whose effect requests movies.json. The JSON response is parsed into an array and stored using setMovies. React renders MovieGrid again. The map callback creates a keyed MovieCard element for each record; each child reads its props and returns JSX. React commits the required DOM updates, and CSS arranges the cards. movies.json --> fetch() --> response.json() --> setMovies(data) --> render --> map() --> MovieCard elements --> DOM updates --> styled movie grid"
+    }
+  ]
+}

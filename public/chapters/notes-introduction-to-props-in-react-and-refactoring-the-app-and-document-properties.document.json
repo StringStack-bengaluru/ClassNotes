@@ -1,0 +1,2302 @@
+{
+  "title": "Notes Introduction To Props In React And Refactoring The App And Document Properties",
+  "mode": "document",
+  "source": "notes-introduction-to-props-in-react-and-refactoring-the-app-and-document-properties.docx",
+  "pageCount": 10,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. How is the MovieDucks interface divided into components?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The App component combines the Header, MovieGrid and ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "Footer. MovieGrid displays the collection of movies, while each movie card presents the details of one movie. This separates the page layout from the repeated movie information.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "App\n  Header\n  MovieGrid\n    MovieCard (movie 1)\n    MovieCard (movie 2)\n    MovieCard (movie 3)\n  Footer"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How can movie information be represented in JSON?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A JSON array contains movie records with properties such as id, title, image, genre and rating. Each record represents one movie. The following illustrative dataset reconstruc",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ts the movie-card structure; the original data and images are unavailable. Save it as public/movies.json in a Create React App project.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[\n  {\n    \"id\": 1,\n    \"title\": \"Dark Storm\",\n    \"genre\": \"Drama\",\n    \"rating\": 8.5,\n    \"image\": \"images/dark.svg\"\n  },\n  {\n    \"id\": 2,\n    \"title\": \"Whisper of Fate\",\n    \"genre\": \"Mystery\",\n    \"rating\": 7.8,\n    \"image\": \"images/whisper.svg\"\n  },\n  {\n    \"id\": 3,\n    \"title\": \"Beyond the Edge\",\n    \"genre\": \"Adventure\",\n    \"rating\": 8.2,\n    \"image\": \"images/edge.svg\"\n  }\n]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why should every movie have a unique ID?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An ID identifies a particular record independently of its position in the array. Movie titles need not be unique. A stable ID is useful when ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "locating, filtering or updating records, and can be used as th",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e React key when rendering a list.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How does the browser obtain JSON from the public folder?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The development server serves files in public as static resources. For example, public/movies.json can be requested at /movies.json when the application is hoste",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d at the domain root. Fetch sends an HTTP request, and response.json() converts the JSON response body into JavaScript data. This does not require a backend database for the local demonstration.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "async function loadMovies() {\n  const response = await fetch(\"/movies.json\");\n  if (!response.ok) {\n    throw new Error(`HTTP ${response.status}`);\n  }\n  return await response.json();\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Why are useState and useEffect useful in MovieGrid?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "useState retains the movie array between renders. useEffect can synchronize ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "the component with an external resource by requesting JSON after the component is committed. The setter schedules another render with the received data. useEffect is not required for every state update; event handlers can update state directly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const [movies, setMovies] = useState([]);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How can MovieGrid load movie records when it mounts?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The effect below requests the JSON file and updates state on success. An empty dependency array means the effect has no reactive dependencies. React may run an extra set",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "up/cleanup cycle in development Strict Mode. Cleanup prevents an obsolete request from updating this component.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "useEffect(() => {\n  const controller = new AbortController();\n  fetch(\"/movies.json\", { signal: controller.signal })\n    .then(response => {\n      if (!response.ok) throw new Error(\"Load failed\");\n      return response.json();\n    })\n    .then(data => {\n      if (!controller.signal.aborted) setMovies(data);\n    })\n    .catch(error => {\n      if (!controller.signal.aborted) setError(error.message);\n    });\n  return () => controller.abort();\n}, []);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This fragment assumes that movies/setMovies and error/setError have already been declared with useState. The complete component is provided below.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How does ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "map(",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": ") help gene",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "rate movie cards?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The map() method visits each element in an array and returns a new array of transformed values. In React, each callback can return JSX for one movie. React then renders the resulting list. It is not necessary to write a separate hard-code",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "d card for each movie.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const titles = movies.map(movie => movie.title);\nconsole.log(titles);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "[\"Dark Storm\", \"Whisper of Fate\", \"Beyond the Edge\"]"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How can JSX display the properties of an individual movie?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JavaScript expressions are plac",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ed inside JSX curly braces. For example, movie.title produces the title, and movie.rating produces the rating. The img element uses src and alt attributes, and CSS classes are assigned using className.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function MovieCard({ movie }) {\n  return (\n    <article className=\"movie-card\">\n      <img src={`/${movie.image}`} alt={movie.title} />\n      <h2>{movie.title}</h2>\n      <p>{movie.genre}</p>\n      <p>Rating: {movie.rating}</p>\n    </article>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How does MovieGrid create one MovieCard for every record?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The callback receives a movie object and returns a MovieCard element. The movie prop passes the record to that component, and key identifies the corresponding item among its siblings.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function MovieGrid({ movies }) {\n  return (\n    <section className=\"movie-grid\">\n      {movies.map(movie => (\n        <MovieCard key={movie.id} movie={movie} />\n      ))}\n    </section>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Dark Storm     Whisper of Fate     Beyond the Edge\nDrama          Mystery             Adventure\nRating: 8.5    Rating: 7.8         Rating: 8.2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is the purpose of the key prop in a React list?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "React uses keys to match list elements between renders, especially when items are inserted, removed or reordered. A key should be stable and unique among siblings. Using mov",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ie.id is preferable to using the array index for a changing movie list.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "movies.map(movie => (\n  <MovieCard key={movie.id} movie={movie} />\n))"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What happens if the key is missing or duplicated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "React can display the list but may report a warning. Missing",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " or duplicate keys can cause incorrect matching of component instances when the list changes. Keys do not have to be globally unique. They should not be generated randomly on every render, because doing so destroys their stability.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is the differen",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ce between a key and a normal prop?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A key is special information used by React and is not passed to the child as a normal prop. If MovieCard needs the ID, it should read movie.id from its movie prop or receive a separate id prop. Props are read-only inputs",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " from the parent; state is managed by the component that owns it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How can object destructuring simplify a MovieCard component?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Destructuring extracts the values needed from a movie object. The resulting local variables can be used directly inside JSX. ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "This is a supplementary alternative to repeatedly writing movie.title and movie.genre.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function MovieCard({ movie }) {\n  const { title, image, genre, rating } = movie;\n  return (\n    <article>\n      <img src={`/${image}`} alt={title} />\n      <h2>{title}</h2>\n      <p>{genre} | {rating}</p>\n    </article>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How are movie poster images connected to movie records?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The image field stores a file path, rather than the image pixels. If images are in public/images, a record with ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "image: \"images/dark.svg\" can be displayed using the URL /images/dark.svg. This root-relative example assumes deployment at the domain root. A subdirectory deployment must use its configured base URL. Images in src can instead be imported through the build ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "system.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "<img src={`/${movie.image}`} alt={movie.title} />"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How does CSS Grid arrange movie cards?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The movie-grid container uses CSS Grid to position cards in rows and columns. The repeat(auto-fit, minmax(...)) rule allows the number of columns to change",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " with available space. The gap property creates space between cards.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": ".movie-grid {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fit, minmax(220px, 1fr));\n  gap: 16px;\n  padding: 16px;\n}\n.movie-card {\n  border: 1px solid #ccc;\n  border-radius: 8px;\n  padding: 12px;\n}\n.movie-card img {\n  width: 100%;\n  aspect-ratio: 2 / 3;\n  object-fit: cover;\n  display: block;\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What is the difference between the movie-grid and movie-card CSS classes?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "movie-grid styles the parent container and controls how m",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ultiple cards are arranged. movie-card styles an individual card, including its border, padding and poster image. The JSX className must match the corresponding CSS selector.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. Why might movie images or movie details fail to appear?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The JSON file or imag",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "e path may be incorrect, the property names may not match the data, or the fetch request may have failed. Inspect the Network panel for the resource URL and status code, and the Console for JavaScript errors. For a missing image, the alt text provides an a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ccessible text alternative. Ensure that the JSON data is an array before calling map().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What files are required for a minimal MovieDucks movie grid?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following reconstructed implementation combines the recoverab",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "le concepts into a complete starter page. It assumes an existing Create React App project and its React entry point. The JSON data is provided in Question 2, and the stylesheet in Question 15. The example uses three placeholder poster files instead of the ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "unavailable original assets.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "movieducks/",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "  public/\n    movies.json\n    images/\n      dark.svg\n      whisper.svg\n      edge.svg\n  src/\n    components/\n      MovieGrid.js\n      MovieCard.js\n    App.js\n    MovieGrid.css\n    index.js"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A minimal placeholder post",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "er can be saved as each of the three SVG filenames. The same simple image may be used for all three; the card title is displayed separately.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "<svg xmlns=\"http://www.w3.org/2000/svg\"\n     viewBox=\"0 0 200 300\">\n  <rect width=\"200\" height=\"300\" fill=\"#dce5ee\" />\n  <text x=\"100\" y=\"150\" text-anchor=\"middle\"\n        font-size=\"20\">Movie</text>\n</svg>"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How is the reusable MovieCard component implemented?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The child component receives one movie object through props and displays its poster, title, genre and ratin",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "g. Save the following as src/components/MovieCard.js.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import React from \"react\";\n\nexport default function MovieCard({ movie }) {\n  return (\n    <article className=\"movie-card\">\n      <img src={`/${movie.image}`} alt={movie.title} />\n      <h2>{movie.title}</h2>\n      <p>Genre: {movie.genre}</p>\n      <p>Rating: {movie.rating}</p>\n    </article>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How is the data-loading MovieGrid component implemented?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Save this component as src/components/MovieGrid.js. The state begins as an empty array. The effec",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "t loads the JSON and handles request errors. After the data has been received, map() creates the movie cards. Loading, error and empty states are supplementary safeguards.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import React, { useState, useEffect } from \"react\";\nimport MovieCard from \"./MovieCard\";\nimport \"../MovieGrid.css\";\n\nexport default function MovieGrid() {\n  const [movies, setMovies] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    const controller = new AbortController();\n    async function load() {\n      try {\n        const response = await fetch(\"/movies.json\", {\n          signal: controller.signal\n        });\n        if (!response.ok) {\n          throw new Error(`HTTP ${response.status}`);\n        }\n        const data = await response.json();\n        if (!Array.isArray(data)) {\n          throw new Error(\"Expected a movie array\");\n        }\n        if (!controller.signal.aborted) setMovies(data);\n      } catch (err) {\n        if (!controller.signal.aborted) setError(err.message);\n      } finally {\n        if (!controller.signal.aborted) setLoading(false);\n      }\n    }\n    load();\n    return () => controller.abort();\n  }, []);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MovieGrid.js (continued):",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "if (loading) return <p>Loading movies...</p>;\n  if (error) return <p>{error}</p>;\n  if (movies.length === 0) return <p>No movies found.</p>;\n\n  return (\n    <section className=\"movie-grid\">\n      {movies.map(movie => (\n        <MovieCard key={movie.id} movie={movie} />\n      ))}\n    </section>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "is MovieGrid integrated into the main App component?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "App renders the main heading, MovieGrid and footer. This minimal reconstructed App uses inline header and footer markup; existing Header and Footer components can be retained instead. Save the following ",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "as src/App.js.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import React from \"react\";\nimport MovieGrid from \"./components/MovieGrid\";\n\nexport default function App() {\n  return (\n    <>\n      <header><h1>MovieDucks</h1></header>\n      <main><MovieGrid /></main>\n      <footer>MovieDucks</footer>\n    </>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The existing index.js mounts App into the root element in public/index.html. A minimal React 18+ entry point is:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import React from \"react\";\nimport { createRoot } from \"react-dom/client\";\nimport App from \"./App\";\n\ncreateRoot(document.getElementById(\"root\"))\n  .render(<App />);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. What output does the completed movie grid produce?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "With the development server running using npm start, the page initially displays Loading movies... and then shows three cards. Each card includes an image, title, genre a",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "nd rating. The layout is responsive, so the cards may wrap into multiple rows on a narrow screen.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "MovieDucks\n\n[Movie poster]     [Movie poster]\nDark Storm         Whisper of Fate\nGenre: Drama       Genre: Mystery\nRating: 8.5        Rating: 7.8\n\n[Movie poster]\nBeyond the Edge\nGenre: Adventure\nRating: 8.2\n\nMovieDucks"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How can the same grid display only movies of a selected genre?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "As a supplementary application of filter() and map(), filter the movie array by genre and then map the matching",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": " records to cards. The original movie state remains unchanged. For a dynamic selection, store the selected genre in state and derive the filtered list during rendering.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const selectedGenre = \"Drama\";\nconst visibleMovies = movies.filter(\n  movie => movie.genre === selectedGenre\n);\nreturn (\n  <section className=\"movie-grid\">\n    {visibleMovies.map(movie => (\n      <MovieCard key={movie.id} movie={movie} />\n    ))}\n  </section>\n);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Dark Storm\nGenre: Drama\nRating: 8.5"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How does the complete d",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "ata-to-interface workflow operate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The browser loads the React application. App renders MovieGrid, whose effect requests movies.json. The JSON response is parsed into an array and stored using setMovies. React renders MovieGrid again. The map callback crea",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        },
+        {
+          "text": "tes a keyed MovieCard element for each record; each child reads its props and returns JSX. React commits the required DOM updates, and CSS arranges the cards.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "movies.json --> fetch() --> response.json()\n            --> setMovies(data) --> render\n            --> map() --> MovieCard elements\n            --> DOM updates --> styled movie grid"
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. How is the MovieDucks interface divided into components?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The App component combines the Header, MovieGrid and ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "Footer. MovieGrid displays the collection of movies, while each movie card presents the details of one movie. This separates the page layout from the repeated movie information.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "App\n  Header\n  MovieGrid\n    MovieCard (movie 1)\n    MovieCard (movie 2)\n    MovieCard (movie 3)\n  Footer"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How can movie information be represented in JSON?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A JSON array contains movie records with properties such as id, title, image, genre and rating. Each record represents one movie. The following illustrative dataset reconstruc",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ts the movie-card structure; the original data and images are unavailable. Save it as public/movies.json in a Create React App project.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[\n  {\n    \"id\": 1,\n    \"title\": \"Dark Storm\",\n    \"genre\": \"Drama\",\n    \"rating\": 8.5,\n    \"image\": \"images/dark.svg\"\n  },\n  {\n    \"id\": 2,\n    \"title\": \"Whisper of Fate\",\n    \"genre\": \"Mystery\",\n    \"rating\": 7.8,\n    \"image\": \"images/whisper.svg\"\n  },\n  {\n    \"id\": 3,\n    \"title\": \"Beyond the Edge\",\n    \"genre\": \"Adventure\",\n    \"rating\": 8.2,\n    \"image\": \"images/edge.svg\"\n  }\n]"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why should every movie have a unique ID?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An ID identifies a particular record independently of its position in the array. Movie titles need not be unique. A stable ID is useful when ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "locating, filtering or updating records, and can be used as th",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e React key when rendering a list.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How does the browser obtain JSON from the public folder?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The development server serves files in public as static resources. For example, public/movies.json can be requested at /movies.json when the application is hoste",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d at the domain root. Fetch sends an HTTP request, and response.json() converts the JSON response body into JavaScript data. This does not require a backend database for the local demonstration.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "async function loadMovies() {\n  const response = await fetch(\"/movies.json\");\n  if (!response.ok) {\n    throw new Error(`HTTP ${response.status}`);\n  }\n  return await response.json();\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Why are useState and useEffect useful in MovieGrid?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "useState retains the movie array between renders. useEffect can synchronize ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "the component with an external resource by requesting JSON after the component is committed. The setter schedules another render with the received data. useEffect is not required for every state update; event handlers can update state directly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const [movies, setMovies] = useState([]);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How can MovieGrid load movie records when it mounts?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The effect below requests the JSON file and updates state on success. An empty dependency array means the effect has no reactive dependencies. React may run an extra set",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "up/cleanup cycle in development Strict Mode. Cleanup prevents an obsolete request from updating this component.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "useEffect(() => {\n  const controller = new AbortController();\n  fetch(\"/movies.json\", { signal: controller.signal })\n    .then(response => {\n      if (!response.ok) throw new Error(\"Load failed\");\n      return response.json();\n    })\n    .then(data => {\n      if (!controller.signal.aborted) setMovies(data);\n    })\n    .catch(error => {\n      if (!controller.signal.aborted) setError(error.message);\n    });\n  return () => controller.abort();\n}, []);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This fragment assumes that movies/setMovies and error/setError have already been declared with useState. The complete component is provided below.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How does ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "map(",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": ") help gene",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "rate movie cards?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The map() method visits each element in an array and returns a new array of transformed values. In React, each callback can return JSX for one movie. React then renders the resulting list. It is not necessary to write a separate hard-code",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "d card for each movie.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const titles = movies.map(movie => movie.title);\nconsole.log(titles);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "[\"Dark Storm\", \"Whisper of Fate\", \"Beyond the Edge\"]"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How can JSX display the properties of an individual movie?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JavaScript expressions are plac",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ed inside JSX curly braces. For example, movie.title produces the title, and movie.rating produces the rating. The img element uses src and alt attributes, and CSS classes are assigned using className.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function MovieCard({ movie }) {\n  return (\n    <article className=\"movie-card\">\n      <img src={`/${movie.image}`} alt={movie.title} />\n      <h2>{movie.title}</h2>\n      <p>{movie.genre}</p>\n      <p>Rating: {movie.rating}</p>\n    </article>\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How does MovieGrid create one MovieCard for every record?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The callback receives a movie object and returns a MovieCard element. The movie prop passes the record to that component, and key identifies the corresponding item among its siblings.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function MovieGrid({ movies }) {\n  return (\n    <section className=\"movie-grid\">\n      {movies.map(movie => (\n        <MovieCard key={movie.id} movie={movie} />\n      ))}\n    </section>\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Dark Storm     Whisper of Fate     Beyond the Edge\nDrama          Mystery             Adventure\nRating: 8.5    Rating: 7.8         Rating: 8.2"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is the purpose of the key prop in a React list?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "React uses keys to match list elements between renders, especially when items are inserted, removed or reordered. A key should be stable and unique among siblings. Using mov",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ie.id is preferable to using the array index for a changing movie list.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "movies.map(movie => (\n  <MovieCard key={movie.id} movie={movie} />\n))"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What happens if the key is missing or duplicated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "React can display the list but may report a warning. Missing",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " or duplicate keys can cause incorrect matching of component instances when the list changes. Keys do not have to be globally unique. They should not be generated randomly on every render, because doing so destroys their stability.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is the differen",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ce between a key and a normal prop?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A key is special information used by React and is not passed to the child as a normal prop. If MovieCard needs the ID, it should read movie.id from its movie prop or receive a separate id prop. Props are read-only inputs",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " from the parent; state is managed by the component that owns it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How can object destructuring simplify a MovieCard component?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Destructuring extracts the values needed from a movie object. The resulting local variables can be used directly inside JSX. ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "This is a supplementary alternative to repeatedly writing movie.title and movie.genre.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function MovieCard({ movie }) {\n  const { title, image, genre, rating } = movie;\n  return (\n    <article>\n      <img src={`/${image}`} alt={title} />\n      <h2>{title}</h2>\n      <p>{genre} | {rating}</p>\n    </article>\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How are movie poster images connected to movie records?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The image field stores a file path, rather than the image pixels. If images are in public/images, a record with ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "image: \"images/dark.svg\" can be displayed using the URL /images/dark.svg. This root-relative example assumes deployment at the domain root. A subdirectory deployment must use its configured base URL. Images in src can instead be imported through the build ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "system.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "<img src={`/${movie.image}`} alt={movie.title} />"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How does CSS Grid arrange movie cards?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The movie-grid container uses CSS Grid to position cards in rows and columns. The repeat(auto-fit, minmax(...)) rule allows the number of columns to change",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " with available space. The gap property creates space between cards.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": ".movie-grid {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fit, minmax(220px, 1fr));\n  gap: 16px;\n  padding: 16px;\n}\n.movie-card {\n  border: 1px solid #ccc;\n  border-radius: 8px;\n  padding: 12px;\n}\n.movie-card img {\n  width: 100%;\n  aspect-ratio: 2 / 3;\n  object-fit: cover;\n  display: block;\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What is the difference between the movie-grid and movie-card CSS classes?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "movie-grid styles the parent container and controls how m",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ultiple cards are arranged. movie-card styles an individual card, including its border, padding and poster image. The JSX className must match the corresponding CSS selector.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. Why might movie images or movie details fail to appear?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The JSON file or imag",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "e path may be incorrect, the property names may not match the data, or the fetch request may have failed. Inspect the Network panel for the resource URL and status code, and the Console for JavaScript errors. For a missing image, the alt text provides an a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ccessible text alternative. Ensure that the JSON data is an array before calling map().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What files are required for a minimal MovieDucks movie grid?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following reconstructed implementation combines the recoverab",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "le concepts into a complete starter page. It assumes an existing Create React App project and its React entry point. The JSON data is provided in Question 2, and the stylesheet in Question 15. The example uses three placeholder poster files instead of the ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "unavailable original assets.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "movieducks/",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "  public/\n    movies.json\n    images/\n      dark.svg\n      whisper.svg\n      edge.svg\n  src/\n    components/\n      MovieGrid.js\n      MovieCard.js\n    App.js\n    MovieGrid.css\n    index.js"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A minimal placeholder post",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "er can be saved as each of the three SVG filenames. The same simple image may be used for all three; the card title is displayed separately.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "<svg xmlns=\"http://www.w3.org/2000/svg\"\n     viewBox=\"0 0 200 300\">\n  <rect width=\"200\" height=\"300\" fill=\"#dce5ee\" />\n  <text x=\"100\" y=\"150\" text-anchor=\"middle\"\n        font-size=\"20\">Movie</text>\n</svg>"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How is the reusable MovieCard component implemented?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The child component receives one movie object through props and displays its poster, title, genre and ratin",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "g. Save the following as src/components/MovieCard.js.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import React from \"react\";\n\nexport default function MovieCard({ movie }) {\n  return (\n    <article className=\"movie-card\">\n      <img src={`/${movie.image}`} alt={movie.title} />\n      <h2>{movie.title}</h2>\n      <p>Genre: {movie.genre}</p>\n      <p>Rating: {movie.rating}</p>\n    </article>\n  );\n}"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How is the data-loading MovieGrid component implemented?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Save this component as src/components/MovieGrid.js. The state begins as an empty array. The effec",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "t loads the JSON and handles request errors. After the data has been received, map() creates the movie cards. Loading, error and empty states are supplementary safeguards.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import React, { useState, useEffect } from \"react\";\nimport MovieCard from \"./MovieCard\";\nimport \"../MovieGrid.css\";\n\nexport default function MovieGrid() {\n  const [movies, setMovies] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    const controller = new AbortController();\n    async function load() {\n      try {\n        const response = await fetch(\"/movies.json\", {\n          signal: controller.signal\n        });\n        if (!response.ok) {\n          throw new Error(`HTTP ${response.status}`);\n        }\n        const data = await response.json();\n        if (!Array.isArray(data)) {\n          throw new Error(\"Expected a movie array\");\n        }\n        if (!controller.signal.aborted) setMovies(data);\n      } catch (err) {\n        if (!controller.signal.aborted) setError(err.message);\n      } finally {\n        if (!controller.signal.aborted) setLoading(false);\n      }\n    }\n    load();\n    return () => controller.abort();\n  }, []);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MovieGrid.js (continued):",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "code",
+        "text": "if (loading) return <p>Loading movies...</p>;\n  if (error) return <p>{error}</p>;\n  if (movies.length === 0) return <p>No movies found.</p>;\n\n  return (\n    <section className=\"movie-grid\">\n      {movies.map(movie => (\n        <MovieCard key={movie.id} movie={movie} />\n      ))}\n    </section>\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "is MovieGrid integrated into the main App component?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "App renders the main heading, MovieGrid and footer. This minimal reconstructed App uses inline header and footer markup; existing Header and Footer components can be retained instead. Save the following ",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "as src/App.js.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import React from \"react\";\nimport MovieGrid from \"./components/MovieGrid\";\n\nexport default function App() {\n  return (\n    <>\n      <header><h1>MovieDucks</h1></header>\n      <main><MovieGrid /></main>\n      <footer>MovieDucks</footer>\n    </>\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The existing index.js mounts App into the root element in public/index.html. A minimal React 18+ entry point is:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import React from \"react\";\nimport { createRoot } from \"react-dom/client\";\nimport App from \"./App\";\n\ncreateRoot(document.getElementById(\"root\"))\n  .render(<App />);"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. What output does the completed movie grid produce?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "With the development server running using npm start, the page initially displays Loading movies... and then shows three cards. Each card includes an image, title, genre a",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "nd rating. The layout is responsive, so the cards may wrap into multiple rows on a narrow screen.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "MovieDucks\n\n[Movie poster]     [Movie poster]\nDark Storm         Whisper of Fate\nGenre: Drama       Genre: Mystery\nRating: 8.5        Rating: 7.8\n\n[Movie poster]\nBeyond the Edge\nGenre: Adventure\nRating: 8.2\n\nMovieDucks"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How can the same grid display only movies of a selected genre?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "As a supplementary application of filter() and map(), filter the movie array by genre and then map the matching",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": " records to cards. The original movie state remains unchanged. For a dynamic selection, store the selected genre in state and derive the filtered list during rendering.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const selectedGenre = \"Drama\";\nconst visibleMovies = movies.filter(\n  movie => movie.genre === selectedGenre\n);\nreturn (\n  <section className=\"movie-grid\">\n    {visibleMovies.map(movie => (\n      <MovieCard key={movie.id} movie={movie} />\n    ))}\n  </section>\n);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Dark Storm\nGenre: Drama\nRating: 8.5"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How does the complete d",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "ata-to-interface workflow operate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The browser loads the React application. App renders MovieGrid, whose effect requests movies.json. The JSON response is parsed into an array and stored using setMovies. React renders MovieGrid again. The map callback crea",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          },
+          {
+            "text": "tes a keyed MovieCard element for each record; each child reads its props and returns JSX. React commits the required DOM updates, and CSS arranges the cards.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "movies.json --> fetch() --> response.json()\n            --> setMovies(data) --> render\n            --> map() --> MovieCard elements\n            --> DOM updates --> styled movie grid"
+      }
+    ]
+  ]
+}
