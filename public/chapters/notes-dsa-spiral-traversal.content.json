@@ -1,0 +1,139 @@
+{
+  "title": "Notes Dsa Spiral Traversal",
+  "itemsPerPage": 2,
+  "source": "notes-dsa-spiral-traversal.docx",
+  "items": [
+    {
+      "question": "What is normal matrix traversal?",
+      "answer": "Answer: Normal traversal visits every element row by row, starting at the first row and moving from left to right. The outer loop changes the row index and the inner loop changes the column index. 1 2 3 45 6 7 89 10 11 1213 14 15 16 Expected output: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16"
+    },
+    {
+      "question": "What is spiral traversal of a matrix?",
+      "answer": "Answer: Spiral traversal visits the outer boundary first and then moves inward, visiting each element exactly once. In clockwise order, the directions are right, down, left and up, repeated for each remaining layer. The matrix itself is not rotated or modified. Expected output: 1 2 3 4 8 12 16 15 14 13 9 5 6 7 11 10"
+    },
+    {
+      "question": "How do the row and column indices determine the direction of traversal?",
+      "answer": "Answer: In a[i][j], i represents the row and j represents the column. A horizontal move changes j while holding i constant. A vertical move changes i while holding j constant. The first index is always the row, even when moving down or up."
+    },
+    {
+      "question": "How can the elements of a matrix be stored in a one-dimensional array?",
+      "answer": "Answer: For a rectangular matrix with m rows and n columns, allocate a result array of length m × n. The index k starts at zero. Copy each element into result[k] and increment k after each assignment. This creates a new array without changing the input matrix.\n\n```java\npublic static int[] normalTraversal(int[][] a) {    if (a.length == 0) return new int[0];    int[] result = new int[a.length * a[0].length];    int k = 0;    for (int i = 0; i < a.length; i++) {        for (int j = 0; j < a[i].length; j++) {            result[k++] = a[i][j];        }    }    return result;}\n```\n\nFor the 4 × 4 input, result has length 16. The method returns the original row-wise order. Use Arrays.toString(result) to display the values."
+    },
+    {
+      "question": "Why is result[k++] used instead of result[++k]?",
+      "answer": "Answer: Post-increment uses the current value of k as the array index before increasing it. Pre-increment increases k before accessing the array. When k starts at zero, pre-increment skips result[0] and attempts to access result[16] on the sixteenth insertion, causing ArrayIndexOutOfBoundsException. Insertion k before Index used by k++ k after First 0 0 1 Second 1 1 2 Last 15 15 16 The equivalent statements are shown below. The last valid index is result.length - 1.\n\n```java\nresult[k] = a[i][j];k++;\n```"
+    },
+    {
+      "question": "What are the four boundary variables in spiral traversal?",
+      "answer": "Answer: The variables top, bottom, left and right represent the inclusive limits of the unvisited rectangle. They are integer indices, not memory pointers. Initialize top and left to 0; bottom to rows - 1; right to columns - 1. Boundary Meaning 4 × 4 initial value top First remaining row 0 bottom Last remaining row 3 left First remaining column 0 right Last remaining column 3"
+    },
+    {
+      "question": "How does each of the four directions work?",
+      "answer": "Answer: Traverse a complete remaining edge, then move its boundary inward by one. This prevents the next direction from revisiting the corner that has already been processed. Direction Fixed index Changing index Update Left to right top j: left → right top++ Top to bottom right i: top → bottom right-- Right to left bottom j: right → left bottom-- Bottom to top left i: bottom → top left++"
+    },
+    {
+      "question": "What condition controls the outer while loop?",
+      "answer": "Answer: The remaining rectangle is valid only when both top <= bottom and left <= right. Use logical AND (&&), not OR (||). Equality is allowed because one unvisited row or column may still contain elements.\n\n```java\nwhile (top <= bottom && left <= right) {    // Traverse the remaining boundary.}\n```"
+    },
+    {
+      "question": "How does the spiral traversal process the original 4 × 4 matrix?",
+      "answer": "Answer: Begin with top = 0, bottom = 3, left = 0 and right = 3. The following table records each edge in order. Each row shows the boundary values after the edge has been processed. Layer / edge Values appended top bottom left right Outer top 1, 2, 3, 4 1 3 0 3 Outer right 8, 12, 16 1 3 0 2 Outer bottom 15, 14, 13 1 2 0 2 Outer left 9, 5 1 2 1 2 Inner top 6, 7 2 2 1 2 Inner right 11 2 2 1 1 Inner bottom 10 2 1 1 1 Inner left None 2 1 2 1 After the outer layer, only the middle 2 × 2 rectangle remains: 6 710 11 The remaining values are visited as 6, 7, 11, 10. After this, top = 2 and bottom = 1, so the outer loop terminates. The final left-edge loop has no iterations."
+    },
+    {
+      "question": "How can the spiral order be visualized?",
+      "answer": "Answer: The numbers in this grid are visit positions (1 through 16), not the original element values. Follow the positions in increasing order to see the complete clockwise path. 1 → 2 → 3 → 4 ↑ ↓12 13 → 14 5 ↑ ↓ ↓11 16 ← 15 6 ↑ ↓10 ← 9 ← 8 ← 7"
+    },
+    {
+      "question": "Why are two additional if conditions required inside the while loop?",
+      "answer": "Answer: The outer condition is evaluated only at the start of each layer. After the top row and right column are processed, the remaining boundaries may cross. Check top <= bottom before traversing the bottom row and left <= right before traversing the left column. These checks prevent revisiting a row or column that has already been consumed."
+    },
+    {
+      "question": "Why is top <= bottom checked before the bottom row?",
+      "answer": "Answer: Consider a one-row matrix [1, 2, 3, 4]. The top traversal visits all four elements and top becomes 1, while bottom stays 0. The right traversal has no rows left. Without the bottom-row check, the algorithm would attempt to visit the original row again, producing duplicates and potentially writing beyond the result array."
+    },
+    {
+      "question": "Why is left <= right checked before the left column?",
+      "answer": "Answer: Consider a one-column matrix with values 1, 2, 3, 4. The top edge visits 1, and the right edge visits 2, 3, 4. The right boundary then becomes -1, so the left-column check fails. Without this check, the left traversal could revisit elements in the original column."
+    },
+    {
+      "question": "How does spiral traversal work for a rectangular matrix?",
+      "answer": "Answer: Use a.length for the number of rows and a[0].length for the number of columns. The algorithm is unchanged for a rectangular matrix because top/bottom and left/right are maintained independently. 1 2 3 45 6 7 89 10 11 12 Expected output: 1 2 3 4 8 12 11 10 9 5 6 7"
+    },
+    {
+      "question": "How can clockwise spiral traversal be implemented in Java?",
+      "answer": "Answer: Save the following complete program as MatrixTraversal.java. The input format is the dimension n followed by n × n integers. The traversal method itself also supports rectangular matrices. The program returns a one-dimensional result array.\n\n```java\nimport java.util.Arrays;import java.util.Scanner;public class MatrixTraversal {    public static int[] spiralTraversal(int[][] a) {        int rows = a.length;        if (rows == 0) return new int[0];        int cols = a[0].length;        int[] result = new int[rows * cols];        int top = 0, bottom = rows - 1;        int left = 0, right = cols - 1;        int k = 0;        while (top <= bottom && left <= right) {            for (int j = left; j <= right; j++)                result[k++] = a[top][j];            top++;            for (int i = top; i <= bottom; i++)                result[k++] = a[i][right];            right--;            if (top <= bottom) {                for (int j = right; j >= left; j--)                    result[k++] = a[bottom][j];                bottom--;            }            if (left <= right) {                for (int i = bottom; i >= top; i--)                    result[k++] = a[i][left];                left++;            }        }        return result;    }\n```\n\nThe method above is inside the MatrixTraversal class. The main method and closing class brace are continued below. Running the Java program Continuation of MatrixTraversal.java:\n\n```java\npublic static void main(String[] args) {        Scanner sc = new Scanner(System.in);        int n = sc.nextInt();        int[][] a = new int[n][n];        for (int i = 0; i < n; i++) {            for (int j = 0; j < n; j++) {                a[i][j] = sc.nextInt();            }        }        System.out.println(Arrays.toString(spiralTraversal(a)));        sc.close();    }}\n```"
+    },
+    {
+      "question": "What are the sample input and output of the complete program?",
+      "answer": "Answer: The first number represents the square matrix dimension. The next sixteen numbers populate the matrix in row-major order. Arrays.toString prints the returned one-dimensional array in brackets. Sample input: 41 2 3 45 6 7 89 10 11 1213 14 15 16 Expected output: [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5, 6, 7, 11, 10]"
+    },
+    {
+      "question": "How can the same program accept a rectangular matrix?",
+      "answer": "Answer: Read two integers instead of one, representing rows and columns. Allocate int[][] a = new int[rows][cols], and use rows and cols as the loop limits. The spiralTraversal method already uses the actual row and column counts, so no change is needed in that method."
+    },
+    {
+      "question": "How do we know that every matrix element is visited exactly once?",
+      "answer": "Answer: The boundaries always describe the unvisited rectangle. Each traversal removes one edge by updating its boundary. The next edge uses the updated limits, so corners are not repeated. The loop ends when the rectangle is empty."
+    },
+    {
+      "question": "What are the time and space complexities?",
+      "answer": "Answer: For m rows and n columns, each element is visited once, so time is O(m × n). The returned array uses O(m × n) space. Excluding the output, auxiliary space is O(1), since only a fixed number of indices are maintained."
+    },
+    {
+      "question": "What are the important boundary test cases?",
+      "answer": "Answer: These supplementary tests cover narrow and empty matrices. The input must be non-null and rectangular, with equal row lengths. Input matrix Expected clockwise result [[7]] [7] [[1, 2, 3, 4]] [1, 2, 3, 4] [[1], [2], [3], [4]] [1, 2, 3, 4] [[1, 2], [3, 4]] [1, 2, 4, 3] [[1, 2, 3], [4, 5, 6], [7, 8, 9]] [1, 2, 3, 6, 9, 8, 7, 4, 5] [] [] [[], []] []"
+    },
+    {
+      "question": "What are the common mistakes in spiral traversal?",
+      "answer": "Answer: Avoid using OR instead of AND, forgetting boundary updates, restarting loops at zero, swapping indices, confusing rows with columns, or omitting the inner checks."
+    },
+    {
+      "question": "How can the matrix be traversed in an anti-clockwise spiral?",
+      "answer": "Answer: Start at the top-left element. Move down the left edge, right across the bottom edge, up the right edge, and left across the top edge. Update left, bottom, right and top respectively. The following supplementary method can be added inside MatrixTraversal and called from main instead of spiralTraversal.\n\n```java\npublic static int[] antiClockwise(int[][] a) {    if (a.length == 0) return new int[0];    int top = 0, bottom = a.length - 1;    int left = 0, right = a[0].length - 1;    int[] result = new int[a.length * a[0].length];    int k = 0;    while (top <= bottom && left <= right) {        for (int i = top; i <= bottom; i++)            result[k++] = a[i][left];        left++;        for (int j = left; j <= right; j++)            result[k++] = a[bottom][j];        bottom--;        if (left <= right) {            for (int i = bottom; i >= top; i--)                result[k++] = a[i][right];            right--;        }        if (top <= bottom) {            for (int j = right; j >= left; j--)                result[k++] = a[top][j];            top++;        }    }    return result;}\n```\n\nExpected output: [1, 5, 9, 13, 14, 15, 16, 12, 8, 4, 3, 2, 6, 10, 11, 7]"
+    },
+    {
+      "question": "What is a brute-force approach?",
+      "answer": "Answer: Brute force follows a straightforward method, often checking many possibilities without using a more efficient mathematical or structural property. It is useful as a starting point to establish correctness before improving time or space usage."
+    },
+    {
+      "question": "How can GCD be found by comparing divisors?",
+      "answer": "Answer: The greatest common divisor (GCD) is the largest positive integer that divides both positive input numbers without a remainder. For 4 and 8, enumerate the factors of each number and compare them. In Java, a % d == 0 checks divisibility. Number Positive divisors 4 1, 2, 4 8 1, 2, 4, 8 Common divisors 1, 2, 4 The greatest common divisor is 4. A direct solution can store the divisors in two arrays, compare the valid entries using nested loops and maintain a maximum variable. This requires unnecessary storage and comparisons."
+    },
+    {
+      "question": "How can brute force be improved without storing divisor arrays?",
+      "answer": "Answer: Start with the smaller positive number and scan downward. Return the first value dividing both numbers. The smaller number is an upper bound on the GCD, so the first matching divisor must be the greatest common divisor."
+    },
+    {
+      "question": "How does the Euclidean algorithm improve GCD computation?",
+      "answer": "Answer: The Euclidean algorithm uses gcd(a, b) = gcd(b, a % b). Continue replacing the pair until the second number is zero. The first number is then the GCD. For (4, 8), the pairs are (4, 8), (8, 4), and (4, 0). The answer is 4."
+    },
+    {
+      "question": "How can the three GCD approaches be implemented in Java?",
+      "answer": "Answer: The reconstructed program compares the original divisor-array approach with an improved direct scan and the Euclidean algorithm. All inputs are assumed to be positive integers.\n\n```java\npublic class GcdDemo {    static int gcdByFactors(int a, int b) {        int[] first = new int[a];        int[] second = new int[b];        int x = 0, y = 0;        for (int i = 1; i <= a; i++)            if (a % i == 0) first[x++] = i;        for (int i = 1; i <= b; i++)            if (b % i == 0) second[y++] = i;        int max = 0;        for (int i = 0; i < x; i++) {            for (int j = 0; j < y; j++) {                if (first[i] == second[j])                    max = Math.max(max, first[i]);            }        }        return max;    }    static int gcdByScan(int a, int b) {        for (int d = Math.min(a, b); d >= 1; d--)            if (a % d == 0 && b % d == 0) return d;        return 0;    }    static int gcdEuclid(int a, int b) {        while (b != 0) {            int r = a % b;            a = b;            b = r;        }        return a;    }    public static void main(String[] args) {        System.out.println(gcdByFactors(4, 8));        System.out.println(gcdByScan(4, 8));        System.out.println(gcdEuclid(4, 8));    }}\n```\n\nExpected output: 444"
+    },
+    {
+      "question": "How do the GCD approaches compare in time and space?",
+      "answer": "Answer: Let a and b be positive integers and d(a), d(b) be their numbers of divisors. The factor-array approach first checks all integers up to a and b, then compares their stored divisors. The scan avoids the extra arrays. Euclid reduces the problem with each remainder operation. Approach Time Auxiliary space Factor arrays O(a + b + d(a) × d(b)) O(a + b) Descending scan O(min(a, b)) O(1) Euclidean algorithm O(log(min(a, b) + 1)) O(1)"
+    },
+    {
+      "question": "Which algorithm is suitable for different array and string problems?",
+      "answer": "Answer: The following recap connects the problem requirements to the corresponding techniques. The constraints determine whether an approach is valid and efficient. Problem type Suitable technique Sum, average, min/max, moving zeros Single pass; write pointer for moving zeros Finding an element Linear search; binary search if sorted Sorting small examples Bubble sort, selection sort, insertion sort Range sums Prefix sums Contiguous fixed or variable windows Sliding window; valid shrink condition required Sorted pair sum or palindrome Two pointers Common elements or character counts Frequency map or array; sorted two-pointer scan Matrix traversal or rotation Index mapping or four boundaries"
+    },
+    {
+      "question": "How are regular expressions used for string pattern matching?",
+      "answer": "Answer: String.matches checks whether the whole string matches a regular expression. Common symbols: . (any character except line terminators by default), * (zero or more), + (one or more), ? (zero or one), [ ] (character class), ( ) (group), {m,n} (repetition), \\d (digit), \\w (word character), \\s (whitespace). Double backslashes in Java string literals.\n\n```java\nString email = \"user@example.com\";String pattern = \"[A-Za-z0-9._%+-]+@\"               + \"[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}\";System.out.println(email.matches(pattern));\n```\n\nExpected output: true. This is a simple illustrative format check, not a complete email-address validity test."
+    },
+    {
+      "question": "When can recursion be used instead of iteration?",
+      "answer": "Answer: Recursion calls the same method on smaller inputs until a base case is reached. Factorial, natural-number sums and GCD can use loops or recursion. Recursive calls use stack space; repetition alone does not make recursion faster.\n\n```java\nstatic int factorial(int n) { // 0 <= n <= 12    if (n <= 1) return 1;    return n * factorial(n - 1);}\n```\n\nfactorial(5) returns 120. Time and call-stack space are O(n)."
+    },
+    {
+      "question": "Why is recursion useful in merge sort?",
+      "answer": "Answer: Merge sort splits an array into halves, recursively sorts them and merges the sorted halves. Standard array-based merge sort takes O(n log n) time and O(n) auxiliary storage."
+    },
+    {
+      "question": "How can basic data structures be used to build other data structures?",
+      "answer": "Answer: Stacks and queues can use arrays or linked nodes. A linked-list node is a class containing a value and a next reference. Choose a representation based on the required operations and their costs."
+    }
+  ]
+}
