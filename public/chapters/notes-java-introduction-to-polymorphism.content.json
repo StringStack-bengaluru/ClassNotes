@@ -1,0 +1,131 @@
+{
+  "title": "Notes Java Introduction To Polymorphism",
+  "itemsPerPage": 2,
+  "source": "notes-java-introduction-to-polymorphism.docx",
+  "items": [
+    {
+      "question": "What is an IS-A relationship in Java?",
+      "answer": "Answer: An IS-A relationship represents inheritance. A Student is a Human, so Student can extend Human and reuse accessible members of Human. A PhysicsTeacher is a Teacher for the same reason.\n\n```java\nclass Human { }class Student extends Human { }\n```"
+    },
+    {
+      "question": "What is a HAS-A relationship?",
+      "answer": "Answer: A HAS-A relationship represents an association between objects through references. A Human has a Heart, a Student has a Book, and a Bike has an Engine. Aggregation and composition are two ways of modeling this relationship."
+    },
+    {
+      "question": "What is aggregation?",
+      "answer": "Answer: Aggregation is a HAS-A relationship in which the associated object can exist independently of its owner. A Book and Bike can be created outside a Student and assigned to the Student through setters or a constructor. The same independently owned Book may remain available after the Student reference is cleared."
+    },
+    {
+      "question": "What is composition?",
+      "answer": "Answer: Composition represents strong ownership of a component by a containing object. A Human can create and own a Heart internally, and a Bike can create its own Engine. A private final reference is useful for expressing that ownership; Java does not automatically enforce a UML lifecycle merely because one object creates another."
+    },
+    {
+      "question": "How do aggregation and composition differ?",
+      "answer": "Answer: Aggregation uses independently existing objects, whereas composition models components owned by a whole. In the Student example, Book and Bike are aggregation relationships; Heart and Brain are composition relationships. In both cases Java stores object references."
+    },
+    {
+      "question": "How can a Student use inheritance and HAS-A relationships together?",
+      "answer": "Answer: Student extends Human, inherits its accessible behavior, creates its own Brain, and receives an externally created Book and Bike. Human owns the Heart and Bike owns the Engine. The following complete example uses illustrative values.\n\n```java\nclass Heart {    private final String color = \"Red\";    String getColor() { return color; }}class Brain {    private final int weight = 1000;    int getWeight() { return weight; }}class Human {    private final String name;    private final Heart heart = new Heart();    Human(String name) { this.name = name; }    String getName() { return name; }    Heart getHeart() { return heart; }}class Book {    private final String name;    Book(String name) { this.name = name; }    String getName() { return name; }}class Engine {    String getFuelType() { return \"Petrol\"; }}class Bike {    private final String brand;    private final Engine engine = new Engine();    Bike(String brand) { this.brand = brand; }    String getBrand() { return brand; }    Engine getEngine() { return engine; }}class Student extends Human {    private final Brain brain = new Brain();    private Book book;    private Bike bike;    Student(String name) { super(name); }    void setBook(Book book) { this.book = book; }    void setBike(Bike bike) { this.bike = bike; }    Brain getBrain() { return brain; }    Book getBook() { return book; }    Bike getBike() { return bike; }}public class Main {    public static void main(String[] args) {        Student student = new Student(\"Ram\");        Book book = new Book(\"Java\");        Bike bike = new Bike(\"Yamaha\");        student.setBook(book);        student.setBike(bike);        System.out.println(student.getName());        System.out.println(student.getHeart().getColor());        System.out.println(student.getBrain().getWeight());        System.out.println(student.getBook().getName());        System.out.println(student.getBike().getBrand());        System.out.println(student.getBike().getEngine().getFuelType());        student = null;        System.out.println(book.getName());        System.out.println(bike.getBrand());    }}\n```\n\nOutput: RamRed1000JavaYamahaPetrolJavaYamaha"
+    },
+    {
+      "question": "How are nested object properties accessed using getters?",
+      "answer": "Answer: student.getBike() returns a Bike reference. Calling getEngine() on that reference returns an Engine reference. Calling getFuelType() on the Engine returns its fuel type. Each method must be accessible and each intermediate reference must be non-null.\n\n```java\nstudent.getBike().getEngine().getFuelType();\n```"
+    },
+    {
+      "question": "Does assigning null to a Student reference destroy all its objects?",
+      "answer": "Answer: No. Assigning null removes that particular reference, not the object itself. Accessing student.getBrain() afterward throws NullPointerException. The Book and Bike are still accessible through their independent references. Unreachable objects become eligible for garbage collection; an owned component can also survive if another reachable reference to it exists."
+    },
+    {
+      "question": "What is polymorphism in Java?",
+      "answer": "Answer: Polymorphism means many forms. A common operation can exhibit different behavior depending on the object or the method signature. For example, the teach() method can teach physics, chemistry or biology depending on the actual Teacher object."
+    },
+    {
+      "question": "What are the two types of polymorphism?",
+      "answer": "Answer: Compile-time (static) polymorphism is commonly demonstrated through method overloading, where the compiler selects an applicable signature. Runtime (dynamic) polymorphism is demonstrated through overriding, where the actual object determines which overridden instance method executes."
+    },
+    {
+      "question": "What is tight coupling?",
+      "answer": "Answer: Tight coupling describes code that depends heavily on specific implementations. Declaring a PhysicsTeacher variable and using its concrete methods directly ties that client to PhysicsTeacher. A concrete reference alone does not eliminate runtime method dispatch, but relying on concrete types limits substitution.\n\n```java\nPhysicsTeacher pt = new PhysicsTeacher();pt.takeAttendance();pt.teach();\n```"
+    },
+    {
+      "question": "What is loose coupling?",
+      "answer": "Answer: Loose coupling reduces dependence on specific implementations by using a common parent type or interface. Teacher ref = new PhysicsTeacher() allows the same variable to refer to other Teacher subclasses. The reference type describes accessible operations; the actual object determines overridden behavior."
+    },
+    {
+      "question": "What is upcasting?",
+      "answer": "Answer: Upcasting is conversion of a subtype reference to a supertype reference. It is implicit and safe for an actual subtype. It does not change the object or create a new one.\n\n```java\nTeacher ref = new PhysicsTeacher();\n```"
+    },
+    {
+      "question": "What are the advantages of polymorphism?",
+      "answer": "Answer: Polymorphism promotes flexibility, code reuse and maintainability. Common processing can be defined once and used with multiple subclasses, reducing duplicated client logic. Adding a compatible subclass need not require changes to that common processing."
+    },
+    {
+      "question": "How can method overriding and a parent reference implement runtime polymorphism?",
+      "answer": "Answer: Teacher declares takeAttendance() and teach(). PhysicsTeacher, ChemistryTeacher and BiologyTeacher override both methods. College accepts a Teacher reference and calls the same two methods for each object.\n\n```java\nclass Teacher {    void takeAttendance() {        System.out.println(\"Taking attendance\");    }    void teach() { System.out.println(\"Teaching\"); }}class PhysicsTeacher extends Teacher {    @Override void takeAttendance() {        System.out.println(\"Attendance at the beginning\");    }    @Override void teach() {        System.out.println(\"Teaching physics\");    }}class ChemistryTeacher extends Teacher {    @Override void takeAttendance() {        System.out.println(\"Attendance in the middle\");    }    @Override void teach() {        System.out.println(\"Teaching chemistry\");    }}class BiologyTeacher extends Teacher {    @Override void takeAttendance() {        System.out.println(\"Attendance at the end\");    }    @Override void teach() {        System.out.println(\"Teaching biology\");    }}class College {    static void acceptTeacher(Teacher ref) {        ref.takeAttendance();        ref.teach();    }}public class Main {    public static void main(String[] args) {        College.acceptTeacher(new PhysicsTeacher());        College.acceptTeacher(new ChemistryTeacher());        College.acceptTeacher(new BiologyTeacher());    }}\n```\n\nOutput: Attendance at the beginningTeaching physicsAttendance in the middleTeaching chemistryAttendance at the endTeaching biology"
+    },
+    {
+      "question": "Why is acceptTeacher(Teacher ref) a flexible method?",
+      "answer": "Answer: Its parameter uses the common Teacher type instead of a particular subclass. It accepts any compatible Teacher object. Passing a PhysicsTeacher, ChemistryTeacher or BiologyTeacher performs implicit upcasting, and the calls inside the method dispatch to the appropriate overrides."
+    },
+    {
+      "question": "How does polymorphism reduce repeated code?",
+      "answer": "Answer: If each of 100 teacher objects requires five operations, writing every operation separately requires 500 operation-call statements. A common method can contain the five calls once and be invoked for each teacher. A loop can reduce repeated invocation statements further. The number of actual operations performed remains unchanged."
+    },
+    {
+      "question": "Does a flexible method have to be static?",
+      "answer": "Answer: No. A flexible method can be static or an instance method. In College, static is convenient because acceptTeacher does not need instance state. The calls to overridden instance methods inside it still use runtime dispatch."
+    },
+    {
+      "question": "What is the difference between an inherited, overridden and specialized method?",
+      "answer": "Answer: An inherited method is available from the parent without a new implementation. An overridden method supplies a child-specific implementation of a parent instance method. A specialized method is introduced only in a child class. In the Plane hierarchy, startEngine() is inherited, takeOff() and land() are overridden, and carryCargo() is specialized in CargoPlane."
+    },
+    {
+      "question": "Which methods can be called through a parent reference?",
+      "answer": "Answer: A parent reference can call accessible methods declared or inherited by its declared type. For overridden instance methods, the actual child implementation executes. A child-only method cannot be called directly through the parent reference because the compiler checks the declared reference type. Plane ref = new CargoPlane();ref.startEngine(); // inheritedref.takeOff(); // overridden// ref.carryCargo(); // compile-time error"
+    },
+    {
+      "question": "What is downcasting?",
+      "answer": "Answer: Downcasting is an explicit conversion of a supertype reference to a more specific subtype reference. It allows access to specialized members when the actual object is compatible with the target subtype. The original reference declaration and the object itself do not change.\n\n```java\nCargoPlane cargo = (CargoPlane) ref;cargo.carryCargo();\n```"
+    },
+    {
+      "question": "What is the instanceof operator?",
+      "answer": "Answer: instanceof checks whether a non-null reference refers to an object compatible with the specified reference type. It is commonly used before downcasting to avoid ClassCastException. For null, instanceof returns false.\n\n```java\nif (ref instanceof CargoPlane) {    ((CargoPlane) ref).carryCargo();}\n```"
+    },
+    {
+      "question": "How can upcasting and downcasting be combined in a complete Java program?",
+      "answer": "Answer: Sky accepts a Plane reference and executes the common operations. It then checks the actual subtype before accessing specialized behavior. The program uses the three Plane subclasses and uses a safe cast for each specialized method.\n\n```java\nclass Plane {    void startEngine() { System.out.println(\"Engine started\"); }    void takeOff() { System.out.println(\"Plane taking off\"); }    void land() { System.out.println(\"Plane landing\"); }}class CargoPlane extends Plane {    @Override void takeOff() {        System.out.println(\"Cargo plane taking off\");    }    @Override void land() {        System.out.println(\"Cargo plane landing\");    }    void carryCargo() { System.out.println(\"Carrying cargo\"); }}class PassengerPlane extends Plane {    @Override void takeOff() {        System.out.println(\"Passenger plane taking off\");    }    @Override void land() {        System.out.println(\"Passenger plane landing\");    }    void carryPassengers() {        System.out.println(\"Carrying passengers\");    }}class FighterPlane extends Plane {    @Override void takeOff() {        System.out.println(\"Fighter plane taking off\");    }    @Override void land() {        System.out.println(\"Fighter plane landing\");    }    void performMission() {        System.out.println(\"Performing mission\");    }}class Sky {    static void acceptPlane(Plane ref) {        ref.startEngine();        ref.takeOff();        ref.land();        if (ref instanceof CargoPlane) {            ((CargoPlane) ref).carryCargo();        } else if (ref instanceof PassengerPlane) {            ((PassengerPlane) ref).carryPassengers();        } else if (ref instanceof FighterPlane) {            ((FighterPlane) ref).performMission();        }    }}public class Main {    public static void main(String[] args) {        Sky.acceptPlane(new CargoPlane());        Sky.acceptPlane(new PassengerPlane());        Sky.acceptPlane(new FighterPlane());    }}\n```\n\nOutput: Engine startedCargo plane taking offCargo plane landingCarrying cargoEngine startedPassenger plane taking offPassenger plane landingCarrying passengersEngine startedFighter plane taking offFighter plane landingPerforming mission"
+    },
+    {
+      "question": "What happens when an incompatible downcast is performed?",
+      "answer": "Answer: If a permitted cast is attempted but the actual object is not compatible with the target subtype, Java throws ClassCastException at runtime. For example, a Plane reference holding a PassengerPlane cannot be cast to CargoPlane. Plane ref = new PassengerPlane();CargoPlane cargo = (CargoPlane) ref; // ClassCastException"
+    },
+    {
+      "question": "What is the difference between upcasting and downcasting?",
+      "answer": "Answer: Upcasting moves from a subtype to a supertype reference, usually implicitly, to support common processing. Downcasting moves from a supertype to a subtype reference explicitly, to access more specific operations. A compatible runtime object is necessary for successful downcasting. Neither conversion changes the actual object."
+    },
+    {
+      "question": "What is type casting in Java?",
+      "answer": "Answer: Type casting is an explicit conversion to a specified type; Java also performs certain conversions implicitly. Primitive conversions involve primitive values, while reference conversions involve compatible object reference types."
+    },
+    {
+      "question": "What is widening primitive conversion?",
+      "answer": "Answer: Widening converts a primitive value to a type with a wider range, such as int to long or double. It normally happens implicitly. Some widening conversions to floating-point types can lose precision."
+    },
+    {
+      "question": "What is narrowing primitive conversion?",
+      "answer": "Answer: Narrowing converts a primitive value to a more restricted type, such as double to int. It usually requires an explicit cast and can lose information. For example, converting 12.75 to int produces 12.\n\n```java\npublic class Main {    public static void main(String[] args) {        int value = 25;        double wider = value;        double price = 12.75;        int narrower = (int) price;        System.out.println(wider);        System.out.println(narrower);    }}\n```\n\nOutput: 25.012"
+    },
+    {
+      "question": "How does primitive casting differ from reference casting?",
+      "answer": "Answer: Primitive casting converts values and may alter their numeric representation. Reference casting changes the type through which an object reference is viewed, without changing the object. Reference downcasting may fail at runtime if the object is incompatible."
+    },
+    {
+      "question": "How does method overloading implement compile-time polymorphism?",
+      "answer": "Answer: Methods share a name but differ in parameter lists. The compiler selects the applicable overload using the argument types and overload-resolution rules. Return type alone cannot distinguish overloaded methods.\n\n```java\npublic class Main {    static int add(int a, int b) { return a + b; }    static double add(double a, double b) { return a + b; }    public static void main(String[] args) {        System.out.println(add(10, 20));        System.out.println(add(2.5, 3.5));    }}\n```\n\nOutput: 306.0"
+    },
+    {
+      "question": "How do overloading and overriding differ?",
+      "answer": "Answer: Overloading uses different parameter lists under the same method name and is resolved at compile time. Overriding uses a compatible inherited instance method signature and supplies a subclass implementation selected at runtime. Overriding requires an inheritance or interface relationship; overloading does not."
+    }
+  ]
+}
