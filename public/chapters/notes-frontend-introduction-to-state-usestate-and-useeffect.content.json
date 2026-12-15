@@ -1,0 +1,131 @@
+{
+  "title": "Notes Frontend Introduction To State Usestate And Useeffect",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-introduction-to-state-usestate-and-useeffect.docx",
+  "items": [
+    {
+      "question": "How is the MovieDucks application organized using React components?",
+      "answer": "Answer: A component is a reusable unit of user interface. The App component combines smaller components, such as Header, MovieGrid and Footer. Header and Footer already exist; MovieGrid is the next section being developed to display movie records. App Header MovieGrid Footer"
+    },
+    {
+      "question": "How can a MovieGrid component be created and used in App?",
+      "answer": "Answer: Create a function component with a capitalized name in src/components/MovieGrid.js. Return JSX and export it. In App.js, import it and place it between the existing header and footer components. The following is an illustrative starter component.\n\n```java\n// src/components/MovieGrid.jsexport default function MovieGrid() {    return <h2>Movie Grid</h2>;}\n// src/App.jsimport Header from \"./components/Header\";import MovieGrid from \"./components/MovieGrid\";import Footer from \"./components/Footer\";export default function App() {    return (        <>            <Header />            <MovieGrid />            <Footer />        </>    );}\n```\n\nExpected output: the header, the heading Movie Grid, and the footer appear in that order. In the existing Create React App project, npm start starts the development server from the project directory."
+    },
+    {
+      "question": "What is state in React?",
+      "answer": "Answer: State is data that React retains for a component between renders. A movie list, a selected genre or a count of movies can be stored in state. When a state update changes the value, React can render the component again to reflect the new data in the interface."
+    },
+    {
+      "question": "How can a normal JavaScript variable be displayed inside JSX?",
+      "answer": "Answer: A JavaScript expression can be placed within curly braces inside JSX. For example, the following component displays the value 20. export default function MovieGrid() { const a = 20; return <h2>{a}</h2>;} Expected output: 20. Editing the source to use 30 can update the page through the development server. This is not the same as changing a variable during a user interaction."
+    },
+    {
+      "question": "Why is a normal local variable not sufficient for changing UI data?",
+      "answer": "Answer: A let variable permits reassignment, while a const binding cannot be reassigned. Neither operation by itself informs React that the component needs to render again. Local variables are also created again when the function runs. This applies to both individual values and arrays. export default function LocalCounter() { let count = 20; return ( <button onClick={() => { count = 30; }}> {count} </button> );} Expected behavior: clicking the button changes the local binding but does not request a React render, so its displayed value remains 20. State is appropriate when the changed value must remain available and be shown on the screen."
+    },
+    {
+      "question": "What is the useState Hook and how is it imported?",
+      "answer": "Answer: useState is a function provided by React for declaring state in function components. It is not a separate library. Import it from react and call it at the top level of a component, rather than inside a loop or condition.\n\n```java\nimport { useState } from \"react\";const [movies, setMovies] = useState([]);\n```\n\nThe initial value is an empty array. The first returned value, movies, is the current state snapshot. The second returned value, setMovies, is the function used to request an update. The names are chosen by the developer."
+    },
+    {
+      "question": "What is array destructuring in the useState declaration?",
+      "answer": "Answer: Array destructuring assigns values according to their positions. The square brackets on the left extract the state value and its setter from the two-element array returned by useState. They do not mean that every state value must be an array.\n\n```java\nconst pair = [20, \"example\"];const [value, label] = pair;console.log(value, label);\n```\n\nOutput: 20 example. This ordinary JavaScript example illustrates destructuring independently of React."
+    },
+    {
+      "question": "How can useState update a single value?",
+      "answer": "Answer: Initialize state with 20 and call the setter in a click event handler. React retains the new value for the next render.\n\n```java\nimport { useState } from \"react\";export default function Counter() {    const [count, setCount] = useState(20);    return (        <button onClick={() => setCount(30)}>            {count}        </button>    );}\n```\n\nExpected behavior: the button initially shows 20. After a click, it shows 30."
+    },
+    {
+      "question": "How do state values and setter functions differ from Java getters and setters?",
+      "answer": "Answer: A state value can be read directly in JSX, while its setter requests a state update through React. The analogy to Java getters and setters helps explain controlled updates, but setMovies does not directly assign to a private Java field. React manages the state and the subsequent rendering."
+    },
+    {
+      "question": "Can React state contain different types of data?",
+      "answer": "Answer: Yes. JavaScript state can hold a number, string, Boolean, object or array. Choose a suitable data structure for the requirement. A single movie can be an object and a collection of movies can be an array of objects. The following examples represent separate state declarations inside a component.\n\n```java\nconst [count, setCount] = useState(0);const [title, setTitle] = useState(\"Dark Storm\");const [loading, setLoading] = useState(false);const [movie, setMovie] = useState(null);const [movies, setMovies] = useState([]);\n```"
+    },
+    {
+      "question": "What happens internally when a state setter is called?",
+      "answer": "Answer: React schedules an update. During the next render, React calls the component using the updated state and computes the required UI. React then commits the necessary changes to the DOM; the browser paints the result. A state setter is not a command to refresh the whole page. React may group multiple updates. User event -> State update requested -> Component renders with new state -> React commits DOM changes -> Browser paints updated UI"
+    },
+    {
+      "question": "Why does logging a state value immediately after calling its setter sometimes show the old value?",
+      "answer": "Answer: Each render has its own state snapshot. Calling setCount(30) does not change the count binding in the already-running handler. The new value becomes available in a later render. When the new value depends on the previous state, use a functional updater, such as setCount(previous => previous + 1)."
+    },
+    {
+      "question": "How can multiple movie records be represented in JSON?",
+      "answer": "Answer: MovieDucks uses a collection of movie objects. Each record can contain an ID, title, image path, genre and rating. An array groups the objects together. The following three records are illustrative reconstructions; the original resource file containing about twenty movies is unavailable. [ { \"id\": 1, \"title\": \"Dark Storm\", \"image\": \"/images/dark-storm.jpg\", \"genre\": \"Drama\", \"rating\": 8.1 }, { \"id\": 2, \"title\": \"Whisper\", \"image\": \"/images/whisper.jpg\", \"genre\": \"Thriller\", \"rating\": 7.5 }, { \"id\": 3, \"title\": \"Beyond the Edge\", \"image\": \"/images/beyond-edge.jpg\", \"genre\": \"Adventure\", \"rating\": 8.4 }]"
+    },
+    {
+      "question": "How can movie objects correspond to relational database records?",
+      "answer": "Answer: In a possible backend design, a movies table contains columns such as id, title, image, genre and rating. Each row represents one movie. A unique primary key identifies each row. A backend may convert retrieved records to JSON for the frontend. JSON data in the frontend is not automatically saved to a database."
+    },
+    {
+      "question": "How can an array of dummy movie values be stored and read using state?",
+      "answer": "Answer: The initial data can be passed directly to useState. The length property gives the number of entries in the array. The following component uses three dummy names instead of movie objects to demonstrate the count.\n\n```java\nimport { useState } from \"react\";export default function MovieGrid() {    const [movies, setMovies] = useState([\"A\", \"B\", \"C\"]);    return <h2>Total movies: {movies.length}</h2>;}\n```\n\nExpected output: Total movies: 3. There is no need to use useEffect merely because the data is an array."
+    },
+    {
+      "question": "Why does calling setMovies directly in the component body cause a Too many re-renders error?",
+      "answer": "Answer: The following incorrect example calls the setter unconditionally each time the component renders. Each call supplies a newly created array, requesting another render. That new render repeats the setter call, creating a render loop. The number of movies is not the cause.\n\n```java\nimport { useState } from \"react\";export default function MovieGrid() {    const [movies, setMovies] = useState([]);    setMovies([\"A\", \"B\", \"C\"]); // Incorrect    return <h2>{movies.length}</h2>;}\n```\n\nExpected problem: React stops the repeated rendering and reports Too many re-renders. This example is deliberately incorrect; it should not be used in the application."
+    },
+    {
+      "question": "How can a state update be performed without causing a render loop?",
+      "answer": "Answer: Initialize state with known data, call the setter from an event handler when the user performs an action, or use an Effect when synchronizing with an external source. Do not call a setter unconditionally in the component body."
+    },
+    {
+      "question": "What is the useEffect Hook in React?",
+      "answer": "Answer: useEffect synchronizes a component with something outside its rendering process, such as a network request, subscription or timer. It accepts a setup function and an optional dependency array. The setup runs after React commits a render; it may return a cleanup function.\n\n```java\nimport { useEffect, useState } from \"react\";export default function MovieGrid() {    const [movies, setMovies] = useState([]);    useEffect(() => {        setMovies([\"A\", \"B\", \"C\"]);    }, []);    return <h2>Total movies: {movies.length}</h2>;}\n```\n\nExpected behavior: the count starts at 0 and becomes 3 after the Effect updates state. This illustrative version demonstrates the callback and dependency array. For known dummy data, direct state initialization is simpler and avoids an unnecessary update."
+    },
+    {
+      "question": "What is the purpose of the dependency array?",
+      "answer": "Answer: The dependency array specifies which reactive values an Effect depends on. React compares them with their previous values. The following three forms have different behavior.\n\n```java\nuseEffect(() => { /* work */ });useEffect(() => { /* work */ }, []);useEffect(() => { /* work */ }, [genre]);\n```\n\nWithout a dependency array, the Effect runs after each commit. With an empty array, it runs on mounting (and again if remounted). With [genre], it also runs when genre changes. In development, Strict Mode can run an extra setup/cleanup cycle to expose bugs. An empty dependency array is not a general solution for every Effect."
+    },
+    {
+      "question": "Is useEffect mandatory whenever useState is used?",
+      "answer": "Answer: No. State and Effects have different responsibilities. State retains changing data for rendering; Effects synchronize with external systems. A click handler can update state directly. Effects are useful for loading movie data asynchronously, but an array of movies can be stored and rendered without an Effect."
+    },
+    {
+      "question": "What is an API endpoint and how does a frontend communicate with it?",
+      "answer": "Answer: An API endpoint is an address and operation exposed by a server, such as GET /api/movies. The frontend sends an HTTP request. Backend code selects the route, checks the request, performs its logic and returns a response. The response may contain JSON movie data. An API is a broader interface, not just a single Java method or a JSON file. Browser / React application -> HTTP GET /api/movies -> Backend route and business logic -> Database query (if needed) <- HTTP response containing movie data -> JavaScript parses the response -> React updates the UI"
+    },
+    {
+      "question": "How can an endpoint be tested using Postman?",
+      "answer": "Answer: Postman can send a request to a backend endpoint before the frontend is integrated. For an illustrative GET /api/movies request, inspect the response status, headers and movie data. A successful response can have status 200. Also test invalid requests and errors; a 200 response by itself does not prove all requirements are satisfied. GET /api/movies HTTP/1.1Host: localhost:8080Accept: application/jsonHTTP/1.1 200 OKContent-Type: application/json[{\"id\":1,\"title\":\"Dark Storm\"}]"
+    },
+    {
+      "question": "Are all HTTP requests and responses in JSON format?",
+      "answer": "Answer: No. HTTP supports different content types, including HTML, CSS, JavaScript, JSON, images and plain text. A typical GET request identifies its target using a URL and may include query parameters. A POST request can carry a JSON body, but JSON is not mandatory. The server does not require every request to be converted to JSON."
+    },
+    {
+      "question": "Where should request validation, authentication and authorization take place?",
+      "answer": "Answer: The frontend can check input format to give quick feedback. The backend must independently validate untrusted requests, authenticate the caller and enforce authorization. Authentication checks identity; authorization checks whether that identity may perform an operation. A user can bypass frontend checks, so JavaScript alone cannot protect the database or backend API."
+    },
+    {
+      "question": "How does the browser display a React application from server responses?",
+      "answer": "Answer: The browser loads the initial HTML document, CSS and JavaScript. JavaScript executes the React application and may request additional data. React uses the data and components to determine UI changes, then updates the DOM. The browser calculates layout and paints the result. JSON supplies data, rather than automatically becoming a webpage. A single-page application can render many times without reloading the entire document."
+    },
+    {
+      "question": "What is the difference between React rendering and backend processing?",
+      "answer": "Answer: Backend processing handles requests, validation, business rules and data retrieval. Frontend rendering determines what the user sees. In this client-rendered MovieDucks example, React builds the UI using the returned movie data. Other architectures can also render React on the server. The current movie project has not yet connected to a backend database."
+    },
+    {
+      "question": "How does the Fetch API retrieve movie data asynchronously?",
+      "answer": "Answer: fetch returns a Promise that resolves to a Response. Check response.ok to detect unsuccessful HTTP statuses. response.json() also returns a Promise; it parses the body into JavaScript values. Async/await provides a readable way to wait for these operations. The following helper is a supplementary implementation for the planned JSON integration. async function loadMovies() { const response = await fetch(\"/movies.json\"); if (!response.ok) { throw new Error(`HTTP ${response.status}`); } return await response.json();} With movies.json served from the public directory, the function resolves to the movie array. It rejects on network failures, unsuccessful status codes or invalid JSON."
+    },
+    {
+      "question": "How can map() and filter() display or modify movie records?",
+      "answer": "Answer: map creates a new array by transforming each element, for example converting movies to JSX elements. filter creates a new array containing the entries that satisfy a condition. These higher-order functions are useful for rendering a collection and removing an item without changing the original state array. They are introduced here as supplementary examples for the planned next implementation.\n\n```java\nconst movies = [    { id: 1, title: \"A\" },    { id: 2, title: \"B\" },    { id: 3, title: \"C\" }];console.log(movies.map(m => m.title));console.log(movies.filter(m => m.id !== 2)                  .map(m => m.title));\n```\n\nExpected output: [\"A\", \"B\", \"C\"] and [\"A\", \"C\"] (the exact console formatting may vary)."
+    },
+    {
+      "question": "How can a movie be added, updated or removed from React state?",
+      "answer": "Answer: Treat state arrays and objects as read-only snapshots. Create new arrays for changes and call the state setter. Use the previous state when the update depends on existing movies. These changes affect the frontend only until a backend operation is implemented.\n\n```java\n// Add a new movie with a unique ID.setMovies(prev => [...prev, newMovie]);// Update the title for movie ID 2.setMovies(prev => prev.map(m =>    m.id === 2 ? { ...m, title: \"New title\" } : m));// Remove movie ID 2.setMovies(prev => prev.filter(m => m.id !== 2));\n```\n\nA list rendered from movies will reflect its new contents. Avoid calling movies.push(), movies.splice() or assigning directly to a movie property in state."
+    },
+    {
+      "question": "How can MovieGrid load a JSON file and render a movie list?",
+      "answer": "Answer: This supplementary complete component combines state, an Effect and asynchronous data retrieval. Save the JSON array from the JSON example above as public/movies.json. The component uses the stable movie ID as the React list key, displays loading and error states, and prevents an outdated request from updating an unmounted component.\n\n```java\n// src/components/MovieGrid.jsimport { useState, useEffect } from \"react\";import \"../styles/MovieGrid.css\";export default function MovieGrid() {    const [movies, setMovies] = useState([]);    const [loading, setLoading] = useState(true);    const [error, setError] = useState(\"\");    useEffect(() => {        let ignore = false;        async function load() {            try {                const res = await fetch(\"/movies.json\");                if (!res.ok) {                    throw new Error(`HTTP ${res.status}`);                }                const data = await res.json();                if (!ignore) setMovies(data);            } catch (err) {                if (!ignore) setError(err.message);            } finally {                if (!ignore) setLoading(false);            }        }        load();        return () => { ignore = true; };    }, []);    if (loading) return <p>Loading movies...</p>;    if (error) return <p role=\"alert\">{error}</p>;\n```\n\nMovieGrid.js (continued): the following return statement belongs inside the same MovieGrid function, after the loading and error checks.\n\n```java\nreturn (        <section>            <h2>Total movies: {movies.length}</h2>            <div className=\"movie-grid\">                {movies.map(movie => (                    <article key={movie.id}>                        <h3>{movie.title}</h3>                        <p>{movie.genre}</p>                        <p>Rating: {movie.rating}</p>                        <button onClick={() => setMovies(                            prev => prev.filter(                                m => m.id !== movie.id                            )                        )}>Remove</button>                    </article>                ))}            </div>        </section>    );}\n/* src/styles/MovieGrid.css */.movie-grid {    display: grid;    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));    gap: 16px;}.movie-grid article {    border: 1px solid #ccc;    padding: 12px;    border-radius: 6px;}\n```\n\nExpected output after loading: Total movies: 3, followed by cards for Dark Storm, Whisper and Beyond the Edge. Clicking Remove on Whisper leaves two cards and changes the count to 2. The example uses text cards because the original poster images and CSS are unavailable. Refreshing loads the original JSON again; removal is not persisted."
+    },
+    {
+      "question": "Why is a stable key important when displaying movies?",
+      "answer": "Answer: React uses keys to identify list entries across updates. movie.id stays associated with the same movie even when another entry is removed. An array index can become associated with a different movie after deletion or reordering. Use a unique stable ID instead."
+    }
+  ]
+}
