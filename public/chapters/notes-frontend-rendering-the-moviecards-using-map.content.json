@@ -1,0 +1,131 @@
+{
+  "title": "Notes Frontend Rendering The Moviecards Using Map",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-rendering-the-moviecards-using-map.docx",
+  "items": [
+    {
+      "question": "Why are JavaScript array methods important in React?",
+      "answer": "Answer: React components often receive or maintain arrays of objects, such as movie records. Array methods make it possible to locate one movie, select matching movies or transform each movie into the values or JSX elements needed for display. The same methods work in ordinary JavaScript without React."
+    },
+    {
+      "question": "How can JavaScript be connected to an HTML document for testing array methods?",
+      "answer": "Answer: A simple project can contain index.html and script.js in the same folder. The script element loads the JavaScript file. The browser developer tools Console displays the values produced by console.log(). A local development server such as Live Server can serve the files. <!DOCTYPE html><html lang=\"en\"><head> <meta charset=\"UTF-8\"> <title>JavaScript for React</title></head><body> <h1>Array Methods</h1> <script src=\"script.js\"></script></body></html>"
+    },
+    {
+      "question": "How can multiple task records be stored in an array of objects?",
+      "answer": "Answer: An array stores a sequence of values. Each task object has an id (number), task (string) and completed (boolean). The following reconstructed example uses three tasks. All subsequent todo snippets use this same declaration in script.js; each snippet runs independently after the declaration.\n\n```java\nconst todos = [  { id: 1, task: \"Learn JavaScript\", completed: false },  { id: 2, task: \"Learn React\", completed: true },  { id: 3, task: \"Build a project\", completed: false }];\n```\n\nThe array has length 3 and its valid indices are 0, 1 and 2. The id is a property of an object, not its array index."
+    },
+    {
+      "question": "What is the difference between a JavaScript object and JSON?",
+      "answer": "Answer: A JavaScript object is a runtime value with properties. JSON (JavaScript Object Notation) is a text format used to exchange data. JSON requires double-quoted property names and strings, and supports numbers, booleans, null, arrays and objects. JSON.stringify() serializes supported values, and JSON.parse() converts valid JSON text into JavaScript values.\n\n```java\nconst text = JSON.stringify(todos[0]);console.log(text);console.log(JSON.parse(text).id);\n```\n\nOutput: {\"id\":1,\"task\":\"Learn JavaScript\",\"completed\":false}1"
+    },
+    {
+      "question": "What is a higher-order function and a callback function?",
+      "answer": "Answer: A higher-order function accepts a function as an argument or returns a function. A callback is the function supplied to another function to be invoked when required. The array methods find(), filter() and map() accept callbacks. They normally call them synchronously while processing the array; a callback is not necessarily asynchronous.\n\n```java\nconst ids = todos.map(function (item) {  return item.id;});console.log(JSON.stringify(ids));\n```\n\nOutput: [1,2,3]"
+    },
+    {
+      "question": "How does an arrow function return a value?",
+      "answer": "Answer: An arrow function with an expression body returns that expression automatically. An arrow function with a block body uses an explicit return statement. This distinction is important because find() and filter() use the callback result to test a condition, while map() stores each callback result in the new array.\n\n```java\nconsole.log(todos.find(item => item.id === 2).task);console.log(todos.find(item => {  return item.id === 2;}).task);\n```\n\nOutput: Learn ReactLearn React Searching with find()"
+    },
+    {
+      "question": "What does the find() method do?",
+      "answer": "Answer: find() examines array elements in index order and returns the first element for which its callback returns a truthy value. If no matching element exists, it returns undefined. The callback usually expresses a Boolean condition; the method itself returns an element, not a Boolean.\n\n```java\nconst found = todos.find(item => item.id === 2);console.log(JSON.stringify(found));\n```\n\nOutput: {\"id\":2,\"task\":\"Learn React\",\"completed\":true}"
+    },
+    {
+      "question": "How does find() search for the task with id 2?",
+      "answer": "Answer: The callback receives each current object and compares its id property with the number 2. The strict equality operator (===) compares values without coercing their types. The search stops as soon as the second object matches. Index id id === 2 Action 0 1 false Continue 1 2 true Return object 2 3 Not evaluated Search ended"
+    },
+    {
+      "question": "What happens when find() cannot locate a matching object?",
+      "answer": "Answer: The result is undefined, not false or an empty array. Accessing a property directly on undefined throws a TypeError. A condition or optional chaining can handle the absence safely.\n\n```java\nconst missing = todos.find(item => item.id === 4);console.log(missing);console.log(missing?.task ?? \"Not found\");\n```\n\nOutput: undefinedNot found"
+    },
+    {
+      "question": "What happens if several tasks satisfy the same condition?",
+      "answer": "Answer: find() returns only the first matching object. In the sample, task 1 and task 3 are incomplete. Searching for completed === false returns task 1. The result is determined by array order, not by the smallest id.\n\n```java\nconsole.log(todos.find(t => !t.completed).id);console.log(todos.find(t => t.completed).id);const repeated = [...todos, {  id: 4, task: \"Learn React\", completed: false}];console.log(repeated.find(t => t.task === \"Learn React\").id);\n```\n\nOutput: 122"
+    },
+    {
+      "question": "What is the difference between finding a matching object and checking whether it exists?",
+      "answer": "Answer: find() retrieves the object. If only existence is required, some() returns true or false. Both methods stop when a matching element is found. This is useful when checking whether a movie with a particular id or image property is already present.\n\n```java\nconsole.log(todos.some(t => t.id === 2));console.log(todos.some(t => t.id === 4));\n```\n\nOutput: truefalse Selecting records with filter()"
+    },
+    {
+      "question": "What does the filter() method do?",
+      "answer": "Answer: filter() checks each element with a callback and creates a new array containing all elements that pass the condition. Unlike find(), it continues through the full array. The original array is not structurally modified by filter() itself.\n\n```java\nconst incomplete = todos.filter(t => !t.completed);console.log(JSON.stringify(incomplete.map(t => t.id)));console.log(todos.length);\n```\n\nOutput: [1,3]3"
+    },
+    {
+      "question": "How does filter() select a task using its id?",
+      "answer": "Answer: The predicate is applied to every task. An array containing the one matching object is returned when the id is unique. If there is no matching object, the result is an empty array.\n\n```java\nconst selected = todos.filter(t => t.id === 2);console.log(JSON.stringify(selected));console.log(JSON.stringify(todos.filter(t => t.id === 4)));\n```\n\nOutput: [{\"id\":2,\"task\":\"Learn React\",\"completed\":true}][]"
+    },
+    {
+      "question": "How can filter() remove a task or apply multiple conditions?",
+      "answer": "Answer: To exclude a task, retain every object whose id does not equal the unwanted id. Multiple conditions can be combined using logical operators such as &&. These operations return new arrays, so they are appropriate for updating React state without mutating the old array.\n\n```java\nconst remaining = todos.filter(t => t.id !== 2);const selected = todos.filter(t =>  !t.completed && t.id > 1);console.log(JSON.stringify(remaining.map(t => t.id)));console.log(JSON.stringify(selected.map(t => t.id)));\n```\n\nOutput: [1,3][3]"
+    },
+    {
+      "question": "Does filter() create completely independent copies of all the objects?",
+      "answer": "Answer: No. It creates a new array, but the retained objects are shared references. This is a shallow copy. Changing the properties of a retained object can therefore affect the original object. A new object should be created when changing an individual record immutably.\n\n```java\nconst result = todos.filter(t => t.id === 1);console.log(result === todos);console.log(result[0] === todos[0]);\n```\n\nOutput: falsetrue"
+    },
+    {
+      "question": "Can a filtered array be assigned to the same variable?",
+      "answer": "Answer: Yes, when the variable is declared with let. The old array is not edited; the variable is reassigned to the new array. A const binding cannot be reassigned, although an array stored in a const binding can still be mutated. Returning a new array is not the same as making an array immutable.\n\n```java\nlet items = [1, 2, 3];items = items.filter(n => n !== 2);console.log(JSON.stringify(items));const fixed = [1, 2, 3];console.log(JSON.stringify(fixed.filter(n => n > 1)));\n```\n\nOutput: [1,3][2,3]"
+    },
+    {
+      "question": "What does the map() method do?",
+      "answer": "Answer: map() calls a callback for each existing element and returns a new array containing the values returned by the callback. For an ordinary dense array, the result has the same number of elements as the input. It can process strings, numbers or objects, and it is particularly useful for converting records into React elements.\n\n```java\nconst ids = todos.map(t => t.id);const titles = todos.map(t => t.task);console.log(JSON.stringify(ids));console.log(JSON.stringify(titles));\n```\n\nOutput: [1,2,3][\"Learn JavaScript\",\"Learn React\",\"Build a project\"]"
+    },
+    {
+      "question": "How can map() select specific properties from each task object?",
+      "answer": "Answer: When only id and task are needed, return a new object containing those properties. The completed property is intentionally excluded. The new object can use the same property names or new names, depending on the requirements.\n\n```java\nconst mapped = todos.map(t => ({  id: t.id,  task: t.task}));console.log(JSON.stringify(mapped[0]));console.log(mapped.length);console.log(todos[0].completed);\n```\n\nOutput: {\"id\":1,\"task\":\"Learn JavaScript\"}3false"
+    },
+    {
+      "question": "How can map() rename object properties?",
+      "answer": "Answer: The key in the returned object can differ from the source key. For example, id can become objectId and task can become action. This is useful when adapting data from an API to the shape expected by a component. Mapping several different IDs to the same score is also valid; mapped values do not have to be unique.\n\n```java\nconst actions = todos.map(t => ({  objectId: t.id,  action: t.task}));console.log(JSON.stringify(actions[1]));\n```\n\nOutput: {\"objectId\":2,\"action\":\"Learn React\"}"
+    },
+    {
+      "question": "Why are parentheses used when an arrow function returns an object literal?",
+      "answer": "Answer: In an expression-bodied arrow function, parentheses distinguish an object literal from a function block. Without parentheses or an explicit return, the expression may be parsed as a block with labels or may be invalid syntax. This is not a change in the behavior of map() between old and new JavaScript versions.\n\n```java\nconst a = todos.map(t => ({ id: t.id }));const b = todos.map(t => {  return { id: t.id };});console.log(JSON.stringify(a));console.log(JSON.stringify(a) === JSON.stringify(b));\n```\n\nOutput: [{\"id\":1},{\"id\":2},{\"id\":3}]true"
+    },
+    {
+      "question": "What are the return type and callback parameters of map()?",
+      "answer": "Answer: map() returns an array. Each callback can return any JavaScript value, including a number, string, Boolean, object or React element. Its arguments are the current element, its index and the source array. A block callback that omits return produces undefined for that element.\n\n```java\nconst indexed = todos.map((t, index) =>  `${index}: ${t.id}`);console.log(JSON.stringify(indexed));console.log(todos.map(t => { t.id; })[0]);\n```\n\nOutput: [\"0: 1\",\"1: 2\",\"2: 3\"]undefined"
+    },
+    {
+      "question": "How can the spread syntax add a priority property to each task?",
+      "answer": "Answer: Object spread copies the existing enumerable own properties into a new object. An additional property can then be supplied. The resulting objects preserve id, task and completed while gaining a priority property. Spread performs a shallow copy, not a recursive deep copy.\n\n```java\nconst prioritized = todos.map(t => ({  ...t, priority: \"High\"}));console.log(JSON.stringify(prioritized[0]));console.log(todos[0].priority);\n```\n\nOutput: {\"id\":1,\"task\":\"Learn JavaScript\",\"completed\":false,\"priority\":\"High\"}undefined"
+    },
+    {
+      "question": "How can map() update a specific object without changing the original array?",
+      "answer": "Answer: Map each item to itself except the matching item. For the matching item, use spread to copy its properties and override completed. Properties written after the spread override earlier properties with the same key.\n\n```java\nconst updated = todos.map(t =>  t.id === 1 ? { ...t, completed: true } : t);console.log(updated[0].completed);console.log(todos[0].completed);console.log(updated[1] === todos[1]);\n```\n\nOutput: truefalsetrue"
+    },
+    {
+      "question": "How do array spread and concat() combine arrays?",
+      "answer": "Answer: Both [...a, ...b] and a.concat(b) can create a new array containing the values of two arrays. Spread also allows inserting elements at a chosen position. Neither method deep-copies object elements. This differs from string concatenation with +, which joins string values into a string.\n\n```java\nconst a = [1, 2];const b = [3, 4];console.log(JSON.stringify([...a, ...b]));console.log(JSON.stringify(a.concat(b)));console.log(JSON.stringify([...a, 99, ...b]));\n```\n\nOutput: [1,2,3,4][1,2,3,4][1,2,99,3,4]"
+    },
+    {
+      "question": "How do find(), filter() and map() differ?",
+      "answer": "Answer: The choice depends on whether the result should be a single element, a subset of records or a transformed array. The table assumes an ordinary dense array of n elements and a constant-time callback. Method Result No match / empty input Time find() First matching element undefined O(n) worst case filter() All matching elements in new array [] O(n) map() Transformed array [] for empty input O(n) find() uses O(1) auxiliary space for the search itself. filter() and map() allocate a result array requiring O(k) and O(n) space respectively, where k is the number of matches. forEach() is suitable for side effects; reduce() is useful for accumulating a result, such as a total. Related array methods include findIndex() and findLastIndex() (matching indices), indexOf() (search by strict equality), flat() (flatten nested arrays) and fill() (replace elements in place)."
+    },
+    {
+      "question": "How is movie JSON data related to React state?",
+      "answer": "Answer: A movie application can obtain an array of movie objects from a backend API. During frontend-only development, a local movies.json file can serve as a mock API response. A successful HTTP response can be parsed using response.json(). React state can then hold the parsed array. The local file is not itself a database or a backend service. [ { \"id\": 1, \"title\": \"Dark Storm\", \"image\": \"dark.jpg\", \"genre\": \"Drama\", \"rating\": 8.5 }, { \"id\": 2, \"title\": \"Whisper of Fate\", \"image\": \"whisper.jpg\", \"genre\": \"Mystery\", \"rating\": 7.8 }, { \"id\": 3, \"title\": \"Beyond the Edge\", \"image\": \"edge.jpg\", \"genre\": \"Adventure\", \"rating\": 8.2 }] This is an illustrative movies.json dataset. Movie titles, images and ratings are reconstructed sample values, not verified original project assets. In a Create React App project the JSON can be placed in public/ and requested as /movies.json when the app is served at its root."
+    },
+    {
+      "question": "How can movie properties be selected, searched and filtered before displaying them?",
+      "answer": "Answer: Use map() to keep the fields needed by the UI, including a stable id for list keys. Use find() to locate an individual movie and filter() to select records that satisfy a requirement. The following independent example uses the movie data above parsed into a movies variable.\n\n```java\nconst cards = movies.map(m => ({  id: m.id, title: m.title, image: m.image,  genre: m.genre, rating: m.rating}));console.log(movies.find(m => m.id === 2).title);console.log(JSON.stringify(  cards.filter(m => m.rating >= 8).map(m => m.id)));\n```\n\nOutput: Whisper of Fate[1,3]"
+    },
+    {
+      "question": "How do useState and useEffect support loading movie data?",
+      "answer": "Answer: useState stores the current movie array and schedules a re-render when its setter receives a new value. useEffect can synchronize with an external system, such as fetching JSON from a server after the component is committed. It is not mandatory for ordinary state updates. An unconditional setter call in the render body can create an infinite re-render loop. An empty dependency array is appropriate for loading a fixed URL when the component mounts; React development Strict Mode may run an extra setup and cleanup cycle."
+    },
+    {
+      "question": "How can MovieGrid load JSON and display a list of movies using map()?",
+      "answer": "Answer: The following supplementary implementation completes the planned JSON integration. It assumes a working React project, the movies.json example in public/, and matching image assets in public/. Each movie is converted into a card. The key identifies the item across renders. The effect handles loading errors and ignores stale responses after cleanup.\n\n```java\nimport { useEffect, useState } from \"react\";export default function MovieGrid() {  const [movies, setMovies] = useState([]);  const [loading, setLoading] = useState(true);  const [error, setError] = useState(\"\");  useEffect(() => {    let active = true;    async function loadMovies() {      try {        const response = await fetch(\"/movies.json\");        if (!response.ok) {          throw new Error(\"Unable to load movies\");        }        const data = await response.json();        if (active) setMovies(data);      } catch (err) {        if (active) setError(err.message);      } finally {        if (active) setLoading(false);      }    }    loadMovies();    return () => { active = false; };  }, []);\nif (loading) return <p>Loading...</p>;  if (error) return <p>{error}</p>;  return (    <div className=\"movie-grid\">      {movies.map(movie => (        <article key={movie.id}>          <img src={\"/\" + movie.image}               alt={movie.title} width=\"150\" />          <h2>{movie.title}</h2>          <p>{movie.genre}</p>          <p>Rating: {movie.rating}</p>        </article>      ))}    </div>  );}\n```\n\nA minimal App.js imports and renders MovieGrid. The existing header and footer can be placed around it.\n\n```java\nimport MovieGrid from \"./components/MovieGrid\";export default function App() {  return <MovieGrid />;}\n```\n\nExpected result after a successful load: three movie cards display the titles Dark Storm, Whisper of Fate and Beyond the Edge, with their image, genre and rating. During loading a Loading... message appears. A failed request displays an error. The existing header and footer can wrap MovieGrid; the minimal App above isolates the grid."
+    },
+    {
+      "question": "How can filter() and map() be used to update movie state?",
+      "answer": "Answer: A removal action can call the state setter with a function that receives the previous movie array. A rating update can similarly create a new object only for the affected movie. Neither action requires useEffect when it is triggered by a user event. function removeMovie(id) { setMovies(previous => previous.filter(m => m.id !== id) );}function updateRating(id, rating) { setMovies(previous => previous.map(m => m.id === id ? { ...m, rating } : m ));} These handlers belong inside MovieGrid. Removing id 2 from the three sample records leaves ids 1 and 3. Updating id 1 to rating 9 changes only that movie in the new array. The watchlist is a separate planned feature, not part of the current implementation. Props can pass movie data or handlers to child components; shared state or context may be considered when several components need access."
+    },
+    {
+      "question": "How does the Random User API example use the same data-processing approach?",
+      "answer": "Answer: A random-user generator sends a GET request, parses the JSON response, retrieves user records and displays selected properties such as name or picture. A button can request another user. The same separation of HTTP fetching, data selection and UI rendering applies to movie records. A separate backend such as Spring Boot can later supply data to React."
+    }
+  ]
+}
