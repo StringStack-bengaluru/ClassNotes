@@ -1,0 +1,111 @@
+{
+  "title": "Notes Java Introduction To Abstraction 2",
+  "itemsPerPage": 2,
+  "source": "notes-java-introduction-to-abstraction-2.docx",
+  "items": [
+    {
+      "question": "What is polymorphism in Java?",
+      "answer": "Answer: Polymorphism allows a common operation to exhibit different behavior depending on the argument types or the actual object. Method overloading is commonly called compile-time polymorphism, while method overriding enables runtime polymorphism."
+    },
+    {
+      "question": "What is upcasting in Java?",
+      "answer": "Answer: Upcasting converts a subclass reference to a superclass reference type. It is implicit and does not change the actual object. It allows code to work with a common parent type rather than depending on individual subclasses.\n\n```java\nDemo ref = new DemoOne();\n```"
+    },
+    {
+      "question": "What is downcasting in Java?",
+      "answer": "Answer: Downcasting explicitly converts a superclass reference to a more specific subclass type. It is useful when a subclass-specific member is needed. The actual object must be compatible with the requested type; otherwise a ClassCastException occurs. The instanceof operator can check compatibility before the cast.\n\n```java\nif (ref instanceof DemoOne) {    DemoOne child = (DemoOne) ref;}\n```\n\nStatic methods and method hiding"
+    },
+    {
+      "question": "What is the difference between static and instance methods?",
+      "answer": "Answer: A static method belongs to a class and can be invoked using its class name without creating an object. An instance method operates on an object. An overridden instance method is selected at runtime according to the actual object, while a static method is resolved using the qualifying type at compile time."
+    },
+    {
+      "question": "Can a static method be called using an object reference?",
+      "answer": "Answer: Yes. Java permits a static class method to be accessed through a reference, but this is discouraged because it suggests the method depends on the object. IDEs and compilers can report a warning. Prefer the class name. DemoOne d1 = new DemoOne();d1.display2(); // Legal, discouragedDemoOne.display2(); // Recommended"
+    },
+    {
+      "question": "How do static and instance method calls behave with inheritance?",
+      "answer": "Answer: Consider Demo and DemoOne. Both declare display1() as an instance method and display2() as a static method. The following example demonstrates calls through child and parent reference types.\n\n```java\nclass Demo {    void display1() {        System.out.println(\"Demo display1\");    }    static void display2() {        System.out.println(\"Demo display2\");    }}class DemoOne extends Demo {    @Override    void display1() {        System.out.println(\"DemoOne display1\");    }    static void display2() {        System.out.println(\"DemoOne display2\");    }}public class Main {    public static void main(String[] args) {        DemoOne d1 = new DemoOne();        d1.display1();        d1.display2();        Demo d = new DemoOne();        d.display1();        d.display2();    }}\n```\n\nOutput: DemoOne display1DemoOne display2DemoOne display1Demo display2"
+    },
+    {
+      "question": "Why does the parent reference invoke the child instance method?",
+      "answer": "Answer: In Demo d = new DemoOne(), the declared reference type is Demo, but the actual object is DemoOne. The display1() instance method is overridden in DemoOne. Runtime method dispatch selects that implementation."
+    },
+    {
+      "question": "Why does the parent reference invoke the parent static method?",
+      "answer": "Answer: The call d.display2() is resolved according to the declared type of d, which is Demo. It selects Demo.display2(), even though d refers to a DemoOne object. Static method calls do not use dynamic dispatch."
+    },
+    {
+      "question": "Can static methods be inherited in Java?",
+      "answer": "Answer: Yes. Accessible static methods of a superclass can be inherited by a subclass. If the subclass does not declare a matching static method, the inherited method can be accessed using the subclass name, subject to Java access rules.\n\n```java\nclass Demo {    static void display2() {        System.out.println(\"Demo display2\");    }}class DemoOne extends Demo { }public class Main {    public static void main(String[] args) {        DemoOne.display2();    }}\n```\n\nOutput: Demo display2"
+    },
+    {
+      "question": "Can static methods be overridden in Java?",
+      "answer": "Answer: No. Overriding is applicable to instance methods. When a subclass declares a static method with the same signature as an accessible superclass static method, the subclass method hides the superclass method rather than overriding it."
+    },
+    {
+      "question": "What is method hiding in Java?",
+      "answer": "Answer: Method hiding occurs when a subclass declares a static method with a matching signature to a superclass static method, subject to the language rules. The method selected depends on the qualifying class or the declared reference type, not the actual object type.\n\n```java\nclass Demo {    static void display2() {        System.out.println(\"Parent static method\");    }}class DemoOne extends Demo {    static void display2() {        System.out.println(\"Child static method\");    }}public class Main {    public static void main(String[] args) {        Demo.display2();        DemoOne.display2();    }}\n```\n\nOutput: Parent static methodChild static method"
+    },
+    {
+      "question": "Can @Override be used on a static method?",
+      "answer": "Answer: No. Applying @Override to a static method that hides a superclass method produces a compilation error. Removing the annotation allows a valid static method hiding declaration.\n\n```java\nclass Demo {    static void display2() { }}class DemoOne extends Demo {    @Override // Compilation error    static void display2() { }}\n```"
+    },
+    {
+      "question": "How does the compiler select static methods called through references?",
+      "answer": "Answer: The compiler uses the declared type of the expression to resolve the static method. For example, a DemoOne reference selects DemoOne.display2() when that method is declared in DemoOne, while a Demo reference selects Demo.display2(). This describes method resolution, not a literal requirement that a compiler rewrite the source code. DemoOne d1 = new DemoOne();Demo d = d1;d1.display2(); // DemoOne.display2()d.display2(); // Demo.display2()"
+    },
+    {
+      "question": "What is the difference between method overriding and method hiding?",
+      "answer": "Answer: Method overriding applies to instance methods and supports runtime polymorphism. Method hiding applies to static methods and uses compile-time selection. In overriding, the actual object determines the implementation. In hiding, the declared reference type or qualifying class determines the implementation."
+    },
+    {
+      "question": "Can static methods be overloaded?",
+      "answer": "Answer: Yes. Static methods can share a name if their parameter lists differ. The compiler selects the appropriate overload based on the arguments. Changing only the return type does not create a valid overload.\n\n```java\npublic class Main {    static void display(int value) {        System.out.println(value);    }    static void display(String value) {        System.out.println(value);    }    public static void main(String[] args) {        display(10);        display(\"Java\");    }}\n```\n\nOutput: 10Java"
+    },
+    {
+      "question": "Can the traditional main method be overridden?",
+      "answer": "Answer: No. The traditional public static void main(String[] args) method is static. A subclass can declare a matching static main method, but this hides the superclass method; it does not override it."
+    },
+    {
+      "question": "Can the traditional main method be inherited?",
+      "answer": "Answer: Yes. A public static main method can be inherited by a subclass when the subclass does not declare its own matching main method. It follows the same inheritance rules as other public static class methods."
+    },
+    {
+      "question": "Can the traditional main method be overloaded?",
+      "answer": "Answer: Yes. Multiple main methods can be declared with different parameter lists. In the traditional Java entry-point model, main(String[] args) is the entry method and other overloads can be invoked explicitly.\n\n```java\npublic class Main {    public static void main(String[] args) {        System.out.println(\"Main entry point\");        main(10);    }    public static void main(int value) {        System.out.println(value);    }}\n```\n\nOutput: Main entry point10 Object-oriented principles and introduction to abstraction"
+    },
+    {
+      "question": "What are the four pillars of object-oriented programming?",
+      "answer": "Answer: The four pillars are encapsulation, inheritance, polymorphism and abstraction. Encapsulation controls access to state, inheritance supports specialization and reuse, polymorphism allows common operations to behave differently, and abstraction exposes essential functionality while hiding implementation details."
+    },
+    {
+      "question": "What is encapsulation?",
+      "answer": "Answer: Encapsulation combines state and behavior within a class and controls access to its internal state. Private fields and public methods can protect important data and enforce validation. Constructors initialize objects; getters and setters are common but are not required for every field."
+    },
+    {
+      "question": "What is inheritance in Java?",
+      "answer": "Answer: Inheritance allows a subclass to acquire accessible members of a superclass and specialize its behavior. Java supports single, multilevel and hierarchical class inheritance. Multiple inheritance of classes is not permitted, although a class may implement multiple interfaces. Cyclic inheritance is invalid."
+    },
+    {
+      "question": "What are the two common types of polymorphism?",
+      "answer": "Answer: Compile-time polymorphism is achieved through method overloading, where the compiler selects an applicable method. Runtime polymorphism is achieved through overridden instance methods, where the actual object determines which implementation runs. Upcasting is useful for writing reusable code against a common type."
+    },
+    {
+      "question": "What is abstraction in object-oriented programming?",
+      "answer": "Answer: Abstraction is the process of exposing essential functionality while hiding unnecessary or complex implementation details from the user. It focuses on what an operation does rather than requiring the caller to understand how the operation is implemented."
+    },
+    {
+      "question": "What is the difference between abstract functionality and concrete implementation?",
+      "answer": "Answer: An abstraction specifies the essential operation or contract without requiring its implementation details to be exposed. A concrete implementation provides the actual steps that perform the operation. A caller can use a well-defined operation without knowing those internal steps."
+    },
+    {
+      "question": "What are the advantages of abstraction?",
+      "answer": "Answer: Abstraction makes software easier to use by exposing a simpler interface. It reduces the complexity that callers must understand and allows implementation details to change without necessarily changing the caller. It can also support maintainability and reduce duplication, although fewer lines of code are not guaranteed."
+    },
+    {
+      "question": "How does abstraction differ from encapsulation?",
+      "answer": "Answer: Abstraction focuses on what functionality is exposed and hides unnecessary implementation details. Encapsulation focuses on grouping data and behavior and controlling access to internal state. These principles complement one another in object-oriented design."
+    }
+  ]
+}
