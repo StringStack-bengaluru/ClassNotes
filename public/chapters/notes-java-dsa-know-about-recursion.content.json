@@ -1,0 +1,103 @@
+{
+  "title": "Notes Java Dsa Know About Recursion",
+  "itemsPerPage": 2,
+  "source": "notes-java-dsa-know-about-recursion.docx",
+  "items": [
+    {
+      "question": "What is recursion in Java?",
+      "answer": "Answer: Recursion is a technique in which a method calls itself to solve a smaller instance of the same problem. Each recursive call must move toward a stopping condition. Once that condition is reached, the calls can return their results to the earlier callers."
+    },
+    {
+      "question": "When is recursion useful?",
+      "answer": "Answer: Recursion is useful when a problem can be expressed in terms of smaller instances of the same problem. For example, the factorial of a number can be calculated by multiplying that number by the factorial of the preceding number."
+    },
+    {
+      "question": "What is a base case in recursion?",
+      "answer": "Answer: The base case is the condition for which the answer is already known and no further recursive call is required. It terminates the chain of recursive calls. For factorial, the base case can be n = 0, which returns 1."
+    },
+    {
+      "question": "What is a recursive case?",
+      "answer": "Answer: The recursive case reduces the original problem into a smaller instance and calls the same method to solve it. The returned value is combined with the current operation to produce the answer."
+    },
+    {
+      "question": "How can recursion be understood using the position of a person in a queue?",
+      "answer": "Answer: Suppose six people are standing in a queue. A person who does not know their position can ask the person immediately ahead. Each person repeats the same question until the first person is reached. The first person knows their position is 1. Each subsequent person adds 1 to the answer received from the person ahead. Person 6 asks Person 5Person 5 asks Person 4Person 4 asks Person 3Person 3 asks Person 2Person 2 asks Person 1Person 1 returns 1Returned positions: 1, 2, 3, 4, 5, 6"
+    },
+    {
+      "question": "What is a recurrence relation?",
+      "answer": "Answer: A recurrence relation expresses the solution of a problem using the solution of a smaller instance of that problem. For the queue example, the position of the nth person is the previous position plus one. The first position is the base case. position(1) = 1position(n) = position(n - 1) + 1, n > 1"
+    },
+    {
+      "question": "How can the position of the nth person be calculated using recursion in Java?",
+      "answer": "Answer: The following method models the position recurrence for a positive integer n. It returns 1 at the base case and adds 1 at each returning call. Program:\n\n```java\npublic class Main {    static int position(int n) {        if (n == 1) {            return 1;        }        return position(n - 1) + 1;    }    public static void main(String[] args) {        System.out.println(position(6));    }}\n```\n\nOutput: 6"
+    },
+    {
+      "question": "What is the factorial of a number?",
+      "answer": "Answer: The factorial of a non-negative integer n is the product of all positive integers from 1 to n. By definition, 0! is 1. For example, 5! is 120. 5! = 5 × 4 × 3 × 2 × 1 = 1204! = 243! = 62! = 21! = 10! = 1"
+    },
+    {
+      "question": "How is the recurrence relation for factorial derived?",
+      "answer": "Answer: The factorial of n can be expressed as n multiplied by the factorial of n - 1. Repeatedly reducing n eventually reaches zero, where the result is known. fact(0) = 1fact(n) = n * fact(n - 1), n > 0"
+    },
+    {
+      "question": "How can factorial be calculated using recursion and user input?",
+      "answer": "Answer: The static method accepts an integer and returns its factorial. Scanner reads the input from the user. This example assumes an input between 0 and 12 so that the result fits in an int. Program:\n\n```java\nimport java.util.Scanner;public class Main {    static int fact(int n) {        if (n == 0) {            return 1;        } else {            return n * fact(n - 1);        }    }    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        int n = sc.nextInt();        System.out.println(Main.fact(n));        sc.close();    }}\n```\n\nSample input: 5 Output: 120"
+    },
+    {
+      "question": "How does fact(3) execute step by step?",
+      "answer": "Answer: The first call receives 3. Because 3 is not zero, it calls fact(2). That call invokes fact(1), which invokes fact(0). The base case returns 1, allowing the pending multiplications to complete in reverse order. fact(3) = 3 * fact(2)fact(2) = 2 * fact(1)fact(1) = 1 * fact(0)fact(0) = 1fact(1) = 1 * 1 = 1fact(2) = 2 * 1 = 2fact(3) = 3 * 2 = 6"
+    },
+    {
+      "question": "What is an activation record or stack frame?",
+      "answer": "Answer: A stack frame is created for each method invocation. It contains the local variables, parameters and other information required to execute that invocation. Recursive invocations of the same method have their own frames, so each invocation retains its own value of n."
+    },
+    {
+      "question": "How does the call stack work during recursive factorial execution?",
+      "answer": "Answer: When fact(3) calls fact(2), the earlier invocation remains pending on the call stack. At the deepest point, fact(0) is at the top of the stack. When it returns, its frame is removed, and fact(1) resumes. This continues until the result reaches main. Top of stack fact(0) -> returns 1 fact(1) -> waiting for fact(0) fact(2) -> waiting for fact(1) fact(3) -> waiting for fact(2) main()Bottom of stack"
+    },
+    {
+      "question": "What happens when a recursive method executes return?",
+      "answer": "Answer: The current invocation finishes and control returns to its caller. In factorial, return n * fact(n - 1) first obtains the result of the recursive call before multiplying by n and returning the result. The current frame is then removed from the call stack."
+    },
+    {
+      "question": "What is the sum of the first n natural numbers using recursion?",
+      "answer": "Answer: The sum of the first n natural numbers can be expressed as n plus the sum of the first n - 1 natural numbers. For positive n, the base case is sum(1) = 1. The sum of the first five natural numbers is 15. sum(1) = 1sum(n) = n + sum(n - 1), n > 1sum(5) = 5 + 4 + 3 + 2 + 1 = 15"
+    },
+    {
+      "question": "How can the sum of natural numbers be calculated using a recursive Java method?",
+      "answer": "Answer: The method reduces n by one in each invocation and adds the current value to the result. This version assumes n is positive. Program:\n\n```java\npublic class Main {    static int sum(int n) {        if (n == 1) {            return 1;        }        return n + sum(n - 1);    }    public static void main(String[] args) {        System.out.println(sum(5));    }}\n```\n\nOutput: 15"
+    },
+    {
+      "question": "How can a power be expressed using a recurrence relation?",
+      "answer": "Answer: For a non-negative integer exponent n, a raised to n is a multiplied by a raised to n - 1. When the exponent is zero, the recursive algorithm returns 1. For example, 2 raised to 4 is 16. power(a, 0) = 1power(a, n) = a * power(a, n - 1), n > 0power(2, 4) = 2 * 2 * 2 * 2 = 16"
+    },
+    {
+      "question": "How can the power of a number be calculated using recursion in Java?",
+      "answer": "Answer: The method accepts a base and a non-negative exponent. Each call decreases the exponent by one. The method below assumes the result fits in an int. Program:\n\n```java\npublic class Main {    static int power(int a, int n) {        if (n == 0) {            return 1;        }        return a * power(a, n - 1);    }    public static void main(String[] args) {        System.out.println(power(2, 4));    }}\n```\n\nOutput: 16"
+    },
+    {
+      "question": "How can the greatest common divisor of two numbers be calculated recursively?",
+      "answer": "Answer: The Euclidean algorithm reduces the problem of finding the GCD of a and b to finding the GCD of b and the remainder of a divided by b. When b becomes zero, a is the GCD. For non-negative integers not both zero, this yields their greatest common divisor. This is a worked solution to the GCD problem. gcd(a, 0) = agcd(a, b) = gcd(b, a % b), b > 0gcd(48, 18) -> gcd(18, 12) -> gcd(12, 6) -> gcd(6, 0) = 6 Program:\n\n```java\npublic class Main {    static int gcd(int a, int b) {        if (b == 0) {            return a;        }        return gcd(b, a % b);    }    public static void main(String[] args) {        System.out.println(gcd(48, 18));    }}\n```\n\nOutput: 6"
+    },
+    {
+      "question": "How do the modulus and division operators help calculate the sum of digits?",
+      "answer": "Answer: For a non-negative integer, n % 10 extracts its last decimal digit, while n / 10 removes that digit using integer division. Repeating these operations until n becomes zero allows all digits to be processed. 507 % 10 = 7 507 / 10 = 50 50 % 10 = 0 50 / 10 = 5 5 % 10 = 5 5 / 10 = 0Sum = 7 + 0 + 5 = 12"
+    },
+    {
+      "question": "What is the recurrence relation for the sum of digits?",
+      "answer": "Answer: The sum of digits of a non-negative integer is its last digit plus the sum of the digits remaining after removing the last digit. When the number becomes zero, the result is zero. digitSum(0) = 0digitSum(n) = n % 10 + digitSum(n / 10)"
+    },
+    {
+      "question": "How can the sum of digits be calculated recursively in Java?",
+      "answer": "Answer: The recursive method extracts the last digit using modulus and passes the remaining number to the next invocation. The returned values are added to obtain the digit sum. Program:\n\n```java\npublic class Main {    static int digitSum(int n) {        if (n == 0) {            return 0;        }        return n % 10 + digitSum(n / 10);    }    public static void main(String[] args) {        System.out.println(digitSum(507));    }}\n```\n\nOutput: 12"
+    },
+    {
+      "question": "How does digitSum(1234) execute?",
+      "answer": "Answer: Every invocation separates one digit from the remaining number. After reaching zero, the method returns the sum of all the digits. digitSum(1234) = 4 + digitSum(123)digitSum(123) = 3 + digitSum(12)digitSum(12) = 2 + digitSum(1)digitSum(1) = 1 + digitSum(0)digitSum(0) = 0Result = 4 + 3 + 2 + 1 + 0 = 10"
+    },
+    {
+      "question": "What are the essential steps for developing a recursive solution?",
+      "answer": "Answer: Identify a smaller instance of the same problem, determine the base case, express the recurrence relation, and implement it as a method. Ensure that each recursive call approaches the base case. Trace the calls and their returned values to verify the solution."
+    }
+  ]
+}
