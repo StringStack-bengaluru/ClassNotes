@@ -1,0 +1,115 @@
+{
+  "title": "Notes Sql Subqueries In Sql 2",
+  "itemsPerPage": 2,
+  "source": "notes-sql-subqueries-in-sql-2.docx",
+  "items": [
+    {
+      "question": "What is a subquery in SQL?",
+      "answer": "Answer: A subquery is a query written inside another SQL query. The inner query provides a value, a row or a result set that the outer query uses to produce its final result. Subqueries help break a complex requirement into smaller operations."
+    },
+    {
+      "question": "Why are subqueries used?",
+      "answer": "Answer: Subqueries allow the result of one query to be reused directly in another query. For example, calculating the average price of all products and identifying products above that average are two related operations that can be combined into one SQL statement. Subqueries can make complex logic easier to understand, although they are not automatically faster than joins or other alternatives."
+    },
+    {
+      "question": "What is the difference between an inner query and an outer query?",
+      "answer": "Answer: The inner query is the supporting query enclosed in parentheses. The outer query is the main query that uses the inner result. Conceptually, an independent inner query can be understood first and its result used by the outer query. The database optimizer may choose a different physical execution order.\n\n```java\nSELECT product_id, priceFROM productsWHERE price > (    SELECT AVG(price) FROM products);\n```"
+    },
+    {
+      "question": "Can a query contain multiple subqueries?",
+      "answer": "Answer: Yes. A main query can contain more than one subquery, and a subquery can contain another subquery. This is called nesting. The number of levels is subject to database limits. Each inner result must have the appropriate shape for the operation that consumes it."
+    },
+    {
+      "question": "How are subqueries classified?",
+      "answer": "Answer: Subqueries can be classified based on their dependency on the outer query, the shape of their result, and the clause in which they appear. Dependency-based classification distinguishes correlated and non-correlated subqueries. Result-based classification distinguishes scalar, row and table subqueries. Location-based classification includes SELECT, FROM, WHERE and JOIN."
+    },
+    {
+      "question": "What is a scalar subquery?",
+      "answer": "Answer: A scalar subquery produces a single value: one column and at most one row. An aggregate such as AVG() without GROUP BY is a common example. If a scalar subquery returns no rows, its value is NULL; returning more than one row in a scalar context causes an error in MySQL."
+    },
+    {
+      "question": "What is a row subquery?",
+      "answer": "Answer: A row subquery returns at most one row containing multiple columns when used in a single-row comparison. For example, a product ID and price can be compared together with the corresponding values from a subquery.\n\n```java\nSELECT product_id, priceFROM productsWHERE (product_id, price) = (    SELECT product_id, price    FROM products    WHERE product_id = 1);\n```"
+    },
+    {
+      "question": "What is a table subquery?",
+      "answer": "Answer: A table subquery produces a result set with one or more columns and potentially multiple rows. When placed in the FROM clause, it acts as a derived table that the outer query can read. A table result may also be empty."
+    },
+    {
+      "question": "What is the difference between correlated and non-correlated subqueries?",
+      "answer": "Answer: A non-correlated subquery does not reference columns from the outer query and can be understood independently. A correlated subquery refers to a column from the outer query. This dependency affects the logical evaluation, although the optimizer may transform either kind of query. Detailed correlated-query techniques are outside the scope of these notes."
+    },
+    {
+      "question": "In which clauses can subqueries be used?",
+      "answer": "Answer: A scalar subquery can supply a calculated value in SELECT. A derived table can be used in FROM or as a JOIN operand. A subquery in WHERE can support filtering using comparisons, IN or EXISTS. The result shape must match the operator; WHERE does not require every subquery to return exactly one row."
+    },
+    {
+      "question": "What is a derived table and how is it written in MySQL?",
+      "answer": "Answer: A derived table is the result of a subquery in the FROM clause. Enclose the inner SELECT in parentheses and provide a table alias. The outer query can select, filter or join the columns exposed by that result.\n\n```java\nSELECT dt.product_id, dt.priceFROM (    SELECT product_id, price    FROM products) AS dt;\n```"
+    },
+    {
+      "question": "Why is an alias required for a derived table?",
+      "answer": "Answer: MySQL requires a name for a derived table so that the outer query can refer to its columns. AS is optional for the table alias, but the alias itself is required. A column alias such as average_price names a calculated column; a table alias such as dt names the entire derived result."
+    },
+    {
+      "question": "What sample data can be used to understand product-price subqueries?",
+      "answer": "Answer: The following illustrative dataset is reconstructed for the product-price example. It is not the original database, whose exact values are unavailable. The five product prices have an average of 40.\n\n```java\nCREATE TABLE products (    product_id INT PRIMARY KEY,    product_name VARCHAR(50),    price DECIMAL(10,2));INSERT INTO products VALUES    (1, 'Pen', 10), (2, 'Book', 20),    (3, 'Bag', 40), (4, 'Shoes', 60),    (5, 'Watch', 70);\n```\n\nSample data: SELECT * FROM products ORDER BY product_id; Output: product_id | product_name | price-----------+--------------+------1 | Pen | 102 | Book | 203 | Bag | 404 | Shoes | 605 | Watch | 70"
+    },
+    {
+      "question": "How can the average price of all products be calculated?",
+      "answer": "Answer: AVG(price) calculates the arithmetic mean of the non-NULL prices. Without GROUP BY, the aggregate returns one row containing the overall average.\n\n```java\nSELECT AVG(price) AS average_priceFROM products;\n```\n\nOutput: average_price-------------40.0"
+    },
+    {
+      "question": "How can the overall average price be displayed alongside every product?",
+      "answer": "Answer: AVG(price) OVER () is a window function. The empty OVER clause considers the entire result set as a single window. Unlike a normal aggregate, the window function preserves the individual product rows and repeats the overall average for each one.\n\n```java\nSELECT product_id, product_name, price,       AVG(price) OVER () AS average_priceFROM productsORDER BY product_id;\n```\n\nOutput: product_id | product_name | price | average_price-----------+--------------+-------+--------------1 | Pen | 10 | 40.02 | Book | 20 | 40.03 | Bag | 40 | 40.04 | Shoes | 60 | 40.05 | Watch | 70 | 40.0"
+    },
+    {
+      "question": "How can products priced above the average be identified using a FROM subquery?",
+      "answer": "Answer: First calculate the average price alongside each product using the window function. Then place the result inside the FROM clause with an alias. Finally, compare price with average_price in the outer WHERE clause. Only products whose price is strictly greater than the average are returned.\n\n```java\nSELECT product_id, product_name, price,       average_priceFROM (    SELECT product_id, product_name, price,           AVG(price) OVER () AS average_price    FROM products) AS dtWHERE price > average_priceORDER BY product_id;\n```\n\nOutput: product_id | product_name | price | average_price-----------+--------------+-------+--------------4 | Shoes | 60 | 40.05 | Watch | 70 | 40.0"
+    },
+    {
+      "question": "Why is the outer WHERE clause used in the window-function example?",
+      "answer": "Answer: The window function produces average_price after the WHERE filtering stage of its own query block. It cannot be referenced in that same block’s WHERE clause. The derived table exposes average_price as a regular column to the outer query, allowing the outer WHERE clause to filter it."
+    },
+    {
+      "question": "How can the same above-average requirement be solved with a scalar subquery?",
+      "answer": "Answer: A separate AVG() query supplies the single average value for the comparison. This alternative avoids repeating the average as a window column and returns only the product details requested.\n\n```java\nSELECT product_id, product_name, priceFROM productsWHERE price > (    SELECT AVG(price) FROM products)ORDER BY product_id;\n```\n\nOutput: product_id | product_name | price-----------+--------------+------4 | Shoes | 605 | Watch | 70"
+    },
+    {
+      "question": "How does a SELECT subquery supply a calculated column?",
+      "answer": "Answer: A scalar subquery in the SELECT list returns one value for each outer result row. In this independent example, the same overall average is displayed beside every product.\n\n```java\nSELECT product_id, price,       (SELECT AVG(price) FROM products)           AS average_priceFROM productsORDER BY product_id;\n```\n\nOutput: product_id | price | average_price-----------+-------+--------------1 | 10 | 40.02 | 20 | 40.03 | 40 | 40.04 | 60 | 40.05 | 70 | 40.0"
+    },
+    {
+      "question": "How can several nested queries be combined?",
+      "answer": "Answer: Each query block supplies data to its enclosing block. In the following example, the innermost query computes the average, the middle query selects above-average products, and the outer query counts them.\n\n```java\nSELECT COUNT(*) AS product_countFROM (    SELECT product_id    FROM products    WHERE price > (        SELECT AVG(price) FROM products    )) AS dt;\n```\n\nOutput: product_count-------------2"
+    },
+    {
+      "question": "What sample order data can be used for customer sales ranking?",
+      "answer": "Answer: A customer may place multiple orders. To rank customers according to their total sales, the order amounts must first be combined for each customer. The following reconstructed sample data uses four customers and five orders.\n\n```java\nCREATE TABLE orders (    order_id INT PRIMARY KEY,    customer_id INT,    sales DECIMAL(10,2));INSERT INTO orders VALUES    (1, 1, 100), (2, 1, 50),    (3, 2, 200), (4, 3, 150),    (5, 4, 80);\n```\n\nSample data: SELECT * FROM orders ORDER BY order_id; Output: order_id | customer_id | sales---------+-------------+------1 | 1 | 1002 | 1 | 503 | 2 | 2004 | 3 | 1505 | 4 | 80"
+    },
+    {
+      "question": "How can the total sales of each customer be calculated?",
+      "answer": "Answer: GROUP BY customer_id forms one group per customer. SUM(sales) calculates the total sales amount within each group. The result contains one row per customer who has placed an order.\n\n```java\nSELECT customer_id, SUM(sales) AS total_salesFROM ordersGROUP BY customer_idORDER BY customer_id;\n```\n\nOutput: customer_id | total_sales------------+------------1 | 1502 | 2003 | 1504 | 80"
+    },
+    {
+      "question": "How can customers be ranked by total sales using a subquery?",
+      "answer": "Answer: Use the grouped sales query as a derived table. Apply RANK() OVER (ORDER BY total_sales DESC) in the outer query to give the highest total sales rank 1. Equal totals receive the same rank, and subsequent ranks can contain gaps. An outer ORDER BY ensures the displayed ordering.\n\n```java\nSELECT customer_id, total_sales,       RANK() OVER (           ORDER BY total_sales DESC       ) AS customer_rankFROM (    SELECT customer_id,           SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id) AS dtORDER BY customer_rank, customer_id;\n```\n\nOutput: customer_id | total_sales | customer_rank------------+-------------+--------------2 | 200 | 11 | 150 | 23 | 150 | 24 | 80 | 4"
+    },
+    {
+      "question": "Why is GROUP BY used before ranking customers?",
+      "answer": "Answer: Ranking individual orders would rank order amounts rather than the total sales of each customer. The grouped subquery establishes the correct result granularity: one row per customer. The outer ranking function then compares those customer totals."
+    },
+    {
+      "question": "How can a derived table be used in a JOIN?",
+      "answer": "Answer: The result of a grouped query can be joined with another table just like a regular table. This illustrative query joins each order to the total sales of its customer. The matching column is customer_id.\n\n```java\nSELECT o.order_id, o.customer_id,       o.sales, dt.total_salesFROM orders AS oJOIN (    SELECT customer_id,           SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id) AS dtON o.customer_id = dt.customer_idORDER BY o.order_id;\n```\n\nOutput: order_id | customer_id | sales | total_sales---------+-------------+-------+------------1 | 1 | 100 | 1502 | 1 | 50 | 1503 | 2 | 200 | 2004 | 3 | 150 | 1505 | 4 | 80 | 80"
+    },
+    {
+      "question": "How can the second-highest distinct employee salary be found using a subquery?",
+      "answer": "Answer: First find the maximum salary. Then find the maximum salary that is strictly less than that value. This returns the second-highest distinct salary, or NULL when there is no second distinct non-NULL salary. Illustrative employee data: SELECT * FROM employees ORDER BY employee_id; Output: employee_id | salary------------+-------1 | 400002 | 600003 | 600004 | 50000 Query:\n\n```java\nSELECT MAX(salary) AS second_highest_salaryFROM employeesWHERE salary < (    SELECT MAX(salary) FROM employees);\n```\n\nOutput: second_highest_salary---------------------50000"
+    },
+    {
+      "question": "How should a complex SQL requirement be converted into a subquery?",
+      "answer": "Answer: Identify the required final result, then determine the intermediate data needed to obtain it. Write and validate the supporting SELECT independently when possible. Decide whether it supplies a scalar value or a table, embed it in the appropriate clause, and apply the final filter, grouping or ranking. Different valid solutions may exist; choose one that is correct and readable, and examine its execution plan when performance matters."
+    }
+  ]
+}

@@ -1,0 +1,2264 @@
+{
+  "title": "Notes Sql Subqueries In Sql 2",
+  "mode": "document",
+  "source": "notes-sql-subqueries-in-sql-2.docx",
+  "pageCount": 9,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a subquery in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A subquery is a query written inside another SQL query. The inner query provides a value, a row or a result set that the outer query uses to produce its final result. Subqueries help break a complex requirement into smaller operations.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. Why are subqueries used?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Subqueries allow the result of one query to be reused directly in another query. For example, calculating the average price of all products and identifying products above that average are two related operations that can be combined into one SQL statement. Subqueries can make complex logic easier to understand, although they are not automatically faster than joins or other alternatives.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is the difference between an inner query and an outer query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The inner query is the supporting query enclosed in parentheses. The outer query is the main query that uses the inner result. Conceptually, an independent inner query can be understood first and its result used by the outer query. The database optimizer may choose a different physical execution order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, price\nFROM products\nWHERE price > (\n    SELECT AVG(price) FROM products\n);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. Can a query contain multiple subqueries?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Yes. A main query can contain more than one subquery, and a subquery can contain another subquery. This is called nesting. The number of levels is subject to database limits. Each inner result must have the appropriate shape for the operation that consumes it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How are subqueries classified?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Subqueries can be classified based on their dependency on the outer query, the shape of their result, and the clause in which they appear. Dependency-based classification distinguishes correlated and non-correlated subqueries. Result-based classification distinguishes scalar, row and table subqueries. Location-based classification includes SELECT, FROM, WHERE and JOIN.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What is a scalar subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A scalar subquery produces a single value: one column and at most one row. An aggregate such as AVG() without GROUP BY is a common example. If a scalar subquery returns no rows, its value is NULL; returning more than one row in a scalar context causes an error in MySQL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is a row subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A row subquery returns at most one row containing multiple columns when used in a single-row comparison. For example, a product ID and price can be compared together with the corresponding values from a subquery.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, price\nFROM products\nWHERE (product_id, price) = (\n    SELECT product_id, price\n    FROM products\n    WHERE product_id = 1\n);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. What is a table subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A table subquery produces a result set with one or more columns and potentially multiple rows. When placed in the FROM clause, it acts as a derived table that the outer query can read. A table result may also be empty.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. What is the difference between correlated and non-correlated subqueries?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A non-correlated subquery does not reference columns from the outer query and can be understood independently. A correlated subquery refers to a column from the outer query. This dependency affects the logical evaluation, although the optimizer may transform either kind of query. Detailed correlated-query techniques are outside the scope of these notes.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. In which clauses can subqueries be used?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A scalar subquery can supply a calculated value in SELECT. A derived table can be used in FROM or as a JOIN operand. A subquery in WHERE can support filtering using comparisons, IN or EXISTS. The result shape must match the operator; WHERE does not require every subquery to return exactly one row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What is a derived table and how is it written in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A derived table is the result of a subquery in the FROM clause. Enclose the inner SELECT in parentheses and provide a table alias. The outer query can select, filter or join the columns exposed by that result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT dt.product_id, dt.price\nFROM (\n    SELECT product_id, price\n    FROM products\n) AS dt;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. Why is an alias required for a derived table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MySQL requires a name for a derived table so that the outer query can refer to its columns. AS is optional for the table alias, but the alias itself is required. A column alias such as average_price names a calculated column; a table alias such as dt names the entire derived result.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What sample data can be used to understand product-price subqueries?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following illustrative dataset is reconstructed for the product-price example. It is not the original database, whose exact values are unavailable. The five product prices have an average of 40.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(50),\n    price DECIMAL(10,2)\n);\nINSERT INTO products VALUES\n    (1, 'Pen', 10), (2, 'Book', 20),\n    (3, 'Bag', 40), (4, 'Shoes', 60),\n    (5, 'Watch', 70);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample data:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT * FROM products ORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "product_id | product_name | price\n-----------+--------------+------\n1          | Pen          | 10\n2          | Book         | 20\n3          | Bag          | 40\n4          | Shoes        | 60\n5          | Watch        | 70"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can the average price of all products be calculated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "AVG(price) calculates the arithmetic mean of the non-NULL prices. Without GROUP BY, the aggregate returns one row containing the overall average.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT AVG(price) AS average_price\nFROM products;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "average_price\n-------------\n40.0"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can the overall average price be displayed alongside every product?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "AVG(price) OVER () is a window function. The empty OVER clause considers the entire result set as a single window. Unlike a normal aggregate, the window function preserves the individual product rows and repeats the overall average for each one.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, product_name, price,\n       AVG(price) OVER () AS average_price\nFROM products\nORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "product_id | product_name | price | average_price\n-----------+--------------+-------+--------------\n1          | Pen          | 10    | 40.0\n2          | Book         | 20    | 40.0\n3          | Bag          | 40    | 40.0\n4          | Shoes        | 60    | 40.0\n5          | Watch        | 70    | 40.0"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How can products priced above the average be identified using a FROM subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First calculate the average price alongside each product using the window function. Then place the result inside the FROM clause with an alias. Finally, compare price with average_price in the outer WHERE clause. Only products whose price is strictly greater than the average are returned.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, product_name, price,\n       average_price\nFROM (\n    SELECT product_id, product_name, price,\n           AVG(price) OVER () AS average_price\n    FROM products\n) AS dt\nWHERE price > average_price\nORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "product_id | product_name | price | average_price\n-----------+--------------+-------+--------------\n4          | Shoes        | 60    | 40.0\n5          | Watch        | 70    | 40.0"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. Why is the outer WHERE clause used in the window-function example?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The window function produces average_price after the WHERE filtering stage of its own query block. It cannot be referenced in that same block’s WHERE clause. The derived table exposes average_price as a regular column to the outer query, allowing the outer WHERE clause to filter it.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How can the same above-average requirement be solved with a scalar subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A separate AVG() query supplies the single average value for the comparison. This alternative avoids repeating the average as a window column and returns only the product details requested.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, product_name, price\nFROM products\nWHERE price > (\n    SELECT AVG(price) FROM products\n)\nORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "product_id | product_name | price\n-----------+--------------+------\n4          | Shoes        | 60\n5          | Watch        | 70"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How does a SELECT subquery supply a calculated column?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A scalar subquery in the SELECT list returns one value for each outer result row. In this independent example, the same overall average is displayed beside every product.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT product_id, price,\n       (SELECT AVG(price) FROM products)\n           AS average_price\nFROM products\nORDER BY product_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "product_id | price | average_price\n-----------+-------+--------------\n1          | 10    | 40.0\n2          | 20    | 40.0\n3          | 40    | 40.0\n4          | 60    | 40.0\n5          | 70    | 40.0"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can several nested queries be combined?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Each query block supplies data to its enclosing block. In the following example, the innermost query computes the average, the middle query selects above-average products, and the outer query counts them.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT COUNT(*) AS product_count\nFROM (\n    SELECT product_id\n    FROM products\n    WHERE price > (\n        SELECT AVG(price) FROM products\n    )\n) AS dt;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "product_count\n-------------\n2"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What sample order data can be used for customer sales ranking?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A customer may place multiple orders. To rank customers according to their total sales, the order amounts must first be combined for each customer. The following reconstructed sample data uses four customers and five orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    sales DECIMAL(10,2)\n);\nINSERT INTO orders VALUES\n    (1, 1, 100), (2, 1, 50),\n    (3, 2, 200), (4, 3, 150),\n    (5, 4, 80);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample data:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT * FROM orders ORDER BY order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "order_id | customer_id | sales\n---------+-------------+------\n1        | 1           | 100\n2        | 1           | 50\n3        | 2           | 200\n4        | 3           | 150\n5        | 4           | 80"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can the total sales of each customer be calculated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "GROUP BY customer_id forms one group per customer. SUM(sales) calculates the total sales amount within each group. The result contains one row per customer who has placed an order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "customer_id | total_sales\n------------+------------\n1           | 150\n2           | 200\n3           | 150\n4           | 80"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How can customers be ranked by total sales using a subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use the grouped sales query as a derived table. Apply RANK() OVER (ORDER BY total_sales DESC) in the outer query to give the highest total sales rank 1. Equal totals receive the same rank, and subsequent ranks can contain gaps. An outer ORDER BY ensures the displayed ordering.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT customer_id, total_sales,\n       RANK() OVER (\n           ORDER BY total_sales DESC\n       ) AS customer_rank\nFROM (\n    SELECT customer_id,\n           SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n) AS dt\nORDER BY customer_rank, customer_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "customer_id | total_sales | customer_rank\n------------+-------------+--------------\n2           | 200         | 1\n1           | 150         | 2\n3           | 150         | 2\n4           | 80          | 4"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. Why is GROUP BY used before ranking customers?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Ranking individual orders would rank order amounts rather than the total sales of each customer. The grouped subquery establishes the correct result granularity: one row per customer. The outer ranking function then compares those customer totals.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How can a derived table be used in a JOIN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The result of a grouped query can be joined with another table just like a regular table. This illustrative query joins each order to the total sales of its customer. The matching column is customer_id.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT o.order_id, o.customer_id,\n       o.sales, dt.total_sales\nFROM orders AS o\nJOIN (\n    SELECT customer_id,\n           SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n) AS dt\nON o.customer_id = dt.customer_id\nORDER BY o.order_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "order_id | customer_id | sales | total_sales\n---------+-------------+-------+------------\n1        | 1           | 100   | 150\n2        | 1           | 50    | 150\n3        | 2           | 200   | 200\n4        | 3           | 150   | 150\n5        | 4           | 80    | 80"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How can the second-highest distinct employee salary be found using a subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First find the maximum salary. Then find the maximum salary that is strictly less than that value. This returns the second-highest distinct salary, or NULL when there is no second distinct non-NULL salary.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative employee data:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT * FROM employees ORDER BY employee_id;"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "employee_id | salary\n------------+-------\n1           | 40000\n2           | 60000\n3           | 60000\n4           | 50000"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "SELECT MAX(salary) AS second_highest_salary\nFROM employees\nWHERE salary < (\n    SELECT MAX(salary) FROM employees\n);"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "second_highest_salary\n---------------------\n50000"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. How should a complex SQL requirement be converted into a subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Identify the required final result, then determine the intermediate data needed to obtain it. Write and validate the supporting SELECT independently when possible. Decide whether it supplies a scalar value or a table, embed it in the appropriate clause, and apply the final filter, grouping or ranking. Different valid solutions may exist; choose one that is correct and readable, and examine its execution plan when performance matters.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a subquery in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A subquery is a query written inside another SQL query. The inner query provides a value, a row or a result set that the outer query uses to produce its final result. Subqueries help break a complex requirement into smaller operations.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. Why are subqueries used?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Subqueries allow the result of one query to be reused directly in another query. For example, calculating the average price of all products and identifying products above that average are two related operations that can be combined into one SQL statement. Subqueries can make complex logic easier to understand, although they are not automatically faster than joins or other alternatives.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is the difference between an inner query and an outer query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The inner query is the supporting query enclosed in parentheses. The outer query is the main query that uses the inner result. Conceptually, an independent inner query can be understood first and its result used by the outer query. The database optimizer may choose a different physical execution order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, price\nFROM products\nWHERE price > (\n    SELECT AVG(price) FROM products\n);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. Can a query contain multiple subqueries?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Yes. A main query can contain more than one subquery, and a subquery can contain another subquery. This is called nesting. The number of levels is subject to database limits. Each inner result must have the appropriate shape for the operation that consumes it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How are subqueries classified?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Subqueries can be classified based on their dependency on the outer query, the shape of their result, and the clause in which they appear. Dependency-based classification distinguishes correlated and non-correlated subqueries. Result-based classification distinguishes scalar, row and table subqueries. Location-based classification includes SELECT, FROM, WHERE and JOIN.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What is a scalar subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A scalar subquery produces a single value: one column and at most one row. An aggregate such as AVG() without GROUP BY is a common example. If a scalar subquery returns no rows, its value is NULL; returning more than one row in a scalar context causes an error in MySQL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is a row subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A row subquery returns at most one row containing multiple columns when used in a single-row comparison. For example, a product ID and price can be compared together with the corresponding values from a subquery.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, price\nFROM products\nWHERE (product_id, price) = (\n    SELECT product_id, price\n    FROM products\n    WHERE product_id = 1\n);"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. What is a table subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A table subquery produces a result set with one or more columns and potentially multiple rows. When placed in the FROM clause, it acts as a derived table that the outer query can read. A table result may also be empty.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. What is the difference between correlated and non-correlated subqueries?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A non-correlated subquery does not reference columns from the outer query and can be understood independently. A correlated subquery refers to a column from the outer query. This dependency affects the logical evaluation, although the optimizer may transform either kind of query. Detailed correlated-query techniques are outside the scope of these notes.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. In which clauses can subqueries be used?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A scalar subquery can supply a calculated value in SELECT. A derived table can be used in FROM or as a JOIN operand. A subquery in WHERE can support filtering using comparisons, IN or EXISTS. The result shape must match the operator; WHERE does not require every subquery to return exactly one row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What is a derived table and how is it written in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A derived table is the result of a subquery in the FROM clause. Enclose the inner SELECT in parentheses and provide a table alias. The outer query can select, filter or join the columns exposed by that result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT dt.product_id, dt.price\nFROM (\n    SELECT product_id, price\n    FROM products\n) AS dt;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. Why is an alias required for a derived table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MySQL requires a name for a derived table so that the outer query can refer to its columns. AS is optional for the table alias, but the alias itself is required. A column alias such as average_price names a calculated column; a table alias such as dt names the entire derived result.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What sample data can be used to understand product-price subqueries?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following illustrative dataset is reconstructed for the product-price example. It is not the original database, whose exact values are unavailable. The five product prices have an average of 40.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(50),\n    price DECIMAL(10,2)\n);\nINSERT INTO products VALUES\n    (1, 'Pen', 10), (2, 'Book', 20),\n    (3, 'Bag', 40), (4, 'Shoes', 60),\n    (5, 'Watch', 70);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample data:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT * FROM products ORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "product_id | product_name | price\n-----------+--------------+------\n1          | Pen          | 10\n2          | Book         | 20\n3          | Bag          | 40\n4          | Shoes        | 60\n5          | Watch        | 70"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can the average price of all products be calculated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "AVG(price) calculates the arithmetic mean of the non-NULL prices. Without GROUP BY, the aggregate returns one row containing the overall average.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT AVG(price) AS average_price\nFROM products;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "average_price\n-------------\n40.0"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can the overall average price be displayed alongside every product?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "AVG(price) OVER () is a window function. The empty OVER clause considers the entire result set as a single window. Unlike a normal aggregate, the window function preserves the individual product rows and repeats the overall average for each one.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, product_name, price,\n       AVG(price) OVER () AS average_price\nFROM products\nORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "product_id | product_name | price | average_price\n-----------+--------------+-------+--------------\n1          | Pen          | 10    | 40.0\n2          | Book         | 20    | 40.0\n3          | Bag          | 40    | 40.0\n4          | Shoes        | 60    | 40.0\n5          | Watch        | 70    | 40.0"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How can products priced above the average be identified using a FROM subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First calculate the average price alongside each product using the window function. Then place the result inside the FROM clause with an alias. Finally, compare price with average_price in the outer WHERE clause. Only products whose price is strictly greater than the average are returned.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, product_name, price,\n       average_price\nFROM (\n    SELECT product_id, product_name, price,\n           AVG(price) OVER () AS average_price\n    FROM products\n) AS dt\nWHERE price > average_price\nORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "product_id | product_name | price | average_price\n-----------+--------------+-------+--------------\n4          | Shoes        | 60    | 40.0\n5          | Watch        | 70    | 40.0"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. Why is the outer WHERE clause used in the window-function example?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The window function produces average_price after the WHERE filtering stage of its own query block. It cannot be referenced in that same block’s WHERE clause. The derived table exposes average_price as a regular column to the outer query, allowing the outer WHERE clause to filter it.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How can the same above-average requirement be solved with a scalar subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A separate AVG() query supplies the single average value for the comparison. This alternative avoids repeating the average as a window column and returns only the product details requested.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, product_name, price\nFROM products\nWHERE price > (\n    SELECT AVG(price) FROM products\n)\nORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "product_id | product_name | price\n-----------+--------------+------\n4          | Shoes        | 60\n5          | Watch        | 70"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How does a SELECT subquery supply a calculated column?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A scalar subquery in the SELECT list returns one value for each outer result row. In this independent example, the same overall average is displayed beside every product.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT product_id, price,\n       (SELECT AVG(price) FROM products)\n           AS average_price\nFROM products\nORDER BY product_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "product_id | price | average_price\n-----------+-------+--------------\n1          | 10    | 40.0\n2          | 20    | 40.0\n3          | 40    | 40.0\n4          | 60    | 40.0\n5          | 70    | 40.0"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can several nested queries be combined?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Each query block supplies data to its enclosing block. In the following example, the innermost query computes the average, the middle query selects above-average products, and the outer query counts them.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT COUNT(*) AS product_count\nFROM (\n    SELECT product_id\n    FROM products\n    WHERE price > (\n        SELECT AVG(price) FROM products\n    )\n) AS dt;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "product_count\n-------------\n2"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What sample order data can be used for customer sales ranking?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A customer may place multiple orders. To rank customers according to their total sales, the order amounts must first be combined for each customer. The following reconstructed sample data uses four customers and five orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "CREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    sales DECIMAL(10,2)\n);\nINSERT INTO orders VALUES\n    (1, 1, 100), (2, 1, 50),\n    (3, 2, 200), (4, 3, 150),\n    (5, 4, 80);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample data:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT * FROM orders ORDER BY order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "order_id | customer_id | sales\n---------+-------------+------\n1        | 1           | 100\n2        | 1           | 50\n3        | 2           | 200\n4        | 3           | 150\n5        | 4           | 80"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can the total sales of each customer be calculated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "GROUP BY customer_id forms one group per customer. SUM(sales) calculates the total sales amount within each group. The result contains one row per customer who has placed an order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "customer_id | total_sales\n------------+------------\n1           | 150\n2           | 200\n3           | 150\n4           | 80"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How can customers be ranked by total sales using a subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use the grouped sales query as a derived table. Apply RANK() OVER (ORDER BY total_sales DESC) in the outer query to give the highest total sales rank 1. Equal totals receive the same rank, and subsequent ranks can contain gaps. An outer ORDER BY ensures the displayed ordering.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT customer_id, total_sales,\n       RANK() OVER (\n           ORDER BY total_sales DESC\n       ) AS customer_rank\nFROM (\n    SELECT customer_id,\n           SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n) AS dt\nORDER BY customer_rank, customer_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "customer_id | total_sales | customer_rank\n------------+-------------+--------------\n2           | 200         | 1\n1           | 150         | 2\n3           | 150         | 2\n4           | 80          | 4"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. Why is GROUP BY used before ranking customers?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Ranking individual orders would rank order amounts rather than the total sales of each customer. The grouped subquery establishes the correct result granularity: one row per customer. The outer ranking function then compares those customer totals.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How can a derived table be used in a JOIN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The result of a grouped query can be joined with another table just like a regular table. This illustrative query joins each order to the total sales of its customer. The matching column is customer_id.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT o.order_id, o.customer_id,\n       o.sales, dt.total_sales\nFROM orders AS o\nJOIN (\n    SELECT customer_id,\n           SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n) AS dt\nON o.customer_id = dt.customer_id\nORDER BY o.order_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "order_id | customer_id | sales | total_sales\n---------+-------------+-------+------------\n1        | 1           | 100   | 150\n2        | 1           | 50    | 150\n3        | 2           | 200   | 200\n4        | 3           | 150   | 150\n5        | 4           | 80    | 80"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How can the second-highest distinct employee salary be found using a subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First find the maximum salary. Then find the maximum salary that is strictly less than that value. This returns the second-highest distinct salary, or NULL when there is no second distinct non-NULL salary.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative employee data:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT * FROM employees ORDER BY employee_id;"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "employee_id | salary\n------------+-------\n1           | 40000\n2           | 60000\n3           | 60000\n4           | 50000"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "SELECT MAX(salary) AS second_highest_salary\nFROM employees\nWHERE salary < (\n    SELECT MAX(salary) FROM employees\n);"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "second_highest_salary\n---------------------\n50000"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. How should a complex SQL requirement be converted into a subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Identify the required final result, then determine the intermediate data needed to obtain it. Write and validate the supporting SELECT independently when possible. Decide whether it supplies a scalar value or a table, embed it in the appropriate clause, and apply the final filter, grouping or ranking. Different valid solutions may exist; choose one that is correct and readable, and examine its execution plan when performance matters.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
