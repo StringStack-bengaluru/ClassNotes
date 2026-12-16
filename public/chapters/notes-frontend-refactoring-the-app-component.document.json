@@ -1,0 +1,2044 @@
+{
+  "title": "Notes Frontend Refactoring The App Component",
+  "mode": "document",
+  "source": "notes-frontend-refactoring-the-app-component.docx",
+  "pageCount": 7,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What are props in React?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Props (short for properties) are inputs passed to a component by its parent. They allow a reusable component to display different data without changing its implementation. Props are read-only from the receiving component’s perspective.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How are props similar to function parameters?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A JavaScript function receives arguments through parameters. A React function component receives an object containing its props. JSX attributes supply the values in that object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function MovieTitle({ title }) {\n  return <h2>{title}</h2>;\n}\n\n// Usage inside another component\n<MovieTitle title=\"Lost in the Shadows\" />"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected browser text:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Lost in the Shadows"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why is a component considered a reusable block of code?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A component defines a portion of the user interface once and can be rendered multiple times. Passing different props allows the same component structure to represent different movies, rather than duplicating its markup for every movie.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is the difference between MovieGrid and MovieCard?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MovieGrid is the parent component that arranges a collection of movies. MovieCard represents one movie, displaying its image, title and rating. Separating the card from the grid makes it easier to maintain and reuse the individual card.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can a movie grid be refactored into separate components?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Move the JSX for a single movie from the map callback into MovieCard.jsx. Export MovieCard, import it into MovieGrid.jsx and render one MovieCard for each movie. Pass the movie object through a prop. The visible output can remain unchanged even though the internal component structure has improved.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MovieCard.jsx:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "export default function MovieCard({ movie }) {\n  return (\n    <article className=\"movie-card\">\n      <img src={movie.image} alt={movie.title} />\n      <h2>{movie.title}</h2>\n      <p>{movie.rating}</p>\n    </article>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MovieGrid.jsx:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import MovieCard from \"./MovieCard\";\n\nexport default function MovieGrid({ movies }) {\n  return (\n    <div className=\"movie-grid\">\n      {movies.map(movie => (\n        <MovieCard key={movie.id} movie={movie} />\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. Why does a movie variable become undefined after moving JSX into another component?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A variable declared inside the map callback belongs to that callback’s scope. Moving JSX into MovieCard does not automatically transfer that variable. The parent must explicitly pass the movie object, and the child must receive it as a prop. Editor suggestions do not change JavaScript scope.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How can a child component receive a movie prop?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A child can access the movie property through the props object or destructure the movie property in its parameter list. Both approaches receive the same data.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function MovieCard(props) {\n  return <h2>{props.movie.title}</h2>;\n}\n\n// Equivalent form using destructuring\nfunction MovieCardShort({ movie }) {\n  return <h2>{movie.title}</h2>;\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How does the parent pass a JavaScript object as a prop?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The attribute name identifies the prop, while the JavaScript expression inside curly braces supplies its value. In this example, the attribute name and the local variable happen to have the same name.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "const movie = { id: 1, title: \"Lost in the Shadows\" };\n\n// JSX inside the parent component\n<MovieCard movie={movie} />"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why is the map() method used to render movie cards?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The map() method transforms each element of an array into a JSX element. MovieGrid can therefore render as many MovieCard instances as there are movies in the array.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "{movies.map(movie => (\n  <MovieCard key={movie.id} movie={movie} />\n))}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. What is the purpose of the key prop in React lists?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A key helps React identify a particular list item when items are inserted, deleted or reordered. Keys must be stable and unique among siblings. A movie ID is a suitable key when IDs are unique and stable. The key is reserved by React and is not available as a normal prop inside MovieCard.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. Why is a movie ID preferred over its title as a key?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Two different movies may have the same title, but each movie should have a distinct ID. Using a unique ID avoids ambiguous list identity. A key does not pass the movie object to the child; the movie prop does that separately.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How can a specific movie be displayed using the reusable card?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The parent can locate the movie by its ID and pass only that object to MovieCard. If no movie matches, the parent can render a suitable fallback instead.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function SelectedMovie({ movies, selectedId }) {\n  const movie = movies.find(m => m.id === selectedId);\n  return movie\n    ? <MovieCard movie={movie} />\n    : <p>Movie not found</p>;\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What is the difference between rendering and implementing application logic?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Rendering determines the elements displayed on the screen, such as a movie image, title or search box. Application logic determines how data is processed and how the interface responds, such as selecting a rating colour, searching movies or adding a movie to a watchlist.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can JavaScript logic be used inside a React component?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A function component can calculate values before returning JSX. These values can then be referenced in the returned JSX using curly braces. For example, a helper function can decide which CSS class should be applied to a movie rating.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can rating colours be selected using conditional logic?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use a helper function that returns a CSS class name according to the rating. The following implementation uses green for ratings of 8 or higher, orange for ratings from 5 up to (but not including) 8, and red for ratings below 5. The boundary values 5 and 8 are assigned explicitly to avoid gaps.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "function getRatingColor(rating) {\n  if (rating >= 8) {\n    return \"rating-good\";\n  } else if (rating >= 5) {\n    return \"rating-okay\";\n  }\n  return \"rating-bad\";\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected results:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "8.7 -> rating-good\n6.5 -> rating-okay\n4.2 -> rating-bad\n8   -> rating-good\n5   -> rating-okay"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How can CSS classes define the rating colours?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CSS defines the appearance for each class returned by the JavaScript helper. The base rating class can define shared styling, while the selected class controls the background colour.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CSS:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": ".rating {\n  padding: 4px 8px;\n  border-radius: 4px;\n  color: white;\n}\n.rating-good { background-color: green; }\n.rating-okay { background-color: darkorange; }\n.rating-bad { background-color: red; }"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What is the difference between class and className?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In ordinary HTML, the class attribute assigns CSS classes. In React JSX, className is the conventional property for assigning CSS classes to DOM elements. The assigned value is a string of space-separated CSS class names.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JSX:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "<span className=\"rating rating-good\">8.7</span>"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How are template literals used to apply dynamic CSS classes?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A JavaScript template literal uses backticks and allows expressions to be inserted using ${expression}. In JSX, the entire JavaScript expression is placed inside curly braces. The braces introduce a JavaScript expression; they do not themselves create an object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "<span className={`rating ${getRatingColor(movie.rating)}`}>\n  {movie.rating}\n</span>"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected rendered result:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a rating of 8.7:",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "class=\"rating rating-good\"\nVisible text: 8.7"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How can MovieCard combine reusable props with dynamic rating styling?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following reconstructed example combines the movie prop, the rating helper and the JSX markup. The CSS classes are defined in the accompanying stylesheet.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MovieCard.jsx:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import \"./MovieCard.css\";\n\nfunction getRatingColor(rating) {\n  if (rating >= 8) return \"rating-good\";\n  if (rating >= 5) return \"rating-okay\";\n  return \"rating-bad\";\n}\n\nexport default function MovieCard({ movie }) {\n  return (\n    <article className=\"movie-card\">\n      <img src={movie.image} alt={movie.title} />\n      <h2>{movie.title}</h2>\n      <span className={`rating ${getRatingColor(movie.rating)}`}>\n        {movie.rating}\n      </span>\n    </article>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can a search box be added to the movie application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A search input may be rendered directly inside MovieGrid or extracted into a separate SearchBox component. Rendering the input alone creates the interface; it does not automatically filter the movie collection.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SearchBox.jsx:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "export default function SearchBox() {\n  return (\n    <input type=\"search\"\n      placeholder=\"Search movies\"\n      aria-label=\"Search movies\" />\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What additional logic is required to make the movie search work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The search term must be stored, updated when the user types and used to filter the list of movies. The filtered collection is then rendered by MovieGrid. This is an illustrative completion of the search requirement, rather than a recovered implementation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "import { useState } from \"react\";\nimport MovieCard from \"./MovieCard\";\n\nexport default function MovieGrid({ movies }) {\n  const [search, setSearch] = useState(\"\");\n  const filtered = movies.filter(movie =>\n    movie.title.toLowerCase().includes(search.toLowerCase())\n  );\n\n  return (\n    <>\n      <input type=\"search\" aria-label=\"Search movies\"\n        value={search}\n        onChange={e => setSearch(e.target.value)} />\n      <div className=\"movie-grid\">\n        {filtered.map(movie => (\n          <MovieCard key={movie.id} movie={movie} />\n        ))}\n      </div>\n    </>\n  );\n}"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected browser behaviour:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "code",
+      "text": "Sample titles: Lost in the Shadows, Beyond the Stars\nSearch: lost\nDisplayed title: Lost in the Shadows"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. What is the difference between props and state in the movie application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Props provide data from a parent to a child, such as the movie object passed to MovieCard. State stores values that change over time, such as the current search term. Updating state through its setter allows React to render the interface with the new value.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What logic is needed for watchlist and category-filter features?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A watchlist requires logic to add or remove selected movies and update the displayed watchlist. A category filter requires logic to select movies matching the chosen category and render that filtered collection. Merely displaying buttons does not implement these behaviours. These features are requirements discussed for subsequent implementation, not completed features.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How does separating UI and logic improve component maintainability?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Keeping individual movie markup in MovieCard, list rendering in MovieGrid and data-processing logic in clearly defined functions avoids duplicating code. A change to the card layout can then affect every movie card consistently, while the parent controls which movies are displayed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What are props in React?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Props (short for properties) are inputs passed to a component by its parent. They allow a reusable component to display different data without changing its implementation. Props are read-only from the receiving component’s perspective.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How are props similar to function parameters?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A JavaScript function receives arguments through parameters. A React function component receives an object containing its props. JSX attributes supply the values in that object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function MovieTitle({ title }) {\n  return <h2>{title}</h2>;\n}\n\n// Usage inside another component\n<MovieTitle title=\"Lost in the Shadows\" />"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected browser text:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Lost in the Shadows"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why is a component considered a reusable block of code?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A component defines a portion of the user interface once and can be rendered multiple times. Passing different props allows the same component structure to represent different movies, rather than duplicating its markup for every movie.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is the difference between MovieGrid and MovieCard?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MovieGrid is the parent component that arranges a collection of movies. MovieCard represents one movie, displaying its image, title and rating. Separating the card from the grid makes it easier to maintain and reuse the individual card.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can a movie grid be refactored into separate components?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Move the JSX for a single movie from the map callback into MovieCard.jsx. Export MovieCard, import it into MovieGrid.jsx and render one MovieCard for each movie. Pass the movie object through a prop. The visible output can remain unchanged even though the internal component structure has improved.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MovieCard.jsx:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "export default function MovieCard({ movie }) {\n  return (\n    <article className=\"movie-card\">\n      <img src={movie.image} alt={movie.title} />\n      <h2>{movie.title}</h2>\n      <p>{movie.rating}</p>\n    </article>\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MovieGrid.jsx:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import MovieCard from \"./MovieCard\";\n\nexport default function MovieGrid({ movies }) {\n  return (\n    <div className=\"movie-grid\">\n      {movies.map(movie => (\n        <MovieCard key={movie.id} movie={movie} />\n      ))}\n    </div>\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. Why does a movie variable become undefined after moving JSX into another component?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A variable declared inside the map callback belongs to that callback’s scope. Moving JSX into MovieCard does not automatically transfer that variable. The parent must explicitly pass the movie object, and the child must receive it as a prop. Editor suggestions do not change JavaScript scope.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How can a child component receive a movie prop?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A child can access the movie property through the props object or destructure the movie property in its parameter list. Both approaches receive the same data.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function MovieCard(props) {\n  return <h2>{props.movie.title}</h2>;\n}\n\n// Equivalent form using destructuring\nfunction MovieCardShort({ movie }) {\n  return <h2>{movie.title}</h2>;\n}"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How does the parent pass a JavaScript object as a prop?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The attribute name identifies the prop, while the JavaScript expression inside curly braces supplies its value. In this example, the attribute name and the local variable happen to have the same name.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "const movie = { id: 1, title: \"Lost in the Shadows\" };\n\n// JSX inside the parent component\n<MovieCard movie={movie} />"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why is the map() method used to render movie cards?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The map() method transforms each element of an array into a JSX element. MovieGrid can therefore render as many MovieCard instances as there are movies in the array.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "{movies.map(movie => (\n  <MovieCard key={movie.id} movie={movie} />\n))}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. What is the purpose of the key prop in React lists?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A key helps React identify a particular list item when items are inserted, deleted or reordered. Keys must be stable and unique among siblings. A movie ID is a suitable key when IDs are unique and stable. The key is reserved by React and is not available as a normal prop inside MovieCard.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. Why is a movie ID preferred over its title as a key?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Two different movies may have the same title, but each movie should have a distinct ID. Using a unique ID avoids ambiguous list identity. A key does not pass the movie object to the child; the movie prop does that separately.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How can a specific movie be displayed using the reusable card?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The parent can locate the movie by its ID and pass only that object to MovieCard. If no movie matches, the parent can render a suitable fallback instead.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function SelectedMovie({ movies, selectedId }) {\n  const movie = movies.find(m => m.id === selectedId);\n  return movie\n    ? <MovieCard movie={movie} />\n    : <p>Movie not found</p>;\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What is the difference between rendering and implementing application logic?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Rendering determines the elements displayed on the screen, such as a movie image, title or search box. Application logic determines how data is processed and how the interface responds, such as selecting a rating colour, searching movies or adding a movie to a watchlist.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can JavaScript logic be used inside a React component?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A function component can calculate values before returning JSX. These values can then be referenced in the returned JSX using curly braces. For example, a helper function can decide which CSS class should be applied to a movie rating.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can rating colours be selected using conditional logic?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use a helper function that returns a CSS class name according to the rating. The following implementation uses green for ratings of 8 or higher, orange for ratings from 5 up to (but not including) 8, and red for ratings below 5. The boundary values 5 and 8 are assigned explicitly to avoid gaps.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "function getRatingColor(rating) {\n  if (rating >= 8) {\n    return \"rating-good\";\n  } else if (rating >= 5) {\n    return \"rating-okay\";\n  }\n  return \"rating-bad\";\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected results:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "8.7 -> rating-good\n6.5 -> rating-okay\n4.2 -> rating-bad\n8   -> rating-good\n5   -> rating-okay"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How can CSS classes define the rating colours?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CSS defines the appearance for each class returned by the JavaScript helper. The base rating class can define shared styling, while the selected class controls the background colour.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CSS:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": ".rating {\n  padding: 4px 8px;\n  border-radius: 4px;\n  color: white;\n}\n.rating-good { background-color: green; }\n.rating-okay { background-color: darkorange; }\n.rating-bad { background-color: red; }"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What is the difference between class and className?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In ordinary HTML, the class attribute assigns CSS classes. In React JSX, className is the conventional property for assigning CSS classes to DOM elements. The assigned value is a string of space-separated CSS class names.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JSX:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "<span className=\"rating rating-good\">8.7</span>"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How are template literals used to apply dynamic CSS classes?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A JavaScript template literal uses backticks and allows expressions to be inserted using ${expression}. In JSX, the entire JavaScript expression is placed inside curly braces. The braces introduce a JavaScript expression; they do not themselves create an object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "<span className={`rating ${getRatingColor(movie.rating)}`}>\n  {movie.rating}\n</span>"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected rendered result:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a rating of 8.7:",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "class=\"rating rating-good\"\nVisible text: 8.7"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How can MovieCard combine reusable props with dynamic rating styling?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following reconstructed example combines the movie prop, the rating helper and the JSX markup. The CSS classes are defined in the accompanying stylesheet.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MovieCard.jsx:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import \"./MovieCard.css\";\n\nfunction getRatingColor(rating) {\n  if (rating >= 8) return \"rating-good\";\n  if (rating >= 5) return \"rating-okay\";\n  return \"rating-bad\";\n}\n\nexport default function MovieCard({ movie }) {\n  return (\n    <article className=\"movie-card\">\n      <img src={movie.image} alt={movie.title} />\n      <h2>{movie.title}</h2>\n      <span className={`rating ${getRatingColor(movie.rating)}`}>\n        {movie.rating}\n      </span>\n    </article>\n  );\n}"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can a search box be added to the movie application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A search input may be rendered directly inside MovieGrid or extracted into a separate SearchBox component. Rendering the input alone creates the interface; it does not automatically filter the movie collection.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SearchBox.jsx:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "export default function SearchBox() {\n  return (\n    <input type=\"search\"\n      placeholder=\"Search movies\"\n      aria-label=\"Search movies\" />\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What additional logic is required to make the movie search work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The search term must be stored, updated when the user types and used to filter the list of movies. The filtered collection is then rendered by MovieGrid. This is an illustrative completion of the search requirement, rather than a recovered implementation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "import { useState } from \"react\";\nimport MovieCard from \"./MovieCard\";\n\nexport default function MovieGrid({ movies }) {\n  const [search, setSearch] = useState(\"\");\n  const filtered = movies.filter(movie =>\n    movie.title.toLowerCase().includes(search.toLowerCase())\n  );\n\n  return (\n    <>\n      <input type=\"search\" aria-label=\"Search movies\"\n        value={search}\n        onChange={e => setSearch(e.target.value)} />\n      <div className=\"movie-grid\">\n        {filtered.map(movie => (\n          <MovieCard key={movie.id} movie={movie} />\n        ))}\n      </div>\n    </>\n  );\n}"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected browser behaviour:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "code",
+        "text": "Sample titles: Lost in the Shadows, Beyond the Stars\nSearch: lost\nDisplayed title: Lost in the Shadows"
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. What is the difference between props and state in the movie application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Props provide data from a parent to a child, such as the movie object passed to MovieCard. State stores values that change over time, such as the current search term. Updating state through its setter allows React to render the interface with the new value.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What logic is needed for watchlist and category-filter features?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A watchlist requires logic to add or remove selected movies and update the displayed watchlist. A category filter requires logic to select movies matching the chosen category and render that filtered collection. Merely displaying buttons does not implement these behaviours. These features are requirements discussed for subsequent implementation, not completed features.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How does separating UI and logic improve component maintainability?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Keeping individual movie markup in MovieCard, list rendering in MovieGrid and data-processing logic in clearly defined functions avoids duplicating code. A change to the card layout can then affect every movie card consistently, while the parent controls which movies are displayed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

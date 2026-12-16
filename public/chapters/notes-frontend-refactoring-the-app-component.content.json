@@ -1,0 +1,103 @@
+{
+  "title": "Notes Frontend Refactoring The App Component",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-refactoring-the-app-component.docx",
+  "items": [
+    {
+      "question": "What are props in React?",
+      "answer": "Answer: Props (short for properties) are inputs passed to a component by its parent. They allow a reusable component to display different data without changing its implementation. Props are read-only from the receiving component’s perspective."
+    },
+    {
+      "question": "How are props similar to function parameters?",
+      "answer": "Answer: A JavaScript function receives arguments through parameters. A React function component receives an object containing its props. JSX attributes supply the values in that object. Example: function MovieTitle({ title }) { return <h2>{title}</h2>;}// Usage inside another component<MovieTitle title=\"Lost in the Shadows\" /> Expected browser text: Lost in the Shadows"
+    },
+    {
+      "question": "Why is a component considered a reusable block of code?",
+      "answer": "Answer: A component defines a portion of the user interface once and can be rendered multiple times. Passing different props allows the same component structure to represent different movies, rather than duplicating its markup for every movie."
+    },
+    {
+      "question": "What is the difference between MovieGrid and MovieCard?",
+      "answer": "Answer: MovieGrid is the parent component that arranges a collection of movies. MovieCard represents one movie, displaying its image, title and rating. Separating the card from the grid makes it easier to maintain and reuse the individual card."
+    },
+    {
+      "question": "How can a movie grid be refactored into separate components?",
+      "answer": "Answer: Move the JSX for a single movie from the map callback into MovieCard.jsx. Export MovieCard, import it into MovieGrid.jsx and render one MovieCard for each movie. Pass the movie object through a prop. The visible output can remain unchanged even though the internal component structure has improved. MovieCard.jsx: export default function MovieCard({ movie }) { return ( <article className=\"movie-card\"> <img src={movie.image} alt={movie.title} /> <h2>{movie.title}</h2> <p>{movie.rating}</p> </article> );} MovieGrid.jsx:\n\n```java\nimport MovieCard from \"./MovieCard\";export default function MovieGrid({ movies }) {  return (    <div className=\"movie-grid\">      {movies.map(movie => (        <MovieCard key={movie.id} movie={movie} />      ))}    </div>  );}\n```"
+    },
+    {
+      "question": "Why does a movie variable become undefined after moving JSX into another component?",
+      "answer": "Answer: A variable declared inside the map callback belongs to that callback’s scope. Moving JSX into MovieCard does not automatically transfer that variable. The parent must explicitly pass the movie object, and the child must receive it as a prop. Editor suggestions do not change JavaScript scope."
+    },
+    {
+      "question": "How can a child component receive a movie prop?",
+      "answer": "Answer: A child can access the movie property through the props object or destructure the movie property in its parameter list. Both approaches receive the same data. Example: function MovieCard(props) { return <h2>{props.movie.title}</h2>;}// Equivalent form using destructuringfunction MovieCardShort({ movie }) { return <h2>{movie.title}</h2>;}"
+    },
+    {
+      "question": "How does the parent pass a JavaScript object as a prop?",
+      "answer": "Answer: The attribute name identifies the prop, while the JavaScript expression inside curly braces supplies its value. In this example, the attribute name and the local variable happen to have the same name. Example: const movie = { id: 1, title: \"Lost in the Shadows\" };// JSX inside the parent component<MovieCard movie={movie} />"
+    },
+    {
+      "question": "Why is the map() method used to render movie cards?",
+      "answer": "Answer: The map() method transforms each element of an array into a JSX element. MovieGrid can therefore render as many MovieCard instances as there are movies in the array. Example: {movies.map(movie => ( <MovieCard key={movie.id} movie={movie} />))}"
+    },
+    {
+      "question": "What is the purpose of the key prop in React lists?",
+      "answer": "Answer: A key helps React identify a particular list item when items are inserted, deleted or reordered. Keys must be stable and unique among siblings. A movie ID is a suitable key when IDs are unique and stable. The key is reserved by React and is not available as a normal prop inside MovieCard."
+    },
+    {
+      "question": "Why is a movie ID preferred over its title as a key?",
+      "answer": "Answer: Two different movies may have the same title, but each movie should have a distinct ID. Using a unique ID avoids ambiguous list identity. A key does not pass the movie object to the child; the movie prop does that separately."
+    },
+    {
+      "question": "How can a specific movie be displayed using the reusable card?",
+      "answer": "Answer: The parent can locate the movie by its ID and pass only that object to MovieCard. If no movie matches, the parent can render a suitable fallback instead. Example: function SelectedMovie({ movies, selectedId }) { const movie = movies.find(m => m.id === selectedId); return movie ? <MovieCard movie={movie} /> : <p>Movie not found</p>;}"
+    },
+    {
+      "question": "What is the difference between rendering and implementing application logic?",
+      "answer": "Answer: Rendering determines the elements displayed on the screen, such as a movie image, title or search box. Application logic determines how data is processed and how the interface responds, such as selecting a rating colour, searching movies or adding a movie to a watchlist."
+    },
+    {
+      "question": "How can JavaScript logic be used inside a React component?",
+      "answer": "Answer: A function component can calculate values before returning JSX. These values can then be referenced in the returned JSX using curly braces. For example, a helper function can decide which CSS class should be applied to a movie rating."
+    },
+    {
+      "question": "How can rating colours be selected using conditional logic?",
+      "answer": "Answer: Use a helper function that returns a CSS class name according to the rating. The following implementation uses green for ratings of 8 or higher, orange for ratings from 5 up to (but not including) 8, and red for ratings below 5. The boundary values 5 and 8 are assigned explicitly to avoid gaps. Example: function getRatingColor(rating) { if (rating >= 8) { return \"rating-good\"; } else if (rating >= 5) { return \"rating-okay\"; } return \"rating-bad\";} Expected results: 8.7 -> rating-good6.5 -> rating-okay4.2 -> rating-bad8 -> rating-good5 -> rating-okay"
+    },
+    {
+      "question": "How can CSS classes define the rating colours?",
+      "answer": "Answer: CSS defines the appearance for each class returned by the JavaScript helper. The base rating class can define shared styling, while the selected class controls the background colour. CSS: .rating { padding: 4px 8px; border-radius: 4px; color: white;}.rating-good { background-color: green; }.rating-okay { background-color: darkorange; }.rating-bad { background-color: red; }"
+    },
+    {
+      "question": "What is the difference between class and className?",
+      "answer": "Answer: In ordinary HTML, the class attribute assigns CSS classes. In React JSX, className is the conventional property for assigning CSS classes to DOM elements. The assigned value is a string of space-separated CSS class names. JSX: <span className=\"rating rating-good\">8.7</span>"
+    },
+    {
+      "question": "How are template literals used to apply dynamic CSS classes?",
+      "answer": "Answer: A JavaScript template literal uses backticks and allows expressions to be inserted using ${expression}. In JSX, the entire JavaScript expression is placed inside curly braces. The braces introduce a JavaScript expression; they do not themselves create an object. Example: <span className={`rating ${getRatingColor(movie.rating)}`}> {movie.rating}</span> Expected rendered result: For a rating of 8.7:class=\"rating rating-good\"Visible text: 8.7"
+    },
+    {
+      "question": "How can MovieCard combine reusable props with dynamic rating styling?",
+      "answer": "Answer: The following reconstructed example combines the movie prop, the rating helper and the JSX markup. The CSS classes are defined in the accompanying stylesheet. MovieCard.jsx:\n\n```java\nimport \"./MovieCard.css\";function getRatingColor(rating) {  if (rating >= 8) return \"rating-good\";  if (rating >= 5) return \"rating-okay\";  return \"rating-bad\";}export default function MovieCard({ movie }) {  return (    <article className=\"movie-card\">      <img src={movie.image} alt={movie.title} />      <h2>{movie.title}</h2>      <span className={`rating ${getRatingColor(movie.rating)}`}>        {movie.rating}      </span>    </article>  );}\n```"
+    },
+    {
+      "question": "How can a search box be added to the movie application?",
+      "answer": "Answer: A search input may be rendered directly inside MovieGrid or extracted into a separate SearchBox component. Rendering the input alone creates the interface; it does not automatically filter the movie collection. SearchBox.jsx: export default function SearchBox() { return ( <input type=\"search\" placeholder=\"Search movies\" aria-label=\"Search movies\" /> );}"
+    },
+    {
+      "question": "What additional logic is required to make the movie search work?",
+      "answer": "Answer: The search term must be stored, updated when the user types and used to filter the list of movies. The filtered collection is then rendered by MovieGrid. This is an illustrative completion of the search requirement, rather than a recovered implementation. Example:\n\n```java\nimport { useState } from \"react\";import MovieCard from \"./MovieCard\";export default function MovieGrid({ movies }) {  const [search, setSearch] = useState(\"\");  const filtered = movies.filter(movie =>    movie.title.toLowerCase().includes(search.toLowerCase())  );  return (    <>      <input type=\"search\" aria-label=\"Search movies\"        value={search}        onChange={e => setSearch(e.target.value)} />      <div className=\"movie-grid\">        {filtered.map(movie => (          <MovieCard key={movie.id} movie={movie} />        ))}      </div>    </>  );}\n```\n\nExpected browser behaviour: Sample titles: Lost in the Shadows, Beyond the StarsSearch: lostDisplayed title: Lost in the Shadows"
+    },
+    {
+      "question": "What is the difference between props and state in the movie application?",
+      "answer": "Answer: Props provide data from a parent to a child, such as the movie object passed to MovieCard. State stores values that change over time, such as the current search term. Updating state through its setter allows React to render the interface with the new value."
+    },
+    {
+      "question": "What logic is needed for watchlist and category-filter features?",
+      "answer": "Answer: A watchlist requires logic to add or remove selected movies and update the displayed watchlist. A category filter requires logic to select movies matching the chosen category and render that filtered collection. Merely displaying buttons does not implement these behaviours. These features are requirements discussed for subsequent implementation, not completed features."
+    },
+    {
+      "question": "How does separating UI and logic improve component maintainability?",
+      "answer": "Answer: Keeping individual movie markup in MovieCard, list rendering in MovieGrid and data-processing logic in clearly defined functions avoids duplicating code. A change to the card layout can then affect every movie card consistently, while the parent controls which movies are displayed."
+    }
+  ]
+}
