@@ -1,0 +1,83 @@
+{
+  "title": "Notes Java Abstract Classes And Abstract Methods",
+  "itemsPerPage": 2,
+  "source": "notes-java-abstract-classes-and-abstract-methods.docx",
+  "items": [
+    {
+      "question": "What is abstraction in Java?",
+      "answer": "Answer: Abstraction represents essential operations without requiring the caller to know their implementation details. It allows a common parent type to describe what its subclasses must do while leaving specialized behaviour to the subclasses."
+    },
+    {
+      "question": "Why is abstraction needed in a Teacher hierarchy?",
+      "answer": "Answer: PhysicsTeacher, ChemistryTeacher and BiologyTeacher are all teachers. Each can take attendance, teach and perform subject-specific activities. Taking attendance may have a common implementation, but teaching differs by subject. A generic Teacher implementation of teaching may not represent any meaningful subject-specific behaviour. An abstract method expresses this requirement without providing an inappropriate default implementation."
+    },
+    {
+      "question": "What is loose coupling in the Teacher example?",
+      "answer": "Answer: Loose coupling occurs when a College depends on the common Teacher type rather than on individual subject-specific classes. A single acceptTeacher() method can accept any suitable Teacher subclass. This makes the code more flexible and reduces the need to create separate methods for every teacher type. Example:\n\n```java\nclass College {    void acceptTeacher(Teacher teacher) {        teacher.takeAttendance();        teacher.teach();    }}\n```"
+    },
+    {
+      "question": "What is an abstract method?",
+      "answer": "Answer: An abstract method is a method declaration without a body. It specifies the method signature but leaves its implementation to a concrete subclass. In Java, the abstract keyword is used and the declaration ends with a semicolon. Syntax:\n\n```java\nabstract void teach();\n```"
+    },
+    {
+      "question": "What is a concrete method?",
+      "answer": "Answer: A concrete method has an implementation. It contains a body that defines the behaviour of the method. An abstract class can contain concrete methods that are inherited and reused by its subclasses. Example: void takeAttendance() { System.out.println(\"Teacher takes attendance\");}"
+    },
+    {
+      "question": "What is an abstract class?",
+      "answer": "Answer: An abstract class is a class declared using the abstract keyword. It cannot be instantiated directly. It can contain both abstract and concrete methods, allowing common functionality to be shared while requiring subclasses to provide specialized implementations. Example:\n\n```java\nabstract class Teacher {    void takeAttendance() {        System.out.println(\"Teacher takes attendance\");    }    abstract void teach();}\n```"
+    },
+    {
+      "question": "Why must a class containing an abstract method be declared abstract?",
+      "answer": "Answer: An abstract method does not provide executable behaviour of its own. Java requires the enclosing class to be abstract if it declares or inherits an abstract method that remains unimplemented. This prevents direct creation of an object that lacks required implementations. Invalid example:\n\n```java\nclass Teacher {    abstract void teach();}\n```\n\nExpected compiler error (illustrative): Teacher is not abstract and does not overrideabstract method teach() in Teacher"
+    },
+    {
+      "question": "Can an abstract class be instantiated?",
+      "answer": "Answer: No. Java does not permit direct object creation of an abstract class using new. An abstract class represents a common abstraction that can be extended by concrete subclasses. Invalid example:\n\n```java\nTeacher teacher = new Teacher();\n```\n\nExpected compiler error (illustrative): Teacher is abstract; cannot be instantiated"
+    },
+    {
+      "question": "Can an abstract class be used as a reference type?",
+      "answer": "Answer: Yes. Although an abstract class cannot be instantiated directly, a variable of its type can refer to an object of a concrete subclass. This supports upcasting and runtime polymorphism. Example:\n\n```java\nTeacher teacher = new PhysicsTeacher();\n```"
+    },
+    {
+      "question": "How does a subclass implement an abstract method?",
+      "answer": "Answer: A concrete subclass extends the abstract parent and overrides every inherited abstract method that has not already been implemented. The method signature must match the parent declaration, and the implementation must obey Java overriding rules. Example:\n\n```java\nclass PhysicsTeacher extends Teacher {    @Override    void teach() {        System.out.println(\"Physics teacher teaches physics\");    }}\n```"
+    },
+    {
+      "question": "How can abstraction and polymorphism be implemented together?",
+      "answer": "Answer: The Teacher parent provides common attendance behaviour and declares teaching and experiment activities as abstract. Each concrete teacher supplies its own implementation. College accepts the parent type, and the JVM dispatches overridden instance methods according to the actual object type. The following reconstructed example uses the subject hierarchy and behaviours to demonstrate this. Teacher.java\n\n```java\nabstract class Teacher {    void takeAttendance() {        System.out.println(\"Teacher takes attendance\");    }    abstract void teach();    abstract void doExperiment();}\n```\n\nPhysicsTeacher.java\n\n```java\nclass PhysicsTeacher extends Teacher {    void teach() {        System.out.println(\"Teaching physics\");    }    void doExperiment() {        System.out.println(\"Physics experiment\");    }}\n```\n\nChemistryTeacher.java\n\n```java\nclass ChemistryTeacher extends Teacher {    void teach() {        System.out.println(\"Teaching chemistry\");    }    void doExperiment() {        System.out.println(\"Chemistry experiment\");    }}\n```\n\nBiologyTeacher.java\n\n```java\nclass BiologyTeacher extends Teacher {    void teach() {        System.out.println(\"Teaching biology\");    }    void doExperiment() {        System.out.println(\"Biology experiment\");    }}\n```\n\nCollege.java\n\n```java\nclass College {    void acceptTeacher(Teacher teacher) {        teacher.takeAttendance();        teacher.teach();        teacher.doExperiment();    }}\n```\n\nMain.java\n\n```java\npublic class Main {    public static void main(String[] args) {        College college = new College();        college.acceptTeacher(new PhysicsTeacher());        college.acceptTeacher(new ChemistryTeacher());        college.acceptTeacher(new BiologyTeacher());    }}\n```\n\nOutput: Teacher takes attendanceTeaching physicsPhysics experimentTeacher takes attendanceTeaching chemistryChemistry experimentTeacher takes attendanceTeaching biologyBiology experiment"
+    },
+    {
+      "question": "Why does the same acceptTeacher() method work for different teacher objects?",
+      "answer": "Answer: The parameter is of type Teacher, so any concrete subclass can be passed to it. At runtime, teach() and doExperiment() execute the implementation of the actual subclass. The College does not have to know the specific implementation of each subject teacher."
+    },
+    {
+      "question": "What happens if a subclass does not implement all abstract methods?",
+      "answer": "Answer: If a subclass leaves any inherited abstract method unimplemented, that subclass must also be declared abstract. Otherwise, the compiler reports an error. A concrete descendant must implement all remaining abstract methods before an object can be created. Example:\n\n```java\nabstract class ScienceTeacher extends Teacher {    @Override    void teach() {        System.out.println(\"Teaching science\");    }    // doExperiment() remains abstract.}\n```"
+    },
+    {
+      "question": "How can a partially implemented abstract class become concrete?",
+      "answer": "Answer: A further subclass can inherit the implementations already provided and implement the remaining abstract methods. Once it has no outstanding abstract methods, it can be declared as a concrete class and instantiated. Example:\n\n```java\nclass LabTeacher extends ScienceTeacher {    @Override    void doExperiment() {        System.out.println(\"Lab experiment\");    }}\n```"
+    },
+    {
+      "question": "Can an abstract class contain only abstract methods?",
+      "answer": "Answer: Yes. An abstract class can declare all its methods as abstract. It provides a common contract without supplying concrete implementations for those methods. Example:\n\n```java\nabstract class Teacher {    abstract void teach();    abstract void takeAttendance();    abstract void doExperiment();}\n```"
+    },
+    {
+      "question": "Can an abstract class contain only concrete methods?",
+      "answer": "Answer: Yes. Java permits a class to be declared abstract even when it has no abstract methods. This is sometimes described as a purely concrete implementation within an abstract class. The abstract modifier still prevents direct instantiation. Example:\n\n```java\nabstract class Teacher {    void takeAttendance() {        System.out.println(\"Taking attendance\");    }}\n```"
+    },
+    {
+      "question": "Why declare a class abstract if all its methods are concrete?",
+      "answer": "Answer: A class may exist only to share behaviour with its subclasses. If direct objects of the general parent type are not meaningful in the application, declaring the class abstract prevents them while preserving inheritance of its implemented methods."
+    },
+    {
+      "question": "What is the difference between an abstract class and a concrete class?",
+      "answer": "Answer: An abstract class cannot be instantiated directly and may contain unimplemented abstract methods. A concrete class can be instantiated if its constructors and access rules permit it, and it must provide implementations for all inherited abstract methods. Both may contain concrete methods."
+    },
+    {
+      "question": "What are the important rules of abstract classes and methods?",
+      "answer": "Answer: An abstract method has no body. A class with an unimplemented abstract method must be abstract. An abstract class cannot be instantiated directly but can be a reference type. A subclass can remain abstract or implement all required methods and become concrete. An abstract class may have only abstract methods, only concrete methods, a mixture of both, or no methods at all."
+    }
+  ]
+}
