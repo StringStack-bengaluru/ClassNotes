@@ -1,0 +1,99 @@
+{
+  "title": "Notes Frontend Introduction To Router In React",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-introduction-to-router-in-react.docx",
+  "items": [
+    {
+      "question": "What is routing in React?",
+      "answer": "Answer: Routing is the process of displaying different components or pages according to the current URL. A movie application can display its movie grid on the home page and a separate Watchlist component on another page. Routing allows users to move between these views without placing all page content on one screen."
+    },
+    {
+      "question": "Why is routing required in a movie application?",
+      "answer": "Answer: A movie application has different responsibilities, such as displaying movies, showing a watchlist and potentially offering registration or login. Routes give each page its own URL and determine which component should be displayed. The same application can support navigation in both directions. Navigation structure: Home page (/) | vWatchlist page (/watchlist) | vHome page (/)"
+    },
+    {
+      "question": "What is React Router DOM?",
+      "answer": "Answer: React Router DOM is a routing library for React web applications. React itself does not supply this routing configuration. The library provides components that associate URLs with React components and allow client-side navigation."
+    },
+    {
+      "question": "How is React Router DOM installed in an existing project?",
+      "answer": "Answer: Open a terminal in the project directory containing package.json. Install the version 6 package used by the routing examples. The example uses the version 6.22.3 mentioned in the installation discussion to keep the API consistent. Terminal command: npm install react-router-dom@6.22.3 Verification command: npm list react-router-dom Expected output: react-router-dom@6.22.3(under the project dependency tree)"
+    },
+    {
+      "question": "Why should the router package version be kept consistent?",
+      "answer": "Answer: The routing API can vary between major releases. Keeping the project and its examples on the same compatible version prevents confusion between different routing syntaxes. An installation warning should be read carefully; successful installation does not mean that every warning can be ignored."
+    },
+    {
+      "question": "What are BrowserRouter, Routes, Route and Link?",
+      "answer": "Answer: BrowserRouter supplies routing context and uses the browser history API. Routes contains the route definitions and selects the best matching route. Route connects a path to a React element. Link creates an internal navigation link that updates the URL without normally reloading the whole document. Example:\n\n```java\nimport {    BrowserRouter as Router,    Routes,    Route,    Link} from \"react-router-dom\";\n```"
+    },
+    {
+      "question": "Why is BrowserRouter imported using an alias?",
+      "answer": "Answer: The alias Router is a shorter local name for BrowserRouter. It helps distinguish the routing provider from the Routes container and the individual Route components. The alias does not create a new component or change its behavior. Example:\n\n```java\nimport { BrowserRouter as Router }    from \"react-router-dom\";\n```"
+    },
+    {
+      "question": "What hierarchy is followed while defining routes?",
+      "answer": "Answer: The routing provider encloses components that use routing features. The Routes container holds Route declarations. Navigation links must be inside the provider, but they are normally outside the Routes container so that they remain visible when a different route is selected. Component hierarchy: Router Navigation (Link elements) Routes Route: Home Route: Watchlist"
+    },
+    {
+      "question": "What are the path and element properties of a Route?",
+      "answer": "Answer: The path property specifies the URL pattern to match. The element property specifies the JSX element rendered when the route matches. A leading slash by itself represents the root path of this application. Example: <Route path=\"/\" element={<MovieGrid />} /><Route path=\"/watchlist\" element={<Watchlist />}/>"
+    },
+    {
+      "question": "How is the Watchlist component created?",
+      "answer": "Answer: A separate Watchlist component represents the watchlist page. Initially it can return a heading. The component is exported so it can be imported into the main application. A heading alone does not yet implement adding or removing movies. Watchlist.jsx: export default function Watchlist() { return ( <section> <h1>Your Watchlist</h1> </section> );} Expected output: Your Watchlist"
+    },
+    {
+      "question": "How are the home and watchlist pages connected using Routes?",
+      "answer": "Answer: Import the MovieGrid and Watchlist components, and define a route for each. The home route displays the movie grid. The watchlist route displays the separate page component. This snippet belongs inside a Router provider. Example: <Routes> <Route path=\"/\" element={<MovieGrid />} /> <Route path=\"/watchlist\" element={<Watchlist />} /></Routes>"
+    },
+    {
+      "question": "How is navigation created using Link?",
+      "answer": "Answer: Link accepts the to property, which identifies the destination URL. The value should match the intended route path. The content inside Link is the label visible to the user. Example: <nav> <ul> <li><Link to=\"/\">Home</Link></li> <li> <Link to=\"/watchlist\">Watchlist</Link> </li> </ul></nav> Expected output: HomeWatchlist"
+    },
+    {
+      "question": "What is the difference between Link and an HTML anchor?",
+      "answer": "Answer: A normal anchor with an href generally performs browser navigation to a document. React Router Link renders an anchor but handles ordinary internal navigation through the router. External websites can still be opened using normal anchors. The HTML link element used to load stylesheets is different from both. Example: <a href=\"https://example.com\">External site</a><Link to=\"/watchlist\">Watchlist</Link>"
+    },
+    {
+      "question": "How can the complete basic routing configuration be implemented in App.jsx?",
+      "answer": "Answer: The following reconstructed example combines the two route definitions and persistent navigation. It assumes MovieGrid and Watchlist are existing default-exported components in the components directory. Only the selected page content is rendered inside Routes. App.jsx:\n\n```java\nimport { BrowserRouter as Router, Routes,         Route, Link } from \"react-router-dom\";import MovieGrid from \"./components/MovieGrid\";import Watchlist from \"./components/Watchlist\";export default function App() {    return (        <Router>            <nav>                <Link to=\"/\">Home</Link>                <Link to=\"/watchlist\">Watchlist</Link>            </nav>            <Routes>                <Route path=\"/\"                       element={<MovieGrid />} />                <Route path=\"/watchlist\"                       element={<Watchlist />} />            </Routes>        </Router>    );}\n```\n\nExpected output: URL: /Home Watchlist[Movie grid]After clicking Watchlist:URL: /watchlistHome WatchlistYour Watchlist"
+    },
+    {
+      "question": "Why should MovieGrid not be rendered again outside Routes?",
+      "answer": "Answer: If MovieGrid is rendered outside the route selection as well as inside the home route, it can appear twice on the home page and remain visible on the watchlist page. Place page-specific content inside the correct route and keep only intentionally shared content outside it."
+    },
+    {
+      "question": "How can shared header and footer components remain visible?",
+      "answer": "Answer: Render shared layout components inside the router but outside the Routes container. The page content changes when the route changes, while the shared header, navigation and footer stay in place. Existing CSS can continue to style these components. Layout example: <Router> <Header /> <Navigation /> <Routes> <Route path=\"/\" element={<MovieGrid />} /> <Route path=\"/watchlist\" element={<Watchlist />} /> </Routes> <Footer /></Router>"
+    },
+    {
+      "question": "How can another page such as Signup be added?",
+      "answer": "Answer: Create and export a Signup component, import it into the routing file, define its route inside the existing Routes container and add a navigation Link. A separate provider is not required for each new page. Integration fragments:\n\n```java\nimport Signup from \"./components/Signup\";// Inside navigation:<Link to=\"/signup\">Sign up</Link>// Inside Routes:<Route path=\"/signup\" element={<Signup />} />\n```"
+    },
+    {
+      "question": "How do MovieGrid and MovieCard work together?",
+      "answer": "Answer: MovieGrid represents a collection of movies. MovieCard represents a single movie. MovieGrid maps the movie objects to individual cards and passes each object through props. Movie details such as title, genre, rating and image belong to the card. Stable unique IDs can be used as keys. Example: function MovieGrid({ movies }) { return ( <div className=\"movie-grid\"> {movies.map(movie => ( <MovieCard key={movie.id} movie={movie} /> ))} </div> );}"
+    },
+    {
+      "question": "Where should genre and rating filter controls be placed?",
+      "answer": "Answer: Genre and rating filters affect the complete collection rather than a single movie. They can be placed in the MovieGrid parent or in a separate filter component used by the parent. A filter should not be repeated unnecessarily inside every individual MovieCard. The following illustrative JSX creates the controls only. Example: function MovieFilters() { return ( <div className=\"filters\"> <label htmlFor=\"genre\">Genre</label> <select id=\"genre\"> <option>All</option> <option>Horror</option> <option>Action</option> </select> <label htmlFor=\"rating\">Rating</label> <input id=\"rating\" type=\"range\" min=\"0\" max=\"10\" step=\"1\" /> </div> );} Expected output: Genre: [All v]Rating: [slider from 0 to 10]"
+    },
+    {
+      "question": "How can a watchlist control be displayed for every movie?",
+      "answer": "Answer: Add the control to the reusable MovieCard or to a separate child component rendered inside MovieCard. When the grid maps over its movie data, each card gets its own control. The control need not exist as a field in the original movie JSON to be rendered. The example below defines its visual structure, not its storage or event logic. Example: function MovieCard({ movie }) { return ( <article className=\"movie-card\"> <img src={movie.image} alt={movie.title} /> <h2>{movie.title}</h2> <p>{movie.genre}</p> <p>Rating: {movie.rating}</p> <button type=\"button\"> Add to Watchlist </button> </article> );}"
+    },
+    {
+      "question": "How is a search box different from search functionality?",
+      "answer": "Answer: The search box is the input interface. Search functionality requires reading the entered value, selecting matching movies and displaying the results or suggestions. Similarly, a genre dropdown and rating slider are only controls until their selected values are connected to filtering logic. Example: function SearchBox() { return ( <input type=\"search\" placeholder=\"Search movies\" aria-label=\"Search movies\" /> );}"
+    },
+    {
+      "question": "What is required to complete the movie filtering and watchlist functionality?",
+      "answer": "Answer: The intended behavior is to display search suggestions when users enter a movie name, show only matching movies when a genre or rating is selected, and display selected movies on the Watchlist page. These behaviors require state and event handling. Array filtering can be performed using JavaScript higher-order functions such as filter. Routing alone does not implement these features; the detailed logic is beyond the introductory routing implementation."
+    },
+    {
+      "question": "How can routing behavior be checked in the movie application?",
+      "answer": "Answer: Open the home URL and verify that the movie grid is visible. Select Watchlist and verify that the URL changes and the Watchlist heading replaces the grid. Select Home and verify that the grid returns. Browser back and forward navigation should also update the displayed route. If navigation does not work, check the package import, provider placement, route paths and Link destinations. Expected navigation results: Action Expected viewOpen / Movie gridClick Watchlist Your WatchlistClick Home Movie gridBrowser Back Your Watchlist"
+    }
+  ]
+}
