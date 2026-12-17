@@ -1,0 +1,119 @@
+{
+  "title": "Notes Java Comparable And Comparator Interface 2",
+  "itemsPerPage": 2,
+  "source": "notes-java-comparable-and-comparator-interface-2.docx",
+  "items": [
+    {
+      "question": "How can custom objects be stored in an ArrayList?",
+      "answer": "Answer: An ArrayList can store references to objects of a user-defined class. For example, a Student class can represent a student using fields such as name, age and marks. Each call to new creates a student object, and add() stores its reference in the list.\n\n```java\nArrayList<Student> students = new ArrayList<>();students.add(new Student(\"Asha\", 21, 85));\n```"
+    },
+    {
+      "question": "What is the role of a constructor when creating objects for a collection?",
+      "answer": "Answer: A constructor initializes a newly created object. A parameterized constructor allows each object to receive its own field values at creation. If a class declares a parameterized constructor, Java does not automatically provide a no-argument constructor."
+    },
+    {
+      "question": "Does an ArrayList store complete objects directly?",
+      "answer": "Answer: An ArrayList stores references to objects in its backing array. A reference identifies an object, rather than copying all its fields into the list. Multiple references can refer to the same object. Java does not expose the physical memory address through ordinary reference operations."
+    },
+    {
+      "question": "How can the details of custom objects be stored and displayed?",
+      "answer": "Answer: Define a class with fields and a constructor, create objects and add them to an ArrayList. Override toString() to control the textual representation of each object. The following complete example uses illustrative student values.\n\n```java\nimport java.util.*;class Student {    private String name;    private int age, marks;    Student(String name, int age, int marks) {        this.name = name;        this.age = age;        this.marks = marks;    }    @Override    public String toString() {        return name + \" \" + age + \" \" + marks;    }}public class Main {    public static void main(String[] args) {        List<Student> list = new ArrayList<>();        list.add(new Student(\"Asha\", 21, 85));        list.add(new Student(\"Ravi\", 20, 90));        System.out.println(list);    }}\n```\n\nOutput: [Asha 21 85, Ravi 20 90]"
+    },
+    {
+      "question": "What happens when an object is printed without overriding toString()?",
+      "answer": "Answer: If a class inherits Object.toString() without overriding it, the returned string normally consists of the runtime class name, an @ symbol and the hexadecimal representation of its hashCode(). This is not guaranteed to be the memory address.\n\n```java\nStudent s = new Student(\"Asha\", 21, 85);System.out.println(s);\n```\n\nFor a Student class without a toString() override, an illustrative result is Student@2a139a55. The actual hash value may differ."
+    },
+    {
+      "question": "Why is Object called the root class in Java?",
+      "answer": "Answer: Every Java class other than Object ultimately inherits from java.lang.Object. A class with no explicit superclass directly extends Object. Therefore custom classes inherit methods such as toString(), equals() and hashCode()."
+    },
+    {
+      "question": "What is the purpose of the toString() method?",
+      "answer": "Answer: The toString() method returns a String representation of an object. It is inherited from Object and may be overridden to display meaningful information about the object instead of the default class-name and hash-code representation.\n\n```java\n@Overridepublic String toString() {    return name + \" \" + age + \" \" + marks;}\n```"
+    },
+    {
+      "question": "Why does printing an ArrayList display the string representation of its elements?",
+      "answer": "Answer: The list implementation builds a textual representation of its elements, calling their string conversion as needed. If the element class overrides toString(), the custom representation is displayed. A null element is displayed as null."
+    },
+    {
+      "question": "What is the return type of toString()?",
+      "answer": "Answer: The return type is String. The method takes no arguments. When overriding it, the method must remain public and return a String. It does not need to print anything itself.\n\n```java\npublic String toString() {    return \"Student details\";}\n```"
+    },
+    {
+      "question": "How can toString() be generated automatically in an IDE?",
+      "answer": "Answer: An IDE such as Eclipse can generate a toString() override from selected fields. In the class editor, use Source → Generate toString(), select the required fields and review the generated method. The generated implementation can be modified to suit the desired output."
+    },
+    {
+      "question": "What are generics in an ArrayList?",
+      "answer": "Answer: Generics specify the type of elements a collection accepts. For example, List<Student> restricts additions to Student objects and compatible subtypes. The compiler detects incompatible additions and retrieval returns a Student reference without a manual cast.\n\n```java\nList<Student> students = new ArrayList<>();students.add(new Student(\"Asha\", 21, 85));Student s = students.get(0);\n```"
+    },
+    {
+      "question": "What happens when a different type of object is added to a generic list?",
+      "answer": "Answer: A list declared as List<Student> cannot accept unrelated types such as String or Integer. Such an addition produces a compilation error. A List<Object> can accept different object types, but retrieval through Object exposes only the members available on Object unless further type information is obtained. List<Student> students = new ArrayList<>();// students.add(\"Asha\"); // Compilation error"
+    },
+    {
+      "question": "How can an ArrayList of integers be sorted?",
+      "answer": "Answer: Collections.sort() arranges a list according to the natural ordering of its elements. Integer has a natural numerical ordering, so the values are sorted in ascending order.\n\n```java\nimport java.util.*;public class Main {    public static void main(String[] args) {        List<Integer> nums = new ArrayList<>(            Arrays.asList(50, 10, 30, 20));        Collections.sort(nums);        System.out.println(nums);    }}\n```\n\nOutput: [10, 20, 30, 50]"
+    },
+    {
+      "question": "Why is sorting custom objects different from sorting integers?",
+      "answer": "Answer: An integer has an established natural ordering, whereas a Student may be ordered by age, name or marks. Java cannot infer which field represents the desired order. The developer must supply comparison logic using Comparable or Comparator."
+    },
+    {
+      "question": "What is the Comparable interface?",
+      "answer": "Answer: Comparable<T> is an interface in java.lang that defines the natural ordering of objects of a type. A class implementing Comparable<T> supplies compareTo(T other), which compares the current object with another object of that type.\n\n```java\nclass Student implements Comparable<Student> {    // Fields and constructor    public int compareTo(Student other) {        // Return comparison result        return 0;    }}\n```\n\nThe return 0 above is only a skeleton; a meaningful ordering requires comparison of the selected fields."
+    },
+    {
+      "question": "What does the compareTo() method return?",
+      "answer": "Answer: It returns an int: a negative value when the current object precedes the other object, zero when they are equivalent for the ordering, and a positive value when the current object follows the other. The values need not be exactly -1, 0 and 1. Integer.compare(10, 20); // negativeInteger.compare(20, 20); // zeroInteger.compare(30, 20); // positive"
+    },
+    {
+      "question": "How can Student objects be sorted based on marks using Comparable?",
+      "answer": "Answer: Implement Comparable<Student> in Student and override compareTo() to compare marks. Collections.sort() then uses that implementation when arranging the objects.\n\n```java\nimport java.util.*;class Student implements Comparable<Student> {    String name;    int marks;    Student(String name, int marks) {        this.name = name;        this.marks = marks;    }    @Override    public int compareTo(Student other) {        return Integer.compare(marks, other.marks);    }    @Override    public String toString() {        return name + \": \" + marks;    }}public class Main {    public static void main(String[] args) {        List<Student> list = new ArrayList<>();        list.add(new Student(\"Asha\", 85));        list.add(new Student(\"Ravi\", 70));        list.add(new Student(\"Meena\", 95));        Collections.sort(list);        System.out.println(list);    }}\n```\n\nOutput: [Ravi: 70, Asha: 85, Meena: 95]"
+    },
+    {
+      "question": "How does this work inside compareTo()?",
+      "answer": "Answer: The this reference identifies the current object on which compareTo() is called. The parameter refers to the other object being compared. For example, this.marks is the current student’s marks and other.marks is the other student’s marks.\n\n```java\nreturn Integer.compare(this.marks, other.marks);\n```"
+    },
+    {
+      "question": "How can the natural ordering be changed from ascending to descending?",
+      "answer": "Answer: Reverse the order of the arguments in the comparison. If marks are used, comparing other.marks with this.marks places larger marks first. This is safer than subtracting integers, which can overflow.\n\n```java\npublic int compareTo(Student other) {    return Integer.compare(other.marks, this.marks);}\n```"
+    },
+    {
+      "question": "How can floating-point values such as height be compared?",
+      "answer": "Answer: For float fields, use Float.compare(); for double fields, use Double.compare(). These methods provide a well-defined ordering and return an int. Casting the result of floating-point subtraction to int can incorrectly treat distinct values as equal.\n\n```java\nreturn Double.compare(this.height, other.height);\n```"
+    },
+    {
+      "question": "How can a list of strings be sorted?",
+      "answer": "Answer: ```java\nString implements Comparable<String>. Its compareTo() method compares UTF-16 code units lexicographically. For ordinary English letters of the same case this resembles alphabetical ordering. Sorting is case-sensitive, and this is not necessarily the same as language-specific dictionary order.\nimport java.util.*;public class Main {    public static void main(String[] args) {        List<String> names = new ArrayList<>(            Arrays.asList(\"Ravi\", \"Asha\", \"Meena\"));        Collections.sort(names);        System.out.println(names);    }}\n```\n\nOutput: [Asha, Meena, Ravi]"
+    },
+    {
+      "question": "How can custom objects be sorted based on their name?",
+      "answer": "Answer: Use String.compareTo() to compare the name field of two objects. The same compareTo() method can define the natural ordering based on the chosen field rather than a numerical field.\n\n```java\npublic int compareTo(Student other) {    return this.name.compareTo(other.name);}\n```"
+    },
+    {
+      "question": "What is the limitation of using only Comparable for sorting?",
+      "answer": "Answer: A class has one compareTo() implementation at a time, which represents its natural ordering. If an application needs to sort the same students by marks, age, name or height on different occasions, modifying that implementation each time is not practical. Comparator allows separate orderings without changing the class."
+    },
+    {
+      "question": "What is the Comparator interface?",
+      "answer": "Answer: Comparator<T> is an interface in java.util that defines a comparison between two objects. Its compare(T first, T second) method returns a negative value, zero or a positive value according to the desired order. The comparison logic can be placed in a separate class."
+    },
+    {
+      "question": "How can custom objects be sorted using a separate Comparator class?",
+      "answer": "Answer: Create a class implementing Comparator<Student>, override compare() and pass an instance of the comparator to Collections.sort(). This allows the Student class to remain independent of the chosen sorting criterion.\n\n```java\nimport java.util.*;class Student {    String name;    int age;    Student(String name, int age) {        this.name = name;        this.age = age;    }    public String toString() {        return name + \": \" + age;    }}class AgeComparator implements Comparator<Student> {    public int compare(Student a, Student b) {        return Integer.compare(a.age, b.age);    }}public class Main {    public static void main(String[] args) {        List<Student> list = new ArrayList<>();        list.add(new Student(\"Ravi\", 22));        list.add(new Student(\"Asha\", 20));        Collections.sort(list, new AgeComparator());        System.out.println(list);    }}\n```\n\nOutput: [Asha: 20, Ravi: 22]"
+    },
+    {
+      "question": "How can different sorting criteria be applied to the same collection?",
+      "answer": "Answer: Define a separate Comparator for each requirement and select the appropriate one when calling sort(). The following concise illustrative example uses Comparator factory methods to sort by name and age.\n\n```java\nlist.sort(Comparator.comparing(s -> s.name));list.sort(Comparator.comparingInt(s -> s.age));\n```\n\nEach call rearranges the same list according to its own ordering."
+    },
+    {
+      "question": "What is the difference between Comparable and Comparator?",
+      "answer": "Answer: Comparable is defined in java.lang and supplies compareTo(other) inside the element class. Comparator is defined in java.util and supplies compare(first, second) outside the natural ordering. Comparable is appropriate for a default ordering; Comparator is appropriate for alternative or multiple sorting criteria."
+    },
+    {
+      "question": "Does Collections.sort() belong to the Collection interface?",
+      "answer": "Answer: No. Collections is a utility class in java.util containing static algorithms, including sort(). Collection is an interface representing a group of elements. The sort() method of Collections accepts a List, optionally with a Comparator."
+    }
+  ]
+}
