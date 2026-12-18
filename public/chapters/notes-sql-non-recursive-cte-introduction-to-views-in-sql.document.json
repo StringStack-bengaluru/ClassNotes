@@ -1,0 +1,2508 @@
+{
+  "title": "Notes Sql Non Recursive Cte Introduction To Views In Sql",
+  "mode": "document",
+  "source": "notes-sql-non-recursive-cte-introduction-to-views-in-sql.docx",
+  "pageCount": 6,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a Common Table Expression (CTE)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A CTE is a named result set defined using the WITH clause. It can be referenced by the main SQL statement or other CTEs within that statement. It makes complex queries easier to read and avoids repeating the same query text. MySQL 8.0 supports CTEs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What are the types of CTEs?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CTEs are broadly classified as recursive and non-recursive. A recursive CTE references itself; a non-recursive CTE does not. Non-recursive CTEs can be independent (standalone) or dependent on another CTE (sometimes called nested CTEs).",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is a standalone CTE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A standalone CTE does not reference another CTE. Its defining query can retrieve data directly from database tables. The main statement may reference one or more independent CTEs. Independence does not mean that the CTE is a permanent table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Logical representation:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Database tables\n       |\n       v\nStandalone CTE\n       |\n       v\nMain query -> Final result"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is the syntax for defining a CTE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use WITH followed by a meaningful name, AS and a parenthesized query. The main statement follows the CTE definition. A CTE definition alone is not a complete SQL statement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH cte_name AS (\n    SELECT column_name\n    FROM table_name\n)\nSELECT * FROM cte_name;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. What sample tables can be used to analyze customer sales?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The customers table stores customer details. The orders table stores sales amounts and order dates. The following illustrative dataset includes a customer without orders and two customers with equal total sales.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Table creation:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30),\n    last_name VARCHAR(30)\n);\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    sales DECIMAL(10,2),\n    order_date DATE,\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample data:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "INSERT INTO customers VALUES\n(1, 'Asha', 'Rao'), (2, 'Ravi', 'Kumar'),\n(3, 'Neha', 'Shah'), (4, 'Arun', 'Das'),\n(5, 'Meera', 'Patel');\nINSERT INTO orders VALUES\n(101, 1, 70, '2026-11-01'),\n(102, 1, 50, '2026-12-01'),\n(103, 2, 80, '2026-12-03'),\n(104, 3, 30, '2026-11-15'),\n(105, 3, 50, '2026-12-05'),\n(106, 4, 40, '2026-12-08');"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How do you calculate the total sales of all orders?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SUM adds the sales amounts from all rows. Without GROUP BY, the aggregate returns one total for the entire table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT SUM(sales) AS total_sales\nFROM orders;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "total_sales\n-----------\n320        "
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How do you calculate total sales for each customer?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Group orders by customer_id, then apply SUM to each group. The result contains one row per customer who has placed an order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id | total_sales\n------------+------------\n1           | 120        \n2           | 80         \n3           | 80         \n4           | 40         "
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How do you convert the customer sales query into a standalone CTE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Place the aggregation inside a WITH definition and assign it the name total_sales_cte. The main query retrieves the named result set.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT * FROM total_sales_cte\nORDER BY customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id | total_sales\n------------+------------\n1           | 120        \n2           | 80         \n3           | 80         \n4           | 40         "
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How do you determine the last order date of each customer?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MAX(order_date) returns the latest date in each customer group. The sales CTE is not required for this calculation because the order dates come directly from orders.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT customer_id, MAX(order_date) AS last_order\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id | last_order\n------------+-----------\n1           | 2026-12-01\n2           | 2026-12-03\n3           | 2026-12-05\n4           | 2026-12-08"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How do you define multiple independent CTEs in a single statement?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Write WITH only once and separate subsequent CTE definitions with commas. Each of the following CTEs reads orders independently. The main query can use both results.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\nlast_order_cte AS (\n    SELECT customer_id, MAX(order_date) AS last_order\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT s.customer_id, s.total_sales, l.last_order\nFROM total_sales_cte s\nJOIN last_order_cte l\n    ON s.customer_id = l.customer_id\nORDER BY s.customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id | total_sales | last_order\n------------+-------------+-----------\n1           | 120         | 2026-12-01\n2           | 80          | 2026-12-03\n3           | 80          | 2026-12-05\n4           | 40          | 2026-12-08"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. Why is LEFT JOIN used to combine customer details with CTE results?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A LEFT JOIN preserves every row from customers even when the customer has no matching orders. INNER JOIN would omit customers who have not ordered. Join using customer_id, not customer names.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\nlast_order_cte AS (\n    SELECT customer_id, MAX(order_date) AS last_order\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.first_name,\n       s.total_sales, l.last_order\nFROM customers c\nLEFT JOIN total_sales_cte s\n    ON c.customer_id = s.customer_id\nLEFT JOIN last_order_cte l\n    ON c.customer_id = l.customer_id\nORDER BY c.customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id | first_name | total_sales | last_order\n------------+------------+-------------+-----------\n1           | Asha       | 120         | 2026-12-01\n2           | Ravi       | 80          | 2026-12-03\n3           | Neha       | 80          | 2026-12-05\n4           | Arun       | 40          | 2026-12-08\n5           | Meera      | NULL        | NULL      "
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What is the scope of a CTE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A CTE exists only within the SQL statement that defines it. It is not a persistent database object. Executing only the final SELECT in a query editor without its WITH clause causes an unresolved table reference unless a real table with that name exists. Execute the entire statement together.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. Does the database always create and store a physical table for a CTE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. A CTE is a logical named result set. The optimizer may merge it into the surrounding query or materialize an intermediate result when appropriate. Its logical dependencies do not guarantee a particular physical execution order or better performance.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What is a dependent or nested CTE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A dependent CTE references an earlier CTE in the same WITH clause. This allows a complex calculation to be divided into stages. For example, customer ranking needs the total sales result before ranks can be logically calculated.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Logical representation:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "orders\n  |\n  v\ntotal_sales_cte (independent)\n  |\n  v\ncustomer_rank_cte (dependent)\n  |\n  v\nMain query"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How do you rank customers based on their total sales?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use RANK() with an OVER clause and ORDER BY total_sales DESC. Higher sales receive smaller rank numbers. Customers with equal sales receive the same rank, and subsequent ranks may have gaps.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\ncustomer_rank_cte AS (\n    SELECT customer_id,\n           RANK() OVER (ORDER BY total_sales DESC)\n               AS customer_rank\n    FROM total_sales_cte\n)\nSELECT * FROM customer_rank_cte\nORDER BY customer_rank, customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id | customer_rank\n------------+--------------\n1           | 1            \n2           | 2            \n3           | 2            \n4           | 4            "
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What is the difference between RANK and DENSE_RANK?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both functions assign the same rank to equal values. RANK skips positions after ties, whereas DENSE_RANK does not skip positions. ROW_NUMBER assigns a distinct sequential number to each row; a tie-breaker is needed for deterministic ordering.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT customer_id, total_sales,\n       RANK() OVER (ORDER BY total_sales DESC) AS r,\n       DENSE_RANK() OVER\n           (ORDER BY total_sales DESC) AS dr\nFROM total_sales_cte\nORDER BY r, customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "customer_id | total_sales | r | dr\n------------+-------------+---+---\n1           | 120         | 1 | 1 \n2           | 80          | 2 | 2 \n3           | 80          | 2 | 2 \n4           | 40          | 4 | 3 "
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How do you combine total sales, last order date and customer ranking?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use two independent CTEs for total sales and last order date, and a dependent CTE for ranking. Join all three to customers. The following report leaves customers without orders unranked and displays their sales as zero using COALESCE.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\nlast_order_cte AS (\n    SELECT customer_id, MAX(order_date) AS last_order\n    FROM orders\n    GROUP BY customer_id\n),\ncustomer_rank_cte AS (\n    SELECT customer_id,\n           RANK() OVER (ORDER BY total_sales DESC)\n               AS customer_rank\n    FROM total_sales_cte\n)\nSELECT c.customer_id AS id, c.first_name AS name,\n       COALESCE(s.total_sales, 0) AS sales,\n       l.last_order, r.customer_rank AS rnk\nFROM customers c\nLEFT JOIN total_sales_cte s\n    ON c.customer_id = s.customer_id\nLEFT JOIN last_order_cte l\n    ON c.customer_id = l.customer_id\nLEFT JOIN customer_rank_cte r\n    ON c.customer_id = r.customer_id\nORDER BY s.total_sales DESC, c.customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id | name  | sales | last_order | rnk \n---+-------+-------+------------+-----\n1  | Asha  | 120   | 2026-12-01 | 1   \n2  | Ravi  | 80    | 2026-12-03 | 2   \n3  | Neha  | 80    | 2026-12-05 | 2   \n4  | Arun  | 40    | 2026-12-08 | 4   \n5  | Meera | 0     | NULL       | NULL"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How can customers be segmented using CASE WHEN?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CASE evaluates conditions in order and returns the result of the first matching condition. For this worked example, High means sales greater than 100, Medium means sales from 50 through 100, and Low means sales below 50. These illustrative thresholds cover every possible total without gaps.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT c.customer_id AS id,\n       COALESCE(s.total_sales, 0) AS sales,\n       CASE\n           WHEN COALESCE(s.total_sales, 0) > 100 THEN 'High'\n           WHEN COALESCE(s.total_sales, 0) >= 50 THEN 'Medium'\n           ELSE 'Low'\n       END AS segment\nFROM customers c\nLEFT JOIN total_sales_cte s\n    ON c.customer_id = s.customer_id\nORDER BY c.customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id | sales | segment\n---+-------+--------\n1  | 120   | High   \n2  | 80    | Medium \n3  | 80    | Medium \n4  | 40    | Low    \n5  | 0     | Low    "
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How do you generate the complete customer sales analysis report using CTEs?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The final report combines customer details, total sales, latest order date, rank and segment. First prepare independent aggregates, then calculate ranking from total sales, and finally join the results. Customers without orders have zero sales, no last order date and no rank.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL Query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\nlast_order_cte AS (\n    SELECT customer_id, MAX(order_date) AS last_order\n    FROM orders\n    GROUP BY customer_id\n),\ncustomer_rank_cte AS (\n    SELECT customer_id,\n           RANK() OVER (ORDER BY total_sales DESC)\n               AS customer_rank\n    FROM total_sales_cte\n)\nSELECT c.customer_id AS id, c.first_name AS name,\n       COALESCE(s.total_sales, 0) AS sales,\n       l.last_order, r.customer_rank AS rnk,\n       CASE\n           WHEN COALESCE(s.total_sales, 0) > 100 THEN 'High'\n           WHEN COALESCE(s.total_sales, 0) >= 50 THEN 'Medium'\n           ELSE 'Low'\n       END AS segment\nFROM customers c\nLEFT JOIN total_sales_cte s\n    ON c.customer_id = s.customer_id\nLEFT JOIN last_order_cte l\n    ON c.customer_id = l.customer_id\nLEFT JOIN customer_rank_cte r\n    ON c.customer_id = r.customer_id\nORDER BY s.total_sales DESC, c.customer_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id | name  | sales | last_order | rnk  | segment\n---+-------+-------+------------+------+--------\n1  | Asha  | 120   | 2026-12-01 | 1    | High   \n2  | Ravi  | 80    | 2026-12-03 | 2    | Medium \n3  | Neha  | 80    | 2026-12-05 | 2    | Medium \n4  | Arun  | 40    | 2026-12-08 | 4    | Low    \n5  | Meera | 0     | NULL       | NULL | Low    "
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. When should a CTE be preferred over a subquery?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A short subquery is suitable for a simple one-time calculation. CTEs are useful when an intermediate result is referenced repeatedly or when several calculations have logical dependencies. They improve readability and maintainability, but neither form guarantees better performance. Compare execution plans when performance matters.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What are database objects in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Database objects include tables, views, stored procedures and stored functions. Tables store rows; views provide saved query definitions; procedures encapsulate SQL operations; stored functions return a value. A CTE differs from these persistent objects because it is scoped to one statement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a Common Table Expression (CTE)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A CTE is a named result set defined using the WITH clause. It can be referenced by the main SQL statement or other CTEs within that statement. It makes complex queries easier to read and avoids repeating the same query text. MySQL 8.0 supports CTEs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What are the types of CTEs?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CTEs are broadly classified as recursive and non-recursive. A recursive CTE references itself; a non-recursive CTE does not. Non-recursive CTEs can be independent (standalone) or dependent on another CTE (sometimes called nested CTEs).",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is a standalone CTE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A standalone CTE does not reference another CTE. Its defining query can retrieve data directly from database tables. The main statement may reference one or more independent CTEs. Independence does not mean that the CTE is a permanent table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Logical representation:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Database tables\n       |\n       v\nStandalone CTE\n       |\n       v\nMain query -> Final result"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is the syntax for defining a CTE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use WITH followed by a meaningful name, AS and a parenthesized query. The main statement follows the CTE definition. A CTE definition alone is not a complete SQL statement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH cte_name AS (\n    SELECT column_name\n    FROM table_name\n)\nSELECT * FROM cte_name;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. What sample tables can be used to analyze customer sales?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The customers table stores customer details. The orders table stores sales amounts and order dates. The following illustrative dataset includes a customer without orders and two customers with equal total sales.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Table creation:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    first_name VARCHAR(30),\n    last_name VARCHAR(30)\n);\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT,\n    sales DECIMAL(10,2),\n    order_date DATE,\n    FOREIGN KEY (customer_id)\n        REFERENCES customers(customer_id)\n);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample data:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "INSERT INTO customers VALUES\n(1, 'Asha', 'Rao'), (2, 'Ravi', 'Kumar'),\n(3, 'Neha', 'Shah'), (4, 'Arun', 'Das'),\n(5, 'Meera', 'Patel');\nINSERT INTO orders VALUES\n(101, 1, 70, '2026-11-01'),\n(102, 1, 50, '2026-12-01'),\n(103, 2, 80, '2026-12-03'),\n(104, 3, 30, '2026-11-15'),\n(105, 3, 50, '2026-12-05'),\n(106, 4, 40, '2026-12-08');"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How do you calculate the total sales of all orders?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SUM adds the sales amounts from all rows. Without GROUP BY, the aggregate returns one total for the entire table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT SUM(sales) AS total_sales\nFROM orders;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "total_sales\n-----------\n320        "
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How do you calculate total sales for each customer?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Group orders by customer_id, then apply SUM to each group. The result contains one row per customer who has placed an order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT customer_id, SUM(sales) AS total_sales\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id | total_sales\n------------+------------\n1           | 120        \n2           | 80         \n3           | 80         \n4           | 40         "
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How do you convert the customer sales query into a standalone CTE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Place the aggregation inside a WITH definition and assign it the name total_sales_cte. The main query retrieves the named result set.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT * FROM total_sales_cte\nORDER BY customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id | total_sales\n------------+------------\n1           | 120        \n2           | 80         \n3           | 80         \n4           | 40         "
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How do you determine the last order date of each customer?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MAX(order_date) returns the latest date in each customer group. The sales CTE is not required for this calculation because the order dates come directly from orders.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT customer_id, MAX(order_date) AS last_order\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id | last_order\n------------+-----------\n1           | 2026-12-01\n2           | 2026-12-03\n3           | 2026-12-05\n4           | 2026-12-08"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How do you define multiple independent CTEs in a single statement?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Write WITH only once and separate subsequent CTE definitions with commas. Each of the following CTEs reads orders independently. The main query can use both results.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\nlast_order_cte AS (\n    SELECT customer_id, MAX(order_date) AS last_order\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT s.customer_id, s.total_sales, l.last_order\nFROM total_sales_cte s\nJOIN last_order_cte l\n    ON s.customer_id = l.customer_id\nORDER BY s.customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id | total_sales | last_order\n------------+-------------+-----------\n1           | 120         | 2026-12-01\n2           | 80          | 2026-12-03\n3           | 80          | 2026-12-05\n4           | 40          | 2026-12-08"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. Why is LEFT JOIN used to combine customer details with CTE results?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A LEFT JOIN preserves every row from customers even when the customer has no matching orders. INNER JOIN would omit customers who have not ordered. Join using customer_id, not customer names.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\nlast_order_cte AS (\n    SELECT customer_id, MAX(order_date) AS last_order\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.first_name,\n       s.total_sales, l.last_order\nFROM customers c\nLEFT JOIN total_sales_cte s\n    ON c.customer_id = s.customer_id\nLEFT JOIN last_order_cte l\n    ON c.customer_id = l.customer_id\nORDER BY c.customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id | first_name | total_sales | last_order\n------------+------------+-------------+-----------\n1           | Asha       | 120         | 2026-12-01\n2           | Ravi       | 80          | 2026-12-03\n3           | Neha       | 80          | 2026-12-05\n4           | Arun       | 40          | 2026-12-08\n5           | Meera      | NULL        | NULL      "
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What is the scope of a CTE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A CTE exists only within the SQL statement that defines it. It is not a persistent database object. Executing only the final SELECT in a query editor without its WITH clause causes an unresolved table reference unless a real table with that name exists. Execute the entire statement together.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. Does the database always create and store a physical table for a CTE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. A CTE is a logical named result set. The optimizer may merge it into the surrounding query or materialize an intermediate result when appropriate. Its logical dependencies do not guarantee a particular physical execution order or better performance.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What is a dependent or nested CTE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A dependent CTE references an earlier CTE in the same WITH clause. This allows a complex calculation to be divided into stages. For example, customer ranking needs the total sales result before ranks can be logically calculated.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Logical representation:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "orders\n  |\n  v\ntotal_sales_cte (independent)\n  |\n  v\ncustomer_rank_cte (dependent)\n  |\n  v\nMain query"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How do you rank customers based on their total sales?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use RANK() with an OVER clause and ORDER BY total_sales DESC. Higher sales receive smaller rank numbers. Customers with equal sales receive the same rank, and subsequent ranks may have gaps.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\ncustomer_rank_cte AS (\n    SELECT customer_id,\n           RANK() OVER (ORDER BY total_sales DESC)\n               AS customer_rank\n    FROM total_sales_cte\n)\nSELECT * FROM customer_rank_cte\nORDER BY customer_rank, customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id | customer_rank\n------------+--------------\n1           | 1            \n2           | 2            \n3           | 2            \n4           | 4            "
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What is the difference between RANK and DENSE_RANK?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both functions assign the same rank to equal values. RANK skips positions after ties, whereas DENSE_RANK does not skip positions. ROW_NUMBER assigns a distinct sequential number to each row; a tie-breaker is needed for deterministic ordering.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT customer_id, total_sales,\n       RANK() OVER (ORDER BY total_sales DESC) AS r,\n       DENSE_RANK() OVER\n           (ORDER BY total_sales DESC) AS dr\nFROM total_sales_cte\nORDER BY r, customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "customer_id | total_sales | r | dr\n------------+-------------+---+---\n1           | 120         | 1 | 1 \n2           | 80          | 2 | 2 \n3           | 80          | 2 | 2 \n4           | 40          | 4 | 3 "
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How do you combine total sales, last order date and customer ranking?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use two independent CTEs for total sales and last order date, and a dependent CTE for ranking. Join all three to customers. The following report leaves customers without orders unranked and displays their sales as zero using COALESCE.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\nlast_order_cte AS (\n    SELECT customer_id, MAX(order_date) AS last_order\n    FROM orders\n    GROUP BY customer_id\n),\ncustomer_rank_cte AS (\n    SELECT customer_id,\n           RANK() OVER (ORDER BY total_sales DESC)\n               AS customer_rank\n    FROM total_sales_cte\n)\nSELECT c.customer_id AS id, c.first_name AS name,\n       COALESCE(s.total_sales, 0) AS sales,\n       l.last_order, r.customer_rank AS rnk\nFROM customers c\nLEFT JOIN total_sales_cte s\n    ON c.customer_id = s.customer_id\nLEFT JOIN last_order_cte l\n    ON c.customer_id = l.customer_id\nLEFT JOIN customer_rank_cte r\n    ON c.customer_id = r.customer_id\nORDER BY s.total_sales DESC, c.customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id | name  | sales | last_order | rnk \n---+-------+-------+------------+-----\n1  | Asha  | 120   | 2026-12-01 | 1   \n2  | Ravi  | 80    | 2026-12-03 | 2   \n3  | Neha  | 80    | 2026-12-05 | 2   \n4  | Arun  | 40    | 2026-12-08 | 4   \n5  | Meera | 0     | NULL       | NULL"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How can customers be segmented using CASE WHEN?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CASE evaluates conditions in order and returns the result of the first matching condition. For this worked example, High means sales greater than 100, Medium means sales from 50 through 100, and Low means sales below 50. These illustrative thresholds cover every possible total without gaps.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT c.customer_id AS id,\n       COALESCE(s.total_sales, 0) AS sales,\n       CASE\n           WHEN COALESCE(s.total_sales, 0) > 100 THEN 'High'\n           WHEN COALESCE(s.total_sales, 0) >= 50 THEN 'Medium'\n           ELSE 'Low'\n       END AS segment\nFROM customers c\nLEFT JOIN total_sales_cte s\n    ON c.customer_id = s.customer_id\nORDER BY c.customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id | sales | segment\n---+-------+--------\n1  | 120   | High   \n2  | 80    | Medium \n3  | 80    | Medium \n4  | 40    | Low    \n5  | 0     | Low    "
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How do you generate the complete customer sales analysis report using CTEs?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The final report combines customer details, total sales, latest order date, rank and segment. First prepare independent aggregates, then calculate ranking from total sales, and finally join the results. Customers without orders have zero sales, no last order date and no rank.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL Query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "WITH total_sales_cte AS (\n    SELECT customer_id, SUM(sales) AS total_sales\n    FROM orders\n    GROUP BY customer_id\n),\nlast_order_cte AS (\n    SELECT customer_id, MAX(order_date) AS last_order\n    FROM orders\n    GROUP BY customer_id\n),\ncustomer_rank_cte AS (\n    SELECT customer_id,\n           RANK() OVER (ORDER BY total_sales DESC)\n               AS customer_rank\n    FROM total_sales_cte\n)\nSELECT c.customer_id AS id, c.first_name AS name,\n       COALESCE(s.total_sales, 0) AS sales,\n       l.last_order, r.customer_rank AS rnk,\n       CASE\n           WHEN COALESCE(s.total_sales, 0) > 100 THEN 'High'\n           WHEN COALESCE(s.total_sales, 0) >= 50 THEN 'Medium'\n           ELSE 'Low'\n       END AS segment\nFROM customers c\nLEFT JOIN total_sales_cte s\n    ON c.customer_id = s.customer_id\nLEFT JOIN last_order_cte l\n    ON c.customer_id = l.customer_id\nLEFT JOIN customer_rank_cte r\n    ON c.customer_id = r.customer_id\nORDER BY s.total_sales DESC, c.customer_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id | name  | sales | last_order | rnk  | segment\n---+-------+-------+------------+------+--------\n1  | Asha  | 120   | 2026-12-01 | 1    | High   \n2  | Ravi  | 80    | 2026-12-03 | 2    | Medium \n3  | Neha  | 80    | 2026-12-05 | 2    | Medium \n4  | Arun  | 40    | 2026-12-08 | 4    | Low    \n5  | Meera | 0     | NULL       | NULL | Low    "
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. When should a CTE be preferred over a subquery?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A short subquery is suitable for a simple one-time calculation. CTEs are useful when an intermediate result is referenced repeatedly or when several calculations have logical dependencies. They improve readability and maintainability, but neither form guarantees better performance. Compare execution plans when performance matters.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What are database objects in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Database objects include tables, views, stored procedures and stored functions. Tables store rows; views provide saved query definitions; procedures encapsulate SQL operations; stored functions return a value. A CTE differs from these persistent objects because it is scoped to one statement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

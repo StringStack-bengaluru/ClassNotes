@@ -1,0 +1,91 @@
+{
+  "title": "Notes Sql Non Recursive Cte Introduction To Views In Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-non-recursive-cte-introduction-to-views-in-sql.docx",
+  "items": [
+    {
+      "question": "What is a Common Table Expression (CTE)?",
+      "answer": "Answer: A CTE is a named result set defined using the WITH clause. It can be referenced by the main SQL statement or other CTEs within that statement. It makes complex queries easier to read and avoids repeating the same query text. MySQL 8.0 supports CTEs."
+    },
+    {
+      "question": "What are the types of CTEs?",
+      "answer": "Answer: CTEs are broadly classified as recursive and non-recursive. A recursive CTE references itself; a non-recursive CTE does not. Non-recursive CTEs can be independent (standalone) or dependent on another CTE (sometimes called nested CTEs)."
+    },
+    {
+      "question": "What is a standalone CTE?",
+      "answer": "Answer: A standalone CTE does not reference another CTE. Its defining query can retrieve data directly from database tables. The main statement may reference one or more independent CTEs. Independence does not mean that the CTE is a permanent table. Logical representation: Database tables | vStandalone CTE | vMain query -> Final result"
+    },
+    {
+      "question": "What is the syntax for defining a CTE?",
+      "answer": "Answer: Use WITH followed by a meaningful name, AS and a parenthesized query. The main statement follows the CTE definition. A CTE definition alone is not a complete SQL statement.\n\n```java\nWITH cte_name AS (    SELECT column_name    FROM table_name)SELECT * FROM cte_name;\n```"
+    },
+    {
+      "question": "What sample tables can be used to analyze customer sales?",
+      "answer": "Answer: The customers table stores customer details. The orders table stores sales amounts and order dates. The following illustrative dataset includes a customer without orders and two customers with equal total sales. Table creation:\n\n```java\nCREATE TABLE customers (    customer_id INT PRIMARY KEY,    first_name VARCHAR(30),    last_name VARCHAR(30));CREATE TABLE orders (    order_id INT PRIMARY KEY,    customer_id INT,    sales DECIMAL(10,2),    order_date DATE,    FOREIGN KEY (customer_id)        REFERENCES customers(customer_id));\n```\n\nSample data:\n\n```java\nINSERT INTO customers VALUES(1, 'Asha', 'Rao'), (2, 'Ravi', 'Kumar'),(3, 'Neha', 'Shah'), (4, 'Arun', 'Das'),(5, 'Meera', 'Patel');INSERT INTO orders VALUES(101, 1, 70, '2026-11-01'),(102, 1, 50, '2026-12-01'),(103, 2, 80, '2026-12-03'),(104, 3, 30, '2026-11-15'),(105, 3, 50, '2026-12-05'),(106, 4, 40, '2026-12-08');\n```"
+    },
+    {
+      "question": "How do you calculate the total sales of all orders?",
+      "answer": "Answer: SUM adds the sales amounts from all rows. Without GROUP BY, the aggregate returns one total for the entire table. SQL Query:\n\n```java\nSELECT SUM(sales) AS total_salesFROM orders;\n```\n\nOutput: total_sales-----------320"
+    },
+    {
+      "question": "How do you calculate total sales for each customer?",
+      "answer": "Answer: Group orders by customer_id, then apply SUM to each group. The result contains one row per customer who has placed an order. SQL Query:\n\n```java\nSELECT customer_id, SUM(sales) AS total_salesFROM ordersGROUP BY customer_idORDER BY customer_id;\n```\n\nOutput: customer_id | total_sales------------+------------1 | 120 2 | 80 3 | 80 4 | 40"
+    },
+    {
+      "question": "How do you convert the customer sales query into a standalone CTE?",
+      "answer": "Answer: Place the aggregation inside a WITH definition and assign it the name total_sales_cte. The main query retrieves the named result set. SQL Query:\n\n```java\nWITH total_sales_cte AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id)SELECT * FROM total_sales_cteORDER BY customer_id;\n```\n\nOutput: customer_id | total_sales------------+------------1 | 120 2 | 80 3 | 80 4 | 40"
+    },
+    {
+      "question": "How do you determine the last order date of each customer?",
+      "answer": "Answer: MAX(order_date) returns the latest date in each customer group. The sales CTE is not required for this calculation because the order dates come directly from orders. SQL Query:\n\n```java\nSELECT customer_id, MAX(order_date) AS last_orderFROM ordersGROUP BY customer_idORDER BY customer_id;\n```\n\nOutput: customer_id | last_order------------+-----------1 | 2026-12-012 | 2026-12-033 | 2026-12-054 | 2026-12-08"
+    },
+    {
+      "question": "How do you define multiple independent CTEs in a single statement?",
+      "answer": "Answer: Write WITH only once and separate subsequent CTE definitions with commas. Each of the following CTEs reads orders independently. The main query can use both results. SQL Query:\n\n```java\nWITH total_sales_cte AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id),last_order_cte AS (    SELECT customer_id, MAX(order_date) AS last_order    FROM orders    GROUP BY customer_id)SELECT s.customer_id, s.total_sales, l.last_orderFROM total_sales_cte sJOIN last_order_cte l    ON s.customer_id = l.customer_idORDER BY s.customer_id;\n```\n\nOutput: customer_id | total_sales | last_order------------+-------------+-----------1 | 120 | 2026-12-012 | 80 | 2026-12-033 | 80 | 2026-12-054 | 40 | 2026-12-08"
+    },
+    {
+      "question": "Why is LEFT JOIN used to combine customer details with CTE results?",
+      "answer": "Answer: A LEFT JOIN preserves every row from customers even when the customer has no matching orders. INNER JOIN would omit customers who have not ordered. Join using customer_id, not customer names. SQL Query:\n\n```java\nWITH total_sales_cte AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id),last_order_cte AS (    SELECT customer_id, MAX(order_date) AS last_order    FROM orders    GROUP BY customer_id)SELECT c.customer_id, c.first_name,       s.total_sales, l.last_orderFROM customers cLEFT JOIN total_sales_cte s    ON c.customer_id = s.customer_idLEFT JOIN last_order_cte l    ON c.customer_id = l.customer_idORDER BY c.customer_id;\n```\n\nOutput: customer_id | first_name | total_sales | last_order------------+------------+-------------+-----------1 | Asha | 120 | 2026-12-012 | Ravi | 80 | 2026-12-033 | Neha | 80 | 2026-12-054 | Arun | 40 | 2026-12-085 | Meera | NULL | NULL"
+    },
+    {
+      "question": "What is the scope of a CTE?",
+      "answer": "Answer: A CTE exists only within the SQL statement that defines it. It is not a persistent database object. Executing only the final SELECT in a query editor without its WITH clause causes an unresolved table reference unless a real table with that name exists. Execute the entire statement together."
+    },
+    {
+      "question": "Does the database always create and store a physical table for a CTE?",
+      "answer": "Answer: No. A CTE is a logical named result set. The optimizer may merge it into the surrounding query or materialize an intermediate result when appropriate. Its logical dependencies do not guarantee a particular physical execution order or better performance."
+    },
+    {
+      "question": "What is a dependent or nested CTE?",
+      "answer": "Answer: A dependent CTE references an earlier CTE in the same WITH clause. This allows a complex calculation to be divided into stages. For example, customer ranking needs the total sales result before ranks can be logically calculated. Logical representation: orders | vtotal_sales_cte (independent) | vcustomer_rank_cte (dependent) | vMain query"
+    },
+    {
+      "question": "How do you rank customers based on their total sales?",
+      "answer": "Answer: Use RANK() with an OVER clause and ORDER BY total_sales DESC. Higher sales receive smaller rank numbers. Customers with equal sales receive the same rank, and subsequent ranks may have gaps. SQL Query:\n\n```java\nWITH total_sales_cte AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id),customer_rank_cte AS (    SELECT customer_id,           RANK() OVER (ORDER BY total_sales DESC)               AS customer_rank    FROM total_sales_cte)SELECT * FROM customer_rank_cteORDER BY customer_rank, customer_id;\n```\n\nOutput: customer_id | customer_rank------------+--------------1 | 1 2 | 2 3 | 2 4 | 4"
+    },
+    {
+      "question": "What is the difference between RANK and DENSE_RANK?",
+      "answer": "Answer: Both functions assign the same rank to equal values. RANK skips positions after ties, whereas DENSE_RANK does not skip positions. ROW_NUMBER assigns a distinct sequential number to each row; a tie-breaker is needed for deterministic ordering. SQL Query:\n\n```java\nWITH total_sales_cte AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id)SELECT customer_id, total_sales,       RANK() OVER (ORDER BY total_sales DESC) AS r,       DENSE_RANK() OVER           (ORDER BY total_sales DESC) AS drFROM total_sales_cteORDER BY r, customer_id;\n```\n\nOutput: customer_id | total_sales | r | dr------------+-------------+---+---1 | 120 | 1 | 1 2 | 80 | 2 | 2 3 | 80 | 2 | 2 4 | 40 | 4 | 3"
+    },
+    {
+      "question": "How do you combine total sales, last order date and customer ranking?",
+      "answer": "Answer: Use two independent CTEs for total sales and last order date, and a dependent CTE for ranking. Join all three to customers. The following report leaves customers without orders unranked and displays their sales as zero using COALESCE. SQL Query:\n\n```java\nWITH total_sales_cte AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id),last_order_cte AS (    SELECT customer_id, MAX(order_date) AS last_order    FROM orders    GROUP BY customer_id),customer_rank_cte AS (    SELECT customer_id,           RANK() OVER (ORDER BY total_sales DESC)               AS customer_rank    FROM total_sales_cte)SELECT c.customer_id AS id, c.first_name AS name,       COALESCE(s.total_sales, 0) AS sales,       l.last_order, r.customer_rank AS rnkFROM customers cLEFT JOIN total_sales_cte s    ON c.customer_id = s.customer_idLEFT JOIN last_order_cte l    ON c.customer_id = l.customer_idLEFT JOIN customer_rank_cte r    ON c.customer_id = r.customer_idORDER BY s.total_sales DESC, c.customer_id;\n```\n\nOutput: id | name | sales | last_order | rnk ---+-------+-------+------------+-----1 | Asha | 120 | 2026-12-01 | 1 2 | Ravi | 80 | 2026-12-03 | 2 3 | Neha | 80 | 2026-12-05 | 2 4 | Arun | 40 | 2026-12-08 | 4 5 | Meera | 0 | NULL | NULL"
+    },
+    {
+      "question": "How can customers be segmented using CASE WHEN?",
+      "answer": "Answer: CASE evaluates conditions in order and returns the result of the first matching condition. For this worked example, High means sales greater than 100, Medium means sales from 50 through 100, and Low means sales below 50. These illustrative thresholds cover every possible total without gaps. SQL Query:\n\n```java\nWITH total_sales_cte AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id)SELECT c.customer_id AS id,       COALESCE(s.total_sales, 0) AS sales,       CASE           WHEN COALESCE(s.total_sales, 0) > 100 THEN 'High'           WHEN COALESCE(s.total_sales, 0) >= 50 THEN 'Medium'           ELSE 'Low'       END AS segmentFROM customers cLEFT JOIN total_sales_cte s    ON c.customer_id = s.customer_idORDER BY c.customer_id;\n```\n\nOutput: id | sales | segment---+-------+--------1 | 120 | High 2 | 80 | Medium 3 | 80 | Medium 4 | 40 | Low 5 | 0 | Low"
+    },
+    {
+      "question": "How do you generate the complete customer sales analysis report using CTEs?",
+      "answer": "Answer: The final report combines customer details, total sales, latest order date, rank and segment. First prepare independent aggregates, then calculate ranking from total sales, and finally join the results. Customers without orders have zero sales, no last order date and no rank. SQL Query:\n\n```java\nWITH total_sales_cte AS (    SELECT customer_id, SUM(sales) AS total_sales    FROM orders    GROUP BY customer_id),last_order_cte AS (    SELECT customer_id, MAX(order_date) AS last_order    FROM orders    GROUP BY customer_id),customer_rank_cte AS (    SELECT customer_id,           RANK() OVER (ORDER BY total_sales DESC)               AS customer_rank    FROM total_sales_cte)SELECT c.customer_id AS id, c.first_name AS name,       COALESCE(s.total_sales, 0) AS sales,       l.last_order, r.customer_rank AS rnk,       CASE           WHEN COALESCE(s.total_sales, 0) > 100 THEN 'High'           WHEN COALESCE(s.total_sales, 0) >= 50 THEN 'Medium'           ELSE 'Low'       END AS segmentFROM customers cLEFT JOIN total_sales_cte s    ON c.customer_id = s.customer_idLEFT JOIN last_order_cte l    ON c.customer_id = l.customer_idLEFT JOIN customer_rank_cte r    ON c.customer_id = r.customer_idORDER BY s.total_sales DESC, c.customer_id;\n```\n\nOutput: id | name | sales | last_order | rnk | segment---+-------+-------+------------+------+--------1 | Asha | 120 | 2026-12-01 | 1 | High 2 | Ravi | 80 | 2026-12-03 | 2 | Medium 3 | Neha | 80 | 2026-12-05 | 2 | Medium 4 | Arun | 40 | 2026-12-08 | 4 | Low 5 | Meera | 0 | NULL | NULL | Low"
+    },
+    {
+      "question": "When should a CTE be preferred over a subquery?",
+      "answer": "Answer: A short subquery is suitable for a simple one-time calculation. CTEs are useful when an intermediate result is referenced repeatedly or when several calculations have logical dependencies. They improve readability and maintainability, but neither form guarantees better performance. Compare execution plans when performance matters."
+    },
+    {
+      "question": "What are database objects in MySQL?",
+      "answer": "Answer: Database objects include tables, views, stored procedures and stored functions. Tables store rows; views provide saved query definitions; procedures encapsulate SQL operations; stored functions return a value. A CTE differs from these persistent objects because it is scoped to one statement."
+    }
+  ]
+}
