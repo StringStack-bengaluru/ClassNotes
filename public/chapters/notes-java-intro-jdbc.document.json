@@ -1,0 +1,2525 @@
+{
+  "title": "Notes Java Intro Jdbc",
+  "mode": "document",
+  "source": "notes-java-intro-jdbc.docx",
+  "pageCount": 6,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is TreeSet in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "TreeSet is a collection that stores unique elements in sorted order. It implements NavigableSet and uses a TreeMap internally, which is based on a red-black tree. Insertion, removal and lookup generally take O(log n) time. The ordering is determined by natural ordering or a supplied Comparator.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How does TreeSet differ from ArrayList?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ArrayList preserves insertion order, permits duplicates and supports index-based access. TreeSet maintains sorted order, eliminates elements that compare as equal and does not provide index-based access. ArrayList can be sorted explicitly with Collections.sort(), whereas TreeSet maintains its ordering automatically.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ArrayList<Integer> list = new ArrayList<>();\nlist.add(30);\nlist.add(10);\nlist.add(20);\nCollections.sort(list);\n\nTreeSet<Integer> set = new TreeSet<>();\nset.add(30);\nset.add(10);\nset.add(20);\nSystem.out.println(set);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "[10, 20, 30]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why is Collections.sort() not used with TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Collections.sort() accepts a List, not a Set. TreeSet is already ordered as elements are inserted. Passing a TreeSet to Collections.sort() causes a compile-time error because TreeSet does not implement List.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. Why do custom objects need a comparison rule in TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A Student may contain an ID, name and height. Java cannot decide which property defines the order automatically. A TreeSet without a Comparator requires mutually comparable elements. Without suitable natural ordering, inserting a Student can throw ClassCastException, even when all elements have the same type. Generics ensure type safety but do not define ordering.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How does Comparable define natural ordering?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Comparable<T> is implemented by the class whose objects have a natural order. Its compareTo() method compares the current object (this) with the supplied object. A negative result means the current object precedes the other object; zero means they compare as equal; a positive result means it follows the other object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example: compareTo() using student ID",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "@Override\npublic int compareTo(Student other) {\n    if (this.id > other.id) {\n        return 1;\n    } else if (this.id < other.id) {\n        return -1;\n    }\n    return 0;\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How can Student objects be stored in TreeSet using Comparable?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Implement Comparable<Student> and override compareTo() to compare IDs. The following complete program inserts students in arbitrary order and prints them in ascending ID order. Integer.compare() avoids overflow that can occur with subtraction.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Complete Java program:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.util.TreeSet;\n\nclass Student implements Comparable<Student> {\n    int id;\n    String name;\n    float height;\n\n    Student(int id, String name, float height) {\n        this.id = id;\n        this.name = name;\n        this.height = height;\n    }\n\n    public int compareTo(Student other) {\n        return Integer.compare(id, other.id);\n    }\n\n    public String toString() {\n        return id + \" \" + name + \" \" + height;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        TreeSet<Student> students = new TreeSet<>();\n        students.add(new Student(2, \"Ravi\", 5.8f));\n        students.add(new Student(1, \"Anu\", 5.2f));\n        students.forEach(System.out::println);\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "1 Anu 5.2\n2 Ravi 5.8"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What happens when two students compare as equal in TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "TreeSet treats a comparison result of zero as equality for membership. If natural ordering compares ID alone, adding a second student with the same ID returns false even if the name or height differs. A comparison rule should be consistent with equals where possible to satisfy the general Set contract.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. Why is Comparator useful for customized sorting?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Comparable defines one natural ordering in the Student class. Comparator<T> defines an external ordering, allowing separate strategies for ID, height and name without modifying Student. TreeSet accepts a Comparator in its constructor and uses it instead of natural ordering.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example: Comparator implementation",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "class SortId implements Comparator<Student> {\n    @Override\n    public int compare(Student a, Student b) {\n        return Integer.compare(a.id, b.id);\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How is a Comparator supplied to TreeSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create an object of a class implementing Comparator<Student> and pass it to the TreeSet constructor. This illustrates loose coupling: TreeSet depends on the Comparator interface rather than a particular sorting implementation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Comparator<Student> idComparator = new SortId();\nTreeSet<Student> students =\n        new TreeSet<>(idComparator);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How can Student objects be sorted by height?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A height comparator compares the height fields. If two students have the same height, a secondary ID comparison can preserve distinct students with different IDs. Float.compare() provides an appropriate floating-point comparison.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "class SortHeight implements Comparator<Student> {\n    @Override\n    public int compare(Student a, Student b) {\n        int result = Float.compare(a.height, b.height);\n        return result != 0 ? result\n                : Integer.compare(a.id, b.id);\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can Student objects be sorted by name?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "String.compareTo() compares strings lexicographically. A secondary ID comparison distinguishes students with the same name. The ordering below is case-sensitive.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "class SortName implements Comparator<Student> {\n    @Override\n    public int compare(Student a, Student b) {\n        int result = a.name.compareTo(b.name);\n        return result != 0 ? result\n                : Integer.compare(a.id, b.id);\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What are the differences between Comparable and Comparator?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Comparable is in java.lang and uses compareTo(T other). It defines the natural ordering within the element class. Comparator is in java.util and uses compare(T a, T b). It can define multiple custom orderings externally. Both return negative, zero or positive integers to express relative order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. Why should a program accept data from the user instead of hardcoding it?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Hardcoded student details require modifying and recompiling the program whenever data changes. Scanner can accept ID, name and height at runtime. These values can be passed to the Student constructor, and the resulting object can be inserted into a TreeSet.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Scanner scan = new Scanner(System.in);\nint id = scan.nextInt();\nString name = scan.next();\nfloat height = scan.nextFloat();\nStudent student = new Student(id, name, height);\nstudents.add(student);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What is the difference between Scanner.next() and nextLine()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "next() reads one token, normally stopping at whitespace. nextLine() reads the remaining text on the current line, including spaces. For a full name such as Ravi Kumar, nextLine() is suitable when the scanner is positioned at the beginning of the name line.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. Why can nextLine() return an empty string after nextInt()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "nextInt() reads the numeric token but leaves the line separator. If the user presses Enter immediately after the number, nextLine() consumes the remaining empty part of that line. An additional nextLine() call consumes the leftover line before reading the full name. The same issue can arise after other token-reading methods such as nextFloat().",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Correct input sequence:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "int id = scan.nextInt();\nscan.nextLine(); // Consume remaining line.\nString name = scan.nextLine();\nfloat height = scan.nextFloat();\nscan.nextLine(); // Consume remaining line."
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How can a program read any number of students and sort by ID?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Read the number of students from the user. Use a loop to collect the details, construct a Student for each iteration and add it to a TreeSet configured with an ID comparator. The following program uses the same Student fields as the earlier example.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Complete Java program:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.util.*;\n\nclass Student {\n    int id;\n    String name;\n    float height;\n\n    Student(int id, String name, float height) {\n        this.id = id;\n        this.name = name;\n        this.height = height;\n    }\n\n    public String toString() {\n        return id + \" \" + name + \" \" + height;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        try (Scanner scan = new Scanner(System.in)) {\n            int n = scan.nextInt();\n            scan.nextLine();\n            TreeSet<Student> students = new TreeSet<>(\n                    Comparator.comparingInt(s -> s.id));\n            for (int i = 0; i < n; i++) {\n                int id = scan.nextInt();\n                scan.nextLine();\n                String name = scan.nextLine();\n                float height = scan.nextFloat();\n                scan.nextLine();\n                students.add(new Student(id, name, height));\n            }\n            students.forEach(System.out::println);\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample input:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "3\n3\nRavi Kumar\n5.8\n1\nAnu Rao\n5.2\n2\nKiran Raj\n5.6"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "1 Anu Rao 5.2\n2 Kiran Raj 5.6\n3 Ravi Kumar 5.8"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How can users choose whether to sort by ID, height or name?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Collect all student records before sorting. Present a menu and select a Comparator based on the chosen option. Construct a TreeSet with that comparator and insert the records. The ID is used as a secondary comparison for height and name, so equal heights or names do not accidentally remove students with different IDs. The example assumes unique student IDs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Complete Java program — Part 1 of 2:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.util.*;\n\nclass Student {\n    int id;\n    String name;\n    float height;\n\n    Student(int id, String name, float height) {\n        this.id = id;\n        this.name = name;\n        this.height = height;\n    }\n\n    public String toString() {\n        return id + \" \" + name + \" \" + height;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        try (Scanner scan = new Scanner(System.in)) {\n            List<Student> data = new ArrayList<>();\n            int n = scan.nextInt();\n            scan.nextLine();\n            for (int i = 0; i < n; i++) {\n                int id = scan.nextInt();\n                scan.nextLine();\n                String name = scan.nextLine();\n                float height = scan.nextFloat();\n                scan.nextLine();\n                data.add(new Student(id, name, height));\n            }"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Complete Java program — Part 2 of 2:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "            System.out.println(\"1. ID  2. Height  3. Name\");\n            int choice = scan.nextInt();\n            Comparator<Student> order;\n            switch (choice) {\n                case 1:\n                    order = Comparator.comparingInt(s -> s.id);\n                    break;\n                case 2:\n                    order = Comparator\n                        .comparingDouble((Student s) -> s.height)\n                        .thenComparingInt(s -> s.id);\n                    break;\n                case 3:\n                    order = Comparator\n                        .comparing((Student s) -> s.name)\n                        .thenComparingInt(s -> s.id);\n                    break;\n                default:\n                    System.out.println(\"Invalid choice\");\n                    return;\n            }\n            TreeSet<Student> sorted = new TreeSet<>(order);\n            sorted.addAll(data);\n            sorted.forEach(System.out::println);\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample input (option 3):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "3\n3\nRavi Kumar\n5.8\n1\nAnu Rao\n5.2\n2\nKiran Raj\n5.6\n3"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "1. ID  2. Height  3. Name\n1 Anu Rao 5.2\n2 Kiran Raj 5.6\n3 Ravi Kumar 5.8"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. Can the ordering of an existing TreeSet be changed directly?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. A TreeSet uses the comparison strategy supplied at construction. To switch from ID ordering to height or name ordering, construct a new TreeSet using the new Comparator and add the elements to it. Avoid changing fields used for ordering while an object is stored in a TreeSet.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What is the difference between an API, a library and a framework?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An API is a contract describing available operations and how to use them. A library provides reusable implementations that application code calls, such as Java standard library classes String and Scanner. A framework provides a broader structure for building applications and often manages the application lifecycle, such as Spring or Hibernate. A library or framework can expose APIs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. Why is persistent storage required in an application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Consider a shopping application in which a user adds a phone, watch and earphones to a cart. If these records exist only in backend process memory, they can disappear when the process stops. Persistent storage allows records such as orders to be retrieved after the application restarts. Closing a frontend alone does not necessarily stop the backend.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What is the difference between RAM and persistent disk storage?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "RAM holds working data used by running programs and is volatile. Disk storage such as an HDD or SSD can retain saved data after shutdown. A text file on disk can therefore preserve data, but the application must implement its own rules for searching, updating, concurrent access and security.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. Why is a database preferred over a plain text file for application data?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A database management system (DBMS) provides structured storage, querying, access control, integrity constraints and transaction management. Plain files can also be secured with permissions or encryption, but do not automatically provide all these database features. A database still requires correct configuration and security controls.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How do frontend, backend and database communicate in a full-stack application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In a typical three-tier web application, the frontend sends a request to the backend. The backend validates the request, applies business logic, communicates with the database and returns a response. Database credentials and privileged database operations remain on the server rather than being exposed to browser code.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Request and response flow:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Frontend  -->  Backend  -->  Database\nFrontend  <--  Backend  <--  Database"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What is JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC stands for Java Database Connectivity. It is a standard Java API for accessing databases through JDBC drivers. Java applications use it to establish connections, execute SQL statements, retrieve results and manage transactions. Relational databases such as MySQL, PostgreSQL, Oracle Database and SQL Server have appropriate JDBC drivers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. What is the role of a JDBC driver?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A JDBC driver implements the JDBC interfaces and communicates using the database-specific protocol. It acts as a bridge between Java code using JDBC and the database server. It sends SQL and parameters to the server and returns results or errors to Java. It does not automatically translate arbitrary Java business logic into SQL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC communication:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Java application\n       |\n    JDBC API\n       |\n  JDBC driver\n       |\n Database server"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How is JDBC related to Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Hibernate is an object-relational mapping framework that maps Java objects to relational database records. Hibernate typically uses JDBC internally for relational database access. JDBC provides the underlying connection and SQL execution mechanisms, whereas Hibernate provides higher-level entity mapping and persistence operations. Direct JDBC remains useful and is not obsolete.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What are the basic stages of JDBC database access?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A typical workflow is to make a suitable driver available, obtain a connection, prepare a statement, execute it, process the results if applicable and close resources. Modern JDBC drivers can normally register automatically when available on the classpath. These stages provide an introductory overview; detailed connection configuration and transaction programming are separate topics.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is TreeSet in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "TreeSet is a collection that stores unique elements in sorted order. It implements NavigableSet and uses a TreeMap internally, which is based on a red-black tree. Insertion, removal and lookup generally take O(log n) time. The ordering is determined by natural ordering or a supplied Comparator.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How does TreeSet differ from ArrayList?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ArrayList preserves insertion order, permits duplicates and supports index-based access. TreeSet maintains sorted order, eliminates elements that compare as equal and does not provide index-based access. ArrayList can be sorted explicitly with Collections.sort(), whereas TreeSet maintains its ordering automatically.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ArrayList<Integer> list = new ArrayList<>();\nlist.add(30);\nlist.add(10);\nlist.add(20);\nCollections.sort(list);\n\nTreeSet<Integer> set = new TreeSet<>();\nset.add(30);\nset.add(10);\nset.add(20);\nSystem.out.println(set);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "[10, 20, 30]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why is Collections.sort() not used with TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Collections.sort() accepts a List, not a Set. TreeSet is already ordered as elements are inserted. Passing a TreeSet to Collections.sort() causes a compile-time error because TreeSet does not implement List.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. Why do custom objects need a comparison rule in TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A Student may contain an ID, name and height. Java cannot decide which property defines the order automatically. A TreeSet without a Comparator requires mutually comparable elements. Without suitable natural ordering, inserting a Student can throw ClassCastException, even when all elements have the same type. Generics ensure type safety but do not define ordering.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How does Comparable define natural ordering?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Comparable<T> is implemented by the class whose objects have a natural order. Its compareTo() method compares the current object (this) with the supplied object. A negative result means the current object precedes the other object; zero means they compare as equal; a positive result means it follows the other object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example: compareTo() using student ID",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "@Override\npublic int compareTo(Student other) {\n    if (this.id > other.id) {\n        return 1;\n    } else if (this.id < other.id) {\n        return -1;\n    }\n    return 0;\n}"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How can Student objects be stored in TreeSet using Comparable?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Implement Comparable<Student> and override compareTo() to compare IDs. The following complete program inserts students in arbitrary order and prints them in ascending ID order. Integer.compare() avoids overflow that can occur with subtraction.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Complete Java program:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.util.TreeSet;\n\nclass Student implements Comparable<Student> {\n    int id;\n    String name;\n    float height;\n\n    Student(int id, String name, float height) {\n        this.id = id;\n        this.name = name;\n        this.height = height;\n    }\n\n    public int compareTo(Student other) {\n        return Integer.compare(id, other.id);\n    }\n\n    public String toString() {\n        return id + \" \" + name + \" \" + height;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        TreeSet<Student> students = new TreeSet<>();\n        students.add(new Student(2, \"Ravi\", 5.8f));\n        students.add(new Student(1, \"Anu\", 5.2f));\n        students.forEach(System.out::println);\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "1 Anu 5.2\n2 Ravi 5.8"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What happens when two students compare as equal in TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "TreeSet treats a comparison result of zero as equality for membership. If natural ordering compares ID alone, adding a second student with the same ID returns false even if the name or height differs. A comparison rule should be consistent with equals where possible to satisfy the general Set contract.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. Why is Comparator useful for customized sorting?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Comparable defines one natural ordering in the Student class. Comparator<T> defines an external ordering, allowing separate strategies for ID, height and name without modifying Student. TreeSet accepts a Comparator in its constructor and uses it instead of natural ordering.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example: Comparator implementation",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "class SortId implements Comparator<Student> {\n    @Override\n    public int compare(Student a, Student b) {\n        return Integer.compare(a.id, b.id);\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How is a Comparator supplied to TreeSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create an object of a class implementing Comparator<Student> and pass it to the TreeSet constructor. This illustrates loose coupling: TreeSet depends on the Comparator interface rather than a particular sorting implementation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Comparator<Student> idComparator = new SortId();\nTreeSet<Student> students =\n        new TreeSet<>(idComparator);"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How can Student objects be sorted by height?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A height comparator compares the height fields. If two students have the same height, a secondary ID comparison can preserve distinct students with different IDs. Float.compare() provides an appropriate floating-point comparison.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "class SortHeight implements Comparator<Student> {\n    @Override\n    public int compare(Student a, Student b) {\n        int result = Float.compare(a.height, b.height);\n        return result != 0 ? result\n                : Integer.compare(a.id, b.id);\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can Student objects be sorted by name?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "String.compareTo() compares strings lexicographically. A secondary ID comparison distinguishes students with the same name. The ordering below is case-sensitive.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "class SortName implements Comparator<Student> {\n    @Override\n    public int compare(Student a, Student b) {\n        int result = a.name.compareTo(b.name);\n        return result != 0 ? result\n                : Integer.compare(a.id, b.id);\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What are the differences between Comparable and Comparator?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Comparable is in java.lang and uses compareTo(T other). It defines the natural ordering within the element class. Comparator is in java.util and uses compare(T a, T b). It can define multiple custom orderings externally. Both return negative, zero or positive integers to express relative order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. Why should a program accept data from the user instead of hardcoding it?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Hardcoded student details require modifying and recompiling the program whenever data changes. Scanner can accept ID, name and height at runtime. These values can be passed to the Student constructor, and the resulting object can be inserted into a TreeSet.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Scanner scan = new Scanner(System.in);\nint id = scan.nextInt();\nString name = scan.next();\nfloat height = scan.nextFloat();\nStudent student = new Student(id, name, height);\nstudents.add(student);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What is the difference between Scanner.next() and nextLine()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "next() reads one token, normally stopping at whitespace. nextLine() reads the remaining text on the current line, including spaces. For a full name such as Ravi Kumar, nextLine() is suitable when the scanner is positioned at the beginning of the name line.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. Why can nextLine() return an empty string after nextInt()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "nextInt() reads the numeric token but leaves the line separator. If the user presses Enter immediately after the number, nextLine() consumes the remaining empty part of that line. An additional nextLine() call consumes the leftover line before reading the full name. The same issue can arise after other token-reading methods such as nextFloat().",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Correct input sequence:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "int id = scan.nextInt();\nscan.nextLine(); // Consume remaining line.\nString name = scan.nextLine();\nfloat height = scan.nextFloat();\nscan.nextLine(); // Consume remaining line."
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How can a program read any number of students and sort by ID?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Read the number of students from the user. Use a loop to collect the details, construct a Student for each iteration and add it to a TreeSet configured with an ID comparator. The following program uses the same Student fields as the earlier example.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Complete Java program:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.util.*;\n\nclass Student {\n    int id;\n    String name;\n    float height;\n\n    Student(int id, String name, float height) {\n        this.id = id;\n        this.name = name;\n        this.height = height;\n    }\n\n    public String toString() {\n        return id + \" \" + name + \" \" + height;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        try (Scanner scan = new Scanner(System.in)) {\n            int n = scan.nextInt();\n            scan.nextLine();\n            TreeSet<Student> students = new TreeSet<>(\n                    Comparator.comparingInt(s -> s.id));\n            for (int i = 0; i < n; i++) {\n                int id = scan.nextInt();\n                scan.nextLine();\n                String name = scan.nextLine();\n                float height = scan.nextFloat();\n                scan.nextLine();\n                students.add(new Student(id, name, height));\n            }\n            students.forEach(System.out::println);\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample input:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "3\n3\nRavi Kumar\n5.8\n1\nAnu Rao\n5.2\n2\nKiran Raj\n5.6"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "1 Anu Rao 5.2\n2 Kiran Raj 5.6\n3 Ravi Kumar 5.8"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How can users choose whether to sort by ID, height or name?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Collect all student records before sorting. Present a menu and select a Comparator based on the chosen option. Construct a TreeSet with that comparator and insert the records. The ID is used as a secondary comparison for height and name, so equal heights or names do not accidentally remove students with different IDs. The example assumes unique student IDs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Complete Java program — Part 1 of 2:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.util.*;\n\nclass Student {\n    int id;\n    String name;\n    float height;\n\n    Student(int id, String name, float height) {\n        this.id = id;\n        this.name = name;\n        this.height = height;\n    }\n\n    public String toString() {\n        return id + \" \" + name + \" \" + height;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        try (Scanner scan = new Scanner(System.in)) {\n            List<Student> data = new ArrayList<>();\n            int n = scan.nextInt();\n            scan.nextLine();\n            for (int i = 0; i < n; i++) {\n                int id = scan.nextInt();\n                scan.nextLine();\n                String name = scan.nextLine();\n                float height = scan.nextFloat();\n                scan.nextLine();\n                data.add(new Student(id, name, height));\n            }"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Complete Java program — Part 2 of 2:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "            System.out.println(\"1. ID  2. Height  3. Name\");\n            int choice = scan.nextInt();\n            Comparator<Student> order;\n            switch (choice) {\n                case 1:\n                    order = Comparator.comparingInt(s -> s.id);\n                    break;\n                case 2:\n                    order = Comparator\n                        .comparingDouble((Student s) -> s.height)\n                        .thenComparingInt(s -> s.id);\n                    break;\n                case 3:\n                    order = Comparator\n                        .comparing((Student s) -> s.name)\n                        .thenComparingInt(s -> s.id);\n                    break;\n                default:\n                    System.out.println(\"Invalid choice\");\n                    return;\n            }\n            TreeSet<Student> sorted = new TreeSet<>(order);\n            sorted.addAll(data);\n            sorted.forEach(System.out::println);\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample input (option 3):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "3\n3\nRavi Kumar\n5.8\n1\nAnu Rao\n5.2\n2\nKiran Raj\n5.6\n3"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "1. ID  2. Height  3. Name\n1 Anu Rao 5.2\n2 Kiran Raj 5.6\n3 Ravi Kumar 5.8"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. Can the ordering of an existing TreeSet be changed directly?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. A TreeSet uses the comparison strategy supplied at construction. To switch from ID ordering to height or name ordering, construct a new TreeSet using the new Comparator and add the elements to it. Avoid changing fields used for ordering while an object is stored in a TreeSet.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What is the difference between an API, a library and a framework?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An API is a contract describing available operations and how to use them. A library provides reusable implementations that application code calls, such as Java standard library classes String and Scanner. A framework provides a broader structure for building applications and often manages the application lifecycle, such as Spring or Hibernate. A library or framework can expose APIs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. Why is persistent storage required in an application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Consider a shopping application in which a user adds a phone, watch and earphones to a cart. If these records exist only in backend process memory, they can disappear when the process stops. Persistent storage allows records such as orders to be retrieved after the application restarts. Closing a frontend alone does not necessarily stop the backend.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What is the difference between RAM and persistent disk storage?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "RAM holds working data used by running programs and is volatile. Disk storage such as an HDD or SSD can retain saved data after shutdown. A text file on disk can therefore preserve data, but the application must implement its own rules for searching, updating, concurrent access and security.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. Why is a database preferred over a plain text file for application data?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A database management system (DBMS) provides structured storage, querying, access control, integrity constraints and transaction management. Plain files can also be secured with permissions or encryption, but do not automatically provide all these database features. A database still requires correct configuration and security controls.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How do frontend, backend and database communicate in a full-stack application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In a typical three-tier web application, the frontend sends a request to the backend. The backend validates the request, applies business logic, communicates with the database and returns a response. Database credentials and privileged database operations remain on the server rather than being exposed to browser code.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Request and response flow:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Frontend  -->  Backend  -->  Database\nFrontend  <--  Backend  <--  Database"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What is JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC stands for Java Database Connectivity. It is a standard Java API for accessing databases through JDBC drivers. Java applications use it to establish connections, execute SQL statements, retrieve results and manage transactions. Relational databases such as MySQL, PostgreSQL, Oracle Database and SQL Server have appropriate JDBC drivers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. What is the role of a JDBC driver?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A JDBC driver implements the JDBC interfaces and communicates using the database-specific protocol. It acts as a bridge between Java code using JDBC and the database server. It sends SQL and parameters to the server and returns results or errors to Java. It does not automatically translate arbitrary Java business logic into SQL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC communication:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Java application\n       |\n    JDBC API\n       |\n  JDBC driver\n       |\n Database server"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How is JDBC related to Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Hibernate is an object-relational mapping framework that maps Java objects to relational database records. Hibernate typically uses JDBC internally for relational database access. JDBC provides the underlying connection and SQL execution mechanisms, whereas Hibernate provides higher-level entity mapping and persistence operations. Direct JDBC remains useful and is not obsolete.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What are the basic stages of JDBC database access?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A typical workflow is to make a suitable driver available, obtain a connection, prepare a statement, execute it, process the results if applicable and close resources. Modern JDBC drivers can normally register automatically when available on the classpath. These stages provide an introductory overview; detailed connection configuration and transaction programming are separate topics.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "title": "Notes Java Intro Jdbc",
+  "itemsPerPage": 2,
+  "source": "notes-java-intro-jdbc.docx",
+  "items": [
+    {
+      "question": "What is TreeSet in Java?",
+      "answer": "Answer: TreeSet is a collection that stores unique elements in sorted order. It implements NavigableSet and uses a TreeMap internally, which is based on a red-black tree. Insertion, removal and lookup generally take O(log n) time. The ordering is determined by natural ordering or a supplied Comparator."
+    },
+    {
+      "question": "How does TreeSet differ from ArrayList?",
+      "answer": "Answer: ArrayList preserves insertion order, permits duplicates and supports index-based access. TreeSet maintains sorted order, eliminates elements that compare as equal and does not provide index-based access. ArrayList can be sorted explicitly with Collections.sort(), whereas TreeSet maintains its ordering automatically. Example:\n\n```java\nArrayList<Integer> list = new ArrayList<>();list.add(30);list.add(10);list.add(20);Collections.sort(list);TreeSet<Integer> set = new TreeSet<>();set.add(30);set.add(10);set.add(20);System.out.println(set);\n```\n\nOutput: [10, 20, 30]"
+    },
+    {
+      "question": "Why is Collections.sort() not used with TreeSet?",
+      "answer": "Answer: Collections.sort() accepts a List, not a Set. TreeSet is already ordered as elements are inserted. Passing a TreeSet to Collections.sort() causes a compile-time error because TreeSet does not implement List."
+    },
+    {
+      "question": "Why do custom objects need a comparison rule in TreeSet?",
+      "answer": "Answer: A Student may contain an ID, name and height. Java cannot decide which property defines the order automatically. A TreeSet without a Comparator requires mutually comparable elements. Without suitable natural ordering, inserting a Student can throw ClassCastException, even when all elements have the same type. Generics ensure type safety but do not define ordering."
+    },
+    {
+      "question": "How does Comparable define natural ordering?",
+      "answer": "Answer: Comparable<T> is implemented by the class whose objects have a natural order. Its compareTo() method compares the current object (this) with the supplied object. A negative result means the current object precedes the other object; zero means they compare as equal; a positive result means it follows the other object. Example: compareTo() using student ID\n\n```java\n@Overridepublic int compareTo(Student other) {    if (this.id > other.id) {        return 1;    } else if (this.id < other.id) {        return -1;    }    return 0;}\n```"
+    },
+    {
+      "question": "How can Student objects be stored in TreeSet using Comparable?",
+      "answer": "Answer: Implement Comparable<Student> and override compareTo() to compare IDs. The following complete program inserts students in arbitrary order and prints them in ascending ID order. Integer.compare() avoids overflow that can occur with subtraction. Complete Java program:\n\n```java\nimport java.util.TreeSet;class Student implements Comparable<Student> {    int id;    String name;    float height;    Student(int id, String name, float height) {        this.id = id;        this.name = name;        this.height = height;    }    public int compareTo(Student other) {        return Integer.compare(id, other.id);    }    public String toString() {        return id + \" \" + name + \" \" + height;    }}public class Main {    public static void main(String[] args) {        TreeSet<Student> students = new TreeSet<>();        students.add(new Student(2, \"Ravi\", 5.8f));        students.add(new Student(1, \"Anu\", 5.2f));        students.forEach(System.out::println);    }}\n```\n\nOutput: 1 Anu 5.22 Ravi 5.8"
+    },
+    {
+      "question": "What happens when two students compare as equal in TreeSet?",
+      "answer": "Answer: TreeSet treats a comparison result of zero as equality for membership. If natural ordering compares ID alone, adding a second student with the same ID returns false even if the name or height differs. A comparison rule should be consistent with equals where possible to satisfy the general Set contract."
+    },
+    {
+      "question": "Why is Comparator useful for customized sorting?",
+      "answer": "Answer: Comparable defines one natural ordering in the Student class. Comparator<T> defines an external ordering, allowing separate strategies for ID, height and name without modifying Student. TreeSet accepts a Comparator in its constructor and uses it instead of natural ordering. Example: Comparator implementation\n\n```java\nclass SortId implements Comparator<Student> {    @Override    public int compare(Student a, Student b) {        return Integer.compare(a.id, b.id);    }}\n```"
+    },
+    {
+      "question": "How is a Comparator supplied to TreeSet?",
+      "answer": "Answer: Create an object of a class implementing Comparator<Student> and pass it to the TreeSet constructor. This illustrates loose coupling: TreeSet depends on the Comparator interface rather than a particular sorting implementation. Example:\n\n```java\nComparator<Student> idComparator = new SortId();TreeSet<Student> students =        new TreeSet<>(idComparator);\n```"
+    },
+    {
+      "question": "How can Student objects be sorted by height?",
+      "answer": "Answer: A height comparator compares the height fields. If two students have the same height, a secondary ID comparison can preserve distinct students with different IDs. Float.compare() provides an appropriate floating-point comparison. Example:\n\n```java\nclass SortHeight implements Comparator<Student> {    @Override    public int compare(Student a, Student b) {        int result = Float.compare(a.height, b.height);        return result != 0 ? result                : Integer.compare(a.id, b.id);    }}\n```"
+    },
+    {
+      "question": "How can Student objects be sorted by name?",
+      "answer": "Answer: String.compareTo() compares strings lexicographically. A secondary ID comparison distinguishes students with the same name. The ordering below is case-sensitive. Example:\n\n```java\nclass SortName implements Comparator<Student> {    @Override    public int compare(Student a, Student b) {        int result = a.name.compareTo(b.name);        return result != 0 ? result                : Integer.compare(a.id, b.id);    }}\n```"
+    },
+    {
+      "question": "What are the differences between Comparable and Comparator?",
+      "answer": "Answer: Comparable is in java.lang and uses compareTo(T other). It defines the natural ordering within the element class. Comparator is in java.util and uses compare(T a, T b). It can define multiple custom orderings externally. Both return negative, zero or positive integers to express relative order."
+    },
+    {
+      "question": "Why should a program accept data from the user instead of hardcoding it?",
+      "answer": "Answer: Hardcoded student details require modifying and recompiling the program whenever data changes. Scanner can accept ID, name and height at runtime. These values can be passed to the Student constructor, and the resulting object can be inserted into a TreeSet. Example:\n\n```java\nScanner scan = new Scanner(System.in);int id = scan.nextInt();String name = scan.next();float height = scan.nextFloat();Student student = new Student(id, name, height);students.add(student);\n```"
+    },
+    {
+      "question": "What is the difference between Scanner.next() and nextLine()?",
+      "answer": "Answer: next() reads one token, normally stopping at whitespace. nextLine() reads the remaining text on the current line, including spaces. For a full name such as Ravi Kumar, nextLine() is suitable when the scanner is positioned at the beginning of the name line."
+    },
+    {
+      "question": "Why can nextLine() return an empty string after nextInt()?",
+      "answer": "Answer: nextInt() reads the numeric token but leaves the line separator. If the user presses Enter immediately after the number, nextLine() consumes the remaining empty part of that line. An additional nextLine() call consumes the leftover line before reading the full name. The same issue can arise after other token-reading methods such as nextFloat(). Correct input sequence:\n\n```java\nint id = scan.nextInt();scan.nextLine(); // Consume remaining line.String name = scan.nextLine();float height = scan.nextFloat();scan.nextLine(); // Consume remaining line.\n```"
+    },
+    {
+      "question": "How can a program read any number of students and sort by ID?",
+      "answer": "Answer: Read the number of students from the user. Use a loop to collect the details, construct a Student for each iteration and add it to a TreeSet configured with an ID comparator. The following program uses the same Student fields as the earlier example. Complete Java program:\n\n```java\nimport java.util.*;class Student {    int id;    String name;    float height;    Student(int id, String name, float height) {        this.id = id;        this.name = name;        this.height = height;    }    public String toString() {        return id + \" \" + name + \" \" + height;    }}public class Main {    public static void main(String[] args) {        try (Scanner scan = new Scanner(System.in)) {            int n = scan.nextInt();            scan.nextLine();            TreeSet<Student> students = new TreeSet<>(                    Comparator.comparingInt(s -> s.id));            for (int i = 0; i < n; i++) {                int id = scan.nextInt();                scan.nextLine();                String name = scan.nextLine();                float height = scan.nextFloat();                scan.nextLine();                students.add(new Student(id, name, height));            }            students.forEach(System.out::println);        }    }}\n```\n\nSample input: 33Ravi Kumar5.81Anu Rao5.22Kiran Raj5.6 Output: 1 Anu Rao 5.22 Kiran Raj 5.63 Ravi Kumar 5.8"
+    },
+    {
+      "question": "How can users choose whether to sort by ID, height or name?",
+      "answer": "Answer: Collect all student records before sorting. Present a menu and select a Comparator based on the chosen option. Construct a TreeSet with that comparator and insert the records. The ID is used as a secondary comparison for height and name, so equal heights or names do not accidentally remove students with different IDs. The example assumes unique student IDs. Complete Java program — Part 1 of 2:\n\n```java\nimport java.util.*;class Student {    int id;    String name;    float height;    Student(int id, String name, float height) {        this.id = id;        this.name = name;        this.height = height;    }    public String toString() {        return id + \" \" + name + \" \" + height;    }}public class Main {    public static void main(String[] args) {        try (Scanner scan = new Scanner(System.in)) {            List<Student> data = new ArrayList<>();            int n = scan.nextInt();            scan.nextLine();            for (int i = 0; i < n; i++) {                int id = scan.nextInt();                scan.nextLine();                String name = scan.nextLine();                float height = scan.nextFloat();                scan.nextLine();                data.add(new Student(id, name, height));            }\n```\n\nComplete Java program — Part 2 of 2:\n\n```java\nSystem.out.println(\"1. ID  2. Height  3. Name\");            int choice = scan.nextInt();            Comparator<Student> order;            switch (choice) {                case 1:                    order = Comparator.comparingInt(s -> s.id);                    break;                case 2:                    order = Comparator                        .comparingDouble((Student s) -> s.height)                        .thenComparingInt(s -> s.id);                    break;                case 3:                    order = Comparator                        .comparing((Student s) -> s.name)                        .thenComparingInt(s -> s.id);                    break;                default:                    System.out.println(\"Invalid choice\");                    return;            }            TreeSet<Student> sorted = new TreeSet<>(order);            sorted.addAll(data);            sorted.forEach(System.out::println);        }    }}\n```\n\nSample input (option 3): 33Ravi Kumar5.81Anu Rao5.22Kiran Raj5.63 Output: 1. ID 2. Height 3. Name1 Anu Rao 5.22 Kiran Raj 5.63 Ravi Kumar 5.8"
+    },
+    {
+      "question": "Can the ordering of an existing TreeSet be changed directly?",
+      "answer": "Answer: No. A TreeSet uses the comparison strategy supplied at construction. To switch from ID ordering to height or name ordering, construct a new TreeSet using the new Comparator and add the elements to it. Avoid changing fields used for ordering while an object is stored in a TreeSet."
+    },
+    {
+      "question": "What is the difference between an API, a library and a framework?",
+      "answer": "Answer: An API is a contract describing available operations and how to use them. A library provides reusable implementations that application code calls, such as Java standard library classes String and Scanner. A framework provides a broader structure for building applications and often manages the application lifecycle, such as Spring or Hibernate. A library or framework can expose APIs."
+    },
+    {
+      "question": "Why is persistent storage required in an application?",
+      "answer": "Answer: Consider a shopping application in which a user adds a phone, watch and earphones to a cart. If these records exist only in backend process memory, they can disappear when the process stops. Persistent storage allows records such as orders to be retrieved after the application restarts. Closing a frontend alone does not necessarily stop the backend."
+    },
+    {
+      "question": "What is the difference between RAM and persistent disk storage?",
+      "answer": "Answer: RAM holds working data used by running programs and is volatile. Disk storage such as an HDD or SSD can retain saved data after shutdown. A text file on disk can therefore preserve data, but the application must implement its own rules for searching, updating, concurrent access and security."
+    },
+    {
+      "question": "Why is a database preferred over a plain text file for application data?",
+      "answer": "Answer: A database management system (DBMS) provides structured storage, querying, access control, integrity constraints and transaction management. Plain files can also be secured with permissions or encryption, but do not automatically provide all these database features. A database still requires correct configuration and security controls."
+    },
+    {
+      "question": "How do frontend, backend and database communicate in a full-stack application?",
+      "answer": "Answer: In a typical three-tier web application, the frontend sends a request to the backend. The backend validates the request, applies business logic, communicates with the database and returns a response. Database credentials and privileged database operations remain on the server rather than being exposed to browser code. Request and response flow: Frontend --> Backend --> DatabaseFrontend <-- Backend <-- Database"
+    },
+    {
+      "question": "What is JDBC?",
+      "answer": "Answer: JDBC stands for Java Database Connectivity. It is a standard Java API for accessing databases through JDBC drivers. Java applications use it to establish connections, execute SQL statements, retrieve results and manage transactions. Relational databases such as MySQL, PostgreSQL, Oracle Database and SQL Server have appropriate JDBC drivers."
+    },
+    {
+      "question": "What is the role of a JDBC driver?",
+      "answer": "Answer: A JDBC driver implements the JDBC interfaces and communicates using the database-specific protocol. It acts as a bridge between Java code using JDBC and the database server. It sends SQL and parameters to the server and returns results or errors to Java. It does not automatically translate arbitrary Java business logic into SQL. JDBC communication: Java application | JDBC API | JDBC driver | Database server"
+    },
+    {
+      "question": "How is JDBC related to Hibernate?",
+      "answer": "Answer: Hibernate is an object-relational mapping framework that maps Java objects to relational database records. Hibernate typically uses JDBC internally for relational database access. JDBC provides the underlying connection and SQL execution mechanisms, whereas Hibernate provides higher-level entity mapping and persistence operations. Direct JDBC remains useful and is not obsolete."
+    },
+    {
+      "question": "What are the basic stages of JDBC database access?",
+      "answer": "Answer: A typical workflow is to make a suitable driver available, obtain a connection, prepare a statement, execute it, process the results if applicable and close resources. Modern JDBC drivers can normally register automatically when available on the classpath. These stages provide an introductory overview; detailed connection configuration and transaction programming are separate topics."
+    }
+  ]
+}
