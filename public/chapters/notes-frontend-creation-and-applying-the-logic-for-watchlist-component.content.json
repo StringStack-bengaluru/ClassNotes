@@ -1,0 +1,111 @@
+{
+  "title": "Notes Frontend Creation And Applying The Logic For Watchlist Component",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-creation-and-applying-the-logic-for-watchlist-component.docx",
+  "items": [
+    {
+      "question": "What are Hooks in React?",
+      "answer": "Answer: Hooks are functions that allow function components to use React features such as state and synchronization with external systems. React provides built-in Hooks including useState and useEffect. Developers can also create custom Hooks. Hooks must be called at the top level of a function component or custom Hook, not inside loops or conditions. Code:\n\n```java\nimport { useState, useEffect } from \"react\";\n```"
+    },
+    {
+      "question": "What is the purpose of useState?",
+      "answer": "Answer: The useState Hook stores a value between renders of a component. It returns the current state and a setter function. Calling the setter schedules a re-render with the updated value. For example, the movie search text can be stored as state. Code:\n\n```java\nconst [search, setSearch] = useState(\"\");\n```\n\nExpected Output: Initial search value: empty string"
+    },
+    {
+      "question": "What is the difference between useState and useEffect?",
+      "answer": "Answer: useState manages component state. useEffect synchronizes the component with external systems, for example fetching movie data from an API. Filtering an array for rendering is a calculation and usually does not require an effect."
+    },
+    {
+      "question": "Can a component contain multiple states?",
+      "answer": "Answer: Yes. A MovieGrid component can maintain independent states for the movie collection, search text, selected genre and minimum rating. Separate states allow each value to be updated independently. Code:\n\n```java\nconst [movies, setMovies] = useState([]);const [search, setSearch] = useState(\"\");const [genre, setGenre] = useState(\"All\");const [rating, setRating] = useState(0);\n```"
+    },
+    {
+      "question": "Why use state instead of a normal local variable?",
+      "answer": "Answer: A local variable is recreated when a function component renders and changing it does not by itself schedule another render. State persists between renders while the component remains mounted. State does not automatically persist across a page refresh or component unmount."
+    },
+    {
+      "question": "How can a search input be created inside MovieGrid?",
+      "answer": "Answer: Use an input element with type text and a placeholder. The className attribute allows CSS styling. The input may be placed directly in MovieGrid or extracted into a reusable component. Code: <input type=\"text\" placeholder=\"Search movies...\" className=\"search-bar\" aria-label=\"Search movies\"/> Expected Output: [ Search movies... ]"
+    },
+    {
+      "question": "What is a controlled input in React?",
+      "answer": "Answer: A controlled input receives its current value from state. An event handler updates that state when the user edits the field. This keeps the visible value and React state synchronized. Code: <input type=\"text\" value={search} onChange={(event) => setSearch(event.target.value)} placeholder=\"Search movies...\" aria-label=\"Search movies\"/> Expected Output: User types: darkSearch state: dark"
+    },
+    {
+      "question": "What are event handlers in React?",
+      "answer": "Answer: Event handlers are functions passed to JSX event properties. onChange handles changes to an input value, onClick handles clicks, onDoubleClick handles double-clicks, and onMouseEnter handles the pointer entering an element. onChange is appropriate for live text search because it also handles changes such as pasting text. Code: <button onClick={() => setSearch(\"\")}> Clear search</button> Expected Output: After clicking: search becomes empty"
+    },
+    {
+      "question": "What is event.target.value?",
+      "answer": "Answer: The event object contains information about the interaction. For an input change, event.target refers to the input element and event.target.value contains its current text. This value can be passed to the state setter. Code: function handleSearch(event) { setSearch(event.target.value);}<input value={search} onChange={handleSearch} aria-label=\"Search movies\" /> Expected Output: Typing \"Dark\" updates search to \"Dark\"."
+    },
+    {
+      "question": "What happens if the search input has a value but the setter is not called?",
+      "answer": "Answer: If value is bound to search but the handler does not call setSearch, React continues rendering the old value. A controlled input needs its state updated in response to edits. Merely reading event.target.value does not update state."
+    },
+    {
+      "question": "What sample data can be used to understand movie filtering?",
+      "answer": "Answer: The following illustrative dataset contains movie IDs, titles, genres and numeric ratings. It is used consistently in the remaining solved examples. Code:\n\n```java\nconst movies = [    { id: 1, title: \"Dark\", genre: \"Horror\", rating: 8 },    { id: 2, title: \"Dark Night\", genre: \"Action\", rating: 7 },    { id: 3, title: \"Whisper\", genre: \"Horror\", rating: 6 },    { id: 4, title: \"Journey\", genre: \"Drama\", rating: 9 }];\n```"
+    },
+    {
+      "question": "What is the filter() method in JavaScript?",
+      "answer": "Answer: filter() is an array method that accepts a callback and returns a new array containing only elements for which the callback returns a truthy value. The original array is not modified. The method is used on the movie collection, not on the search string. Code:\n\n```java\nconst horrorMovies = movies.filter(    movie => movie.genre === \"Horror\");console.log(horrorMovies.map(movie => movie.title));\n```\n\nExpected Output: [\"Dark\", \"Whisper\"]"
+    },
+    {
+      "question": "What is the includes() method used for in movie search?",
+      "answer": "Answer: String.includes() checks whether a string contains a given substring. It returns true or false. In a title search, the method is called on the movie title string. JavaScript also has Array.includes(), which checks for an element in an array; that is a different operation. Code:\n\n```java\nconsole.log(\"Dark Night\".includes(\"Night\"));console.log(\"Dark Night\".includes(\"Whisper\"));\n```\n\nExpected Output: truefalse"
+    },
+    {
+      "question": "Why is toLowerCase() required for case-insensitive search?",
+      "answer": "Answer: ```java\nString comparisons using includes() are case-sensitive. Converting both the movie title and the search text to lowercase allows a user to enter either uppercase or lowercase letters and receive the same matching results.\n```\n\nCode:\n\n```java\nconsole.log(\"Dark\".includes(\"dark\"));console.log(    \"Dark\".toLowerCase().includes(\"dark\"));\n```\n\nExpected Output: falsetrue"
+    },
+    {
+      "question": "How can movies be filtered based on the title?",
+      "answer": "Answer: Apply filter() on the movie array and check whether each title contains the normalized search string. Store the returned array in a local variable for rendering. It is derived from the current movies and search state. Code:\n\n```java\nconst search = \"DARK\";const filteredMovies = movies.filter(movie =>    movie.title.toLowerCase().includes(search.toLowerCase()));console.log(filteredMovies.map(movie => movie.title));\n```\n\nExpected Output: [\"Dark\", \"Dark Night\"]"
+    },
+    {
+      "question": "Why should MovieGrid render filteredMovies instead of movies?",
+      "answer": "Answer: If the JSX maps the original movies array, every movie remains visible even when the filter is calculated correctly. Mapping the filtered array displays only matching cards. The key identifies each card consistently across renders. Code: {filteredMovies.map(movie => ( <MovieCard key={movie.id} movie={movie} />))} Expected Output: Search: DARKDarkDark Night"
+    },
+    {
+      "question": "What happens when the search field is empty or has no match?",
+      "answer": "Answer: Every string includes the empty string, so an empty search displays all movies. If none of the titles includes the search text, filter() returns an empty array. A message can be rendered instead of an empty grid. Code: {filteredMovies.length === 0 ? ( <p>No movies found.</p>) : ( filteredMovies.map(movie => ( <MovieCard key={movie.id} movie={movie} /> )))} Expected Output: Search: xyzNo movies found."
+    },
+    {
+      "question": "How does live movie search work from input to rendering?",
+      "answer": "Answer: When the input changes, React calls the handler. The handler updates the search state. React renders MovieGrid again, calculates filteredMovies using the new search text, and updates the displayed movie cards. A separate API request is not required for filtering an already loaded array. Input change -> onChange handler -> setSearch(newValue) -> Component renders again -> movies.filter(...) -> filteredMovies.map(...) -> Matching movie cards"
+    },
+    {
+      "question": "How can movies be filtered by genre?",
+      "answer": "Answer: A select element can store the chosen genre in state. All means no genre restriction. Otherwise, include only movies whose genre equals the selected value. This is a worked extension of the title-filter technique. Code:\n\n```java\n<select value={genre}        onChange={e => setGenre(e.target.value)}        aria-label=\"Genre\">    <option>All</option>    <option>Horror</option>    <option>Action</option>    <option>Drama</option></select>const byGenre = movies.filter(movie =>    genre === \"All\" || movie.genre === genre);\n```\n\nExpected Output: Genre: HorrorDarkWhisper"
+    },
+    {
+      "question": "How can movies be filtered by minimum rating?",
+      "answer": "Answer: Use an input of type range to select a rating threshold. Input values are strings, so convert the value to a number before storing it. The example uses a scale from zero to ten and includes movies with ratings greater than or equal to the chosen threshold. Code:\n\n```java\n<label>    Minimum rating: {rating}    <input type=\"range\" min=\"0\" max=\"10\" step=\"1\"        value={rating}        onChange={e => setRating(Number(e.target.value))} /></label>const byRating = movies.filter(movie =>    movie.rating >= rating);\n```\n\nExpected Output: Minimum rating: 8DarkJourney"
+    },
+    {
+      "question": "How can title, genre and rating filters be combined?",
+      "answer": "Answer: Combine the three conditions using the logical AND operator. A movie is included only if it satisfies every active filter. Keeping the original movies array unchanged allows the user to reset or modify any filter. Code:\n\n```java\nconst filteredMovies = movies.filter(movie => {    const matchesTitle = movie.title.toLowerCase()        .includes(search.toLowerCase());    const matchesGenre = genre === \"All\" ||        movie.genre === genre;    const matchesRating = movie.rating >= rating;    return matchesTitle && matchesGenre && matchesRating;});\n```\n\nExpected Output: Search: darkGenre: HorrorMinimum rating: 8Result: Dark"
+    },
+    {
+      "question": "How can the complete MovieGrid component implement live search and multiple filters?",
+      "answer": "Answer: The following solved implementation combines the demonstrated title search with genre and rating filtering. It accepts a movie array through props, so it can work with either local data or data fetched from an API. MovieGrid.jsx:\n\n```java\nimport { useState } from \"react\";export default function MovieGrid({ movies }) {    const [search, setSearch] = useState(\"\");    const [genre, setGenre] = useState(\"All\");    const [rating, setRating] = useState(0);    const filteredMovies = movies.filter(movie =>        movie.title.toLowerCase()            .includes(search.toLowerCase()) &&        (genre === \"All\" || movie.genre === genre) &&        movie.rating >= rating    );    return (        <section>            <input value={search}                placeholder=\"Search movies...\"                aria-label=\"Search movies\"                onChange={e => setSearch(e.target.value)} />            <select value={genre} aria-label=\"Genre\"                onChange={e => setGenre(e.target.value)}>                <option>All</option>                <option>Horror</option>                <option>Action</option>                <option>Drama</option>            </select>            <label>                Minimum rating: {rating}                <input type=\"range\" min=\"0\" max=\"10\"                    value={rating}                    onChange={e =>                        setRating(Number(e.target.value))} />            </label>            {filteredMovies.length === 0 && (                <p>No movies found.</p>            )}            <div className=\"movie-grid\">                {filteredMovies.map(movie => (                    <article key={movie.id}>                        <h2>{movie.title}</h2>                        <p>{movie.genre}</p>                        <p>Rating: {movie.rating}</p>                    </article>                ))}            </div>        </section>    );}\n```\n\nExpected Output: Search: [dark]Genre: [All]Minimum rating: 7Dark | Horror | Rating: 8Dark Night | Action | Rating: 7"
+    },
+    {
+      "question": "Can search and filter controls be separate components?",
+      "answer": "Answer: Yes. The state can be owned by MovieGrid or a common parent, and values and setter callbacks can be passed to child components through props. This prevents independent child state from becoming disconnected from the movie list. Keeping state close to where it is used is a reasonable choice for a small application. Code: function SearchBar({ search, setSearch }) { return <input value={search} aria-label=\"Search movies\" onChange={e => setSearch(e.target.value)} />;}// Inside MovieGrid:<SearchBar search={search} setSearch={setSearch} />"
+    },
+    {
+      "question": "What is the difference between filtering local data and searching a backend?",
+      "answer": "Answer: Local filtering searches an array already available in the browser. For a large dataset, the frontend may send a search request to the backend, which filters records and returns matching results, often with pagination. The correct approach depends on data size and application requirements."
+    },
+    {
+      "question": "Why does the Watchlist feature require shared state?",
+      "answer": "Answer: The Add to Watchlist button is displayed on a movie card, whereas saved movies must appear on another route. State must be accessible to both views, for example through a common parent or React Context. useContext is a Hook that reads context values. This is an introductory concept; a complete watchlist implementation is separate from the filtering example."
+    },
+    {
+      "question": "How can a Random User Generator display data retrieved from an API?",
+      "answer": "Answer: A user profile can be retrieved with fetch and stored in state. useEffect can perform the initial request when the component mounts. The following is a supplemental solved example of the API-based profile requirement. The live API was not tested; the output is illustrative. Code:\n\n```java\nimport { useEffect, useState } from \"react\";export default function RandomUser() {    const [user, setUser] = useState(null);    const [error, setError] = useState(\"\");    async function loadUser() {        try {            setError(\"\");            const res = await fetch(\"https://randomuser.me/api/\");            if (!res.ok) throw new Error(\"Request failed\");            const data = await res.json();            setUser(data.results[0]);        } catch (err) {            setError(err.message);        }    }    useEffect(() => { loadUser(); }, []);    return (        <div>            {error && <p>{error}</p>}            {user && <h2>{user.name.first} {user.name.last}</h2>}            <button onClick={loadUser}>New user</button>        </div>    );}\n```\n\nExpected Output: Example: Priya Sharma[New user]Actual name varies with each API response."
+    }
+  ]
+}
