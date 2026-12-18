@@ -1,0 +1,95 @@
+{
+  "title": "Notes Dsa Java Recursion On Arrays",
+  "itemsPerPage": 2,
+  "source": "notes-dsa-java-recursion-on-arrays.docx",
+  "items": [
+    {
+      "question": "What is a recursive approach to problem solving?",
+      "answer": "Answer: Recursion solves a problem by calling the same method with a smaller or simpler input. A base case returns a known result without making another recursive call. The recursive case reduces the problem until the base case is reached."
+    },
+    {
+      "question": "How do we derive a recurrence relation?",
+      "answer": "Answer: First identify the smallest input for which the answer is already known. Next express the answer for a larger input in terms of a smaller input. Ensure every recursive call moves towards the base case. Finally combine the returned values to obtain the required result."
+    },
+    {
+      "question": "What is the greatest common divisor (GCD) of two numbers?",
+      "answer": "Answer: The greatest common divisor is the largest positive integer that divides both numbers without leaving a remainder. For example, the common positive divisors of 4 and 8 are 1, 2 and 4. Therefore, their GCD is 4."
+    },
+    {
+      "question": "How does the Euclidean algorithm find the GCD?",
+      "answer": "Answer: For non-negative integers a and b, the Euclidean algorithm repeatedly replaces a with b and b with the remainder of a divided by b. The GCD remains unchanged by this transformation. When b becomes zero, a is the GCD. gcd(a, b) = a if b == 0gcd(a, b) = gcd(b, a % b) otherwise"
+    },
+    {
+      "question": "How is GCD(4, 8) evaluated using recursion?",
+      "answer": "Answer: Even if the first number is smaller than the second, the remainder operation handles the order automatically. The first call exchanges the effective order of the numbers, and subsequent calls reduce the second argument. gcd(4, 8) = gcd(8, 4) (4 % 8 = 4) = gcd(4, 0) (8 % 4 = 0) = 4 (base case)"
+    },
+    {
+      "question": "How do we implement the Euclidean algorithm recursively in Java?",
+      "answer": "Answer: The method accepts non-negative integers. The second argument must be checked before calculating the remainder, because division by zero is invalid. Java program:\n\n```java\npublic class Main {    static int gcd(int a, int b) {        if (b == 0) {            return a;        }        return gcd(b, a % b);    }    public static void main(String[] args) {        System.out.println(gcd(4, 8));        System.out.println(gcd(48, 18));        System.out.println(gcd(8, 0));    }}\n```\n\nOutput: 468"
+    },
+    {
+      "question": "What is the base case of the GCD method?",
+      "answer": "Answer: The base case occurs when the second number is zero. For example, gcd(8, 0) returns 8 immediately. No remainder operation is performed. For positive a, gcd(a, 0) equals a; the implementation also returns 0 for gcd(0, 0), by convention."
+    },
+    {
+      "question": "What is the Fibonacci sequence?",
+      "answer": "Answer: The Fibonacci sequence starts with 0 and 1. Every subsequent term is the sum of the previous two terms. Using zero-based indexing, F(0) is 0 and F(1) is 1. Index: 0 1 2 3 4 5 6 7 8 9Value: 0 1 1 2 3 5 8 13 21 34"
+    },
+    {
+      "question": "What is the recurrence relation for Fibonacci numbers?",
+      "answer": "Answer: For a non-negative index n, the two base cases are n = 0 and n = 1. For all larger indices, two recursive calls calculate the previous two Fibonacci numbers. F(n) = n if n <= 1F(n) = F(n - 1) + F(n - 2) otherwise"
+    },
+    {
+      "question": "How is Fibonacci(5) calculated recursively?",
+      "answer": "Answer: The method breaks F(5) into F(4) and F(3), and continues until the base cases are reached. The returned values are added as the calls complete. F(5)|-- F(4)| |-- F(3)| | |-- F(2)| | | |-- F(1) = 1| | | `-- F(0) = 0| | `-- F(1) = 1| `-- F(2)| |-- F(1) = 1| `-- F(0) = 0`-- F(3) |-- F(2) | |-- F(1) = 1 | `-- F(0) = 0 `-- F(1) = 1F(5) = 3 + 2 = 5"
+    },
+    {
+      "question": "How do we find the nth Fibonacci number using Java recursion?",
+      "answer": "Answer: The method returns the index itself when it is 0 or 1. Otherwise, it adds the results of the two recursive calls. The input must be non-negative, and int is suitable only for small Fibonacci values. Java program:\n\n```java\npublic class Main {    static int fibonacci(int n) {        if (n <= 1) {            return n;        }        return fibonacci(n - 1) + fibonacci(n - 2);    }    public static void main(String[] args) {        System.out.println(fibonacci(5));        System.out.println(fibonacci(10));    }}\n```\n\nOutput: 555"
+    },
+    {
+      "question": "Why does the basic recursive Fibonacci method repeat calculations?",
+      "answer": "Answer: The same smaller subproblems appear in different branches of the recursion tree. For example, F(3) is calculated more than once while evaluating F(5). The basic algorithm has exponential time complexity (O(2^n) as an upper bound) and O(n) auxiliary stack space. Memoization or iteration can avoid repeated computations."
+    },
+    {
+      "question": "How can the sum of all array elements be expressed recursively?",
+      "answer": "Answer: Let sum(arr, index) represent the sum of elements from the current index to the end of the array. The sum equals the current element plus the sum of the remaining elements. When the index reaches the length of the array, no elements remain and the method returns zero. sum(arr, i) = 0 if i == arr.lengthsum(arr, i) = arr[i] + sum(arr, i + 1) otherwise"
+    },
+    {
+      "question": "How does recursive array summation work step by step?",
+      "answer": "Answer: Consider the example array containing six elements. Start at index 0 and increase the index by one with every call. The final valid index is 5, and the base case is reached at index 6. The values are added during the return phase. arr = [10, 5, 10, 5, 5, 5]sum(arr, 0) = 10 + sum(arr, 1)sum(arr, 1) = 5 + sum(arr, 2)sum(arr, 2) = 10 + sum(arr, 3)sum(arr, 3) = 5 + sum(arr, 4)sum(arr, 4) = 5 + sum(arr, 5)sum(arr, 5) = 5 + sum(arr, 6)sum(arr, 6) = 0Returned values: 0 -> 5 -> 10 -> 15 -> 25 -> 30 -> 40"
+    },
+    {
+      "question": "How do we calculate the sum of array elements using Java recursion?",
+      "answer": "Answer: The array and current index are passed to the method. The initial call starts at index zero. No separate accumulator variable is required because the method returns the sum of the current element and the remaining elements. Java program:\n\n```java\npublic class Main {    static int sum(int[] arr, int index) {        if (index == arr.length) {            return 0;        }        return arr[index] + sum(arr, index + 1);    }    public static void main(String[] args) {        int[] arr = {10, 5, 10, 5, 5, 5};        System.out.println(sum(arr, 0));        System.out.println(sum(new int[]{}, 0));    }}\n```\n\nOutput: 400"
+    },
+    {
+      "question": "Why is the base case for array summation checked before accessing an element?",
+      "answer": "Answer: The valid array indices range from zero to length minus one. Accessing an element at index equal to the array length causes ArrayIndexOutOfBoundsException. Returning zero before accessing the array prevents this error and also supports an empty array."
+    },
+    {
+      "question": "How do we find the maximum element of an array using recursion?",
+      "answer": "Answer: For a non-empty array, the last element is the base case. For every earlier index, compare the current element with the maximum of the remaining elements. Return the larger value. Returning zero as the base case would be incorrect for arrays containing only negative values. max(arr, i) = arr[i] if i == arr.length - 1max(arr, i) = Math.max(arr[i], max(arr, i + 1)) otherwise"
+    },
+    {
+      "question": "How does the maximum element method return the correct value?",
+      "answer": "Answer: Consider the array [10, 86, 5, 20]. The method first reaches the last element and returns 20. Each previous call compares its element with the maximum returned by the next call. max(arr, 3) = 20max(arr, 2) = Math.max(5, 20) = 20max(arr, 1) = Math.max(86, 20) = 86max(arr, 0) = Math.max(10, 86) = 86"
+    },
+    {
+      "question": "How do we implement recursive maximum element search in Java?",
+      "answer": "Answer: The method assumes a valid index and a non-empty array. Math.max returns the larger of the current element and the maximum in the rest of the array. Java program:\n\n```java\npublic class Main {    static int max(int[] arr, int index) {        if (index == arr.length - 1) {            return arr[index];        }        return Math.max(arr[index], max(arr, index + 1));    }    public static void main(String[] args) {        int[] arr = {10, 86, 5, 20};        System.out.println(max(arr, 0));        int[] negatives = {-9, -2, -7};        System.out.println(max(negatives, 0));    }}\n```\n\nOutput: 86-2"
+    },
+    {
+      "question": "How does recursive linear search work?",
+      "answer": "Answer: Linear search checks elements sequentially until the target is found or the array ends. Recursion replaces the loop by calling the method with the next index. If the current element matches the target, return its index. If the end is reached without a match, return -1."
+    },
+    {
+      "question": "How do we implement recursive linear search in Java?",
+      "answer": "Answer: The following complete example returns the index of the first matching element or -1 when the target is absent. It is an illustrative solution for the linear search problem. Java program:\n\n```java\npublic class Main {    static int search(int[] arr, int index, int target) {        if (index == arr.length) {            return -1;        }        if (arr[index] == target) {            return index;        }        return search(arr, index + 1, target);    }    public static void main(String[] args) {        int[] arr = {10, 20, 30, 40, 50};        System.out.println(search(arr, 0, 30));        System.out.println(search(arr, 0, 60));    }}\n```\n\nOutput: 2-1"
+    },
+    {
+      "question": "What are the time and space complexities of these recursive array methods?",
+      "answer": "Answer: Array summation and maximum element search visit each of the n elements, taking O(n) time and O(n) auxiliary stack space. Linear search takes O(1) time and stack space when the first element matches, and O(n) time and stack space in the worst case. Iterative versions of these methods can use O(1) auxiliary space."
+    }
+  ]
+}
