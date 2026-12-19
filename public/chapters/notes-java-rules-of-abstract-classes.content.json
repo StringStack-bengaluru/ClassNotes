@@ -1,0 +1,115 @@
+{
+  "title": "Notes Java Rules Of Abstract Classes",
+  "itemsPerPage": 2,
+  "source": "notes-java-rules-of-abstract-classes.docx",
+  "items": [
+    {
+      "question": "What is an abstract class in Java?",
+      "answer": "Answer: An abstract class is a class declared using the abstract keyword. It can contain abstract methods, concrete methods, fields and constructors. It cannot be instantiated directly, but it can serve as a superclass for other classes."
+    },
+    {
+      "question": "What is an abstract method?",
+      "answer": "Answer: An abstract method declares a method signature without providing a method body. A concrete subclass must provide or inherit an implementation for every abstract method. Example:\n\n```java\nabstract class Bird {    abstract void eat();    abstract void sleep();    abstract void fly();}\n```"
+    },
+    {
+      "question": "Must a class containing an abstract method be abstract?",
+      "answer": "Answer: Yes. If a class declares or inherits an abstract method without implementing it, the class must be declared abstract. A concrete class cannot leave abstract methods unimplemented."
+    },
+    {
+      "question": "What are pure and partial abstract classes?",
+      "answer": "Answer: These are informal descriptions, not separate Java language constructs. A pure abstract class contains only abstract methods (apart from possible constructors and other members). A partially abstract class contains both abstract and concrete methods. An abstract class may also contain no abstract methods at all."
+    },
+    {
+      "question": "How can abstraction be implemented at multiple levels of inheritance?",
+      "answer": "Answer: A subclass can implement some of the inherited abstract methods and leave the remaining ones for a further subclass. Consider Bird, Eagle and Sparrow. Eagle and Sparrow implement fly and sleep but leave eat abstract. Their concrete subclasses implement eat. Inheritance hierarchy: Bird (abstract)|-- Eagle (abstract)| `-- SerpentEagle (concrete)`-- Sparrow (abstract) `-- HouseSparrow (concrete)"
+    },
+    {
+      "question": "How can the Bird hierarchy be implemented using abstract classes?",
+      "answer": "Answer: The parent class declares common operations. Intermediate classes implement behavior that is common to their category. The final concrete classes complete the remaining behavior. The following messages are illustrative representations of behavior. Java program:\n\n```java\nabstract class Bird {    abstract void eat();    abstract void sleep();    abstract void fly();}abstract class Eagle extends Bird {    void fly() { System.out.println(\"Eagle flies high\"); }    void sleep() { System.out.println(\"Eagle rests\"); }}abstract class Sparrow extends Bird {    void fly() { System.out.println(\"Sparrow flies\"); }    void sleep() { System.out.println(\"Sparrow rests\"); }}final class SerpentEagle extends Eagle {    void eat() { System.out.println(\"Eagle eats prey\"); }}final class HouseSparrow extends Sparrow {    void eat() { System.out.println(\"Sparrow eats seeds\"); }}public class Main {    static void observe(Bird bird) {        bird.eat();        bird.fly();        bird.sleep();    }    public static void main(String[] args) {        observe(new SerpentEagle());        observe(new HouseSparrow());    }}\n```\n\nOutput: Eagle eats preyEagle flies highEagle restsSparrow eats seedsSparrow fliesSparrow rests"
+    },
+    {
+      "question": "Can an abstract class have a reference variable?",
+      "answer": "Answer: Yes. Although an abstract class cannot be instantiated, a reference of its type can point to an object of a concrete subclass. The Bird reference in the observe method accepts either concrete bird object. This allows runtime polymorphism. Code snippet:\n\n```java\nBird bird = new HouseSparrow();bird.eat();\n```\n\nExpected output: Sparrow eats seeds"
+    },
+    {
+      "question": "Can an abstract class extend another abstract class?",
+      "answer": "Answer: Yes. The subclass may implement none, some or all of the inherited abstract methods. If any remain unimplemented, it must be abstract. Example:\n\n```java\nabstract class Parent {    abstract void work();}abstract class Child extends Parent {}\n```"
+    },
+    {
+      "question": "Can a concrete class extend an abstract class?",
+      "answer": "Answer: Yes, provided it implements or inherits implementations for all remaining abstract methods. This is demonstrated by SerpentEagle and HouseSparrow in the Bird hierarchy."
+    },
+    {
+      "question": "Can an abstract class extend a concrete class?",
+      "answer": "Answer: Yes. A subclass may be declared abstract even when its superclass is concrete. This is useful when the subclass represents an incomplete or intentionally non-instantiable specialization. Example:\n\n```java\nclass Sparrow {    void fly() { System.out.println(\"Flying\"); }}abstract class HouseSparrow extends Sparrow {}\n```"
+    },
+    {
+      "question": "Can an abstract class have no abstract methods?",
+      "answer": "Answer: Yes. The abstract modifier can be used solely to prevent direct instantiation. The class can still provide concrete behavior for subclasses. Example:\n\n```java\nabstract class Animal {    void sleep() { System.out.println(\"Sleeping\"); }}class Dog extends Animal {}\n```"
+    },
+    {
+      "question": "Can a class be both abstract and final?",
+      "answer": "Answer: No. An abstract class cannot be instantiated directly, while a final class cannot be extended. Java prohibits using both modifiers together on a class. Invalid Java code:\n\n```java\nabstract final class Bird {}\n```\n\nExpected compiler result: Compilation fails: illegal combination of modifiersabstract and final."
+    },
+    {
+      "question": "Does a leaf class have to be final?",
+      "answer": "Answer: No. A leaf class is a class with no subclasses in a given hierarchy. It may still be extended later unless declared final. A concrete leaf class can be made final when further inheritance is not intended."
+    },
+    {
+      "question": "Can an abstract method be final?",
+      "answer": "Answer: No. An abstract method requires an implementation in a subclass, whereas a final method cannot be overridden. These modifiers are incompatible on the same method. Invalid Java code:\n\n```java\nabstract class Bird {    abstract final void fly();}\n```\n\nExpected compiler result: Compilation fails: abstract and final are incompatible."
+    },
+    {
+      "question": "Can an abstract method be private?",
+      "answer": "Answer: No. A private method is not inherited as an overridable method by subclasses. An abstract method must be available for overriding, so it cannot be private. Invalid Java code:\n\n```java\nabstract class Bird {    private abstract void fly();}\n```\n\nExpected compiler result: Compilation fails: private and abstract are incompatible."
+    },
+    {
+      "question": "Can a static method be abstract?",
+      "answer": "Answer: No. Static methods belong to a class and are hidden rather than overridden. Abstract methods require instance-method overriding. An abstract class may nevertheless contain ordinary static methods with bodies. Invalid Java code:\n\n```java\nabstract class Bird {    static abstract void fly();}\n```\n\nExpected compiler result: Compilation fails: static and abstract are incompatible."
+    },
+    {
+      "question": "Can an abstract class contain a constructor?",
+      "answer": "Answer: Yes. A constructor initializes the superclass portion of a subclass object. When a concrete subclass object is created, its constructor invokes a superclass constructor through super(), either explicitly or implicitly. Java program:\n\n```java\nabstract class Bird {    Bird() {        System.out.println(\"Bird constructor\");    }}class Sparrow extends Bird {    Sparrow() {        super();        System.out.println(\"Sparrow constructor\");    }}public class Main {    public static void main(String[] args) {        new Sparrow();    }}\n```\n\nOutput: Bird constructorSparrow constructor"
+    },
+    {
+      "question": "Does an abstract class receive a default constructor?",
+      "answer": "Answer: Yes, if no constructor is explicitly declared, the compiler supplies a default no-argument constructor. If a parameterized constructor is declared, the compiler does not automatically add a no-argument constructor. A subclass must then call an accessible superclass constructor correctly."
+    },
+    {
+      "question": "Can an abstract class contain the main method?",
+      "answer": "Answer: Yes. The conventional public static void main(String[] args) method is static and does not require creating an object of the abstract class. It can be executed directly by the Java launcher. Java program:\n\n```java\npublic abstract class Main {    public static void main(String[] args) {        System.out.println(\"Main in abstract class\");    }}\n```\n\nOutput: Main in abstract class"
+    },
+    {
+      "question": "What is the difference between an abstract class and a concrete class?",
+      "answer": "Answer: An abstract class is declared abstract and cannot be instantiated directly. It may contain unimplemented abstract methods. A concrete class can be instantiated if its constructor is accessible and must have implementations for all inherited abstract methods. A concrete class may be final; an abstract class cannot be final."
+    },
+    {
+      "question": "Why are interfaces required in Java?",
+      "answer": "Answer: An interface defines a common contract that different classes can implement. Java permits a class to extend only one class directly, but it can implement multiple interfaces. This lets classes with different superclass hierarchies provide the same operations without being forced to extend a particular abstract class."
+    },
+    {
+      "question": "What is an interface?",
+      "answer": "Answer: An interface is a reference type declared using the interface keyword. Its ordinary abstract methods define required behavior. A concrete implementing class must supply or inherit implementations for those methods. Interfaces can also contain default and static methods with bodies, and private helper methods in modern Java. Therefore not all interfaces contain only abstract methods. Example:\n\n```java\ninterface DatabaseAccess {    void connect();    void executeQuery();}\n```"
+    },
+    {
+      "question": "How does an interface provide standardization?",
+      "answer": "Answer: Different implementations follow the same method signatures. The caller can depend on the interface instead of vendor-specific implementation classes. The following simplified database example demonstrates this contract; it does not establish actual database connections. Java program:\n\n```java\ninterface DatabaseAccess {    void connect();    void executeQuery();}class MySQLAccess implements DatabaseAccess {    public void connect() {        System.out.println(\"Connecting to MySQL\");    }    public void executeQuery() {        System.out.println(\"Executing MySQL query\");    }}class OracleAccess implements DatabaseAccess {    public void connect() {        System.out.println(\"Connecting to Oracle\");    }    public void executeQuery() {        System.out.println(\"Executing Oracle query\");    }}public class Main {    static void work(DatabaseAccess db) {        db.connect();        db.executeQuery();    }    public static void main(String[] args) {        work(new MySQLAccess());        work(new OracleAccess());    }}\n```\n\nOutput: Connecting to MySQLExecuting MySQL queryConnecting to OracleExecuting Oracle query"
+    },
+    {
+      "question": "Can a class extend a class and implement an interface simultaneously?",
+      "answer": "Answer: Yes. A class can extend one superclass and implement one or more interfaces. The extends clause comes before implements. Implementations of public interface methods must be public. Example:\n\n```java\nclass Base { }interface Printable { void print(); }interface Savable { void save(); }class Report extends Base        implements Printable, Savable {    public void print() { }    public void save() { }}\n```"
+    },
+    {
+      "question": "Does Java support multiple inheritance through interfaces?",
+      "answer": "Answer: Java supports multiple inheritance of type through interfaces, not multiple inheritance of classes. A class can implement several interfaces. Where inherited default methods conflict, the implementing class may need to explicitly override the conflicting method."
+    },
+    {
+      "question": "How is standardization used in JDBC?",
+      "answer": "Answer: JDBC provides standard interfaces such as Connection, Statement, PreparedStatement and ResultSet. Database-specific drivers implement these interfaces. Developers use a common API to execute SQL and process results. Changing databases can still require a different driver, connection URL, credentials and changes to database-specific SQL or schema design. Architecture: Java application | vJDBC API (standard interfaces) | vDatabase-specific JDBC driver | vMySQL / Oracle / other supported database"
+    },
+    {
+      "question": "What is the difference between an abstract class and an interface?",
+      "answer": "Answer: An abstract class can provide shared instance state, constructors and concrete or abstract methods. An interface primarily defines a contract and cannot have instance fields or constructors. A class can extend only one class but implement multiple interfaces. Both support abstraction and polymorphism; the choice depends on whether shared implementation or a flexible contract is required."
+    }
+  ]
+}
