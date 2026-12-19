@@ -1,0 +1,99 @@
+{
+  "title": "Notes Sql Introduction To Views",
+  "itemsPerPage": 2,
+  "source": "notes-sql-introduction-to-views.docx",
+  "items": [
+    {
+      "question": "What is the hierarchy of objects in MySQL?",
+      "answer": "Answer: A MySQL server can manage multiple databases. In MySQL, database and schema are equivalent terms. A database contains objects such as tables and views. Tables contain rows and columns, and each cell holds a value. Other database products may organize schemas differently. Database hierarchy: MySQL Server |-- sales (database / schema) | |-- Tables | | |-- orders | | |-- products | |-- Views | |-- monthly_orders |-- office (database / schema)"
+    },
+    {
+      "question": "What is a database object?",
+      "answer": "Answer: A database object is a named structure managed by the DBMS. Tables and views are examples. Tables store records; views define a reusable representation of records. A row or cell is part of a table rather than a separately named schema object."
+    },
+    {
+      "question": "How are database objects created and removed?",
+      "answer": "Answer: DDL commands define or change database objects. CREATE defines an object, ALTER changes its definition where supported, and DROP removes it. SELECT retrieves data. INSERT, UPDATE and DELETE modify rows rather than creating database objects. SQL examples (syntax illustration):\n\n```java\nCREATE DATABASE sales;USE sales;CREATE TABLE products (    product_id INT PRIMARY KEY,    product_name VARCHAR(100),    price DECIMAL(10, 2));-- DROP TABLE products;\n```"
+    },
+    {
+      "question": "What is data abstraction in a DBMS?",
+      "answer": "Answer: Data abstraction hides unnecessary implementation details and exposes the information needed by a user. For example, HR can receive an employee report without knowing how its underlying tables are joined or how the records are stored on disk."
+    },
+    {
+      "question": "What are the three levels of database abstraction?",
+      "answer": "Answer: The physical (internal) level describes storage structures, files and access methods. The logical (conceptual) level describes the overall data model, tables, relationships and constraints. The view (external) level describes the information exposed to particular users or applications. Three-level architecture: External level: HR and sales reports |Conceptual level: tables and relationships |Internal level: storage files and indexes"
+    },
+    {
+      "question": "What is the physical level?",
+      "answer": "Answer: It describes how records are stored and accessed internally, including data pages, files and indexes. Database engines implement these mechanisms. Database administrators manage configuration, storage and performance; ordinary SQL users need not implement these mechanisms."
+    },
+    {
+      "question": "What is the logical or conceptual level?",
+      "answer": "Answer: It describes what data is stored and how data is related. Developers define tables, column types, keys and constraints and write queries against this logical model without managing individual storage pages."
+    },
+    {
+      "question": "What is the view or external level?",
+      "answer": "Answer: It provides a user-specific representation of data. An HR report can expose employee details, while a sales report can expose order dates and sales amounts. SQL views are one mechanism for implementing this level of abstraction."
+    },
+    {
+      "question": "What is a view in MySQL?",
+      "answer": "Answer: A view is a named database object defined by a SELECT statement. It behaves like a virtual table when queried. A normal MySQL view stores its query definition, not an independent permanent copy of the result rows. The result reflects the underlying data when the view is queried."
+    },
+    {
+      "question": "Why are views used?",
+      "answer": "Answer: Views simplify recurring queries, centralize report logic, expose selected rows or columns and allow authorized users to access a consistent representation of data. A developer can define a complex query once and other consumers can select from the view by name. Appropriate database privileges are needed for access control."
+    },
+    {
+      "question": "What is the difference between a table and a view?",
+      "answer": "Answer: A base table stores its own records. A normal view stores a query definition and derives its result from underlying tables or other views. Both can be queried using SELECT. Some simple views support INSERT, UPDATE or DELETE on underlying rows; aggregate views and many complex views are not updatable. A view does not store its own independent rows."
+    },
+    {
+      "question": "How is a view created and queried?",
+      "answer": "Answer: Use CREATE VIEW followed by a name and AS followed by the SELECT query. Once created, the view can be queried by name just like a table. The following examples use reconstructed sample data. General syntax: CREATE VIEW view_name ASSELECT column1, column2FROM table_nameWHERE condition;SELECT * FROM view_name;"
+    },
+    {
+      "question": "How can sample order and product data be prepared?",
+      "answer": "Answer: The orders table stores order identifiers, dates and sales amounts. The products table stores product identifiers, names and prices. The example uses a fixed month so results are reproducible. SQL setup:\n\n```java\nCREATE TABLE orders (    order_id INT PRIMARY KEY,    order_date DATE,    sales DECIMAL(10, 2));INSERT INTO orders VALUES    (101, '2026-11-05', 1000),    (102, '2026-11-20', 500),    (103, '2026-12-03', 2000),    (104, '2026-12-18', 1500);CREATE TABLE products (    product_id INT PRIMARY KEY,    product_name VARCHAR(100),    price DECIMAL(10, 2));INSERT INTO products VALUES    (1, 'Mouse', 500),    (2, 'Keyboard', 1000),    (3, 'Monitor', 6000);\n```"
+    },
+    {
+      "question": "How can a view display the orders for a particular month?",
+      "answer": "Answer: Create a view that selects only the required columns and restricts the order dates to the reporting month. Using an inclusive start date and exclusive next-month date also works for date-time values. SQL Query:\n\n```java\nCREATE VIEW monthly_orders ASSELECT order_id, order_date, salesFROM ordersWHERE order_date >= '2026-12-01'  AND order_date < '2027-01-01';\n```\n\nSQL Query: SELECT * FROM monthly_ordersORDER BY order_id; Output: order_id | order_date | sales---------+------------+------103 | 2026-12-03 | 2000 104 | 2026-12-18 | 1500"
+    },
+    {
+      "question": "How can the monthly sales summary be obtained from the view?",
+      "answer": "Answer: Use COUNT to calculate the number of orders and SUM to calculate the sales total. The existing view already contains the required monthly rows, so the report does not repeat the date condition. SQL Query:\n\n```java\nSELECT COUNT(*) AS total_orders,       SUM(sales) AS total_salesFROM monthly_orders;\n```\n\nOutput: total_orders | total_sales-------------+------------2 | 3500"
+    },
+    {
+      "question": "How can a view identify products priced above the average?",
+      "answer": "Answer: First calculate the average price using AVG in a scalar subquery. The outer query selects products whose prices exceed that value. Save the entire query as a view to reuse the report. SQL Query:\n\n```java\nSELECT AVG(price) AS average_priceFROM products;\n```\n\nOutput: average_price-------------2500.0 SQL Query:\n\n```java\nCREATE VIEW products_above_average ASSELECT product_id, product_name, priceFROM productsWHERE price > (SELECT AVG(price) FROM products);\n```\n\nSQL Query: SELECT * FROM products_above_average; Output: product_id | product_name | price-----------+--------------+------3 | Monitor | 6000"
+    },
+    {
+      "question": "How does MySQL execute a query against a view?",
+      "answer": "Answer: The DBMS resolves the stored definition and evaluates the query against the underlying data. Depending on the query and optimizer, MySQL may merge the view definition into the outer query or use an internal temporary result. A normal view does not require a database trigger to retrieve its data. Execution flow: SELECT from view |Resolve stored SELECT definition |Read underlying table data |Return the requested result rows"
+    },
+    {
+      "question": "What happens when the underlying table changes?",
+      "answer": "Answer: A normal view reflects changes visible to the query under the transaction rules. For example, inserting another order in the selected month makes it eligible for the monthly view without recreating the view. SQL Query:\n\n```java\nINSERT INTO orders VALUES    (105, '2026-12-19', 700);\n```\n\nSQL Query: SELECT * FROM monthly_ordersORDER BY order_id; Output: order_id | order_date | sales---------+------------+------103 | 2026-12-03 | 2000 104 | 2026-12-18 | 1500 105 | 2026-12-19 | 700"
+    },
+    {
+      "question": "How is a view different from a CTE?",
+      "answer": "Answer: A CTE is a named result expression available within a single SQL statement. A view is a persistent named schema object whose definition can be reused by later statements. Both can simplify complex SQL; neither inherently guarantees faster execution."
+    },
+    {
+      "question": "How can views be accessed through an application?",
+      "answer": "Answer: The frontend can request a report through a backend API. The backend executes a SELECT against the view using a database connection, then returns the result to the frontend. The end user sees the report rather than the SQL. The backend must still enforce authentication and authorization. Application flow: User -> Frontend -> Backend API | SELECT from view | MySQL database"
+    },
+    {
+      "question": "How can views be located in MySQL Workbench?",
+      "answer": "Answer: Expand the required schema in the Schemas panel. After executing CREATE VIEW, refresh the schema and expand Views. The named view should appear there. Select from it in the query editor to retrieve its result. The result grid can also be exported to CSV using the export control."
+    },
+    {
+      "question": "How is a view removed without deleting its underlying table?",
+      "answer": "Answer: DROP VIEW removes the view definition. The records in the original tables remain intact. Queries that depend on the removed view must be changed or the view recreated. SQL Query: DROP VIEW monthly_orders;"
+    },
+    {
+      "question": "What is the relationship between views and triggers?",
+      "answer": "Answer: A view is a stored SELECT definition. A trigger is a separate database object that automatically executes in response to specified table events, such as INSERT, UPDATE or DELETE. Querying a normal view does not require or fire a trigger merely because it is a view. Trigger implementation is a separate topic."
+    }
+  ]
+}
