@@ -1,0 +1,95 @@
+{
+  "title": "Notes Python Program Memory",
+  "itemsPerPage": 2,
+  "source": "notes-python-program-memory.docx",
+  "items": [
+    {
+      "question": "What is a class and what is an object in Python?",
+      "answer": "Answer: A class defines the attributes and operations associated with a type of object. An object is an instance of a class. A calculator, for example, can be represented by a class that provides arithmetic operations. The attributes and methods chosen depend on the requirements of the program. Illustrative Python example:\n\n```java\nclass Calculator:    def add(self, a, b):        return a + bcalc = Calculator()print(calc.add(10, 20))\n```\n\nOutput: 30"
+    },
+    {
+      "question": "What is the difference between a function and a method?",
+      "answer": "Answer: A function is a callable defined using def. An instance method is a function defined in a class that receives the instance when it is called through an object. Both can accept parameters and return results. Illustrative Python example: def add(a, b): return a + bclass Calculator: def add(self, a, b): return a + bprint(add(10, 20))print(Calculator().add(10, 20)) Output: 3030"
+    },
+    {
+      "question": "What is a reference variable?",
+      "answer": "Answer: A Python variable is a name bound to an object. When calc is assigned Calculator(), the name refers to the newly created calculator object. The assignment does not store a separate copy of the entire object inside calc. Conceptual reference diagram: calc -----> Calculator object"
+    },
+    {
+      "question": "What is the purpose of self?",
+      "answer": "Answer: The first parameter of an instance method conventionally has the name self. When an instance method is called through an object, Python binds that object to self. This allows the method to access and modify the attributes of the calling object. Illustrative Python example:\n\n```java\nclass Calculator:    def set_values(self, a, b):        self.a = a        self.b = bcalc = Calculator()calc.set_values(10, 20)print(calc.a, calc.b)\n```\n\nOutput: 10 20"
+    },
+    {
+      "question": "What are instance variables?",
+      "answer": "Answer: Instance variables are attributes associated with individual objects. They can be initialized using self inside __init__ or assigned in another instance method. Each instance can hold its own values independently. Illustrative Python example:\n\n```java\nclass Calculator:    def __init__(self, a, b):        self.a = a        self.b = bfirst = Calculator(10, 20)second = Calculator(40, 50)print(first.a, first.b)print(second.a, second.b)\n```\n\nOutput: 10 2040 50"
+    },
+    {
+      "question": "What is the role of __init__?",
+      "answer": "Answer: The __init__ method initializes an instance after it has been created. Python calls it automatically during normal instantiation. It is commonly called the constructor in introductory explanations; technically __new__ creates the instance and __init__ initializes it."
+    },
+    {
+      "question": "What are local variables?",
+      "answer": "Answer: Local variables are names bound within a function or method. Parameters are also local names. They are accessible within the corresponding function invocation and are not automatically available as attributes of an object. Illustrative Python example:\n\n```java\nclass Calculator:    def add(self, a, b):        result = a + b        return resultcalc = Calculator()print(calc.add(10, 20))print(hasattr(calc, \"result\"))\n```\n\nOutput: 30False"
+    },
+    {
+      "question": "What is the difference between a local variable and an instance variable?",
+      "answer": "Answer: A local name such as result belongs to a function invocation. An attribute such as self.result belongs to the instance and may be accessed after the method returns, provided the instance remains accessible. Illustrative Python example:\n\n```java\nclass Calculator:    def add(self, a, b):        result = a + b        self.result = resultcalc = Calculator()calc.add(10, 20)print(calc.result)\n```\n\nOutput: 30"
+    },
+    {
+      "question": "What is a global variable?",
+      "answer": "Answer: A global variable is a name defined in the module-level namespace. Functions in that module can read it. Global does not mean that a name automatically belongs to every object or every Python module. Illustrative Python example: a = 10b = 20class Calculator: def add(self): return a + bcalc = Calculator()print(calc.add()) Output: 30"
+    },
+    {
+      "question": "How do global, local and instance variables work together?",
+      "answer": "Answer: A method can access a module-level name, its own parameters and local variables, and attributes of the instance using self. These are different namespaces. The following reconstructed example distinguishes them using a calculator. Illustrative Python example: bonus = 5class Calculator: def __init__(self, a): self.a = a def add(self, b): total = self.a + b + bonus return totalcalc = Calculator(10)print(calc.add(20)) Output: 35"
+    },
+    {
+      "question": "What is a stack frame?",
+      "answer": "Answer: A function invocation has an execution frame that tracks its execution state, local names and parameters. A conceptual call stack helps explain nested calls and returns. This is a model of execution, not a guarantee about the physical memory location of every Python variable. Conceptual execution diagram: Module scope: calc -> Calculator object | vadd invocation: self -> same object a = 10, b = 20 result = 30 | vReturn 30; invocation completes"
+    },
+    {
+      "question": "What is heap memory in Python?",
+      "answer": "Answer: Objects are managed by the Python runtime in memory. CPython uses a private heap for Python objects and related data structures. A useful conceptual model separates execution frames from the objects to which names refer. Exact allocation details depend on the implementation."
+    },
+    {
+      "question": "Does self create a separate copy of an object?",
+      "answer": "Answer: No. self refers to the same instance that was used to call the method. The reference is bound to a local parameter during the invocation. The following example confirms the shared identity. Illustrative Python example:\n\n```java\nclass Calculator:    def get_self(self):        return selfcalc = Calculator()print(calc.get_self() is calc)\n```\n\nOutput: True"
+    },
+    {
+      "question": "Can two variables refer to the same object?",
+      "answer": "Answer: Yes. Assignment binds another name to the same object rather than automatically copying it. Changes made to a mutable object through one reference are visible through the other reference. Illustrative Python example:\n\n```java\nclass Calculator:    def __init__(self):        self.value = 10first = Calculator()second = firstsecond.value = 20print(first.value)print(first is second)\n```\n\nOutput: 20True"
+    },
+    {
+      "question": "What happens when a reference variable is reassigned?",
+      "answer": "Answer: Reassignment binds the name to a different object. Other names referencing the original object are unaffected. The original object may become eligible for reclamation if it is no longer reachable. Illustrative Python example:\n\n```java\nclass Calculator:    def __init__(self, value):        self.value = valuefirst = Calculator(10)second = firstfirst = Calculator(20)print(first.value)print(second.value)print(first is second)\n```\n\nOutput: 2010False"
+    },
+    {
+      "question": "What happens when a method finishes execution?",
+      "answer": "Answer: Its invocation completes and its local names normally cease to be accessible to subsequent ordinary calls. Objects referenced by those names can survive if they are still reachable elsewhere, for example through an instance attribute or a returned reference. Execution frames can also survive if retained by other objects."
+    },
+    {
+      "question": "What is an unreachable object?",
+      "answer": "Answer: An object is unreachable when it can no longer be reached from live program references. Such an object is eligible for memory reclamation. An object with no remaining strong references is a simple example; unreachable cycles can still contain references to one another."
+    },
+    {
+      "question": "What is garbage collection in Python?",
+      "answer": "Answer: Garbage collection is automatic memory management that reclaims eligible unused objects. CPython primarily uses reference counting and additionally detects collectible reference cycles. Other Python implementations may use different approaches. Reclamation timing is not guaranteed by the Python language."
+    },
+    {
+      "question": "Does deleting a variable immediately destroy the object?",
+      "answer": "Answer: No. del removes a name binding. If another name still refers to the same object, the object remains accessible. Removing the last strong reference may lead to reclamation, but deletion of a name alone does not guarantee immediate destruction. Illustrative Python example:\n\n```java\nclass Calculator:    passfirst = Calculator()second = firstdel firstprint(isinstance(second, Calculator))\n```\n\nOutput: True"
+    },
+    {
+      "question": "How do class variables differ from instance variables?",
+      "answer": "Answer: A class variable is an attribute defined on a class, outside its instance methods. An instance variable is an attribute on an individual instance. Class variables are introduced for comparison; instance assignment can shadow a class attribute without changing the class itself. Illustrative Python example:\n\n```java\nclass Calculator:    kind = \"Arithmetic\"    def __init__(self, value):        self.value = valuefirst = Calculator(10)second = Calculator(20)print(first.kind, second.kind)print(first.value, second.value)\n```\n\nOutput: Arithmetic Arithmetic10 20"
+    },
+    {
+      "question": "How can a calculator use instance variables to perform addition?",
+      "answer": "Answer: Initialize the operands as instance attributes and use self to access them in the addition method. The following complete illustrative program combines object creation, initialization, a method invocation and a returned result. Illustrative Python example:\n\n```java\nclass Calculator:    def __init__(self, a, b):        self.a = a        self.b = b    def add(self):        return self.a + self.bcalc = Calculator(10, 20)print(\"Sum:\", calc.add())\n```\n\nOutput: Sum: 30"
+    },
+    {
+      "question": "How should memory allocation diagrams be interpreted in Python?",
+      "answer": "Answer: Technical clarification: local names belong to execution frames, global names belong to module namespaces, and instance attributes belong to instances. These names and attributes refer to objects. A stack-and-heap diagram is a useful teaching abstraction, but it is not accurate to claim that every global or local value is physically stored on a stack or that every instance attribute contains an entire independent copy of its value."
+    }
+  ]
+}
