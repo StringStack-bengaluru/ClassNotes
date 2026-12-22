@@ -1,0 +1,3580 @@
+{
+  "title": "Notes Sql Stored Procedures Stored Procedures Triggers Indexes And Normalization In Sql",
+  "mode": "document",
+  "source": "notes-sql-stored-procedures-stored-procedures-triggers-indexes-and-normalization-in-sql.docx",
+  "pageCount": 8,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a stored procedure in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A stored procedure is a named database routine that contains SQL statements and, where required, procedural logic. It is defined once on the database server and invoked whenever the operation is required. It can accept parameters and return result sets.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. Why are stored procedures required?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "When the same operation is performed repeatedly, copying and modifying SQL statements increases maintenance work and the chance of mistakes. A stored procedure centralizes the operation so that callers use a consistent interface. Multiple related SQL statements can be grouped in a routine and executed in a specified order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. How does a stored procedure improve reusability?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Consider a customer summary required for Germany, the USA and Japan. Writing a separate query for every country duplicates the same logic. A parameterized procedure allows the country to change without changing the query definition. The logic is maintained in one place.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. Where are stored procedures stored?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MySQL stores routine definitions on the database server, associated with a particular schema. A stored procedure is a database object, not a local SQL script. Clarification: server-side storage does not mean a routine exists independently of its database schema.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can stored procedures help with performance?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A procedure can reduce network round trips when several SQL statements are grouped into one call. It can also reduce repeated application-side orchestration. However, each CALL still sends a request to the server, and the SQL inside the routine still executes. A stored procedure is not automatically faster than an equivalent SQL query.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How do stored procedures differ from views?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A view is a named query that can be used in a SELECT statement like a virtual table. A stored procedure is invoked using CALL and can accept parameters, execute multiple statements and use procedural logic such as conditions and loops. A view does not accept procedure-style parameters. Some simple views are updatable, whereas aggregate views generally are not.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How can a customer summary be calculated using a normal SQL query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The customer count and average score are calculated using COUNT and AVG. The WHERE clause restricts the calculation to the requested country. The following reconstructed sample data is used throughout the customer-summary examples.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample database setup:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    country VARCHAR(50),\n    score INT\n);\n\nINSERT INTO customers VALUES\n    (1, 'Germany', 500),\n    (2, 'Germany', 700),\n    (3, 'USA', 800),\n    (4, 'USA', 600),\n    (5, 'Japan', 900);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT COUNT(*) AS total_customers,\n       AVG(score) AS average_score\nFROM customers\nWHERE country = 'Germany';"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "total_customers | average_score\n2               | 600.0000"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How is a stored procedure created in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use CREATE PROCEDURE followed by the routine name and parameter list. BEGIN and END enclose the compound statement. The following procedure stores the Germany customer-summary query.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "DELIMITER $$\n\nCREATE PROCEDURE get_customer_summary()\nBEGIN\n    SELECT COUNT(*) AS total_customers,\n           AVG(score) AS average_score\n    FROM customers\n    WHERE country = 'Germany';\nEND$$\n\nDELIMITER ;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why is DELIMITER used when creating a stored procedure?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DELIMITER is a command understood by clients such as the MySQL command-line client and compatible script editors. It temporarily changes the statement terminator so that semicolons within the procedure body are not treated as the end of the entire CREATE PROCEDURE statement. It is not a SQL command executed by the database server. Restore the usual semicolon delimiter after defining the routine.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Delimiter pattern:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "DELIMITER $$\n-- Create the procedure here.\nDELIMITER ;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How is a stored procedure executed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The CALL statement invokes the routine by name. A procedure without parameters is called with empty parentheses. The result reflects the current data in the underlying table.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CALL get_customer_summary();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "total_customers | average_score\n2               | 600.0000"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can stored procedures be viewed in MySQL Workbench?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Select the appropriate schema in the Schemas panel. Refresh the schema and expand Stored Procedures to locate the created routine. The server also supports SQL statements to inspect routine definitions.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SHOW PROCEDURE STATUS\nWHERE Db = DATABASE();\n\nSHOW CREATE PROCEDURE get_customer_summary;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. Can an existing stored procedure be altered in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ALTER PROCEDURE can modify certain routine characteristics, such as its comment or SQL security setting. It cannot change the procedure body or parameter list. To change the body or parameters, drop the existing routine and recreate it with the required definition. Review dependent callers and permissions before replacing a production routine.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ALTER PROCEDURE get_customer_summary\nCOMMENT 'Customer count and average score';"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How can a stored procedure be removed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DROP PROCEDURE removes the named procedure definition, not the customer table or its records. IF EXISTS avoids an error when the routine is absent.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "DROP PROCEDURE IF EXISTS get_customer_summary;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How do input parameters make procedures reusable?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An IN parameter receives a value from the caller. Instead of hardcoding Germany, declare a country parameter of type VARCHAR(50) and use it in the WHERE clause. The parameter is named p_country to distinguish it from the country column. After dropping the previous routine, create the parameterized version.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "DELIMITER $$\n\nCREATE PROCEDURE get_customer_summary(\n    IN p_country VARCHAR(50)\n)\nBEGIN\n    SELECT COUNT(*) AS total_customers,\n           AVG(score) AS average_score\n    FROM customers\n    WHERE country = p_country;\nEND$$\n\nDELIMITER ;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can the same parameterized procedure be called for different countries?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Pass the required country as an argument. The same SQL logic executes for every country, without creating a separate procedure or changing its definition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CALL get_customer_summary('Germany');\nCALL get_customer_summary('USA');\nCALL get_customer_summary('Japan');"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Country  | total_customers | average_score\nGermany  | 2               | 600.0000\nUSA      | 2               | 700.0000\nJapan    | 1               | 900.0000"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Why can an incorrect number of arguments cause a procedure error?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The number of arguments supplied in CALL must match the declared parameters. The parameterized customer-summary procedure expects exactly one argument. MySQL does not support default procedure parameter values in this syntax. If an old no-argument procedure remains installed, inspect its definition and recreate it before calling the new signature.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CALL get_customer_summary();\n-- Incorrect: one argument is required.\n\nCALL get_customer_summary('USA');\n-- Correct."
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. When should stored procedures be used instead of application logic?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Stored procedures are useful for reusable database operations, reporting and related data changes close to the data. Application services are generally suitable for user interfaces, external integrations and complex workflows. Both approaches can coexist. The choice depends on maintainability, deployment, security and performance requirements, not merely the size of the project.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What are DDL, DML and DQL commands?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Data Definition Language (DDL) defines and modifies database objects, such as tables, views and stored procedures. Data Manipulation Language (DML) modifies records. Data Query Language (DQL) retrieves data. CREATE, ALTER and DROP are DDL; INSERT, UPDATE and DELETE are DML; SELECT is commonly classified as DQL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How can a person table be created?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following reconstructed example is used to demonstrate DDL and DML. A primary key identifies each person uniquely. A DATE stores the birth date, and a VARCHAR is appropriate for telephone numbers because they may contain leading zeros or other formatting characters.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE TABLE persons (\n    id INT PRIMARY KEY,\n    person_name VARCHAR(100),\n    birth_date DATE,\n    phone_number VARCHAR(20)\n);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can a new column be added to an existing table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ALTER TABLE modifies the table structure. ADD COLUMN defines an additional column without recreating the table. Existing records remain present; the new nullable column initially contains NULL unless a default is specified.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ALTER TABLE persons\nADD COLUMN email VARCHAR(100);\n\nDESCRIBE persons;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can a column be removed using ALTER TABLE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DROP COLUMN removes the selected column and its stored values. Multiple columns may be removed by specifying separate DROP COLUMN clauses. Verify that the columns are no longer required before executing such changes.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ALTER TABLE persons\nDROP COLUMN email;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can records be inserted into a table?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "INSERT INTO adds new rows. Explicitly listing the column names ensures that each supplied value is assigned to the intended column. The number of supplied values must match the number of listed columns. A multi-row INSERT can add several records in one statement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "INSERT INTO persons\n    (id, person_name, birth_date, phone_number)\nVALUES\n    (1, 'Anu', '2001-04-06', '012345'),\n    (2, 'Ravi', '2002-05-07', '123456'),\n    (3, 'Meena', '2000-06-08', '234567');\n\nSELECT * FROM persons ORDER BY id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id | person_name | birth_date | phone_number\n1  | Anu         | 2001-04-06 | 012345\n2  | Ravi        | 2002-05-07 | 123456\n3  | Meena       | 2000-06-08 | 234567"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How can an existing record be updated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "UPDATE modifies values in existing rows. SET identifies the columns and new values. WHERE restricts the rows to be changed. A primary-key condition is useful when targeting exactly one record, but UPDATE can also use other appropriate conditions.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "UPDATE persons\nSET person_name = 'Ashwin'\nWHERE id = 2;\n\nSELECT id, person_name\nFROM persons WHERE id = 2;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id | person_name\n2  | Ashwin"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How can multiple columns be updated in one statement?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Separate each assignment with a comma inside the SET clause. The WHERE condition applies to all assignments in the statement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "UPDATE persons\nSET person_name = 'Asha',\n    phone_number = '098765'\nWHERE id = 2;\n\nSELECT id, person_name, phone_number\nFROM persons WHERE id = 2;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id | person_name | phone_number\n2  | Asha        | 098765"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. What is the difference between ALTER and UPDATE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ALTER changes the definition or structure of a database object, such as adding a column. UPDATE changes the data stored in existing rows. Adding an email column requires ALTER TABLE; setting a person's email address requires UPDATE.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How can a record be deleted safely?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DELETE FROM removes rows satisfying a condition. First execute a SELECT with the same condition to verify the affected rows. Then execute the DELETE only when the selected rows are correct.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT * FROM persons WHERE id = 3;\n\nDELETE FROM persons WHERE id = 3;\n\nSELECT id, person_name\nFROM persons ORDER BY id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id | person_name\n1  | Anu\n2  | Asha"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What happens when DELETE is executed without WHERE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Without WHERE, DELETE targets every row in the table. The table structure remains. MySQL Workbench may reject unsafe UPDATE or DELETE statements when safe-update mode is enabled. Do not disable that safeguard just to bypass an error; verify and use an appropriate condition.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Dangerous example — removes all rows:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "DELETE FROM persons;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What is the difference between DELETE and DROP?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DELETE is a DML command that removes records while retaining the table definition. It can use WHERE to target selected records. DROP TABLE is a DDL command that removes the entire table, including its data and definition. The following DROP example is independent of the previous practice steps.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Destructive example — removes the table:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "DROP TABLE persons;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. Can INSERT, UPDATE and DELETE be used with views?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Clarification: MySQL permits data modifications through certain updatable views, subject to specific restrictions. A simple view over one base table can often support updates. Views containing aggregation, GROUP BY or DISTINCT generally cannot be updated. A stored procedure itself is not a table into which rows can be inserted; its body may contain DML statements.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. What is database normalization?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Normalization is the process of organizing relational tables to reduce unnecessary duplication and avoid insertion, update and deletion anomalies. It uses relationships between attributes and keys to determine how data should be structured. Normal forms describe increasingly strict rules for relational design.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "31. What is First Normal Form (1NF)?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "First Normal Form requires each attribute value to be atomic with respect to its intended domain, without repeating groups or lists of multiple values in a single field. For example, multiple telephone numbers should be represented as separate related records rather than a comma-separated list in one phone-number field.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Structural representation:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Before normalization:\nPerson(id, name, phone_numbers)\n\nAfter normalization:\nPerson(id, name)\nPersonPhone(person_id, phone_number)"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "32. What are Second and Third Normal Forms?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Second Normal Form (2NF) requires 1NF and removes partial dependencies of non-key attributes on a candidate key. Third Normal Form (3NF) further addresses inappropriate transitive dependencies. For example, if a department name depends on department ID rather than directly on an employee identifier, department details can be stored separately. These are introductory definitions; the transcript discusses normalization conceptually rather than a complete decomposition exercise.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "33. What are higher normal forms?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "BCNF strengthens the dependency requirement so every determinant of a nontrivial functional dependency is a superkey. Fourth Normal Form addresses nontrivial multivalued dependencies whose determinant is not a superkey. Fifth Normal Form addresses certain join dependencies. These short definitions clarify the higher normal forms mentioned in the discussion.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "34. What is a trigger in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A trigger is a stored database object associated with a table. It executes automatically when a specified INSERT, UPDATE or DELETE event occurs. A trigger can run before or after the event and can be used for tasks such as validation or audit logging. Unlike a procedure, a trigger is not explicitly invoked using CALL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Trigger execution flow:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "INSERT / UPDATE / DELETE on a table\n                 |\n                 v\n        Trigger runs automatically\n                 |\n                 v\n       Validation or related action"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "35. How can an INSERT trigger record an audit entry?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Supplementary solved example: the transcript introduces the idea of an action on one table automatically causing an action on another. The following MySQL example implements that idea with independent demonstration tables. The AFTER INSERT trigger writes an audit record for each newly inserted person.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE TABLE person_demo (\n    id INT PRIMARY KEY,\n    person_name VARCHAR(100)\n);\n\nCREATE TABLE person_audit (\n    person_id INT,\n    action_name VARCHAR(20)\n);\n\nDELIMITER $$\nCREATE TRIGGER person_after_insert\nAFTER INSERT ON person_demo\nFOR EACH ROW\nBEGIN\n    INSERT INTO person_audit\n        (person_id, action_name)\n    VALUES (NEW.id, 'INSERT');\nEND$$\nDELIMITER ;\n\nINSERT INTO person_demo VALUES (1, 'Anu');\nSELECT * FROM person_audit;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "person_id | action_name\n1         | INSERT"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "36. How do stored procedures and triggers differ?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A stored procedure runs when a caller explicitly invokes it and can accept input parameters. A trigger runs automatically in response to its defined table event. Procedures are appropriate for reusable operations; triggers are useful for automatic data-related actions. Indexes were mentioned as a further performance topic but not developed into a practical example.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a stored procedure in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A stored procedure is a named database routine that contains SQL statements and, where required, procedural logic. It is defined once on the database server and invoked whenever the operation is required. It can accept parameters and return result sets.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. Why are stored procedures required?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "When the same operation is performed repeatedly, copying and modifying SQL statements increases maintenance work and the chance of mistakes. A stored procedure centralizes the operation so that callers use a consistent interface. Multiple related SQL statements can be grouped in a routine and executed in a specified order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. How does a stored procedure improve reusability?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Consider a customer summary required for Germany, the USA and Japan. Writing a separate query for every country duplicates the same logic. A parameterized procedure allows the country to change without changing the query definition. The logic is maintained in one place.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. Where are stored procedures stored?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MySQL stores routine definitions on the database server, associated with a particular schema. A stored procedure is a database object, not a local SQL script. Clarification: server-side storage does not mean a routine exists independently of its database schema.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can stored procedures help with performance?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A procedure can reduce network round trips when several SQL statements are grouped into one call. It can also reduce repeated application-side orchestration. However, each CALL still sends a request to the server, and the SQL inside the routine still executes. A stored procedure is not automatically faster than an equivalent SQL query.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How do stored procedures differ from views?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A view is a named query that can be used in a SELECT statement like a virtual table. A stored procedure is invoked using CALL and can accept parameters, execute multiple statements and use procedural logic such as conditions and loops. A view does not accept procedure-style parameters. Some simple views are updatable, whereas aggregate views generally are not.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How can a customer summary be calculated using a normal SQL query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The customer count and average score are calculated using COUNT and AVG. The WHERE clause restricts the calculation to the requested country. The following reconstructed sample data is used throughout the customer-summary examples.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample database setup:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    country VARCHAR(50),\n    score INT\n);\n\nINSERT INTO customers VALUES\n    (1, 'Germany', 500),\n    (2, 'Germany', 700),\n    (3, 'USA', 800),\n    (4, 'USA', 600),\n    (5, 'Japan', 900);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT COUNT(*) AS total_customers,\n       AVG(score) AS average_score\nFROM customers\nWHERE country = 'Germany';"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "total_customers | average_score\n2               | 600.0000"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How is a stored procedure created in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use CREATE PROCEDURE followed by the routine name and parameter list. BEGIN and END enclose the compound statement. The following procedure stores the Germany customer-summary query.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "DELIMITER $$\n\nCREATE PROCEDURE get_customer_summary()\nBEGIN\n    SELECT COUNT(*) AS total_customers,\n           AVG(score) AS average_score\n    FROM customers\n    WHERE country = 'Germany';\nEND$$\n\nDELIMITER ;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why is DELIMITER used when creating a stored procedure?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DELIMITER is a command understood by clients such as the MySQL command-line client and compatible script editors. It temporarily changes the statement terminator so that semicolons within the procedure body are not treated as the end of the entire CREATE PROCEDURE statement. It is not a SQL command executed by the database server. Restore the usual semicolon delimiter after defining the routine.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Delimiter pattern:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "DELIMITER $$\n-- Create the procedure here.\nDELIMITER ;"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How is a stored procedure executed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The CALL statement invokes the routine by name. A procedure without parameters is called with empty parentheses. The result reflects the current data in the underlying table.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CALL get_customer_summary();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "total_customers | average_score\n2               | 600.0000"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can stored procedures be viewed in MySQL Workbench?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Select the appropriate schema in the Schemas panel. Refresh the schema and expand Stored Procedures to locate the created routine. The server also supports SQL statements to inspect routine definitions.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SHOW PROCEDURE STATUS\nWHERE Db = DATABASE();\n\nSHOW CREATE PROCEDURE get_customer_summary;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. Can an existing stored procedure be altered in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ALTER PROCEDURE can modify certain routine characteristics, such as its comment or SQL security setting. It cannot change the procedure body or parameter list. To change the body or parameters, drop the existing routine and recreate it with the required definition. Review dependent callers and permissions before replacing a production routine.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ALTER PROCEDURE get_customer_summary\nCOMMENT 'Customer count and average score';"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How can a stored procedure be removed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DROP PROCEDURE removes the named procedure definition, not the customer table or its records. IF EXISTS avoids an error when the routine is absent.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "DROP PROCEDURE IF EXISTS get_customer_summary;"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How do input parameters make procedures reusable?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An IN parameter receives a value from the caller. Instead of hardcoding Germany, declare a country parameter of type VARCHAR(50) and use it in the WHERE clause. The parameter is named p_country to distinguish it from the country column. After dropping the previous routine, create the parameterized version.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "DELIMITER $$\n\nCREATE PROCEDURE get_customer_summary(\n    IN p_country VARCHAR(50)\n)\nBEGIN\n    SELECT COUNT(*) AS total_customers,\n           AVG(score) AS average_score\n    FROM customers\n    WHERE country = p_country;\nEND$$\n\nDELIMITER ;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can the same parameterized procedure be called for different countries?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Pass the required country as an argument. The same SQL logic executes for every country, without creating a separate procedure or changing its definition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CALL get_customer_summary('Germany');\nCALL get_customer_summary('USA');\nCALL get_customer_summary('Japan');"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Country  | total_customers | average_score\nGermany  | 2               | 600.0000\nUSA      | 2               | 700.0000\nJapan    | 1               | 900.0000"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Why can an incorrect number of arguments cause a procedure error?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The number of arguments supplied in CALL must match the declared parameters. The parameterized customer-summary procedure expects exactly one argument. MySQL does not support default procedure parameter values in this syntax. If an old no-argument procedure remains installed, inspect its definition and recreate it before calling the new signature.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CALL get_customer_summary();\n-- Incorrect: one argument is required.\n\nCALL get_customer_summary('USA');\n-- Correct."
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. When should stored procedures be used instead of application logic?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Stored procedures are useful for reusable database operations, reporting and related data changes close to the data. Application services are generally suitable for user interfaces, external integrations and complex workflows. Both approaches can coexist. The choice depends on maintainability, deployment, security and performance requirements, not merely the size of the project.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What are DDL, DML and DQL commands?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Data Definition Language (DDL) defines and modifies database objects, such as tables, views and stored procedures. Data Manipulation Language (DML) modifies records. Data Query Language (DQL) retrieves data. CREATE, ALTER and DROP are DDL; INSERT, UPDATE and DELETE are DML; SELECT is commonly classified as DQL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How can a person table be created?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following reconstructed example is used to demonstrate DDL and DML. A primary key identifies each person uniquely. A DATE stores the birth date, and a VARCHAR is appropriate for telephone numbers because they may contain leading zeros or other formatting characters.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE TABLE persons (\n    id INT PRIMARY KEY,\n    person_name VARCHAR(100),\n    birth_date DATE,\n    phone_number VARCHAR(20)\n);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can a new column be added to an existing table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ALTER TABLE modifies the table structure. ADD COLUMN defines an additional column without recreating the table. Existing records remain present; the new nullable column initially contains NULL unless a default is specified.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ALTER TABLE persons\nADD COLUMN email VARCHAR(100);\n\nDESCRIBE persons;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can a column be removed using ALTER TABLE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DROP COLUMN removes the selected column and its stored values. Multiple columns may be removed by specifying separate DROP COLUMN clauses. Verify that the columns are no longer required before executing such changes.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ALTER TABLE persons\nDROP COLUMN email;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can records be inserted into a table?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "INSERT INTO adds new rows. Explicitly listing the column names ensures that each supplied value is assigned to the intended column. The number of supplied values must match the number of listed columns. A multi-row INSERT can add several records in one statement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "INSERT INTO persons\n    (id, person_name, birth_date, phone_number)\nVALUES\n    (1, 'Anu', '2001-04-06', '012345'),\n    (2, 'Ravi', '2002-05-07', '123456'),\n    (3, 'Meena', '2000-06-08', '234567');\n\nSELECT * FROM persons ORDER BY id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id | person_name | birth_date | phone_number\n1  | Anu         | 2001-04-06 | 012345\n2  | Ravi        | 2002-05-07 | 123456\n3  | Meena       | 2000-06-08 | 234567"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How can an existing record be updated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "UPDATE modifies values in existing rows. SET identifies the columns and new values. WHERE restricts the rows to be changed. A primary-key condition is useful when targeting exactly one record, but UPDATE can also use other appropriate conditions.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "UPDATE persons\nSET person_name = 'Ashwin'\nWHERE id = 2;\n\nSELECT id, person_name\nFROM persons WHERE id = 2;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id | person_name\n2  | Ashwin"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How can multiple columns be updated in one statement?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Separate each assignment with a comma inside the SET clause. The WHERE condition applies to all assignments in the statement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "UPDATE persons\nSET person_name = 'Asha',\n    phone_number = '098765'\nWHERE id = 2;\n\nSELECT id, person_name, phone_number\nFROM persons WHERE id = 2;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id | person_name | phone_number\n2  | Asha        | 098765"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. What is the difference between ALTER and UPDATE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ALTER changes the definition or structure of a database object, such as adding a column. UPDATE changes the data stored in existing rows. Adding an email column requires ALTER TABLE; setting a person's email address requires UPDATE.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How can a record be deleted safely?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DELETE FROM removes rows satisfying a condition. First execute a SELECT with the same condition to verify the affected rows. Then execute the DELETE only when the selected rows are correct.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT * FROM persons WHERE id = 3;\n\nDELETE FROM persons WHERE id = 3;\n\nSELECT id, person_name\nFROM persons ORDER BY id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id | person_name\n1  | Anu\n2  | Asha"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What happens when DELETE is executed without WHERE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Without WHERE, DELETE targets every row in the table. The table structure remains. MySQL Workbench may reject unsafe UPDATE or DELETE statements when safe-update mode is enabled. Do not disable that safeguard just to bypass an error; verify and use an appropriate condition.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Dangerous example — removes all rows:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "DELETE FROM persons;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What is the difference between DELETE and DROP?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DELETE is a DML command that removes records while retaining the table definition. It can use WHERE to target selected records. DROP TABLE is a DDL command that removes the entire table, including its data and definition. The following DROP example is independent of the previous practice steps.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Destructive example — removes the table:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "DROP TABLE persons;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. Can INSERT, UPDATE and DELETE be used with views?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Clarification: MySQL permits data modifications through certain updatable views, subject to specific restrictions. A simple view over one base table can often support updates. Views containing aggregation, GROUP BY or DISTINCT generally cannot be updated. A stored procedure itself is not a table into which rows can be inserted; its body may contain DML statements.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. What is database normalization?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Normalization is the process of organizing relational tables to reduce unnecessary duplication and avoid insertion, update and deletion anomalies. It uses relationships between attributes and keys to determine how data should be structured. Normal forms describe increasingly strict rules for relational design.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "31. What is First Normal Form (1NF)?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "First Normal Form requires each attribute value to be atomic with respect to its intended domain, without repeating groups or lists of multiple values in a single field. For example, multiple telephone numbers should be represented as separate related records rather than a comma-separated list in one phone-number field.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Structural representation:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Before normalization:\nPerson(id, name, phone_numbers)\n\nAfter normalization:\nPerson(id, name)\nPersonPhone(person_id, phone_number)"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "32. What are Second and Third Normal Forms?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Second Normal Form (2NF) requires 1NF and removes partial dependencies of non-key attributes on a candidate key. Third Normal Form (3NF) further addresses inappropriate transitive dependencies. For example, if a department name depends on department ID rather than directly on an employee identifier, department details can be stored separately. These are introductory definitions; the transcript discusses normalization conceptually rather than a complete decomposition exercise.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "33. What are higher normal forms?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "BCNF strengthens the dependency requirement so every determinant of a nontrivial functional dependency is a superkey. Fourth Normal Form addresses nontrivial multivalued dependencies whose determinant is not a superkey. Fifth Normal Form addresses certain join dependencies. These short definitions clarify the higher normal forms mentioned in the discussion.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "34. What is a trigger in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A trigger is a stored database object associated with a table. It executes automatically when a specified INSERT, UPDATE or DELETE event occurs. A trigger can run before or after the event and can be used for tasks such as validation or audit logging. Unlike a procedure, a trigger is not explicitly invoked using CALL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Trigger execution flow:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "INSERT / UPDATE / DELETE on a table\n                 |\n                 v\n        Trigger runs automatically\n                 |\n                 v\n       Validation or related action"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "35. How can an INSERT trigger record an audit entry?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Supplementary solved example: the transcript introduces the idea of an action on one table automatically causing an action on another. The following MySQL example implements that idea with independent demonstration tables. The AFTER INSERT trigger writes an audit record for each newly inserted person.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE TABLE person_demo (\n    id INT PRIMARY KEY,\n    person_name VARCHAR(100)\n);\n\nCREATE TABLE person_audit (\n    person_id INT,\n    action_name VARCHAR(20)\n);\n\nDELIMITER $$\nCREATE TRIGGER person_after_insert\nAFTER INSERT ON person_demo\nFOR EACH ROW\nBEGIN\n    INSERT INTO person_audit\n        (person_id, action_name)\n    VALUES (NEW.id, 'INSERT');\nEND$$\nDELIMITER ;\n\nINSERT INTO person_demo VALUES (1, 'Anu');\nSELECT * FROM person_audit;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "person_id | action_name\n1         | INSERT"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "36. How do stored procedures and triggers differ?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A stored procedure runs when a caller explicitly invokes it and can accept input parameters. A trigger runs automatically in response to its defined table event. Procedures are appropriate for reusable operations; triggers are useful for automatic data-related actions. Indexes were mentioned as a further performance topic but not developed into a practical example.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

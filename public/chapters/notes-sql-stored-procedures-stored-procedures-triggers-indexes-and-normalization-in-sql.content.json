@@ -1,0 +1,151 @@
+{
+  "title": "Notes Sql Stored Procedures Stored Procedures Triggers Indexes And Normalization In Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-stored-procedures-stored-procedures-triggers-indexes-and-normalization-in-sql.docx",
+  "items": [
+    {
+      "question": "What is a stored procedure in MySQL?",
+      "answer": "Answer: A stored procedure is a named database routine that contains SQL statements and, where required, procedural logic. It is defined once on the database server and invoked whenever the operation is required. It can accept parameters and return result sets."
+    },
+    {
+      "question": "Why are stored procedures required?",
+      "answer": "Answer: When the same operation is performed repeatedly, copying and modifying SQL statements increases maintenance work and the chance of mistakes. A stored procedure centralizes the operation so that callers use a consistent interface. Multiple related SQL statements can be grouped in a routine and executed in a specified order."
+    },
+    {
+      "question": "How does a stored procedure improve reusability?",
+      "answer": "Answer: Consider a customer summary required for Germany, the USA and Japan. Writing a separate query for every country duplicates the same logic. A parameterized procedure allows the country to change without changing the query definition. The logic is maintained in one place."
+    },
+    {
+      "question": "Where are stored procedures stored?",
+      "answer": "Answer: MySQL stores routine definitions on the database server, associated with a particular schema. A stored procedure is a database object, not a local SQL script. Clarification: server-side storage does not mean a routine exists independently of its database schema."
+    },
+    {
+      "question": "How can stored procedures help with performance?",
+      "answer": "Answer: A procedure can reduce network round trips when several SQL statements are grouped into one call. It can also reduce repeated application-side orchestration. However, each CALL still sends a request to the server, and the SQL inside the routine still executes. A stored procedure is not automatically faster than an equivalent SQL query."
+    },
+    {
+      "question": "How do stored procedures differ from views?",
+      "answer": "Answer: A view is a named query that can be used in a SELECT statement like a virtual table. A stored procedure is invoked using CALL and can accept parameters, execute multiple statements and use procedural logic such as conditions and loops. A view does not accept procedure-style parameters. Some simple views are updatable, whereas aggregate views generally are not."
+    },
+    {
+      "question": "How can a customer summary be calculated using a normal SQL query?",
+      "answer": "Answer: The customer count and average score are calculated using COUNT and AVG. The WHERE clause restricts the calculation to the requested country. The following reconstructed sample data is used throughout the customer-summary examples. Sample database setup:\n\n```java\nCREATE TABLE customers (    customer_id INT PRIMARY KEY,    country VARCHAR(50),    score INT);INSERT INTO customers VALUES    (1, 'Germany', 500),    (2, 'Germany', 700),    (3, 'USA', 800),    (4, 'USA', 600),    (5, 'Japan', 900);\n```\n\nCode:\n\n```java\nSELECT COUNT(*) AS total_customers,       AVG(score) AS average_scoreFROM customersWHERE country = 'Germany';\n```\n\nExpected output: total_customers | average_score2 | 600.0000"
+    },
+    {
+      "question": "How is a stored procedure created in MySQL?",
+      "answer": "Answer: Use CREATE PROCEDURE followed by the routine name and parameter list. BEGIN and END enclose the compound statement. The following procedure stores the Germany customer-summary query. Code:\n\n```java\nDELIMITER $$CREATE PROCEDURE get_customer_summary()BEGIN    SELECT COUNT(*) AS total_customers,           AVG(score) AS average_score    FROM customers    WHERE country = 'Germany';END$$DELIMITER ;\n```"
+    },
+    {
+      "question": "Why is DELIMITER used when creating a stored procedure?",
+      "answer": "Answer: DELIMITER is a command understood by clients such as the MySQL command-line client and compatible script editors. It temporarily changes the statement terminator so that semicolons within the procedure body are not treated as the end of the entire CREATE PROCEDURE statement. It is not a SQL command executed by the database server. Restore the usual semicolon delimiter after defining the routine. Delimiter pattern:\n\n```java\nDELIMITER $$-- Create the procedure here.DELIMITER ;\n```"
+    },
+    {
+      "question": "How is a stored procedure executed?",
+      "answer": "Answer: The CALL statement invokes the routine by name. A procedure without parameters is called with empty parentheses. The result reflects the current data in the underlying table. Code:\n\n```java\nCALL get_customer_summary();\n```\n\nExpected output: total_customers | average_score2 | 600.0000"
+    },
+    {
+      "question": "How can stored procedures be viewed in MySQL Workbench?",
+      "answer": "Answer: Select the appropriate schema in the Schemas panel. Refresh the schema and expand Stored Procedures to locate the created routine. The server also supports SQL statements to inspect routine definitions. Code:\n\n```java\nSHOW PROCEDURE STATUSWHERE Db = DATABASE();SHOW CREATE PROCEDURE get_customer_summary;\n```"
+    },
+    {
+      "question": "Can an existing stored procedure be altered in MySQL?",
+      "answer": "Answer: ALTER PROCEDURE can modify certain routine characteristics, such as its comment or SQL security setting. It cannot change the procedure body or parameter list. To change the body or parameters, drop the existing routine and recreate it with the required definition. Review dependent callers and permissions before replacing a production routine. Code: ALTER PROCEDURE get_customer_summaryCOMMENT 'Customer count and average score';"
+    },
+    {
+      "question": "How can a stored procedure be removed?",
+      "answer": "Answer: DROP PROCEDURE removes the named procedure definition, not the customer table or its records. IF EXISTS avoids an error when the routine is absent. Code: DROP PROCEDURE IF EXISTS get_customer_summary;"
+    },
+    {
+      "question": "How do input parameters make procedures reusable?",
+      "answer": "Answer: An IN parameter receives a value from the caller. Instead of hardcoding Germany, declare a country parameter of type VARCHAR(50) and use it in the WHERE clause. The parameter is named p_country to distinguish it from the country column. After dropping the previous routine, create the parameterized version. Code:\n\n```java\nDELIMITER $$CREATE PROCEDURE get_customer_summary(    IN p_country VARCHAR(50))BEGIN    SELECT COUNT(*) AS total_customers,           AVG(score) AS average_score    FROM customers    WHERE country = p_country;END$$DELIMITER ;\n```"
+    },
+    {
+      "question": "How can the same parameterized procedure be called for different countries?",
+      "answer": "Answer: Pass the required country as an argument. The same SQL logic executes for every country, without creating a separate procedure or changing its definition. Code:\n\n```java\nCALL get_customer_summary('Germany');CALL get_customer_summary('USA');CALL get_customer_summary('Japan');\n```\n\nExpected output: Country | total_customers | average_scoreGermany | 2 | 600.0000USA | 2 | 700.0000Japan | 1 | 900.0000"
+    },
+    {
+      "question": "Why can an incorrect number of arguments cause a procedure error?",
+      "answer": "Answer: The number of arguments supplied in CALL must match the declared parameters. The parameterized customer-summary procedure expects exactly one argument. MySQL does not support default procedure parameter values in this syntax. If an old no-argument procedure remains installed, inspect its definition and recreate it before calling the new signature. Code: CALL get_customer_summary();-- Incorrect: one argument is required.CALL get_customer_summary('USA');-- Correct."
+    },
+    {
+      "question": "When should stored procedures be used instead of application logic?",
+      "answer": "Answer: Stored procedures are useful for reusable database operations, reporting and related data changes close to the data. Application services are generally suitable for user interfaces, external integrations and complex workflows. Both approaches can coexist. The choice depends on maintainability, deployment, security and performance requirements, not merely the size of the project."
+    },
+    {
+      "question": "What are DDL, DML and DQL commands?",
+      "answer": "Answer: Data Definition Language (DDL) defines and modifies database objects, such as tables, views and stored procedures. Data Manipulation Language (DML) modifies records. Data Query Language (DQL) retrieves data. CREATE, ALTER and DROP are DDL; INSERT, UPDATE and DELETE are DML; SELECT is commonly classified as DQL."
+    },
+    {
+      "question": "How can a person table be created?",
+      "answer": "Answer: The following reconstructed example is used to demonstrate DDL and DML. A primary key identifies each person uniquely. A DATE stores the birth date, and a VARCHAR is appropriate for telephone numbers because they may contain leading zeros or other formatting characters. Code:\n\n```java\nCREATE TABLE persons (    id INT PRIMARY KEY,    person_name VARCHAR(100),    birth_date DATE,    phone_number VARCHAR(20));\n```"
+    },
+    {
+      "question": "How can a new column be added to an existing table?",
+      "answer": "Answer: ALTER TABLE modifies the table structure. ADD COLUMN defines an additional column without recreating the table. Existing records remain present; the new nullable column initially contains NULL unless a default is specified. Code:\n\n```java\nALTER TABLE personsADD COLUMN email VARCHAR(100);DESCRIBE persons;\n```"
+    },
+    {
+      "question": "How can a column be removed using ALTER TABLE?",
+      "answer": "Answer: DROP COLUMN removes the selected column and its stored values. Multiple columns may be removed by specifying separate DROP COLUMN clauses. Verify that the columns are no longer required before executing such changes. Code: ALTER TABLE personsDROP COLUMN email;"
+    },
+    {
+      "question": "How can records be inserted into a table?",
+      "answer": "Answer: INSERT INTO adds new rows. Explicitly listing the column names ensures that each supplied value is assigned to the intended column. The number of supplied values must match the number of listed columns. A multi-row INSERT can add several records in one statement. Code:\n\n```java\nINSERT INTO persons    (id, person_name, birth_date, phone_number)VALUES    (1, 'Anu', '2001-04-06', '012345'),    (2, 'Ravi', '2002-05-07', '123456'),    (3, 'Meena', '2000-06-08', '234567');SELECT * FROM persons ORDER BY id;\n```\n\nExpected output: id | person_name | birth_date | phone_number1 | Anu | 2001-04-06 | 0123452 | Ravi | 2002-05-07 | 1234563 | Meena | 2000-06-08 | 234567"
+    },
+    {
+      "question": "How can an existing record be updated?",
+      "answer": "Answer: UPDATE modifies values in existing rows. SET identifies the columns and new values. WHERE restricts the rows to be changed. A primary-key condition is useful when targeting exactly one record, but UPDATE can also use other appropriate conditions. Code:\n\n```java\nUPDATE personsSET person_name = 'Ashwin'WHERE id = 2;SELECT id, person_nameFROM persons WHERE id = 2;\n```\n\nExpected output: id | person_name2 | Ashwin"
+    },
+    {
+      "question": "How can multiple columns be updated in one statement?",
+      "answer": "Answer: Separate each assignment with a comma inside the SET clause. The WHERE condition applies to all assignments in the statement. Code:\n\n```java\nUPDATE personsSET person_name = 'Asha',    phone_number = '098765'WHERE id = 2;SELECT id, person_name, phone_numberFROM persons WHERE id = 2;\n```\n\nExpected output: id | person_name | phone_number2 | Asha | 098765"
+    },
+    {
+      "question": "What is the difference between ALTER and UPDATE?",
+      "answer": "Answer: ALTER changes the definition or structure of a database object, such as adding a column. UPDATE changes the data stored in existing rows. Adding an email column requires ALTER TABLE; setting a person's email address requires UPDATE."
+    },
+    {
+      "question": "How can a record be deleted safely?",
+      "answer": "Answer: DELETE FROM removes rows satisfying a condition. First execute a SELECT with the same condition to verify the affected rows. Then execute the DELETE only when the selected rows are correct. Code:\n\n```java\nSELECT * FROM persons WHERE id = 3;DELETE FROM persons WHERE id = 3;SELECT id, person_nameFROM persons ORDER BY id;\n```\n\nExpected output: id | person_name1 | Anu2 | Asha"
+    },
+    {
+      "question": "What happens when DELETE is executed without WHERE?",
+      "answer": "Answer: Without WHERE, DELETE targets every row in the table. The table structure remains. MySQL Workbench may reject unsafe UPDATE or DELETE statements when safe-update mode is enabled. Do not disable that safeguard just to bypass an error; verify and use an appropriate condition. Dangerous example — removes all rows: DELETE FROM persons;"
+    },
+    {
+      "question": "What is the difference between DELETE and DROP?",
+      "answer": "Answer: DELETE is a DML command that removes records while retaining the table definition. It can use WHERE to target selected records. DROP TABLE is a DDL command that removes the entire table, including its data and definition. The following DROP example is independent of the previous practice steps. Destructive example — removes the table: DROP TABLE persons;"
+    },
+    {
+      "question": "Can INSERT, UPDATE and DELETE be used with views?",
+      "answer": "Answer: Clarification: MySQL permits data modifications through certain updatable views, subject to specific restrictions. A simple view over one base table can often support updates. Views containing aggregation, GROUP BY or DISTINCT generally cannot be updated. A stored procedure itself is not a table into which rows can be inserted; its body may contain DML statements."
+    },
+    {
+      "question": "What is database normalization?",
+      "answer": "Answer: Normalization is the process of organizing relational tables to reduce unnecessary duplication and avoid insertion, update and deletion anomalies. It uses relationships between attributes and keys to determine how data should be structured. Normal forms describe increasingly strict rules for relational design."
+    },
+    {
+      "question": "What is First Normal Form (1NF)?",
+      "answer": "Answer: First Normal Form requires each attribute value to be atomic with respect to its intended domain, without repeating groups or lists of multiple values in a single field. For example, multiple telephone numbers should be represented as separate related records rather than a comma-separated list in one phone-number field. Structural representation: Before normalization:Person(id, name, phone_numbers)After normalization:Person(id, name)PersonPhone(person_id, phone_number)"
+    },
+    {
+      "question": "What are Second and Third Normal Forms?",
+      "answer": "Answer: Second Normal Form (2NF) requires 1NF and removes partial dependencies of non-key attributes on a candidate key. Third Normal Form (3NF) further addresses inappropriate transitive dependencies. For example, if a department name depends on department ID rather than directly on an employee identifier, department details can be stored separately. These are introductory definitions; the transcript discusses normalization conceptually rather than a complete decomposition exercise."
+    },
+    {
+      "question": "What are higher normal forms?",
+      "answer": "Answer: BCNF strengthens the dependency requirement so every determinant of a nontrivial functional dependency is a superkey. Fourth Normal Form addresses nontrivial multivalued dependencies whose determinant is not a superkey. Fifth Normal Form addresses certain join dependencies. These short definitions clarify the higher normal forms mentioned in the discussion."
+    },
+    {
+      "question": "What is a trigger in MySQL?",
+      "answer": "Answer: A trigger is a stored database object associated with a table. It executes automatically when a specified INSERT, UPDATE or DELETE event occurs. A trigger can run before or after the event and can be used for tasks such as validation or audit logging. Unlike a procedure, a trigger is not explicitly invoked using CALL. Trigger execution flow: INSERT / UPDATE / DELETE on a table | v Trigger runs automatically | v Validation or related action"
+    },
+    {
+      "question": "How can an INSERT trigger record an audit entry?",
+      "answer": "Answer: Supplementary solved example: the transcript introduces the idea of an action on one table automatically causing an action on another. The following MySQL example implements that idea with independent demonstration tables. The AFTER INSERT trigger writes an audit record for each newly inserted person. Code:\n\n```java\nCREATE TABLE person_demo (    id INT PRIMARY KEY,    person_name VARCHAR(100));CREATE TABLE person_audit (    person_id INT,    action_name VARCHAR(20));DELIMITER $$CREATE TRIGGER person_after_insertAFTER INSERT ON person_demoFOR EACH ROWBEGIN    INSERT INTO person_audit        (person_id, action_name)    VALUES (NEW.id, 'INSERT');END$$DELIMITER ;INSERT INTO person_demo VALUES (1, 'Anu');SELECT * FROM person_audit;\n```\n\nExpected output: person_id | action_name1 | INSERT"
+    },
+    {
+      "question": "How do stored procedures and triggers differ?",
+      "answer": "Answer: A stored procedure runs when a caller explicitly invokes it and can accept input parameters. A trigger runs automatically in response to its defined table event. Procedures are appropriate for reusable operations; triggers are useful for automatic data-related actions. Indexes were mentioned as a further performance topic but not developed into a practical example."
+    }
+  ]
+}
