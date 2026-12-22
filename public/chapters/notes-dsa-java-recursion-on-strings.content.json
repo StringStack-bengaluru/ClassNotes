@@ -1,0 +1,103 @@
+{
+  "title": "Notes Dsa Java Recursion On Strings",
+  "itemsPerPage": 2,
+  "source": "notes-dsa-java-recursion-on-strings.docx",
+  "items": [
+    {
+      "question": "What is recursive searching?",
+      "answer": "Answer: Recursive searching finds a target element by repeatedly calling the same method with a smaller search region. Each call must either return a result or make progress toward a stopping condition. Linear search and binary search can both be implemented recursively."
+    },
+    {
+      "question": "What is a base condition in recursion?",
+      "answer": "Answer: A base condition terminates recursive calls. For searching, recursion stops when the target is found or when the search region is exhausted. Without a reachable base condition, calls may keep accumulating on the stack and eventually cause StackOverflowError."
+    },
+    {
+      "question": "What is recursive linear search?",
+      "answer": "Answer: Linear search compares the key with elements one at a time, starting at index zero. If the current element matches, return its index. Otherwise, call the same method with the next index. When the index reaches the array length, return -1 to indicate that the key is absent. Code:\n\n```java\nstatic int linearSearch(int[] arr, int key, int index) {    if (index >= arr.length) return -1;    if (arr[index] == key) return index;    return linearSearch(arr, key, index + 1);}\n```"
+    },
+    {
+      "question": "Why is the index passed as a parameter?",
+      "answer": "Answer: The array and key remain the same, but the current index changes in each recursive call. Passing the index allows each call to examine the next element. The initial index is zero. Code:\n\n```java\nint result = linearSearch(arr, key, 0);\n```"
+    },
+    {
+      "question": "How does recursive linear search work for key 40?",
+      "answer": "Answer: Consider the array containing 10, 20, 30, 40 and 50. The first three comparisons fail. At index 3, the key matches. The result is returned through the previous recursive calls. Execution trace: linearSearch(arr, 40, 0) -> 10 != 40linearSearch(arr, 40, 1) -> 20 != 40linearSearch(arr, 40, 2) -> 30 != 40linearSearch(arr, 40, 3) -> 40 == 40Return 3 to every waiting call."
+    },
+    {
+      "question": "How can recursive linear search accept an array and key from the user?",
+      "answer": "Answer: The Scanner reads the size, elements and key. The main method invokes the recursive method and checks whether its result is nonnegative. The input size is assumed to be a nonnegative integer. LinearSearchDemo.java:\n\n```java\nimport java.util.Scanner;public class LinearSearchDemo {    static int linearSearch(int[] arr, int key, int index) {        if (index >= arr.length) return -1;        if (arr[index] == key) return index;        return linearSearch(arr, key, index + 1);    }    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            int n = sc.nextInt();            int[] arr = new int[n];            for (int i = 0; i < n; i++) {                arr[i] = sc.nextInt();            }            int key = sc.nextInt();            int result = linearSearch(arr, key, 0);            if (result >= 0) {                System.out.println(\"Key found at index \" + result);            } else {                System.out.println(\"Key not found\");            }        }    }}\n```\n\nExpected output: Key found at index 3 Sample input for the preceding program: 510 20 30 40 5040"
+    },
+    {
+      "question": "Why must the array boundary be checked before accessing an element?",
+      "answer": "Answer: When the index equals the array length, it is outside the valid range. Accessing that position causes ArrayIndexOutOfBoundsException, an unchecked exception. Checking the boundary first also handles an empty array safely."
+    },
+    {
+      "question": "What is recursive binary search?",
+      "answer": "Answer: Binary search works on a sorted array. It compares the key with the middle element and recursively searches only the half that can contain the key. The low and high parameters define inclusive search boundaries."
+    },
+    {
+      "question": "How are low, high and mid calculated?",
+      "answer": "Answer: Initially, low is zero and high is the last index. The middle index is calculated using integer arithmetic. The following expression is equivalent to the usual midpoint formula for valid nonnegative array indices but avoids overflow when adding large indices. Code:\n\n```java\nint low = 0;int high = arr.length - 1;int mid = low + (high - low) / 2;\n```"
+    },
+    {
+      "question": "What are the recursive cases of binary search?",
+      "answer": "Answer: If the key equals the middle element, return mid. If the key is greater, search from mid + 1 to high. If the key is smaller, search from low to mid - 1. If low becomes greater than high, the search interval is empty and the method returns -1. Code:\n\n```java\nstatic int binarySearch(int[] arr, int key, int low, int high) {    if (low > high) return -1;    int mid = low + (high - low) / 2;    if (arr[mid] == key) return mid;    if (key > arr[mid]) {        return binarySearch(arr, key, mid + 1, high);    }    return binarySearch(arr, key, low, mid - 1);}\n```"
+    },
+    {
+      "question": "How does binary search find 60 in an eight-element array?",
+      "answer": "Answer: Consider the ascending array containing 10, 20, 30, 40, 50, 60, 70 and 80. The search first examines index 3 and then discards the left half. The next midpoint is index 5, which contains 60. Execution trace: low high mid arr[mid] decision 0 7 3 40 Search right 4 7 5 60 Found at index 5"
+    },
+    {
+      "question": "How does binary search handle a missing key?",
+      "answer": "Answer: For the same eight-element array, searching for 25 first examines 40, then 20, then 30. After discarding these regions, low becomes greater than high. There is no remaining candidate, so the method returns -1. Execution trace: low high mid arr[mid] 0 7 3 40 0 2 1 20 2 2 2 30 2 1 - - -> Return -1"
+    },
+    {
+      "question": "How can binary search be implemented as a complete Java program?",
+      "answer": "Answer: The main method passes the initial boundaries to the recursive method. A sorted array is required for the comparisons to correctly eliminate half of the remaining elements. BinarySearchDemo.java:\n\n```java\npublic class BinarySearchDemo {    static int binarySearch(int[] arr, int key,                            int low, int high) {        if (low > high) return -1;        int mid = low + (high - low) / 2;        if (arr[mid] == key) return mid;        if (key > arr[mid]) {            return binarySearch(arr, key, mid + 1, high);        }        return binarySearch(arr, key, low, mid - 1);    }    public static void main(String[] args) {        int[] arr = {10, 20, 30, 40, 50, 60, 70, 80};        System.out.println(binarySearch(arr, 60, 0,                                       arr.length - 1));        System.out.println(binarySearch(arr, 25, 0,                                       arr.length - 1));    }}\n```\n\nExpected output: 5-1"
+    },
+    {
+      "question": "Why does binary search require sorted data?",
+      "answer": "Answer: When the key is greater than the middle value, all values on the left of that value must be no greater than it. This property is guaranteed by ascending order, not by arbitrary ordering. Binary search on an unsorted array can miss an existing key."
+    },
+    {
+      "question": "How can an array be checked for ascending order using recursion?",
+      "answer": "Answer: Compare each element with its immediate successor. If the current element is greater, return false. If every adjacent pair is in nondecreasing order, return true. Equal values are allowed. Empty and single-element arrays are already sorted. Code:\n\n```java\nstatic boolean isSorted(int[] arr, int index) {    if (index >= arr.length - 1) return true;    if (arr[index] > arr[index + 1]) return false;    return isSorted(arr, index + 1);}\n```"
+    },
+    {
+      "question": "How can sorting be performed only when required?",
+      "answer": "Answer: Call the recursive sortedness check first. If the result is false, sort the array before binary search. Arrays.sort is a supplementary implementation choice for sorting. Sorting changes the positions of elements, so the index returned by binary search refers to the sorted array rather than the original array. SortedSearchDemo.java:\n\n```java\nimport java.util.Arrays;public class SortedSearchDemo {    static boolean isSorted(int[] arr, int index) {        if (index >= arr.length - 1) return true;        if (arr[index] > arr[index + 1]) return false;        return isSorted(arr, index + 1);    }    public static void main(String[] args) {        int[] arr = {10, 30, 20, 40, 50};        System.out.println(isSorted(arr, 0));        if (!isSorted(arr, 0)) {            Arrays.sort(arr);        }        System.out.println(Arrays.toString(arr));        System.out.println(isSorted(arr, 0));    }}\n```\n\nExpected output: false[10, 20, 30, 40, 50]true"
+    },
+    {
+      "question": "What are the time and auxiliary space complexities of recursive searches?",
+      "answer": "Answer: Recursive linear search requires O(n) time and O(n) call-stack space in the worst case, with O(1) best-case time. Recursive binary search requires O(log n) time and O(log n) call-stack space in the worst case for sorted input, with O(1) best-case time. The sortedness check itself takes O(n) time and O(n) stack space in the worst case. Any sorting cost is additional. These complexity details supplement the search examples."
+    },
+    {
+      "question": "How can recursion be applied to strings?",
+      "answer": "Answer: A string problem can be reduced by processing one character and passing the remaining substring to the same method. The method stops when there are no characters left to process or when a single character remains."
+    },
+    {
+      "question": "What are charAt(), substring() and length() in Java?",
+      "answer": "Answer: The charAt method retrieves a character at a specified zero-based index. The substring method with one argument returns the suffix starting from that index. The length method returns the number of UTF-16 code units. For basic strings such as JAVA, these correspond to the characters shown. Code:\n\n```java\nString str = \"JAVA\";System.out.println(str.charAt(0));System.out.println(str.substring(1));System.out.println(str.length());\n```\n\nExpected output: JAVA4"
+    },
+    {
+      "question": "How does recursive string reversal work?",
+      "answer": "Answer: To reverse a string, separate the first character and recursively reverse the remaining substring. Append the first character to the returned reversed substring. A string of length zero or one is returned unchanged. Code:\n\n```java\nstatic String reverse(String str) {    if (str.length() <= 1) return str;    return reverse(str.substring(1)) + str.charAt(0);}\n```"
+    },
+    {
+      "question": "How does the call stack reverse the string JAVA?",
+      "answer": "Answer: During the recursive calls, each first character waits for the remaining substring to be reversed. The final single-character string returns immediately. As the calls unwind, the waiting characters are appended in reverse order. Execution trace: Calls:reverse(\"JAVA\") = reverse(\"AVA\") + Jreverse(\"AVA\") = reverse(\"VA\") + Areverse(\"VA\") = reverse(\"A\") + Vreverse(\"A\") = \"A\"Returns:\"A\" -> \"AV\" -> \"AVA\" -> \"AVAJ\""
+    },
+    {
+      "question": "How can string reversal be implemented in a complete Java program?",
+      "answer": "Answer: The recursive method returns the reversed string to the main method. The example also checks a single character and an empty string to confirm that the base condition handles both cases. ReverseDemo.java:\n\n```java\npublic class ReverseDemo {    static String reverse(String str) {        if (str.length() <= 1) return str;        return reverse(str.substring(1)) + str.charAt(0);    }    public static void main(String[] args) {        System.out.println(reverse(\"JAVA\"));        System.out.println(reverse(\"A\"));        System.out.println(\"[\" + reverse(\"\") + \"]\");    }}\n```\n\nExpected output: AVAJA[]"
+    },
+    {
+      "question": "What is a palindrome and how can it be checked recursively?",
+      "answer": "Answer: A palindrome reads the same from left to right and right to left. Compare the characters at the two ends. If they differ, return false. Otherwise, move the left index forward and the right index backward. When the indices meet or cross, return true. The following solved example uses exact case-sensitive character comparisons, without removing spaces or punctuation. PalindromeDemo.java:\n\n```java\npublic class PalindromeDemo {    static boolean isPalindrome(String str,                                int left, int right) {        if (left >= right) return true;        if (str.charAt(left) != str.charAt(right)) {            return false;        }        return isPalindrome(str, left + 1, right - 1);    }    public static void main(String[] args) {        String a = \"madam\";        String b = \"java\";        System.out.println(isPalindrome(a, 0, a.length() - 1));        System.out.println(isPalindrome(b, 0, b.length() - 1));    }}\n```\n\nExpected output: truefalse"
+    },
+    {
+      "question": "What are the important rules for writing recursive methods?",
+      "answer": "Answer: Identify the base condition, define how each recursive call reduces the remaining problem, and return the result of the recursive call when needed. Check array or string boundaries before accessing elements. For large inputs, consider iterative approaches to avoid exhausting the call stack. The substring-based reversal is simple for learning, but repeated substring creation and concatenation can require quadratic time and allocation for long strings."
+    }
+  ]
+}
