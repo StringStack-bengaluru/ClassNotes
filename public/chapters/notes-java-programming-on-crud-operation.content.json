@@ -1,0 +1,127 @@
+{
+  "title": "Notes Java Programming On Crud Operation",
+  "itemsPerPage": 2,
+  "source": "notes-java-programming-on-crud-operation.docx",
+  "items": [
+    {
+      "question": "What are CRUD operations in JDBC?",
+      "answer": "Answer: CRUD stands for Create, Read, Update and Delete. These operations insert, retrieve, modify and remove database records. JDBC provides a common workflow for each operation; the SQL and the way its result is processed depend on the requirement. CRUD operations: INSERT -> Create a recordSELECT -> Read recordsUPDATE -> Modify recordsDELETE -> Remove records"
+    },
+    {
+      "question": "What database structure is required for student CRUD operations?",
+      "answer": "Answer: The college database contains a student table with id, name and marks. The primary key uniquely identifies each student. The following setup and student records are illustrative examples used consistently throughout these notes. Use an empty practice table for the sequential examples. SQL setup:\n\n```java\nCREATE DATABASE IF NOT EXISTS college;USE college;CREATE TABLE IF NOT EXISTS student (    id INT PRIMARY KEY,    name VARCHAR(100) NOT NULL,    marks INT NOT NULL);\n```"
+    },
+    {
+      "question": "What are the common steps for executing JDBC operations?",
+      "answer": "Answer: Load or discover the driver, establish a connection, create a statement, execute SQL, process the returned result, and close JDBC resources. Connector/J must be available on the runtime classpath. Explicit driver loading is normally optional for JDBC 4-compatible drivers. Connection steps (inside a method):\n\n```java\nClass.forName(\"com.mysql.cj.jdbc.Driver\");Connection con = DriverManager.getConnection(    url, username, password);\n```"
+    },
+    {
+      "question": "What is a Statement in JDBC?",
+      "answer": "Answer: Statement is an interface in java.sql. A Connection creates a Statement object using createStatement(). A complete SQL string is supplied when executing a command. It is suitable for fixed SQL without untrusted input. Code:\n\n```java\nStatement st = con.createStatement();String sql = \"INSERT INTO student VALUES \"           + \"(101, 'Ravi', 90)\";int rows = st.executeUpdate(sql);System.out.println(rows);\n```\n\nExpected output: 1"
+    },
+    {
+      "question": "Why is PreparedStatement required for dynamic data?",
+      "answer": "Answer: Applications receive values from users at runtime. Constructing SQL by joining user input into a string can cause quoting errors and SQL injection vulnerabilities. PreparedStatement separates the SQL structure from parameter values. A question mark represents a value to bind later. It also supports reusing the same SQL template with different values. Code:\n\n```java\nString sql = \"INSERT INTO student \"           + \"(id, name, marks) VALUES (?, ?, ?)\";PreparedStatement ps = con.prepareStatement(sql);\n```"
+    },
+    {
+      "question": "How are values assigned to placeholders?",
+      "answer": "Answer: Use the setter method corresponding to the SQL value type. Parameter numbering starts at 1, not 0. For this INSERT statement, parameter 1 is id, parameter 2 is name and parameter 3 is marks. Bind all required parameters before execution. Code:\n\n```java\nps.setInt(1, 102);ps.setString(2, \"Anu\");ps.setInt(3, 85);int rows = ps.executeUpdate();System.out.println(rows);\n```\n\nExpected output: 1"
+    },
+    {
+      "question": "What is the difference between Statement and PreparedStatement?",
+      "answer": "Answer: Statement receives a complete SQL command at execution time. PreparedStatement receives its SQL template when created and can bind parameter values before execution. PreparedStatement extends Statement. It is preferred for user-supplied values and repeated execution. Whether the database actually precompiles or caches the statement depends on driver and server configuration. Syntax comparison (alternative examples):\n\n```java\n// StatementStatement st = con.createStatement();st.executeUpdate(\"DELETE FROM student WHERE id = 101\");// PreparedStatementPreparedStatement ps = con.prepareStatement(    \"DELETE FROM student WHERE id = ?\");ps.setInt(1, 101);ps.executeUpdate();\n```"
+    },
+    {
+      "question": "Why does PreparedStatement.executeUpdate() not require SQL again?",
+      "answer": "Answer: The SQL template has already been provided to prepareStatement(). After binding parameters, call the no-argument executeUpdate() method. For SELECT, use the no-argument executeQuery() method. Do not pass a new SQL string to a prepared statement."
+    },
+    {
+      "question": "How can a complete JDBC program insert student data dynamically?",
+      "answer": "Answer: Scanner reads the student identifier, name and marks. PreparedStatement binds these values and executes the INSERT. Environment variables DB_USER and DB_PASSWORD must contain valid credentials, and the Connector/J JAR must be configured. Try-with-resources closes the connection and statement automatically. The example assumes id 101 is not already present. InsertStudent.java:\n\n```java\nimport java.sql.*;import java.util.Scanner;public class InsertStudent {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        String user = System.getenv(\"DB_USER\");        String pass = System.getenv(\"DB_PASSWORD\");        String sql = \"INSERT INTO student \"                   + \"(id, name, marks) VALUES (?, ?, ?)\";        try (Scanner sc = new Scanner(System.in);             Connection con = DriverManager.getConnection(                 url, user, pass);             PreparedStatement ps = con.prepareStatement(sql)) {            System.out.print(\"Enter id: \");            int id = Integer.parseInt(sc.nextLine());            System.out.print(\"Enter name: \");            String name = sc.nextLine();            System.out.print(\"Enter marks: \");            int marks = Integer.parseInt(sc.nextLine());            ps.setInt(1, id);            ps.setString(2, name);            ps.setInt(3, marks);            System.out.println(\"Rows inserted: \"                + ps.executeUpdate());        } catch (SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: Enter id: 101Enter name: RaviEnter marks: 90Rows inserted: 1"
+    },
+    {
+      "question": "Why can Scanner.nextLine() return an empty string after nextInt()?",
+      "answer": "Answer: nextInt() reads the numeric token but leaves the following newline in the input buffer. nextLine() then reads the remainder of that line. Consume the leftover newline before reading a full name, or use nextLine() for all input and parse numeric values as in the preceding program. Code:\n\n```java\nint id = sc.nextInt();sc.nextLine(); // Consume the remaining newlineString name = sc.nextLine();int marks = sc.nextInt();\n```"
+    },
+    {
+      "question": "How can student marks be updated using JDBC?",
+      "answer": "Answer: UPDATE changes existing records. The WHERE condition identifies the intended student. For dynamic marks and id, bind the marks first and the id second, following the order of placeholders. Without WHERE, the update may affect every row. SQL example:\n\n```java\nUPDATE student SET marks = 95 WHERE id = 101;\n```\n\nUpdateStudent.java:\n\n```java\nimport java.sql.*;import java.util.Scanner;public class UpdateStudent {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        String user = System.getenv(\"DB_USER\");        String pass = System.getenv(\"DB_PASSWORD\");        String sql = \"UPDATE student SET marks = ? \"                   + \"WHERE id = ?\";        try (Scanner sc = new Scanner(System.in);             Connection con = DriverManager.getConnection(                 url, user, pass);             PreparedStatement ps = con.prepareStatement(sql)) {            System.out.print(\"Enter student id: \");            int id = sc.nextInt();            System.out.print(\"Enter new marks: \");            int marks = sc.nextInt();            ps.setInt(1, marks);            ps.setInt(2, id);            System.out.println(\"Rows updated: \"                + ps.executeUpdate());        } catch (SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: Enter student id: 101Enter new marks: 95Rows updated: 1"
+    },
+    {
+      "question": "How can multiple columns be updated in a single query?",
+      "answer": "Answer: Separate assignments with commas in the SET clause. Bind the name, marks and id in the same order in which their placeholders appear. The WHERE clause remains essential when the update should affect only a particular student. Code:\n\n```java\nString sql = \"UPDATE student SET name = ?, marks = ? \"           + \"WHERE id = ?\";PreparedStatement ps = con.prepareStatement(sql);ps.setString(1, \"Ravi Kumar\");ps.setInt(2, 95);ps.setInt(3, 101);int rows = ps.executeUpdate();\n```"
+    },
+    {
+      "question": "How is a student record deleted using JDBC?",
+      "answer": "Answer: DELETE removes existing rows. Use a parameterized WHERE clause to identify the required student. The following program deletes the selected record and reports the update count. In the example, id 101 exists before execution. DeleteStudent.java:\n\n```java\nimport java.sql.*;import java.util.Scanner;public class DeleteStudent {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        String user = System.getenv(\"DB_USER\");        String pass = System.getenv(\"DB_PASSWORD\");        String sql = \"DELETE FROM student WHERE id = ?\";        try (Scanner sc = new Scanner(System.in);             Connection con = DriverManager.getConnection(                 url, user, pass);             PreparedStatement ps = con.prepareStatement(sql)) {            System.out.print(\"Enter student id: \");            ps.setInt(1, sc.nextInt());            System.out.println(\"Rows deleted: \"                + ps.executeUpdate());        } catch (SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: Enter student id: 101Rows deleted: 1"
+    },
+    {
+      "question": "What does executeUpdate() return for INSERT, UPDATE and DELETE?",
+      "answer": "Answer: It returns an integer update count. A successful single-row INSERT or DELETE normally returns 1. A DELETE with no matching row returns 0. UPDATE counts depend on driver settings and whether matching or changed rows are reported. A count of 0 is not automatically an exception. A constraint violation or invalid query can throw SQLException."
+    },
+    {
+      "question": "How can sample records be prepared for SELECT operations?",
+      "answer": "Answer: The following SQL prepares three example records for the remaining retrieval examples. These identifiers must not already exist. The SELECT outputs assume the table contains exactly these three records. Sample data:\n\n```java\nINSERT INTO student (id, name, marks) VALUES    (201, 'Asha', 90),    (202, 'Ravi', 75),    (203, 'Neha', 85);\n```"
+    },
+    {
+      "question": "How is SELECT different from INSERT, UPDATE and DELETE?",
+      "answer": "Answer: SELECT retrieves rows without modifying the database. Use executeQuery() to execute a SELECT statement. It returns a ResultSet instead of an integer update count. A ResultSet provides access to the returned columns and rows. Code:\n\n```java\nStatement st = con.createStatement();ResultSet rs = st.executeQuery(    \"SELECT id, name, marks FROM student ORDER BY id\");\n```"
+    },
+    {
+      "question": "What is a ResultSet cursor?",
+      "answer": "Answer: A ResultSet cursor identifies the current row. Initially it is positioned before the first row. Call next() to move to the next row. The method returns true if a row is available and false when there are no more rows. The default result set is forward-only, so previous() is not generally supported. Cursor movement: Initial position: before first row |next() -> true v 201 Asha 90next() -> true 202 Ravi 75next() -> true 203 Neha 85next() -> false after last row"
+    },
+    {
+      "question": "How are column values accessed from a ResultSet?",
+      "answer": "Answer: Getter methods retrieve the value from the current row using either a column label or a one-based column position. Use getInt() for integer data and getString() for text. A cursor must be positioned on a valid row before reading values. Code:\n\n```java\nif (rs.next()) {    int id = rs.getInt(\"id\");    String name = rs.getString(\"name\");    int marks = rs.getInt(\"marks\");    System.out.println(id + \" \" + name + \" \" + marks);}\n```\n\nExpected output: 201 Asha 90"
+    },
+    {
+      "question": "How can all student records be displayed using JDBC?",
+      "answer": "Answer: Use a while loop with ResultSet.next() as its condition. It visits each returned row once and stops automatically at the end. ORDER BY makes the display order deterministic. Try-with-resources closes the ResultSet before the Statement and Connection. SelectStudents.java:\n\n```java\nimport java.sql.*;import java.util.Scanner;public class SelectStudents {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        String user = System.getenv(\"DB_USER\");        String pass = System.getenv(\"DB_PASSWORD\");        String sql = \"SELECT id, name, marks FROM student \"                   + \"ORDER BY id\";        try (Connection con = DriverManager.getConnection(                 url, user, pass);             Statement st = con.createStatement();             ResultSet rs = st.executeQuery(sql)) {            while (rs.next()) {                System.out.println(rs.getInt(\"id\") + \" \"                    + rs.getString(\"name\") + \" \"                    + rs.getInt(\"marks\"));            }        } catch (SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: 201 Asha 90202 Ravi 75203 Neha 85"
+    },
+    {
+      "question": "How can a particular student be searched using PreparedStatement?",
+      "answer": "Answer: A SELECT query can contain a dynamic WHERE condition. Prepare the query, bind the required id, then executeQuery(). Since id is a primary key, at most one row is returned. An if condition is sufficient for this lookup. SearchStudent.java:\n\n```java\nimport java.sql.*;import java.util.Scanner;public class SearchStudent {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        String user = System.getenv(\"DB_USER\");        String pass = System.getenv(\"DB_PASSWORD\");        String sql = \"SELECT id, name, marks FROM student \"                   + \"WHERE id = ?\";        try (Scanner sc = new Scanner(System.in);             Connection con = DriverManager.getConnection(                 url, user, pass);             PreparedStatement ps = con.prepareStatement(sql)) {            System.out.print(\"Enter student id: \");            ps.setInt(1, sc.nextInt());            try (ResultSet rs = ps.executeQuery()) {                if (rs.next()) {                    System.out.println(rs.getInt(\"id\") + \" \"                        + rs.getString(\"name\") + \" \"                        + rs.getInt(\"marks\"));                } else {                    System.out.println(\"Student not found\");                }            }        } catch (SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: Enter student id: 202202 Ravi 75"
+    },
+    {
+      "question": "How can records be filtered using dynamic marks?",
+      "answer": "Answer: Use a placeholder in the WHERE clause for the minimum marks. A while loop is required because several students may meet the condition. For the sample data, the following query returns Asha and Neha. Code:\n\n```java\nString sql = \"SELECT id, name, marks FROM student \"           + \"WHERE marks >= ? ORDER BY id\";try (PreparedStatement ps = con.prepareStatement(sql)) {    ps.setInt(1, 80);    try (ResultSet rs = ps.executeQuery()) {        while (rs.next()) {            System.out.println(rs.getString(\"name\"));        }    }}\n```\n\nExpected output: AshaNeha"
+    },
+    {
+      "question": "Why should JDBC resources be closed?",
+      "answer": "Answer: Open connections, statements and result sets consume database and application resources. Close the ResultSet first, then its Statement and finally the Connection. Explicit cleanup must also happen if an exception occurs. Try-with-resources is preferred because it automatically closes resources in reverse declaration order. Manual closing order:\n\n```java\nrs.close();st.close();con.close();\n```"
+    },
+    {
+      "question": "How can common JDBC exceptions be identified?",
+      "answer": "Answer: ClassNotFoundException indicates a missing or incorrectly named driver class. SQLException can indicate invalid credentials, unreachable servers, invalid SQL or constraints. Duplicate primary keys can cause SQLIntegrityConstraintViolationException. Inspect the exception message and SQLState, and avoid logging credentials. A private or final variable does not protect a hardcoded password. Diagnostic example:\n\n```java\ncatch (SQLException e) {    System.out.println(e.getSQLState());    System.out.println(e.getMessage());}\n```"
+    },
+    {
+      "question": "What is batch processing in JDBC?",
+      "answer": "Answer: Batch processing groups multiple data modification commands and submits them as a batch. Executing each command separately can require repeated database communication. Batching can reduce round trips and improve throughput. The exact network behavior depends on the driver and configuration; one batch call does not guarantee a single network packet. Execution comparison: Individual execution:Java -> SQL 1 -> DatabaseJava -> SQL 2 -> DatabaseJava -> SQL 3 -> DatabaseBatch execution:Java -> [SQL 1, SQL 2, SQL 3] -> Database"
+    },
+    {
+      "question": "How does Statement.addBatch() work?",
+      "answer": "Answer: Create a Statement and add each complete SQL command using addBatch(sql). Execute the queued commands using executeBatch(). Unlike executeUpdate(), executeBatch() returns an int array of update counts corresponding to the commands. The sample IDs must be unused. StatementBatch.java:\n\n```java\nimport java.sql.*;import java.util.Scanner;public class StatementBatch {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        String user = System.getenv(\"DB_USER\");        String pass = System.getenv(\"DB_PASSWORD\");        try (Connection con = DriverManager.getConnection(                 url, user, pass);             Statement st = con.createStatement()) {            st.addBatch(\"INSERT INTO student VALUES \"                + \"(301, 'Kiran', 88)\");            st.addBatch(\"INSERT INTO student VALUES \"                + \"(302, 'Meena', 91)\");            st.addBatch(\"INSERT INTO student VALUES \"                + \"(303, 'Arun', 78)\");            int[] counts = st.executeBatch();            System.out.println(java.util.Arrays.toString(counts));        } catch (SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: [1, 1, 1]"
+    },
+    {
+      "question": "How can PreparedStatement be used for batch insertion?",
+      "answer": "Answer: Prepare the INSERT template once. Bind a complete set of values and call addBatch() for each student. Then executeBatch() submits the accumulated parameter sets. PreparedStatement is particularly useful when many records share the same SQL structure. PreparedBatch.java:\n\n```java\nimport java.sql.*;import java.util.Scanner;public class PreparedBatch {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        String user = System.getenv(\"DB_USER\");        String pass = System.getenv(\"DB_PASSWORD\");        String sql = \"INSERT INTO student \"                   + \"(id, name, marks) VALUES (?, ?, ?)\";        try (Connection con = DriverManager.getConnection(                 url, user, pass);             PreparedStatement ps = con.prepareStatement(sql)) {            int[] ids = {401, 402, 403};            String[] names = {\"Asha\", \"Ravi\", \"Neha\"};            int[] marks = {90, 75, 85};            for (int i = 0; i < ids.length; i++) {                ps.setInt(1, ids[i]);                ps.setString(2, names[i]);                ps.setInt(3, marks[i]);                ps.addBatch();            }            int[] counts = ps.executeBatch();            System.out.println(java.util.Arrays.toString(counts));        } catch (SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: [1, 1, 1]"
+    },
+    {
+      "question": "How should batch execution results be interpreted?",
+      "answer": "Answer: Each array element corresponds to a submitted command. Nonnegative values indicate an update count. Statement.SUCCESS_NO_INFO (-2) indicates success without a known count. Statement.EXECUTE_FAILED (-3) indicates failure when the driver continues processing. A BatchUpdateException can provide partial update counts. Do not assume every result is always 1 or that failed commands always return 0. Code:\n\n```java\nfor (int count : counts) {    if (count == Statement.SUCCESS_NO_INFO) {        System.out.println(\"Success; count unknown\");    } else if (count == Statement.EXECUTE_FAILED) {        System.out.println(\"Failed\");    } else {        System.out.println(\"Affected rows: \" + count);    }}\n```"
+    },
+    {
+      "question": "What happens if a duplicate primary key occurs during batch processing?",
+      "answer": "Answer: The database rejects the duplicate key. A BatchUpdateException may be thrown, and some earlier commands may already have succeeded. Batch execution alone does not guarantee atomicity. If all commands must succeed together, use a transaction and roll back on failure. Choose a manageable batch size for large datasets."
+    },
+    {
+      "question": "What is a transaction in JDBC?",
+      "answer": "Answer: A transaction groups related operations into a logical unit. For example, transferring money requires both a debit and a credit to succeed together. If either fails, the transaction should be rolled back. JDBC supports disabling auto-commit, committing successful work and rolling back failed work. This is an introductory transaction concept; batch processing and transactions serve different purposes. Illustrative transaction structure: con.setAutoCommit(false);try { // Execute related database operations con.commit();} catch (SQLException e) { con.rollback(); throw e;}"
+    },
+    {
+      "question": "How can the correct JDBC method be selected for a requirement?",
+      "answer": "Answer: Choose Statement for fixed SQL, PreparedStatement for parameterized SQL, executeUpdate for data modifications, executeQuery for SELECT, and executeBatch for grouped modifications. Use ResultSet to read returned rows, and close resources safely. For an all-or-nothing requirement, explicitly manage a transaction."
+    }
+  ]
+}

@@ -1,0 +1,3588 @@
+{
+  "title": "Notes Java Programming On Crud Operation",
+  "mode": "document",
+  "source": "notes-java-programming-on-crud-operation.docx",
+  "pageCount": 8,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What are CRUD operations in JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CRUD stands for Create, Read, Update and Delete. These operations insert, retrieve, modify and remove database records. JDBC provides a common workflow for each operation; the SQL and the way its result is processed depend on the requirement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "CRUD operations:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "INSERT  -> Create a record\nSELECT  -> Read records\nUPDATE  -> Modify records\nDELETE  -> Remove records"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What database structure is required for student CRUD operations?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The college database contains a student table with id, name and marks. The primary key uniquely identifies each student. The following setup and student records are illustrative examples used consistently throughout these notes. Use an empty practice table for the sequential examples.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL setup:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE DATABASE IF NOT EXISTS college;\nUSE college;\nCREATE TABLE IF NOT EXISTS student (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    marks INT NOT NULL\n);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What are the common steps for executing JDBC operations?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Load or discover the driver, establish a connection, create a statement, execute SQL, process the returned result, and close JDBC resources. Connector/J must be available on the runtime classpath. Explicit driver loading is normally optional for JDBC 4-compatible drivers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Connection steps (inside a method):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Class.forName(\"com.mysql.cj.jdbc.Driver\");\nConnection con = DriverManager.getConnection(\n    url, username, password);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is a Statement in JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Statement is an interface in java.sql. A Connection creates a Statement object using createStatement(). A complete SQL string is supplied when executing a command. It is suitable for fixed SQL without untrusted input.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Statement st = con.createStatement();\nString sql = \"INSERT INTO student VALUES \"\n           + \"(101, 'Ravi', 90)\";\nint rows = st.executeUpdate(sql);\nSystem.out.println(rows);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. Why is PreparedStatement required for dynamic data?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Applications receive values from users at runtime. Constructing SQL by joining user input into a string can cause quoting errors and SQL injection vulnerabilities. PreparedStatement separates the SQL structure from parameter values. A question mark represents a value to bind later. It also supports reusing the same SQL template with different values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "String sql = \"INSERT INTO student \"\n           + \"(id, name, marks) VALUES (?, ?, ?)\";\nPreparedStatement ps = con.prepareStatement(sql);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How are values assigned to placeholders?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use the setter method corresponding to the SQL value type. Parameter numbering starts at 1, not 0. For this INSERT statement, parameter 1 is id, parameter 2 is name and parameter 3 is marks. Bind all required parameters before execution.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "ps.setInt(1, 102);\nps.setString(2, \"Anu\");\nps.setInt(3, 85);\nint rows = ps.executeUpdate();\nSystem.out.println(rows);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is the difference between Statement and PreparedStatement?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Statement receives a complete SQL command at execution time. PreparedStatement receives its SQL template when created and can bind parameter values before execution. PreparedStatement extends Statement. It is preferred for user-supplied values and repeated execution. Whether the database actually precompiles or caches the statement depends on driver and server configuration.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Syntax comparison (alternative examples):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "// Statement\nStatement st = con.createStatement();\nst.executeUpdate(\"DELETE FROM student WHERE id = 101\");\n\n// PreparedStatement\nPreparedStatement ps = con.prepareStatement(\n    \"DELETE FROM student WHERE id = ?\");\nps.setInt(1, 101);\nps.executeUpdate();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. Why does PreparedStatement.executeUpdate() not require SQL again?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The SQL template has already been provided to prepareStatement(). After binding parameters, call the no-argument executeUpdate() method. For SELECT, use the no-argument executeQuery() method. Do not pass a new SQL string to a prepared statement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How can a complete JDBC program insert student data dynamically?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Scanner reads the student identifier, name and marks. PreparedStatement binds these values and executes the INSERT. Environment variables DB_USER and DB_PASSWORD must contain valid credentials, and the Connector/J JAR must be configured. Try-with-resources closes the connection and statement automatically. The example assumes id 101 is not already present.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "InsertStudent.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.util.Scanner;\n\npublic class InsertStudent {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"INSERT INTO student \"\n                   + \"(id, name, marks) VALUES (?, ?, ?)\";\n        try (Scanner sc = new Scanner(System.in);\n             Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            System.out.print(\"Enter id: \");\n            int id = Integer.parseInt(sc.nextLine());\n            System.out.print(\"Enter name: \");\n            String name = sc.nextLine();\n            System.out.print(\"Enter marks: \");\n            int marks = Integer.parseInt(sc.nextLine());\n            ps.setInt(1, id);\n            ps.setString(2, name);\n            ps.setInt(3, marks);\n            System.out.println(\"Rows inserted: \"\n                + ps.executeUpdate());\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Enter id: 101\nEnter name: Ravi\nEnter marks: 90\nRows inserted: 1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Why can Scanner.nextLine() return an empty string after nextInt()?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "nextInt() reads the numeric token but leaves the following newline in the input buffer. nextLine() then reads the remainder of that line. Consume the leftover newline before reading a full name, or use nextLine() for all input and parse numeric values as in the preceding program.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "int id = sc.nextInt();\nsc.nextLine(); // Consume the remaining newline\nString name = sc.nextLine();\nint marks = sc.nextInt();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How can student marks be updated using JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "UPDATE changes existing records. The WHERE condition identifies the intended student. For dynamic marks and id, bind the marks first and the id second, following the order of placeholders. Without WHERE, the update may affect every row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "UPDATE student SET marks = 95 WHERE id = 101;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "UpdateStudent.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.util.Scanner;\n\npublic class UpdateStudent {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"UPDATE student SET marks = ? \"\n                   + \"WHERE id = ?\";\n        try (Scanner sc = new Scanner(System.in);\n             Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            System.out.print(\"Enter student id: \");\n            int id = sc.nextInt();\n            System.out.print(\"Enter new marks: \");\n            int marks = sc.nextInt();\n            ps.setInt(1, marks);\n            ps.setInt(2, id);\n            System.out.println(\"Rows updated: \"\n                + ps.executeUpdate());\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Enter student id: 101\nEnter new marks: 95\nRows updated: 1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How can multiple columns be updated in a single query?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Separate assignments with commas in the SET clause. Bind the name, marks and id in the same order in which their placeholders appear. The WHERE clause remains essential when the update should affect only a particular student.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "String sql = \"UPDATE student SET name = ?, marks = ? \"\n           + \"WHERE id = ?\";\nPreparedStatement ps = con.prepareStatement(sql);\nps.setString(1, \"Ravi Kumar\");\nps.setInt(2, 95);\nps.setInt(3, 101);\nint rows = ps.executeUpdate();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How is a student record deleted using JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DELETE removes existing rows. Use a parameterized WHERE clause to identify the required student. The following program deletes the selected record and reports the update count. In the example, id 101 exists before execution.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DeleteStudent.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.util.Scanner;\n\npublic class DeleteStudent {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"DELETE FROM student WHERE id = ?\";\n        try (Scanner sc = new Scanner(System.in);\n             Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            System.out.print(\"Enter student id: \");\n            ps.setInt(1, sc.nextInt());\n            System.out.println(\"Rows deleted: \"\n                + ps.executeUpdate());\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Enter student id: 101\nRows deleted: 1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. What does executeUpdate() return for INSERT, UPDATE and DELETE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "It returns an integer update count. A successful single-row INSERT or DELETE normally returns 1. A DELETE with no matching row returns 0. UPDATE counts depend on driver settings and whether matching or changed rows are reported. A count of 0 is not automatically an exception. A constraint violation or invalid query can throw SQLException.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How can sample records be prepared for SELECT operations?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following SQL prepares three example records for the remaining retrieval examples. These identifiers must not already exist. The SELECT outputs assume the table contains exactly these three records.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample data:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "INSERT INTO student (id, name, marks) VALUES\n    (201, 'Asha', 90),\n    (202, 'Ravi', 75),\n    (203, 'Neha', 85);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How is SELECT different from INSERT, UPDATE and DELETE?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SELECT retrieves rows without modifying the database. Use executeQuery() to execute a SELECT statement. It returns a ResultSet instead of an integer update count. A ResultSet provides access to the returned columns and rows.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Statement st = con.createStatement();\nResultSet rs = st.executeQuery(\n    \"SELECT id, name, marks FROM student ORDER BY id\");"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What is a ResultSet cursor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A ResultSet cursor identifies the current row. Initially it is positioned before the first row. Call next() to move to the next row. The method returns true if a row is available and false when there are no more rows. The default result set is forward-only, so previous() is not generally supported.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Cursor movement:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Initial position: before first row\n                 |\nnext() -> true   v  201  Asha  90\nnext() -> true      202  Ravi  75\nnext() -> true      203  Neha  85\nnext() -> false     after last row"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How are column values accessed from a ResultSet?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Getter methods retrieve the value from the current row using either a column label or a one-based column position. Use getInt() for integer data and getString() for text. A cursor must be positioned on a valid row before reading values.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "if (rs.next()) {\n    int id = rs.getInt(\"id\");\n    String name = rs.getString(\"name\");\n    int marks = rs.getInt(\"marks\");\n    System.out.println(id + \" \" + name + \" \" + marks);\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "201 Asha 90"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How can all student records be displayed using JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use a while loop with ResultSet.next() as its condition. It visits each returned row once and stops automatically at the end. ORDER BY makes the display order deterministic. Try-with-resources closes the ResultSet before the Statement and Connection.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SelectStudents.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.util.Scanner;\n\npublic class SelectStudents {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"SELECT id, name, marks FROM student \"\n                   + \"ORDER BY id\";\n        try (Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             Statement st = con.createStatement();\n             ResultSet rs = st.executeQuery(sql)) {\n            while (rs.next()) {\n                System.out.println(rs.getInt(\"id\") + \" \"\n                    + rs.getString(\"name\") + \" \"\n                    + rs.getInt(\"marks\"));\n            }\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "201 Asha 90\n202 Ravi 75\n203 Neha 85"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can a particular student be searched using PreparedStatement?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A SELECT query can contain a dynamic WHERE condition. Prepare the query, bind the required id, then executeQuery(). Since id is a primary key, at most one row is returned. An if condition is sufficient for this lookup.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SearchStudent.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.util.Scanner;\n\npublic class SearchStudent {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"SELECT id, name, marks FROM student \"\n                   + \"WHERE id = ?\";\n        try (Scanner sc = new Scanner(System.in);\n             Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            System.out.print(\"Enter student id: \");\n            ps.setInt(1, sc.nextInt());\n            try (ResultSet rs = ps.executeQuery()) {\n                if (rs.next()) {\n                    System.out.println(rs.getInt(\"id\") + \" \"\n                        + rs.getString(\"name\") + \" \"\n                        + rs.getInt(\"marks\"));\n                } else {\n                    System.out.println(\"Student not found\");\n                }\n            }\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Enter student id: 202\n202 Ravi 75"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can records be filtered using dynamic marks?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use a placeholder in the WHERE clause for the minimum marks. A while loop is required because several students may meet the condition. For the sample data, the following query returns Asha and Neha.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "String sql = \"SELECT id, name, marks FROM student \"\n           + \"WHERE marks >= ? ORDER BY id\";\ntry (PreparedStatement ps = con.prepareStatement(sql)) {\n    ps.setInt(1, 80);\n    try (ResultSet rs = ps.executeQuery()) {\n        while (rs.next()) {\n            System.out.println(rs.getString(\"name\"));\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Asha\nNeha"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. Why should JDBC resources be closed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Open connections, statements and result sets consume database and application resources. Close the ResultSet first, then its Statement and finally the Connection. Explicit cleanup must also happen if an exception occurs. Try-with-resources is preferred because it automatically closes resources in reverse declaration order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Manual closing order:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "rs.close();\nst.close();\ncon.close();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How can common JDBC exceptions be identified?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ClassNotFoundException indicates a missing or incorrectly named driver class. SQLException can indicate invalid credentials, unreachable servers, invalid SQL or constraints. Duplicate primary keys can cause SQLIntegrityConstraintViolationException. Inspect the exception message and SQLState, and avoid logging credentials. A private or final variable does not protect a hardcoded password.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Diagnostic example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "catch (SQLException e) {\n    System.out.println(e.getSQLState());\n    System.out.println(e.getMessage());\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What is batch processing in JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Batch processing groups multiple data modification commands and submits them as a batch. Executing each command separately can require repeated database communication. Batching can reduce round trips and improve throughput. The exact network behavior depends on the driver and configuration; one batch call does not guarantee a single network packet.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Execution comparison:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Individual execution:\nJava -> SQL 1 -> Database\nJava -> SQL 2 -> Database\nJava -> SQL 3 -> Database\n\nBatch execution:\nJava -> [SQL 1, SQL 2, SQL 3] -> Database"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How does Statement.addBatch() work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create a Statement and add each complete SQL command using addBatch(sql). Execute the queued commands using executeBatch(). Unlike executeUpdate(), executeBatch() returns an int array of update counts corresponding to the commands. The sample IDs must be unused.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "StatementBatch.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.util.Scanner;\n\npublic class StatementBatch {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        try (Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             Statement st = con.createStatement()) {\n            st.addBatch(\"INSERT INTO student VALUES \"\n                + \"(301, 'Kiran', 88)\");\n            st.addBatch(\"INSERT INTO student VALUES \"\n                + \"(302, 'Meena', 91)\");\n            st.addBatch(\"INSERT INTO student VALUES \"\n                + \"(303, 'Arun', 78)\");\n            int[] counts = st.executeBatch();\n            System.out.println(java.util.Arrays.toString(counts));\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "[1, 1, 1]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. How can PreparedStatement be used for batch insertion?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Prepare the INSERT template once. Bind a complete set of values and call addBatch() for each student. Then executeBatch() submits the accumulated parameter sets. PreparedStatement is particularly useful when many records share the same SQL structure.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "PreparedBatch.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.util.Scanner;\n\npublic class PreparedBatch {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"INSERT INTO student \"\n                   + \"(id, name, marks) VALUES (?, ?, ?)\";\n        try (Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            int[] ids = {401, 402, 403};\n            String[] names = {\"Asha\", \"Ravi\", \"Neha\"};\n            int[] marks = {90, 75, 85};\n            for (int i = 0; i < ids.length; i++) {\n                ps.setInt(1, ids[i]);\n                ps.setString(2, names[i]);\n                ps.setInt(3, marks[i]);\n                ps.addBatch();\n            }\n            int[] counts = ps.executeBatch();\n            System.out.println(java.util.Arrays.toString(counts));\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "[1, 1, 1]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. How should batch execution results be interpreted?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Each array element corresponds to a submitted command. Nonnegative values indicate an update count. Statement.SUCCESS_NO_INFO (-2) indicates success without a known count. Statement.EXECUTE_FAILED (-3) indicates failure when the driver continues processing. A BatchUpdateException can provide partial update counts. Do not assume every result is always 1 or that failed commands always return 0.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "for (int count : counts) {\n    if (count == Statement.SUCCESS_NO_INFO) {\n        System.out.println(\"Success; count unknown\");\n    } else if (count == Statement.EXECUTE_FAILED) {\n        System.out.println(\"Failed\");\n    } else {\n        System.out.println(\"Affected rows: \" + count);\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What happens if a duplicate primary key occurs during batch processing?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The database rejects the duplicate key. A BatchUpdateException may be thrown, and some earlier commands may already have succeeded. Batch execution alone does not guarantee atomicity. If all commands must succeed together, use a transaction and roll back on failure. Choose a manageable batch size for large datasets.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. What is a transaction in JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A transaction groups related operations into a logical unit. For example, transferring money requires both a debit and a credit to succeed together. If either fails, the transaction should be rolled back. JDBC supports disabling auto-commit, committing successful work and rolling back failed work. This is an introductory transaction concept; batch processing and transactions serve different purposes.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative transaction structure:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "con.setAutoCommit(false);\ntry {\n    // Execute related database operations\n    con.commit();\n} catch (SQLException e) {\n    con.rollback();\n    throw e;\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. How can the correct JDBC method be selected for a requirement?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Choose Statement for fixed SQL, PreparedStatement for parameterized SQL, executeUpdate for data modifications, executeQuery for SELECT, and executeBatch for grouped modifications. Use ResultSet to read returned rows, and close resources safely. For an all-or-nothing requirement, explicitly manage a transaction.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What are CRUD operations in JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CRUD stands for Create, Read, Update and Delete. These operations insert, retrieve, modify and remove database records. JDBC provides a common workflow for each operation; the SQL and the way its result is processed depend on the requirement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "CRUD operations:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "INSERT  -> Create a record\nSELECT  -> Read records\nUPDATE  -> Modify records\nDELETE  -> Remove records"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What database structure is required for student CRUD operations?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The college database contains a student table with id, name and marks. The primary key uniquely identifies each student. The following setup and student records are illustrative examples used consistently throughout these notes. Use an empty practice table for the sequential examples.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL setup:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE DATABASE IF NOT EXISTS college;\nUSE college;\nCREATE TABLE IF NOT EXISTS student (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    marks INT NOT NULL\n);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What are the common steps for executing JDBC operations?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Load or discover the driver, establish a connection, create a statement, execute SQL, process the returned result, and close JDBC resources. Connector/J must be available on the runtime classpath. Explicit driver loading is normally optional for JDBC 4-compatible drivers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Connection steps (inside a method):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Class.forName(\"com.mysql.cj.jdbc.Driver\");\nConnection con = DriverManager.getConnection(\n    url, username, password);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is a Statement in JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Statement is an interface in java.sql. A Connection creates a Statement object using createStatement(). A complete SQL string is supplied when executing a command. It is suitable for fixed SQL without untrusted input.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Statement st = con.createStatement();\nString sql = \"INSERT INTO student VALUES \"\n           + \"(101, 'Ravi', 90)\";\nint rows = st.executeUpdate(sql);\nSystem.out.println(rows);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. Why is PreparedStatement required for dynamic data?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Applications receive values from users at runtime. Constructing SQL by joining user input into a string can cause quoting errors and SQL injection vulnerabilities. PreparedStatement separates the SQL structure from parameter values. A question mark represents a value to bind later. It also supports reusing the same SQL template with different values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "String sql = \"INSERT INTO student \"\n           + \"(id, name, marks) VALUES (?, ?, ?)\";\nPreparedStatement ps = con.prepareStatement(sql);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How are values assigned to placeholders?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use the setter method corresponding to the SQL value type. Parameter numbering starts at 1, not 0. For this INSERT statement, parameter 1 is id, parameter 2 is name and parameter 3 is marks. Bind all required parameters before execution.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "ps.setInt(1, 102);\nps.setString(2, \"Anu\");\nps.setInt(3, 85);\nint rows = ps.executeUpdate();\nSystem.out.println(rows);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is the difference between Statement and PreparedStatement?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Statement receives a complete SQL command at execution time. PreparedStatement receives its SQL template when created and can bind parameter values before execution. PreparedStatement extends Statement. It is preferred for user-supplied values and repeated execution. Whether the database actually precompiles or caches the statement depends on driver and server configuration.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Syntax comparison (alternative examples):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "// Statement\nStatement st = con.createStatement();\nst.executeUpdate(\"DELETE FROM student WHERE id = 101\");\n\n// PreparedStatement\nPreparedStatement ps = con.prepareStatement(\n    \"DELETE FROM student WHERE id = ?\");\nps.setInt(1, 101);\nps.executeUpdate();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. Why does PreparedStatement.executeUpdate() not require SQL again?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The SQL template has already been provided to prepareStatement(). After binding parameters, call the no-argument executeUpdate() method. For SELECT, use the no-argument executeQuery() method. Do not pass a new SQL string to a prepared statement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How can a complete JDBC program insert student data dynamically?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Scanner reads the student identifier, name and marks. PreparedStatement binds these values and executes the INSERT. Environment variables DB_USER and DB_PASSWORD must contain valid credentials, and the Connector/J JAR must be configured. Try-with-resources closes the connection and statement automatically. The example assumes id 101 is not already present.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "InsertStudent.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.util.Scanner;\n\npublic class InsertStudent {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"INSERT INTO student \"\n                   + \"(id, name, marks) VALUES (?, ?, ?)\";\n        try (Scanner sc = new Scanner(System.in);\n             Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            System.out.print(\"Enter id: \");\n            int id = Integer.parseInt(sc.nextLine());\n            System.out.print(\"Enter name: \");\n            String name = sc.nextLine();\n            System.out.print(\"Enter marks: \");\n            int marks = Integer.parseInt(sc.nextLine());\n            ps.setInt(1, id);\n            ps.setString(2, name);\n            ps.setInt(3, marks);\n            System.out.println(\"Rows inserted: \"\n                + ps.executeUpdate());\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Enter id: 101\nEnter name: Ravi\nEnter marks: 90\nRows inserted: 1"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Why can Scanner.nextLine() return an empty string after nextInt()?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "nextInt() reads the numeric token but leaves the following newline in the input buffer. nextLine() then reads the remainder of that line. Consume the leftover newline before reading a full name, or use nextLine() for all input and parse numeric values as in the preceding program.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "int id = sc.nextInt();\nsc.nextLine(); // Consume the remaining newline\nString name = sc.nextLine();\nint marks = sc.nextInt();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How can student marks be updated using JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "UPDATE changes existing records. The WHERE condition identifies the intended student. For dynamic marks and id, bind the marks first and the id second, following the order of placeholders. Without WHERE, the update may affect every row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "UPDATE student SET marks = 95 WHERE id = 101;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "UpdateStudent.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.util.Scanner;\n\npublic class UpdateStudent {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"UPDATE student SET marks = ? \"\n                   + \"WHERE id = ?\";\n        try (Scanner sc = new Scanner(System.in);\n             Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            System.out.print(\"Enter student id: \");\n            int id = sc.nextInt();\n            System.out.print(\"Enter new marks: \");\n            int marks = sc.nextInt();\n            ps.setInt(1, marks);\n            ps.setInt(2, id);\n            System.out.println(\"Rows updated: \"\n                + ps.executeUpdate());\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Enter student id: 101\nEnter new marks: 95\nRows updated: 1"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How can multiple columns be updated in a single query?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Separate assignments with commas in the SET clause. Bind the name, marks and id in the same order in which their placeholders appear. The WHERE clause remains essential when the update should affect only a particular student.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "String sql = \"UPDATE student SET name = ?, marks = ? \"\n           + \"WHERE id = ?\";\nPreparedStatement ps = con.prepareStatement(sql);\nps.setString(1, \"Ravi Kumar\");\nps.setInt(2, 95);\nps.setInt(3, 101);\nint rows = ps.executeUpdate();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How is a student record deleted using JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DELETE removes existing rows. Use a parameterized WHERE clause to identify the required student. The following program deletes the selected record and reports the update count. In the example, id 101 exists before execution.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DeleteStudent.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.util.Scanner;\n\npublic class DeleteStudent {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"DELETE FROM student WHERE id = ?\";\n        try (Scanner sc = new Scanner(System.in);\n             Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            System.out.print(\"Enter student id: \");\n            ps.setInt(1, sc.nextInt());\n            System.out.println(\"Rows deleted: \"\n                + ps.executeUpdate());\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Enter student id: 101\nRows deleted: 1"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. What does executeUpdate() return for INSERT, UPDATE and DELETE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "It returns an integer update count. A successful single-row INSERT or DELETE normally returns 1. A DELETE with no matching row returns 0. UPDATE counts depend on driver settings and whether matching or changed rows are reported. A count of 0 is not automatically an exception. A constraint violation or invalid query can throw SQLException.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How can sample records be prepared for SELECT operations?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following SQL prepares three example records for the remaining retrieval examples. These identifiers must not already exist. The SELECT outputs assume the table contains exactly these three records.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample data:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "INSERT INTO student (id, name, marks) VALUES\n    (201, 'Asha', 90),\n    (202, 'Ravi', 75),\n    (203, 'Neha', 85);"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How is SELECT different from INSERT, UPDATE and DELETE?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SELECT retrieves rows without modifying the database. Use executeQuery() to execute a SELECT statement. It returns a ResultSet instead of an integer update count. A ResultSet provides access to the returned columns and rows.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Statement st = con.createStatement();\nResultSet rs = st.executeQuery(\n    \"SELECT id, name, marks FROM student ORDER BY id\");"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What is a ResultSet cursor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A ResultSet cursor identifies the current row. Initially it is positioned before the first row. Call next() to move to the next row. The method returns true if a row is available and false when there are no more rows. The default result set is forward-only, so previous() is not generally supported.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Cursor movement:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Initial position: before first row\n                 |\nnext() -> true   v  201  Asha  90\nnext() -> true      202  Ravi  75\nnext() -> true      203  Neha  85\nnext() -> false     after last row"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How are column values accessed from a ResultSet?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Getter methods retrieve the value from the current row using either a column label or a one-based column position. Use getInt() for integer data and getString() for text. A cursor must be positioned on a valid row before reading values.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "if (rs.next()) {\n    int id = rs.getInt(\"id\");\n    String name = rs.getString(\"name\");\n    int marks = rs.getInt(\"marks\");\n    System.out.println(id + \" \" + name + \" \" + marks);\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "201 Asha 90"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How can all student records be displayed using JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use a while loop with ResultSet.next() as its condition. It visits each returned row once and stops automatically at the end. ORDER BY makes the display order deterministic. Try-with-resources closes the ResultSet before the Statement and Connection.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SelectStudents.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.util.Scanner;\n\npublic class SelectStudents {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"SELECT id, name, marks FROM student \"\n                   + \"ORDER BY id\";\n        try (Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             Statement st = con.createStatement();\n             ResultSet rs = st.executeQuery(sql)) {\n            while (rs.next()) {\n                System.out.println(rs.getInt(\"id\") + \" \"\n                    + rs.getString(\"name\") + \" \"\n                    + rs.getInt(\"marks\"));\n            }\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "201 Asha 90\n202 Ravi 75\n203 Neha 85"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can a particular student be searched using PreparedStatement?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A SELECT query can contain a dynamic WHERE condition. Prepare the query, bind the required id, then executeQuery(). Since id is a primary key, at most one row is returned. An if condition is sufficient for this lookup.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SearchStudent.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.util.Scanner;\n\npublic class SearchStudent {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"SELECT id, name, marks FROM student \"\n                   + \"WHERE id = ?\";\n        try (Scanner sc = new Scanner(System.in);\n             Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            System.out.print(\"Enter student id: \");\n            ps.setInt(1, sc.nextInt());\n            try (ResultSet rs = ps.executeQuery()) {\n                if (rs.next()) {\n                    System.out.println(rs.getInt(\"id\") + \" \"\n                        + rs.getString(\"name\") + \" \"\n                        + rs.getInt(\"marks\"));\n                } else {\n                    System.out.println(\"Student not found\");\n                }\n            }\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Enter student id: 202\n202 Ravi 75"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can records be filtered using dynamic marks?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use a placeholder in the WHERE clause for the minimum marks. A while loop is required because several students may meet the condition. For the sample data, the following query returns Asha and Neha.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "String sql = \"SELECT id, name, marks FROM student \"\n           + \"WHERE marks >= ? ORDER BY id\";\ntry (PreparedStatement ps = con.prepareStatement(sql)) {\n    ps.setInt(1, 80);\n    try (ResultSet rs = ps.executeQuery()) {\n        while (rs.next()) {\n            System.out.println(rs.getString(\"name\"));\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Asha\nNeha"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. Why should JDBC resources be closed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Open connections, statements and result sets consume database and application resources. Close the ResultSet first, then its Statement and finally the Connection. Explicit cleanup must also happen if an exception occurs. Try-with-resources is preferred because it automatically closes resources in reverse declaration order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Manual closing order:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "rs.close();\nst.close();\ncon.close();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How can common JDBC exceptions be identified?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ClassNotFoundException indicates a missing or incorrectly named driver class. SQLException can indicate invalid credentials, unreachable servers, invalid SQL or constraints. Duplicate primary keys can cause SQLIntegrityConstraintViolationException. Inspect the exception message and SQLState, and avoid logging credentials. A private or final variable does not protect a hardcoded password.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Diagnostic example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "catch (SQLException e) {\n    System.out.println(e.getSQLState());\n    System.out.println(e.getMessage());\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What is batch processing in JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Batch processing groups multiple data modification commands and submits them as a batch. Executing each command separately can require repeated database communication. Batching can reduce round trips and improve throughput. The exact network behavior depends on the driver and configuration; one batch call does not guarantee a single network packet.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Execution comparison:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Individual execution:\nJava -> SQL 1 -> Database\nJava -> SQL 2 -> Database\nJava -> SQL 3 -> Database\n\nBatch execution:\nJava -> [SQL 1, SQL 2, SQL 3] -> Database"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How does Statement.addBatch() work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create a Statement and add each complete SQL command using addBatch(sql). Execute the queued commands using executeBatch(). Unlike executeUpdate(), executeBatch() returns an int array of update counts corresponding to the commands. The sample IDs must be unused.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "StatementBatch.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.util.Scanner;\n\npublic class StatementBatch {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        try (Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             Statement st = con.createStatement()) {\n            st.addBatch(\"INSERT INTO student VALUES \"\n                + \"(301, 'Kiran', 88)\");\n            st.addBatch(\"INSERT INTO student VALUES \"\n                + \"(302, 'Meena', 91)\");\n            st.addBatch(\"INSERT INTO student VALUES \"\n                + \"(303, 'Arun', 78)\");\n            int[] counts = st.executeBatch();\n            System.out.println(java.util.Arrays.toString(counts));\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "[1, 1, 1]"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. How can PreparedStatement be used for batch insertion?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Prepare the INSERT template once. Bind a complete set of values and call addBatch() for each student. Then executeBatch() submits the accumulated parameter sets. PreparedStatement is particularly useful when many records share the same SQL structure.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "PreparedBatch.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.util.Scanner;\n\npublic class PreparedBatch {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String user = System.getenv(\"DB_USER\");\n        String pass = System.getenv(\"DB_PASSWORD\");\n        String sql = \"INSERT INTO student \"\n                   + \"(id, name, marks) VALUES (?, ?, ?)\";\n        try (Connection con = DriverManager.getConnection(\n                 url, user, pass);\n             PreparedStatement ps = con.prepareStatement(sql)) {\n            int[] ids = {401, 402, 403};\n            String[] names = {\"Asha\", \"Ravi\", \"Neha\"};\n            int[] marks = {90, 75, 85};\n            for (int i = 0; i < ids.length; i++) {\n                ps.setInt(1, ids[i]);\n                ps.setString(2, names[i]);\n                ps.setInt(3, marks[i]);\n                ps.addBatch();\n            }\n            int[] counts = ps.executeBatch();\n            System.out.println(java.util.Arrays.toString(counts));\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "[1, 1, 1]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. How should batch execution results be interpreted?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Each array element corresponds to a submitted command. Nonnegative values indicate an update count. Statement.SUCCESS_NO_INFO (-2) indicates success without a known count. Statement.EXECUTE_FAILED (-3) indicates failure when the driver continues processing. A BatchUpdateException can provide partial update counts. Do not assume every result is always 1 or that failed commands always return 0.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "for (int count : counts) {\n    if (count == Statement.SUCCESS_NO_INFO) {\n        System.out.println(\"Success; count unknown\");\n    } else if (count == Statement.EXECUTE_FAILED) {\n        System.out.println(\"Failed\");\n    } else {\n        System.out.println(\"Affected rows: \" + count);\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What happens if a duplicate primary key occurs during batch processing?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The database rejects the duplicate key. A BatchUpdateException may be thrown, and some earlier commands may already have succeeded. Batch execution alone does not guarantee atomicity. If all commands must succeed together, use a transaction and roll back on failure. Choose a manageable batch size for large datasets.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. What is a transaction in JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A transaction groups related operations into a logical unit. For example, transferring money requires both a debit and a credit to succeed together. If either fails, the transaction should be rolled back. JDBC supports disabling auto-commit, committing successful work and rolling back failed work. This is an introductory transaction concept; batch processing and transactions serve different purposes.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative transaction structure:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "con.setAutoCommit(false);\ntry {\n    // Execute related database operations\n    con.commit();\n} catch (SQLException e) {\n    con.rollback();\n    throw e;\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. How can the correct JDBC method be selected for a requirement?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Choose Statement for fixed SQL, PreparedStatement for parameterized SQL, executeUpdate for data modifications, executeQuery for SELECT, and executeBatch for grouped modifications. Use ResultSet to read returned rows, and close resources safely. For an all-or-nothing requirement, explicitly manage a transaction.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
