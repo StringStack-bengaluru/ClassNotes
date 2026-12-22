@@ -1,0 +1,2812 @@
+{
+  "title": "Notes Java Jdbc Setup And Execution",
+  "mode": "document",
+  "source": "notes-java-jdbc-setup-and-execution.docx",
+  "pageCount": 7,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is required to develop a JDBC application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC (Java Database Connectivity) provides a standard Java API for communicating with databases. To connect to MySQL, install a JDK, a running MySQL server and the MySQL Connector/J driver. Eclipse is an optional IDE that simplifies Java project configuration. A database and a table must also be available.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How can a database and student table be created for JDBC practice?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create a schema named college and a table named student. The table contains id, name and marks. The id is the primary key, so each student must have a unique identifier.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL setup:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE DATABASE IF NOT EXISTS college;\nUSE college;\n\nCREATE TABLE student (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    marks INT NOT NULL\n);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is MySQL Connector/J?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Connector/J is the Java JDBC driver for MySQL. It implements the JDBC interfaces and handles communication with the MySQL server. A JAR (Java Archive) contains compiled classes and other resources. Download the Java connector, not Connector/C++, and extract the JAR if it is distributed in a ZIP archive.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How is a Java project created in Eclipse for JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Open File → New → Java Project. Enter a project name such as JDBC, select JDK 21, and keep the normal source and output folder layout. For this simple classpath-based example, deselect creation of module-info.java if offered, then click Finish. Modular projects can also use JDBC but require additional module configuration.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How is the MySQL connector added to the Eclipse build path?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Right-click the project and select New → Folder. Name it lib. Copy the downloaded Connector/J JAR into this folder. Right-click the JAR and select Build Path → Add to Build Path. Confirm that the JAR appears under Referenced Libraries. Copying the JAR alone does not necessarily add it to the classpath.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Project structure (illustrative):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "JDBC/\n  src/\n    com/stringstack/jdbc/\n      FirstProgram.java\n  lib/\n    mysql-connector-j-<version>.jar\n  JRE System Library\n  Referenced Libraries"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What are the Java naming conventions used in a JDBC project?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Packages generally use lowercase reverse-domain names, classes use PascalCase, methods and variables use camelCase, and constants use UPPER_SNAKE_CASE. These are conventions, not all compiler requirements. In Eclipse, right-click src → New → Package, then create a class inside the package with a main method.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "package com.stringstack.jdbc;\n\npublic class FirstProgram {\n    public static void main(String[] args) {\n        // JDBC operations\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What are the six steps of a JDBC insertion workflow?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Load or discover the driver, establish a connection, create a statement, execute the SQL, process the result or update count, and close the resources. Modern JDBC drivers are usually discovered automatically. Each stage depends on the preceding stage succeeding.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Architecture:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Java application\n    |  JDBC API\n    v\nMySQL Connector/J\n    |  Network connection\n    v\nMySQL server -> college -> student"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How is the MySQL driver explicitly loaded?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Class.forName is a static method of java.lang.Class. It loads and initializes the named class, which in this example is the MySQL JDBC driver. The fully qualified class name includes its package. Since JDBC 4, compatible drivers on the runtime classpath are generally registered automatically, so explicit loading is normally optional.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "try {\n    Class.forName(\"com.mysql.cj.jdbc.Driver\");\n    System.out.println(\"Driver loaded successfully\");\n} catch (ClassNotFoundException e) {\n    e.printStackTrace();\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Driver loaded successfully"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. Why does Class.forName require exception handling?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ClassNotFoundException is a checked exception. The compiler requires the caller to catch it or declare it using throws. The exception occurs at runtime if the named class cannot be found. Check the spelling, capitalization and runtime classpath. printStackTrace displays diagnostic information; it is useful during local development.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How is a database connection established?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "DriverManager is a class in java.sql. Its static getConnection method accepts the JDBC URL, username and password, selects a suitable registered driver, and returns a Connection interface reference. The actual object is supplied by the driver. SQLException must be handled or declared.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.Connection;\nimport java.sql.DriverManager;\n\n// Inside a method that handles SQLException:\nConnection con = DriverManager.getConnection(\n    \"jdbc:mysql://localhost:3306/college\",\n    username, password\n);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What are the components of the JDBC URL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The JDBC prefix identifies the API, mysql identifies the database driver protocol, localhost identifies the computer running MySQL, 3306 is the default MySQL TCP port, and college identifies the database. A port is a network endpoint number, not a memory address. The table name belongs in the SQL statement, not this URL.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example URL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "jdbc:mysql://localhost:3306/college\n     mysql      localhost  3306  college\n     protocol   host       port  schema"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. Why are static and final used for connection settings?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A static field belongs to the class and can be accessed directly from a static main method. A final field cannot be reassigned after initialization. Private restricts direct access from other classes but does not encrypt or securely store secrets. Use environment variables or a secret manager for credentials rather than hardcoding passwords.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "private static final String URL =\n    \"jdbc:mysql://localhost:3306/college\";\nprivate static final String USER =\n    System.getenv(\"DB_USER\");\nprivate static final String PASSWORD =\n    System.getenv(\"DB_PASSWORD\");"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How can the database connection be tested independently?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Before sending SQL, verify that the driver loads and the server accepts the credentials. Configure DB_USER and DB_PASSWORD in the Eclipse Run Configurations → Environment tab. Use the account that has permission to access the college schema.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.SQLException;\n\npublic class ConnectionTest {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        try {\n            Class.forName(\"com.mysql.cj.jdbc.Driver\");\n            System.out.println(\"Driver loaded successfully\");\n            try (Connection con = DriverManager.getConnection(\n                    url, System.getenv(\"DB_USER\"),\n                    System.getenv(\"DB_PASSWORD\"))) {\n                System.out.println(\"Connection successful\");\n            }\n        } catch (ClassNotFoundException | SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Driver loaded successfully\nConnection successful"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How is a Statement created using a Connection?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Statement is an interface in java.sql used to execute SQL. The createStatement method of Connection returns a Statement object supplied by the JDBC driver. A statement uses its associated connection to communicate with the server.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Statement st = con.createStatement();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. How is an INSERT query represented in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL can be stored as a String. The following fixed query inserts a student with id 101 and marks 90. SQL keywords are generally case-insensitive, but Java identifiers are case-sensitive and database or table name case sensitivity depends on MySQL configuration.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "String sql = \"INSERT INTO student (id, name, marks) \"\n           + \"VALUES (101, 'Ravi', 90)\";"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What does executeUpdate return?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The executeUpdate method executes a data modification statement and returns an int representing the affected row count. For a successful single-row INSERT, the count is normally 1. It can also execute UPDATE, DELETE and statements that return no result set. SELECT normally uses executeQuery, which returns a ResultSet.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "int rows = st.executeUpdate(sql);\nSystem.out.println(\"Rows inserted: \" + rows);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Rows inserted: 1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How can a complete JDBC program insert a fixed student record?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "This program uses the standard JDBC workflow and try-with-resources to close the statement and connection. It assumes that the student table exists and that id 101 is not already present. Supply valid credentials through environment variables.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.Statement;\nimport java.sql.SQLException;\n\npublic class FirstProgram {\n    private static final String URL =\n        \"jdbc:mysql://localhost:3306/college\";\n\n    public static void main(String[] args) {\n        String sql = \"INSERT INTO student (id, name, marks) \"\n                   + \"VALUES (101, 'Ravi', 90)\";\n        try {\n            Class.forName(\"com.mysql.cj.jdbc.Driver\");\n            try (Connection con = DriverManager.getConnection(\n                    URL, System.getenv(\"DB_USER\"),\n                    System.getenv(\"DB_PASSWORD\"));\n                 Statement st = con.createStatement()) {\n                int rows = st.executeUpdate(sql);\n                System.out.println(\"Rows inserted: \" + rows);\n            }\n        } catch (ClassNotFoundException | SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Rows inserted: 1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How can the inserted record be verified in MySQL Workbench?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Run a SELECT query in the college schema or refresh and query the table in Workbench. If the table was initially empty and the preceding insert succeeded, the following record will be returned.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT id, name, marks\nFROM college.student\nWHERE id = 101;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id   name   marks\n101  Ravi   90"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What happens if the same primary key is inserted twice?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The primary key requires unique IDs. Running the fixed insertion again with id 101 causes a duplicate-key error, commonly reported by Connector/J as SQLIntegrityConstraintViolationException. Use a different ID for a new student or intentionally update the existing row. Do not treat duplicate inserts as successful.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative error:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SQLIntegrityConstraintViolationException:\nDuplicate entry '101' for key 'PRIMARY'"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. Why should JDBC resources be closed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Connections and statements consume database and application resources. Close statements before the connection; close any ResultSet before its statement when explicitly managing resources. Closing resources does not itself secure a database against unauthorized access. Authentication, permissions and secure credential handling are also necessary.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "st.close();\ncon.close();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can JDBC resources be closed inside a finally block?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A finally block normally runs whether a try block completes successfully or throws an exception. Declare references before the try block, check for null before closing, and handle exceptions from each close separately so that a statement-close failure does not prevent connection cleanup. The following pattern is a solved manual-cleanup example.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\n\npublic class FinallyExample {\n    public static void main(String[] args) {\n        Connection con = null;\n        Statement st = null;\n        try {\n            con = DriverManager.getConnection(\n                \"jdbc:mysql://localhost:3306/college\",\n                System.getenv(\"DB_USER\"),\n                System.getenv(\"DB_PASSWORD\"));\n            st = con.createStatement();\n            int rows = st.executeUpdate(\n                \"INSERT INTO student VALUES (103, 'Asha', 85)\");\n            System.out.println(\"Rows inserted: \" + rows);\n        } catch (SQLException e) {\n            e.printStackTrace();\n        } finally {\n            if (st != null) {\n                try { st.close(); }\n                catch (SQLException e) { e.printStackTrace(); }\n            }\n            if (con != null) {\n                try { con.close(); }\n                catch (SQLException e) { e.printStackTrace(); }\n            }\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Rows inserted: 1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. Why is try-with-resources preferred for JDBC cleanup?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Connection, Statement, PreparedStatement and ResultSet implement AutoCloseable. Declaring them in try-with-resources closes them automatically in reverse declaration order, including when an exception occurs. This reduces repetitive finally-block code and preserves exceptions more reliably.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is PreparedStatement and why are placeholders used?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "PreparedStatement represents parameterized SQL. Question marks are placeholders for values, bound with methods such as setInt and setString. This avoids concatenating untrusted user input into SQL, helping prevent SQL injection. Parameters are indexed starting at 1.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "String sql = \"INSERT INTO student (id, name, marks) \"\n           + \"VALUES (?, ?, ?)\";\nPreparedStatement ps = con.prepareStatement(sql);\nps.setInt(1, 102);\nps.setString(2, \"Anu Rao\");\nps.setInt(3, 95);\nint rows = ps.executeUpdate();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. How can student details be accepted dynamically and inserted into MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Scanner accepts the student ID, full name and marks. Reading entire lines avoids the leftover-newline issue when mixing nextInt and nextLine. The program binds the values with PreparedStatement, executes the insert and closes resources automatically. This is the solved dynamic-input exercise.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.util.Scanner;\n\npublic class StudentRegistration {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String sql = \"INSERT INTO student (id, name, marks) \"\n                   + \"VALUES (?, ?, ?)\";\n        try (Scanner sc = new Scanner(System.in)) {\n            System.out.print(\"Enter ID: \");\n            int id = Integer.parseInt(sc.nextLine());\n            System.out.print(\"Enter name: \");\n            String name = sc.nextLine();\n            System.out.print(\"Enter marks: \");\n            int marks = Integer.parseInt(sc.nextLine());\n            try (Connection con = DriverManager.getConnection(\n                    url, System.getenv(\"DB_USER\"),\n                    System.getenv(\"DB_PASSWORD\"));\n                 PreparedStatement ps = con.prepareStatement(sql)) {\n                ps.setInt(1, id);\n                ps.setString(2, name);\n                ps.setInt(3, marks);\n                System.out.println(\"Rows inserted: \"\n                    + ps.executeUpdate());\n            }\n        } catch (NumberFormatException e) {\n            System.out.println(\"Enter valid integer values.\");\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Sample input:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "102\nAnu Rao\n95"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Enter ID: 102\nEnter name: Anu Rao\nEnter marks: 95\nRows inserted: 1"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How can common JDBC errors be resolved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ClassNotFoundException: check the class name and runtime classpath. No suitable driver: check Connector/J and the URL. Access denied: check credentials and permissions. Unknown database: check the schema name. Communications link failure: check the MySQL service, host and port. Duplicate-key or syntax errors: check SQL and constraints.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. What is the relationship between JDBC and Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Hibernate maps Java objects to relational tables and generally uses JDBC internally. It reduces repetitive SQL and mapping code. JDBC remains supported and useful for direct SQL access. SQL knowledge is valuable even when using an ORM.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is required to develop a JDBC application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC (Java Database Connectivity) provides a standard Java API for communicating with databases. To connect to MySQL, install a JDK, a running MySQL server and the MySQL Connector/J driver. Eclipse is an optional IDE that simplifies Java project configuration. A database and a table must also be available.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How can a database and student table be created for JDBC practice?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create a schema named college and a table named student. The table contains id, name and marks. The id is the primary key, so each student must have a unique identifier.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL setup:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE DATABASE IF NOT EXISTS college;\nUSE college;\n\nCREATE TABLE student (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    marks INT NOT NULL\n);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is MySQL Connector/J?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Connector/J is the Java JDBC driver for MySQL. It implements the JDBC interfaces and handles communication with the MySQL server. A JAR (Java Archive) contains compiled classes and other resources. Download the Java connector, not Connector/C++, and extract the JAR if it is distributed in a ZIP archive.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How is a Java project created in Eclipse for JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Open File → New → Java Project. Enter a project name such as JDBC, select JDK 21, and keep the normal source and output folder layout. For this simple classpath-based example, deselect creation of module-info.java if offered, then click Finish. Modular projects can also use JDBC but require additional module configuration.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How is the MySQL connector added to the Eclipse build path?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Right-click the project and select New → Folder. Name it lib. Copy the downloaded Connector/J JAR into this folder. Right-click the JAR and select Build Path → Add to Build Path. Confirm that the JAR appears under Referenced Libraries. Copying the JAR alone does not necessarily add it to the classpath.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Project structure (illustrative):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "JDBC/\n  src/\n    com/stringstack/jdbc/\n      FirstProgram.java\n  lib/\n    mysql-connector-j-<version>.jar\n  JRE System Library\n  Referenced Libraries"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What are the Java naming conventions used in a JDBC project?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Packages generally use lowercase reverse-domain names, classes use PascalCase, methods and variables use camelCase, and constants use UPPER_SNAKE_CASE. These are conventions, not all compiler requirements. In Eclipse, right-click src → New → Package, then create a class inside the package with a main method.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "package com.stringstack.jdbc;\n\npublic class FirstProgram {\n    public static void main(String[] args) {\n        // JDBC operations\n    }\n}"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What are the six steps of a JDBC insertion workflow?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Load or discover the driver, establish a connection, create a statement, execute the SQL, process the result or update count, and close the resources. Modern JDBC drivers are usually discovered automatically. Each stage depends on the preceding stage succeeding.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Architecture:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Java application\n    |  JDBC API\n    v\nMySQL Connector/J\n    |  Network connection\n    v\nMySQL server -> college -> student"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How is the MySQL driver explicitly loaded?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Class.forName is a static method of java.lang.Class. It loads and initializes the named class, which in this example is the MySQL JDBC driver. The fully qualified class name includes its package. Since JDBC 4, compatible drivers on the runtime classpath are generally registered automatically, so explicit loading is normally optional.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "try {\n    Class.forName(\"com.mysql.cj.jdbc.Driver\");\n    System.out.println(\"Driver loaded successfully\");\n} catch (ClassNotFoundException e) {\n    e.printStackTrace();\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Driver loaded successfully"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. Why does Class.forName require exception handling?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ClassNotFoundException is a checked exception. The compiler requires the caller to catch it or declare it using throws. The exception occurs at runtime if the named class cannot be found. Check the spelling, capitalization and runtime classpath. printStackTrace displays diagnostic information; it is useful during local development.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How is a database connection established?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "DriverManager is a class in java.sql. Its static getConnection method accepts the JDBC URL, username and password, selects a suitable registered driver, and returns a Connection interface reference. The actual object is supplied by the driver. SQLException must be handled or declared.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.Connection;\nimport java.sql.DriverManager;\n\n// Inside a method that handles SQLException:\nConnection con = DriverManager.getConnection(\n    \"jdbc:mysql://localhost:3306/college\",\n    username, password\n);"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What are the components of the JDBC URL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The JDBC prefix identifies the API, mysql identifies the database driver protocol, localhost identifies the computer running MySQL, 3306 is the default MySQL TCP port, and college identifies the database. A port is a network endpoint number, not a memory address. The table name belongs in the SQL statement, not this URL.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example URL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "jdbc:mysql://localhost:3306/college\n     mysql      localhost  3306  college\n     protocol   host       port  schema"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. Why are static and final used for connection settings?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A static field belongs to the class and can be accessed directly from a static main method. A final field cannot be reassigned after initialization. Private restricts direct access from other classes but does not encrypt or securely store secrets. Use environment variables or a secret manager for credentials rather than hardcoding passwords.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "private static final String URL =\n    \"jdbc:mysql://localhost:3306/college\";\nprivate static final String USER =\n    System.getenv(\"DB_USER\");\nprivate static final String PASSWORD =\n    System.getenv(\"DB_PASSWORD\");"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How can the database connection be tested independently?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Before sending SQL, verify that the driver loads and the server accepts the credentials. Configure DB_USER and DB_PASSWORD in the Eclipse Run Configurations → Environment tab. Use the account that has permission to access the college schema.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.SQLException;\n\npublic class ConnectionTest {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        try {\n            Class.forName(\"com.mysql.cj.jdbc.Driver\");\n            System.out.println(\"Driver loaded successfully\");\n            try (Connection con = DriverManager.getConnection(\n                    url, System.getenv(\"DB_USER\"),\n                    System.getenv(\"DB_PASSWORD\"))) {\n                System.out.println(\"Connection successful\");\n            }\n        } catch (ClassNotFoundException | SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Driver loaded successfully\nConnection successful"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How is a Statement created using a Connection?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Statement is an interface in java.sql used to execute SQL. The createStatement method of Connection returns a Statement object supplied by the JDBC driver. A statement uses its associated connection to communicate with the server.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Statement st = con.createStatement();"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. How is an INSERT query represented in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL can be stored as a String. The following fixed query inserts a student with id 101 and marks 90. SQL keywords are generally case-insensitive, but Java identifiers are case-sensitive and database or table name case sensitivity depends on MySQL configuration.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "String sql = \"INSERT INTO student (id, name, marks) \"\n           + \"VALUES (101, 'Ravi', 90)\";"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What does executeUpdate return?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The executeUpdate method executes a data modification statement and returns an int representing the affected row count. For a successful single-row INSERT, the count is normally 1. It can also execute UPDATE, DELETE and statements that return no result set. SELECT normally uses executeQuery, which returns a ResultSet.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "int rows = st.executeUpdate(sql);\nSystem.out.println(\"Rows inserted: \" + rows);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Rows inserted: 1"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How can a complete JDBC program insert a fixed student record?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "This program uses the standard JDBC workflow and try-with-resources to close the statement and connection. It assumes that the student table exists and that id 101 is not already present. Supply valid credentials through environment variables.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.Statement;\nimport java.sql.SQLException;\n\npublic class FirstProgram {\n    private static final String URL =\n        \"jdbc:mysql://localhost:3306/college\";\n\n    public static void main(String[] args) {\n        String sql = \"INSERT INTO student (id, name, marks) \"\n                   + \"VALUES (101, 'Ravi', 90)\";\n        try {\n            Class.forName(\"com.mysql.cj.jdbc.Driver\");\n            try (Connection con = DriverManager.getConnection(\n                    URL, System.getenv(\"DB_USER\"),\n                    System.getenv(\"DB_PASSWORD\"));\n                 Statement st = con.createStatement()) {\n                int rows = st.executeUpdate(sql);\n                System.out.println(\"Rows inserted: \" + rows);\n            }\n        } catch (ClassNotFoundException | SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Rows inserted: 1"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How can the inserted record be verified in MySQL Workbench?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Run a SELECT query in the college schema or refresh and query the table in Workbench. If the table was initially empty and the preceding insert succeeded, the following record will be returned.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT id, name, marks\nFROM college.student\nWHERE id = 101;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id   name   marks\n101  Ravi   90"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What happens if the same primary key is inserted twice?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The primary key requires unique IDs. Running the fixed insertion again with id 101 causes a duplicate-key error, commonly reported by Connector/J as SQLIntegrityConstraintViolationException. Use a different ID for a new student or intentionally update the existing row. Do not treat duplicate inserts as successful.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative error:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SQLIntegrityConstraintViolationException:\nDuplicate entry '101' for key 'PRIMARY'"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. Why should JDBC resources be closed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Connections and statements consume database and application resources. Close statements before the connection; close any ResultSet before its statement when explicitly managing resources. Closing resources does not itself secure a database against unauthorized access. Authentication, permissions and secure credential handling are also necessary.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "st.close();\ncon.close();"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can JDBC resources be closed inside a finally block?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A finally block normally runs whether a try block completes successfully or throws an exception. Declare references before the try block, check for null before closing, and handle exceptions from each close separately so that a statement-close failure does not prevent connection cleanup. The following pattern is a solved manual-cleanup example.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\n\npublic class FinallyExample {\n    public static void main(String[] args) {\n        Connection con = null;\n        Statement st = null;\n        try {\n            con = DriverManager.getConnection(\n                \"jdbc:mysql://localhost:3306/college\",\n                System.getenv(\"DB_USER\"),\n                System.getenv(\"DB_PASSWORD\"));\n            st = con.createStatement();\n            int rows = st.executeUpdate(\n                \"INSERT INTO student VALUES (103, 'Asha', 85)\");\n            System.out.println(\"Rows inserted: \" + rows);\n        } catch (SQLException e) {\n            e.printStackTrace();\n        } finally {\n            if (st != null) {\n                try { st.close(); }\n                catch (SQLException e) { e.printStackTrace(); }\n            }\n            if (con != null) {\n                try { con.close(); }\n                catch (SQLException e) { e.printStackTrace(); }\n            }\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Rows inserted: 1"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. Why is try-with-resources preferred for JDBC cleanup?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Connection, Statement, PreparedStatement and ResultSet implement AutoCloseable. Declaring them in try-with-resources closes them automatically in reverse declaration order, including when an exception occurs. This reduces repetitive finally-block code and preserves exceptions more reliably.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is PreparedStatement and why are placeholders used?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "PreparedStatement represents parameterized SQL. Question marks are placeholders for values, bound with methods such as setInt and setString. This avoids concatenating untrusted user input into SQL, helping prevent SQL injection. Parameters are indexed starting at 1.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "String sql = \"INSERT INTO student (id, name, marks) \"\n           + \"VALUES (?, ?, ?)\";\nPreparedStatement ps = con.prepareStatement(sql);\nps.setInt(1, 102);\nps.setString(2, \"Anu Rao\");\nps.setInt(3, 95);\nint rows = ps.executeUpdate();"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. How can student details be accepted dynamically and inserted into MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Scanner accepts the student ID, full name and marks. Reading entire lines avoids the leftover-newline issue when mixing nextInt and nextLine. The program binds the values with PreparedStatement, executes the insert and closes resources automatically. This is the solved dynamic-input exercise.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.util.Scanner;\n\npublic class StudentRegistration {\n    public static void main(String[] args) {\n        String url = \"jdbc:mysql://localhost:3306/college\";\n        String sql = \"INSERT INTO student (id, name, marks) \"\n                   + \"VALUES (?, ?, ?)\";\n        try (Scanner sc = new Scanner(System.in)) {\n            System.out.print(\"Enter ID: \");\n            int id = Integer.parseInt(sc.nextLine());\n            System.out.print(\"Enter name: \");\n            String name = sc.nextLine();\n            System.out.print(\"Enter marks: \");\n            int marks = Integer.parseInt(sc.nextLine());\n            try (Connection con = DriverManager.getConnection(\n                    url, System.getenv(\"DB_USER\"),\n                    System.getenv(\"DB_PASSWORD\"));\n                 PreparedStatement ps = con.prepareStatement(sql)) {\n                ps.setInt(1, id);\n                ps.setString(2, name);\n                ps.setInt(3, marks);\n                System.out.println(\"Rows inserted: \"\n                    + ps.executeUpdate());\n            }\n        } catch (NumberFormatException e) {\n            System.out.println(\"Enter valid integer values.\");\n        } catch (SQLException e) {\n            e.printStackTrace();\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Sample input:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "102\nAnu Rao\n95"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Enter ID: 102\nEnter name: Anu Rao\nEnter marks: 95\nRows inserted: 1"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How can common JDBC errors be resolved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ClassNotFoundException: check the class name and runtime classpath. No suitable driver: check Connector/J and the URL. Access denied: check credentials and permissions. Unknown database: check the schema name. Communications link failure: check the MySQL service, host and port. Duplicate-key or syntax errors: check SQL and constraints.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. What is the relationship between JDBC and Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Hibernate maps Java objects to relational tables and generally uses JDBC internally. It reduces repetitive SQL and mapping code. JDBC remains supported and useful for direct SQL access. SQL knowledge is valuable even when using an ORM.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

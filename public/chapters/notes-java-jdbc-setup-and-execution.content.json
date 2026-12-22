@@ -1,0 +1,111 @@
+{
+  "title": "Notes Java Jdbc Setup And Execution",
+  "itemsPerPage": 2,
+  "source": "notes-java-jdbc-setup-and-execution.docx",
+  "items": [
+    {
+      "question": "What is required to develop a JDBC application?",
+      "answer": "Answer: JDBC (Java Database Connectivity) provides a standard Java API for communicating with databases. To connect to MySQL, install a JDK, a running MySQL server and the MySQL Connector/J driver. Eclipse is an optional IDE that simplifies Java project configuration. A database and a table must also be available."
+    },
+    {
+      "question": "How can a database and student table be created for JDBC practice?",
+      "answer": "Answer: Create a schema named college and a table named student. The table contains id, name and marks. The id is the primary key, so each student must have a unique identifier. SQL setup:\n\n```java\nCREATE DATABASE IF NOT EXISTS college;USE college;CREATE TABLE student (    id INT PRIMARY KEY,    name VARCHAR(100) NOT NULL,    marks INT NOT NULL);\n```"
+    },
+    {
+      "question": "What is MySQL Connector/J?",
+      "answer": "Answer: Connector/J is the Java JDBC driver for MySQL. It implements the JDBC interfaces and handles communication with the MySQL server. A JAR (Java Archive) contains compiled classes and other resources. Download the Java connector, not Connector/C++, and extract the JAR if it is distributed in a ZIP archive."
+    },
+    {
+      "question": "How is a Java project created in Eclipse for JDBC?",
+      "answer": "Answer: Open File → New → Java Project. Enter a project name such as JDBC, select JDK 21, and keep the normal source and output folder layout. For this simple classpath-based example, deselect creation of module-info.java if offered, then click Finish. Modular projects can also use JDBC but require additional module configuration."
+    },
+    {
+      "question": "How is the MySQL connector added to the Eclipse build path?",
+      "answer": "Answer: Right-click the project and select New → Folder. Name it lib. Copy the downloaded Connector/J JAR into this folder. Right-click the JAR and select Build Path → Add to Build Path. Confirm that the JAR appears under Referenced Libraries. Copying the JAR alone does not necessarily add it to the classpath. Project structure (illustrative): JDBC/ src/ com/stringstack/jdbc/ FirstProgram.java lib/ mysql-connector-j-<version>.jar JRE System Library Referenced Libraries"
+    },
+    {
+      "question": "What are the Java naming conventions used in a JDBC project?",
+      "answer": "Answer: Packages generally use lowercase reverse-domain names, classes use PascalCase, methods and variables use camelCase, and constants use UPPER_SNAKE_CASE. These are conventions, not all compiler requirements. In Eclipse, right-click src → New → Package, then create a class inside the package with a main method. Code:\n\n```java\npackage com.stringstack.jdbc;public class FirstProgram {    public static void main(String[] args) {        // JDBC operations    }}\n```"
+    },
+    {
+      "question": "What are the six steps of a JDBC insertion workflow?",
+      "answer": "Answer: Load or discover the driver, establish a connection, create a statement, execute the SQL, process the result or update count, and close the resources. Modern JDBC drivers are usually discovered automatically. Each stage depends on the preceding stage succeeding. Architecture: Java application | JDBC API vMySQL Connector/J | Network connection vMySQL server -> college -> student"
+    },
+    {
+      "question": "How is the MySQL driver explicitly loaded?",
+      "answer": "Answer: Class.forName is a static method of java.lang.Class. It loads and initializes the named class, which in this example is the MySQL JDBC driver. The fully qualified class name includes its package. Since JDBC 4, compatible drivers on the runtime classpath are generally registered automatically, so explicit loading is normally optional. Code:\n\n```java\ntry {    Class.forName(\"com.mysql.cj.jdbc.Driver\");    System.out.println(\"Driver loaded successfully\");} catch (ClassNotFoundException e) {    e.printStackTrace();}\n```\n\nExpected output: Driver loaded successfully"
+    },
+    {
+      "question": "Why does Class.forName require exception handling?",
+      "answer": "Answer: ClassNotFoundException is a checked exception. The compiler requires the caller to catch it or declare it using throws. The exception occurs at runtime if the named class cannot be found. Check the spelling, capitalization and runtime classpath. printStackTrace displays diagnostic information; it is useful during local development."
+    },
+    {
+      "question": "How is a database connection established?",
+      "answer": "Answer: DriverManager is a class in java.sql. Its static getConnection method accepts the JDBC URL, username and password, selects a suitable registered driver, and returns a Connection interface reference. The actual object is supplied by the driver. SQLException must be handled or declared. Code:\n\n```java\nimport java.sql.Connection;import java.sql.DriverManager;// Inside a method that handles SQLException:Connection con = DriverManager.getConnection(    \"jdbc:mysql://localhost:3306/college\",    username, password);\n```"
+    },
+    {
+      "question": "What are the components of the JDBC URL?",
+      "answer": "Answer: The JDBC prefix identifies the API, mysql identifies the database driver protocol, localhost identifies the computer running MySQL, 3306 is the default MySQL TCP port, and college identifies the database. A port is a network endpoint number, not a memory address. The table name belongs in the SQL statement, not this URL. Example URL: jdbc:mysql://localhost:3306/college mysql localhost 3306 college protocol host port schema"
+    },
+    {
+      "question": "Why are static and final used for connection settings?",
+      "answer": "Answer: A static field belongs to the class and can be accessed directly from a static main method. A final field cannot be reassigned after initialization. Private restricts direct access from other classes but does not encrypt or securely store secrets. Use environment variables or a secret manager for credentials rather than hardcoding passwords. Code:\n\n```java\nprivate static final String URL =    \"jdbc:mysql://localhost:3306/college\";private static final String USER =    System.getenv(\"DB_USER\");private static final String PASSWORD =    System.getenv(\"DB_PASSWORD\");\n```"
+    },
+    {
+      "question": "How can the database connection be tested independently?",
+      "answer": "Answer: Before sending SQL, verify that the driver loads and the server accepts the credentials. Configure DB_USER and DB_PASSWORD in the Eclipse Run Configurations → Environment tab. Use the account that has permission to access the college schema. Code:\n\n```java\nimport java.sql.Connection;import java.sql.DriverManager;import java.sql.SQLException;public class ConnectionTest {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        try {            Class.forName(\"com.mysql.cj.jdbc.Driver\");            System.out.println(\"Driver loaded successfully\");            try (Connection con = DriverManager.getConnection(                    url, System.getenv(\"DB_USER\"),                    System.getenv(\"DB_PASSWORD\"))) {                System.out.println(\"Connection successful\");            }        } catch (ClassNotFoundException | SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: Driver loaded successfullyConnection successful"
+    },
+    {
+      "question": "How is a Statement created using a Connection?",
+      "answer": "Answer: Statement is an interface in java.sql used to execute SQL. The createStatement method of Connection returns a Statement object supplied by the JDBC driver. A statement uses its associated connection to communicate with the server. Code:\n\n```java\nStatement st = con.createStatement();\n```"
+    },
+    {
+      "question": "How is an INSERT query represented in Java?",
+      "answer": "Answer: SQL can be stored as a String. The following fixed query inserts a student with id 101 and marks 90. SQL keywords are generally case-insensitive, but Java identifiers are case-sensitive and database or table name case sensitivity depends on MySQL configuration. Code:\n\n```java\nString sql = \"INSERT INTO student (id, name, marks) \"           + \"VALUES (101, 'Ravi', 90)\";\n```"
+    },
+    {
+      "question": "What does executeUpdate return?",
+      "answer": "Answer: The executeUpdate method executes a data modification statement and returns an int representing the affected row count. For a successful single-row INSERT, the count is normally 1. It can also execute UPDATE, DELETE and statements that return no result set. SELECT normally uses executeQuery, which returns a ResultSet. Code:\n\n```java\nint rows = st.executeUpdate(sql);System.out.println(\"Rows inserted: \" + rows);\n```\n\nExpected output: Rows inserted: 1"
+    },
+    {
+      "question": "How can a complete JDBC program insert a fixed student record?",
+      "answer": "Answer: This program uses the standard JDBC workflow and try-with-resources to close the statement and connection. It assumes that the student table exists and that id 101 is not already present. Supply valid credentials through environment variables. Code:\n\n```java\nimport java.sql.Connection;import java.sql.DriverManager;import java.sql.Statement;import java.sql.SQLException;public class FirstProgram {    private static final String URL =        \"jdbc:mysql://localhost:3306/college\";    public static void main(String[] args) {        String sql = \"INSERT INTO student (id, name, marks) \"                   + \"VALUES (101, 'Ravi', 90)\";        try {            Class.forName(\"com.mysql.cj.jdbc.Driver\");            try (Connection con = DriverManager.getConnection(                    URL, System.getenv(\"DB_USER\"),                    System.getenv(\"DB_PASSWORD\"));                 Statement st = con.createStatement()) {                int rows = st.executeUpdate(sql);                System.out.println(\"Rows inserted: \" + rows);            }        } catch (ClassNotFoundException | SQLException e) {            e.printStackTrace();        }    }}\n```\n\nExpected output: Rows inserted: 1"
+    },
+    {
+      "question": "How can the inserted record be verified in MySQL Workbench?",
+      "answer": "Answer: Run a SELECT query in the college schema or refresh and query the table in Workbench. If the table was initially empty and the preceding insert succeeded, the following record will be returned. Code:\n\n```java\nSELECT id, name, marksFROM college.studentWHERE id = 101;\n```\n\nExpected output: id name marks101 Ravi 90"
+    },
+    {
+      "question": "What happens if the same primary key is inserted twice?",
+      "answer": "Answer: The primary key requires unique IDs. Running the fixed insertion again with id 101 causes a duplicate-key error, commonly reported by Connector/J as SQLIntegrityConstraintViolationException. Use a different ID for a new student or intentionally update the existing row. Do not treat duplicate inserts as successful. Illustrative error: SQLIntegrityConstraintViolationException:Duplicate entry '101' for key 'PRIMARY'"
+    },
+    {
+      "question": "Why should JDBC resources be closed?",
+      "answer": "Answer: Connections and statements consume database and application resources. Close statements before the connection; close any ResultSet before its statement when explicitly managing resources. Closing resources does not itself secure a database against unauthorized access. Authentication, permissions and secure credential handling are also necessary. Code:\n\n```java\nst.close();con.close();\n```"
+    },
+    {
+      "question": "How can JDBC resources be closed inside a finally block?",
+      "answer": "Answer: A finally block normally runs whether a try block completes successfully or throws an exception. Declare references before the try block, check for null before closing, and handle exceptions from each close separately so that a statement-close failure does not prevent connection cleanup. The following pattern is a solved manual-cleanup example. Code:\n\n```java\nimport java.sql.*;public class FinallyExample {    public static void main(String[] args) {        Connection con = null;        Statement st = null;        try {            con = DriverManager.getConnection(                \"jdbc:mysql://localhost:3306/college\",                System.getenv(\"DB_USER\"),                System.getenv(\"DB_PASSWORD\"));            st = con.createStatement();            int rows = st.executeUpdate(                \"INSERT INTO student VALUES (103, 'Asha', 85)\");            System.out.println(\"Rows inserted: \" + rows);        } catch (SQLException e) {            e.printStackTrace();        } finally {            if (st != null) {                try { st.close(); }                catch (SQLException e) { e.printStackTrace(); }            }            if (con != null) {                try { con.close(); }                catch (SQLException e) { e.printStackTrace(); }            }        }    }}\n```\n\nExpected output: Rows inserted: 1"
+    },
+    {
+      "question": "Why is try-with-resources preferred for JDBC cleanup?",
+      "answer": "Answer: Connection, Statement, PreparedStatement and ResultSet implement AutoCloseable. Declaring them in try-with-resources closes them automatically in reverse declaration order, including when an exception occurs. This reduces repetitive finally-block code and preserves exceptions more reliably."
+    },
+    {
+      "question": "What is PreparedStatement and why are placeholders used?",
+      "answer": "Answer: PreparedStatement represents parameterized SQL. Question marks are placeholders for values, bound with methods such as setInt and setString. This avoids concatenating untrusted user input into SQL, helping prevent SQL injection. Parameters are indexed starting at 1. Code:\n\n```java\nString sql = \"INSERT INTO student (id, name, marks) \"           + \"VALUES (?, ?, ?)\";PreparedStatement ps = con.prepareStatement(sql);ps.setInt(1, 102);ps.setString(2, \"Anu Rao\");ps.setInt(3, 95);int rows = ps.executeUpdate();\n```"
+    },
+    {
+      "question": "How can student details be accepted dynamically and inserted into MySQL?",
+      "answer": "Answer: Scanner accepts the student ID, full name and marks. Reading entire lines avoids the leftover-newline issue when mixing nextInt and nextLine. The program binds the values with PreparedStatement, executes the insert and closes resources automatically. This is the solved dynamic-input exercise. Code:\n\n```java\nimport java.sql.*;import java.util.Scanner;public class StudentRegistration {    public static void main(String[] args) {        String url = \"jdbc:mysql://localhost:3306/college\";        String sql = \"INSERT INTO student (id, name, marks) \"                   + \"VALUES (?, ?, ?)\";        try (Scanner sc = new Scanner(System.in)) {            System.out.print(\"Enter ID: \");            int id = Integer.parseInt(sc.nextLine());            System.out.print(\"Enter name: \");            String name = sc.nextLine();            System.out.print(\"Enter marks: \");            int marks = Integer.parseInt(sc.nextLine());            try (Connection con = DriverManager.getConnection(                    url, System.getenv(\"DB_USER\"),                    System.getenv(\"DB_PASSWORD\"));                 PreparedStatement ps = con.prepareStatement(sql)) {                ps.setInt(1, id);                ps.setString(2, name);                ps.setInt(3, marks);                System.out.println(\"Rows inserted: \"                    + ps.executeUpdate());            }        } catch (NumberFormatException e) {            System.out.println(\"Enter valid integer values.\");        } catch (SQLException e) {            e.printStackTrace();        }    }}\n```\n\nSample input: 102Anu Rao95 Expected output: Enter ID: 102Enter name: Anu RaoEnter marks: 95Rows inserted: 1"
+    },
+    {
+      "question": "How can common JDBC errors be resolved?",
+      "answer": "Answer: ClassNotFoundException: check the class name and runtime classpath. No suitable driver: check Connector/J and the URL. Access denied: check credentials and permissions. Unknown database: check the schema name. Communications link failure: check the MySQL service, host and port. Duplicate-key or syntax errors: check SQL and constraints."
+    },
+    {
+      "question": "What is the relationship between JDBC and Hibernate?",
+      "answer": "Answer: Hibernate maps Java objects to relational tables and generally uses JDBC internally. It reduces repetitive SQL and mapping code. JDBC remains supported and useful for direct SQL access. SQL knowledge is valuable even when using an ORM."
+    }
+  ]
+}
