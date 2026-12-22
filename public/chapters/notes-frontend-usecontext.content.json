@@ -1,0 +1,51 @@
+{
+  "title": "Notes Frontend Usecontext",
+  "itemsPerPage": 2,
+  "source": "notes-frontend-usecontext.docx",
+  "items": [
+    {
+      "question": "What is the purpose of a movie watchlist application?",
+      "answer": "Answer: A movie application displays a collection of movies and allows users to maintain a watchlist. The Home and Watchlist views need to reflect the same movie selection. The interface and behavior should follow the project requirements."
+    },
+    {
+      "question": "Why should application requirements be understood before implementation?",
+      "answer": "Answer: Requirements specify the functionality and expected behavior of the application. Before making changes, identify which features are already working, which are incomplete, and what the expected result should be. This prevents unnecessary changes to functioning components."
+    },
+    {
+      "question": "Why should an application be divided into components?",
+      "answer": "Answer: Components divide a user interface into manageable parts. A movie grid, movie card and watchlist can be treated as separate units. Each component can focus on its own responsibility while receiving the information it needs from other components."
+    },
+    {
+      "question": "What is prop drilling in React?",
+      "answer": "Answer: Prop drilling is the process of passing properties through intermediate components to reach a component that needs them. It is a normal way of communicating between parent and child components. The following examples are illustrative reconstructions of the movie application concept, not recovered source code. Illustrative component hierarchy: App | +-- MovieGrid | | | +-- MovieCard | +-- Watchlist"
+    },
+    {
+      "question": "How can movie information be passed from one component to another?",
+      "answer": "Answer: A parent component passes a value as a prop. The receiving component accesses that value through its props. In this illustrative example, MovieGrid forwards the movie object to MovieCard. Code: function MovieCard({ movie }) { return <h3>{movie.title}</h3>;}function MovieGrid({ movie }) { return <MovieCard movie={movie} />;}export default function App() { const movie = { id: 1, title: \"Example Movie\" }; return <MovieGrid movie={movie} />;} Expected output: Example Movie"
+    },
+    {
+      "question": "When does prop drilling become difficult to maintain?",
+      "answer": "Answer: Passing a small number of props through a shallow hierarchy is usually straightforward. When many nested components must forward shared information that they do not themselves use, the dependencies become harder to track. This is particularly noticeable when multiple pages require the same watchlist information."
+    },
+    {
+      "question": "Why is a common source of watchlist data useful?",
+      "answer": "Answer: If the Home and Watchlist components maintain unrelated copies of the selected movies, their displays may disagree. Shared state allows both components to use the same selection. Changes to the watchlist can then be reflected in both views."
+    },
+    {
+      "question": "How can shared watchlist state be managed in a parent component?",
+      "answer": "Answer: Supplementary implementation example: keep the selected movie IDs in the parent component and pass them down with a function that changes the selection. This demonstrates the shared state principle using React useState. Code:\n\n```java\nimport { useState } from \"react\";function MovieCard({ movie, selected, onToggle }) {    return (        <button onClick={() => onToggle(movie.id)}>            {movie.title}: {selected ? \"Saved\" : \"Add\"}        </button>    );}export default function App() {    const movie = { id: 1, title: \"Example Movie\" };    const [watchlist, setWatchlist] = useState([]);    function toggle(id) {        setWatchlist(previous =>            previous.includes(id)                ? previous.filter(item => item !== id)                : [...previous, id]        );    }    return (        <MovieCard            movie={movie}            selected={watchlist.includes(movie.id)}            onToggle={toggle}        />    );}\n```\n\nExpected output: Initially: Example Movie: AddAfter clicking: Example Movie: SavedAfter clicking again: Example Movie: Add"
+    },
+    {
+      "question": "What is Redux and why is it relevant to prop drilling?",
+      "answer": "Answer: Supplementary clarification: Redux is a state management library that provides a shared store. Components can read the state they need and dispatch actions to request changes without forwarding those values through every intermediate component. It is one possible solution for larger applications. The discussion suggests Redux as a research topic, but a complete Redux implementation is not recoverable from the available material."
+    },
+    {
+      "question": "Is prop drilling always a problem?",
+      "answer": "Answer: No. Props are a useful and explicit way of passing data. Shared state tools are worth considering when the same information is needed across many parts of an application. Introducing a state management library for a simple component hierarchy may add unnecessary complexity."
+    },
+    {
+      "question": "How should a movie application be checked against its requirements?",
+      "answer": "Answer: Check that the existing movie display works, that the watchlist selection is consistent between views, and that the required interface and styling behave as intended. Identify and investigate incorrect behavior before modifying the application. These checks describe the recoverable project discussion; the exact project specification and original code are not available."
+    }
+  ]
+}

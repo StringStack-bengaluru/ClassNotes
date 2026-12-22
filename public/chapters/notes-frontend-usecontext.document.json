@@ -1,0 +1,880 @@
+{
+  "title": "Notes Frontend Usecontext",
+  "mode": "document",
+  "source": "notes-frontend-usecontext.docx",
+  "pageCount": 2,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is the purpose of a movie watchlist application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A movie application displays a collection of movies and allows users to maintain a watchlist. The Home and Watchlist views need to reflect the same movie selection. The interface and behavior should follow the project requirements.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. Why should application requirements be understood before implementation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Requirements specify the functionality and expected behavior of the application. Before making changes, identify which features are already working, which are incomplete, and what the expected result should be. This prevents unnecessary changes to functioning components.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why should an application be divided into components?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Components divide a user interface into manageable parts. A movie grid, movie card and watchlist can be treated as separate units. Each component can focus on its own responsibility while receiving the information it needs from other components.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is prop drilling in React?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Prop drilling is the process of passing properties through intermediate components to reach a component that needs them. It is a normal way of communicating between parent and child components. The following examples are illustrative reconstructions of the movie application concept, not recovered source code.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative component hierarchy:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "App\n  |\n  +-- MovieGrid\n  |      |\n  |      +-- MovieCard\n  |\n  +-- Watchlist"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can movie information be passed from one component to another?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A parent component passes a value as a prop. The receiving component accesses that value through its props. In this illustrative example, MovieGrid forwards the movie object to MovieCard.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "function MovieCard({ movie }) {\n    return <h3>{movie.title}</h3>;\n}\n\nfunction MovieGrid({ movie }) {\n    return <MovieCard movie={movie} />;\n}\n\nexport default function App() {\n    const movie = { id: 1, title: \"Example Movie\" };\n    return <MovieGrid movie={movie} />;\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Example Movie"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. When does prop drilling become difficult to maintain?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Passing a small number of props through a shallow hierarchy is usually straightforward. When many nested components must forward shared information that they do not themselves use, the dependencies become harder to track. This is particularly noticeable when multiple pages require the same watchlist information.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. Why is a common source of watchlist data useful?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If the Home and Watchlist components maintain unrelated copies of the selected movies, their displays may disagree. Shared state allows both components to use the same selection. Changes to the watchlist can then be reflected in both views.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How can shared watchlist state be managed in a parent component?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Supplementary implementation example: keep the selected movie IDs in the parent component and pass them down with a function that changes the selection. This demonstrates the shared state principle using React useState.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import { useState } from \"react\";\n\nfunction MovieCard({ movie, selected, onToggle }) {\n    return (\n        <button onClick={() => onToggle(movie.id)}>\n            {movie.title}: {selected ? \"Saved\" : \"Add\"}\n        </button>\n    );\n}\n\nexport default function App() {\n    const movie = { id: 1, title: \"Example Movie\" };\n    const [watchlist, setWatchlist] = useState([]);\n\n    function toggle(id) {\n        setWatchlist(previous =>\n            previous.includes(id)\n                ? previous.filter(item => item !== id)\n                : [...previous, id]\n        );\n    }\n\n    return (\n        <MovieCard\n            movie={movie}\n            selected={watchlist.includes(movie.id)}\n            onToggle={toggle}\n        />\n    );\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Initially: Example Movie: Add\nAfter clicking: Example Movie: Saved\nAfter clicking again: Example Movie: Add"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. What is Redux and why is it relevant to prop drilling?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Supplementary clarification: Redux is a state management library that provides a shared store. Components can read the state they need and dispatch actions to request changes without forwarding those values through every intermediate component. It is one possible solution for larger applications. The discussion suggests Redux as a research topic, but a complete Redux implementation is not recoverable from the available material.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Is prop drilling always a problem?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. Props are a useful and explicit way of passing data. Shared state tools are worth considering when the same information is needed across many parts of an application. Introducing a state management library for a simple component hierarchy may add unnecessary complexity.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How should a movie application be checked against its requirements?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Check that the existing movie display works, that the watchlist selection is consistent between views, and that the required interface and styling behave as intended. Identify and investigate incorrect behavior before modifying the application. These checks describe the recoverable project discussion; the exact project specification and original code are not available.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is the purpose of a movie watchlist application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A movie application displays a collection of movies and allows users to maintain a watchlist. The Home and Watchlist views need to reflect the same movie selection. The interface and behavior should follow the project requirements.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. Why should application requirements be understood before implementation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Requirements specify the functionality and expected behavior of the application. Before making changes, identify which features are already working, which are incomplete, and what the expected result should be. This prevents unnecessary changes to functioning components.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why should an application be divided into components?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Components divide a user interface into manageable parts. A movie grid, movie card and watchlist can be treated as separate units. Each component can focus on its own responsibility while receiving the information it needs from other components.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is prop drilling in React?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Prop drilling is the process of passing properties through intermediate components to reach a component that needs them. It is a normal way of communicating between parent and child components. The following examples are illustrative reconstructions of the movie application concept, not recovered source code.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative component hierarchy:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "App\n  |\n  +-- MovieGrid\n  |      |\n  |      +-- MovieCard\n  |\n  +-- Watchlist"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can movie information be passed from one component to another?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A parent component passes a value as a prop. The receiving component accesses that value through its props. In this illustrative example, MovieGrid forwards the movie object to MovieCard.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "function MovieCard({ movie }) {\n    return <h3>{movie.title}</h3>;\n}\n\nfunction MovieGrid({ movie }) {\n    return <MovieCard movie={movie} />;\n}\n\nexport default function App() {\n    const movie = { id: 1, title: \"Example Movie\" };\n    return <MovieGrid movie={movie} />;\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Example Movie"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. When does prop drilling become difficult to maintain?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Passing a small number of props through a shallow hierarchy is usually straightforward. When many nested components must forward shared information that they do not themselves use, the dependencies become harder to track. This is particularly noticeable when multiple pages require the same watchlist information.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. Why is a common source of watchlist data useful?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If the Home and Watchlist components maintain unrelated copies of the selected movies, their displays may disagree. Shared state allows both components to use the same selection. Changes to the watchlist can then be reflected in both views.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How can shared watchlist state be managed in a parent component?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Supplementary implementation example: keep the selected movie IDs in the parent component and pass them down with a function that changes the selection. This demonstrates the shared state principle using React useState.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import { useState } from \"react\";\n\nfunction MovieCard({ movie, selected, onToggle }) {\n    return (\n        <button onClick={() => onToggle(movie.id)}>\n            {movie.title}: {selected ? \"Saved\" : \"Add\"}\n        </button>\n    );\n}\n\nexport default function App() {\n    const movie = { id: 1, title: \"Example Movie\" };\n    const [watchlist, setWatchlist] = useState([]);\n\n    function toggle(id) {\n        setWatchlist(previous =>\n            previous.includes(id)\n                ? previous.filter(item => item !== id)\n                : [...previous, id]\n        );\n    }\n\n    return (\n        <MovieCard\n            movie={movie}\n            selected={watchlist.includes(movie.id)}\n            onToggle={toggle}\n        />\n    );\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Initially: Example Movie: Add\nAfter clicking: Example Movie: Saved\nAfter clicking again: Example Movie: Add"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. What is Redux and why is it relevant to prop drilling?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Supplementary clarification: Redux is a state management library that provides a shared store. Components can read the state they need and dispatch actions to request changes without forwarding those values through every intermediate component. It is one possible solution for larger applications. The discussion suggests Redux as a research topic, but a complete Redux implementation is not recoverable from the available material.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Is prop drilling always a problem?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. Props are a useful and explicit way of passing data. Shared state tools are worth considering when the same information is needed across many parts of an application. Introducing a state management library for a simple component hierarchy may add unnecessary complexity.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How should a movie application be checked against its requirements?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Check that the existing movie display works, that the watchlist selection is consistent between views, and that the required interface and styling behave as intended. Identify and investigate incorrect behavior before modifying the application. These checks describe the recoverable project discussion; the exact project specification and original code are not available.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
