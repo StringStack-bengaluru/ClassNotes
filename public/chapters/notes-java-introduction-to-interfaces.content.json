@@ -1,0 +1,119 @@
+{
+  "title": "Notes Java Introduction To Interfaces",
+  "itemsPerPage": 2,
+  "source": "notes-java-introduction-to-interfaces.docx",
+  "items": [
+    {
+      "question": "What is an interface in Java?",
+      "answer": "Answer: An interface defines a reference type and a contract for implementing classes. It specifies operations that clients can rely on without depending on a particular implementation. An interface is declared using the interface keyword."
+    },
+    {
+      "question": "Why is standardization required?",
+      "answer": "Answer: If different developers implement arithmetic operations with different names, parameters or return types, client code must be changed for each implementation. A common interface specifies consistent method declarations and lets the compiler enforce the contract. Code:\n\n```java\ninterface StandardCalculator {    int add(int a, int b);    int sub(int a, int b);    int mul(int a, int b);    int div(int a, int b);    int mod(int a, int b);}\n```"
+    },
+    {
+      "question": "What is the default modifier of an abstract interface method?",
+      "answer": "Answer: An ordinary interface method declared without a body is implicitly public and abstract, unless declared with a modifier that specifies another kind of method. The following declarations are equivalent. Code:\n\n```java\ninterface A {    int add(int a, int b);}interface B {    public abstract int add(int a, int b);}\n```"
+    },
+    {
+      "question": "How does a class implement an interface?",
+      "answer": "Answer: A class uses implements to establish an interface relationship. A concrete class must provide or inherit implementations of all required abstract methods. Implementing public methods must remain public. The Override annotation helps detect mismatched declarations."
+    },
+    {
+      "question": "How can a standard calculator be implemented?",
+      "answer": "Answer: The contract specifies five operations. MyCalculator supplies the implementation. Integer division truncates toward zero; division and remainder by zero throw ArithmeticException. The example uses a nonzero divisor. CalculatorDemo.java:\n\n```java\ninterface StandardCalculator {    int add(int a, int b);    int sub(int a, int b);    int mul(int a, int b);    int div(int a, int b);    int mod(int a, int b);}final class MyCalculator implements StandardCalculator {    public int add(int a, int b) { return a + b; }    public int sub(int a, int b) { return a - b; }    public int mul(int a, int b) { return a * b; }    public int div(int a, int b) { return a / b; }    public int mod(int a, int b) { return a % b; }}public class CalculatorDemo {    public static void main(String[] args) {        StandardCalculator c = new MyCalculator();        System.out.println(c.add(10, 3));        System.out.println(c.sub(10, 3));        System.out.println(c.mul(10, 3));        System.out.println(c.div(10, 3));        System.out.println(c.mod(10, 3));    }}\n```\n\nExpected output: 1373031"
+    },
+    {
+      "question": "What happens if a concrete class fails to implement an abstract method?",
+      "answer": "Answer: Compilation fails if a required method is missing and no suitable implementation is inherited. A class that intentionally leaves methods unimplemented must be abstract. Invalid example:\n\n```java\ninterface Greeting {    void greet();}class Demo implements Greeting {    // Compilation error: greet() is missing.}\n```\n\nValid alternative:\n\n```java\nabstract class Demo implements Greeting {    // Valid: a subclass can implement greet().}\n```"
+    },
+    {
+      "question": "Can an interface be instantiated directly?",
+      "answer": "Answer: No. An interface does not define a concrete class instance. A reference of interface type can refer to an object of a class implementing that interface. Anonymous classes and lambdas (for functional interfaces) create implementations, not direct interface instances. Code: StandardCalculator c = new MyCalculator();// StandardCalculator x = new StandardCalculator();// The second declaration is invalid."
+    },
+    {
+      "question": "How does an interface support runtime polymorphism?",
+      "answer": "Answer: An interface reference can refer to different compatible objects. Calling an instance method invokes the implementation of the actual object at runtime. The caller can work with the contract rather than a concrete class."
+    },
+    {
+      "question": "How can the Plane and Airport example demonstrate loose coupling?",
+      "answer": "Answer: The Plane interface declares takeOff, fly and land. CargoPlane, PassengerPlane and FighterPlane provide their own behavior. Airport accepts any Plane implementation, so adding another type does not require changing Airport. The messages are illustrative, not specifications of aircraft behavior. AirportDemo.java:\n\n```java\ninterface Plane {    void takeOff();    void fly();    void land();}final class CargoPlane implements Plane {    public void takeOff() { System.out.println(\"Cargo takeoff\"); }    public void fly() { System.out.println(\"Cargo flying\"); }    public void land() { System.out.println(\"Cargo landing\"); }}final class PassengerPlane implements Plane {    public void takeOff() { System.out.println(\"Passenger takeoff\"); }    public void fly() { System.out.println(\"Passenger flying\"); }    public void land() { System.out.println(\"Passenger landing\"); }}final class FighterPlane implements Plane {    public void takeOff() { System.out.println(\"Fighter takeoff\"); }    public void fly() { System.out.println(\"Fighter flying\"); }    public void land() { System.out.println(\"Fighter landing\"); }}class Airport {    static void accept(Plane p) {        p.takeOff();        p.fly();        p.land();    }}public class AirportDemo {    public static void main(String[] args) {        Airport.accept(new CargoPlane());        Airport.accept(new PassengerPlane());        Airport.accept(new FighterPlane());    }}\n```\n\nExpected output: Cargo takeoffCargo flyingCargo landingPassenger takeoffPassenger flyingPassenger landingFighter takeoffFighter flyingFighter landing"
+    },
+    {
+      "question": "Why can the concrete plane classes be declared final?",
+      "answer": "Answer: A final class cannot be extended. It may implement an interface and be instantiated. Final is optional for leaf classes; being a leaf in a hierarchy does not require the final modifier."
+    },
+    {
+      "question": "Can an interface implement another interface?",
+      "answer": "Answer: No. An interface inherits another interface using extends. A class implements an interface. The following syntax is valid. Code:\n\n```java\ninterface Inter1 {    void greet();}interface Inter2 extends Inter1 {    void greet1();}\n```"
+    },
+    {
+      "question": "What happens when a class implements a child interface?",
+      "answer": "Answer: The class must satisfy abstract methods declared in the child interface and inherited from its parent interfaces. An inherited method does not need to be redeclared in the child interface. GreetingDemo.java:\n\n```java\ninterface Inter1 {    void greet();}interface Inter2 extends Inter1 {    void greet1();}class Greeting implements Inter2 {    public void greet() {        System.out.println(\"Hello\");    }    public void greet1() {        System.out.println(\"Good morning\");    }}public class GreetingDemo {    public static void main(String[] args) {        Inter2 g = new Greeting();        g.greet();        g.greet1();    }}\n```\n\nExpected output: HelloGood morning"
+    },
+    {
+      "question": "Can a class implement multiple interfaces?",
+      "answer": "Answer: Yes. A comma-separated list follows implements. The concrete class must satisfy the contracts of all interfaces. Java supports multiple inheritance of interface types, but not multiple direct superclass inheritance. Code:\n\n```java\ninterface A { void greet(); }interface B { void welcome(); }class Demo implements A, B {    public void greet() { }    public void welcome() { }}\n```"
+    },
+    {
+      "question": "What if two interfaces declare the same abstract method?",
+      "answer": "Answer: If the declarations have compatible return types and other requirements, one implementation can satisfy both. If the required return types are incompatible, the class cannot implement both contracts in that form. Code:\n\n```java\ninterface A { void greet(); }interface B { void greet(); }class Greeting implements A, B {    public void greet() {        System.out.println(\"Hello\");    }}\n```"
+    },
+    {
+      "question": "Can an interface extend multiple interfaces?",
+      "answer": "Answer: Yes. An interface can extend multiple parent interfaces. Its implementing class must provide all required abstract methods from the combined contract. MultipleDemo.java:\n\n```java\ninterface Inter1 { void greet(); }interface Inter2 { void greet1(); }interface Inter3 extends Inter1, Inter2 {    void greet2();}class Greeting implements Inter3 {    public void greet() { System.out.println(\"Hello\"); }    public void greet1() { System.out.println(\"Welcome\"); }    public void greet2() { System.out.println(\"Goodbye\"); }}public class MultipleDemo {    public static void main(String[] args) {        Inter3 g = new Greeting();        g.greet();        g.greet1();        g.greet2();    }}\n```\n\nExpected output: HelloWelcomeGoodbye"
+    },
+    {
+      "question": "Can a class extend a class and implement an interface simultaneously?",
+      "answer": "Answer: Yes. The extends clause must appear before implements. The class inherits accessible superclass members and satisfies the interface contract. A suitable inherited public method may satisfy an interface method. CombinedDemo.java:\n\n```java\ninterface Calculator {    int add(int a, int b);}class CalculatorTwo {    public int multiply(int a, int b) {        return a * b;    }}class MyCalculator extends CalculatorTwo                   implements Calculator {    public int add(int a, int b) {        return a + b;    }}public class CombinedDemo {    public static void main(String[] args) {        MyCalculator c = new MyCalculator();        System.out.println(c.add(10, 20));        System.out.println(c.multiply(10, 20));    }}\n```\n\nExpected output: 30200"
+    },
+    {
+      "question": "What are the rules for extends and implements?",
+      "answer": "Answer: A class extends at most one class and may implement multiple interfaces. An interface extends zero or more interfaces. An interface cannot extend a class or use implements. An abstract class is still a class and follows the same inheritance rules. Inheritance rules: Class extends ClassClass implements Interface(s)Interface extends Interface(s)Interface implements Interface // InvalidInterface extends Class // Invalid"
+    },
+    {
+      "question": "What modifiers are applied to variables declared in an interface?",
+      "answer": "Answer: Every interface field is implicitly public, static and final. It must have an initializer. It belongs to the interface and cannot be reassigned. A final reference does not necessarily make the referenced object immutable. Code:\n\n```java\ninterface Constants {    double PI = 3.14159;    // Equivalent to public static final double PI.}\n```"
+    },
+    {
+      "question": "How are interface constants accessed?",
+      "answer": "Answer: Use the interface name followed by the field name. No object is needed because the field is static. The compiler rejects reassignment because the field is final. Code:\n\n```java\nSystem.out.println(Constants.PI);// Constants.PI = 3.14; // Compilation error\n```\n\nExpected output: 3.14159"
+    },
+    {
+      "question": "What is a marker interface?",
+      "answer": "Answer: A marker interface traditionally contains no methods and marks a class as having a particular property. Serializable is a standard example. Implementing a marker interface communicates type information to a library or runtime mechanism; an arbitrary empty interface does not automatically add behavior. Code:\n\n```java\nimport java.io.Serializable;class Student implements Serializable {    private static final long serialVersionUID = 1L;    int id;    String name;}\n```"
+    },
+    {
+      "question": "What is a functional interface?",
+      "answer": "Answer: A functional interface has exactly one abstract method in its functional contract. Default and static methods do not count toward that number, and abstract declarations matching public Object methods are excluded. Functional interfaces can be implemented with lambda expressions. FunctionalInterface is an optional annotation that enables compiler validation. FunctionalDemo.java:\n\n```java\n@FunctionalInterfaceinterface Operation {    int apply(int a, int b);}public class FunctionalDemo {    public static void main(String[] args) {        Operation add = (a, b) -> a + b;        System.out.println(add.apply(5, 7));    }}\n```\n\nExpected output: 12"
+    },
+    {
+      "question": "Can interfaces contain methods with bodies?",
+      "answer": "Answer: Yes. Since Java 8, interfaces can declare default and static methods with bodies. Since Java 9, they can also declare private helper methods with bodies. An ordinary abstract interface method still has no body. Therefore, it is not correct to claim that every modern interface contains only abstract methods. Supplementary modern Java example:\n\n```java\ninterface Example {    void run();    default void greet() {        System.out.println(\"Hello\");    }    static void info() {        System.out.println(\"Interface method\");    }    private void helper() { }}\n```"
+    },
+    {
+      "question": "What happens if two interfaces provide conflicting default methods?",
+      "answer": "Answer: When unrelated interfaces provide the same default method and no more specific implementation resolves the conflict, the implementing class must override it. The class may explicitly delegate to a direct parent interface default method. Code:\n\n```java\ninterface A { default void greet() { } }interface B { default void greet() { } }class Demo implements A, B {    @Override    public void greet() {        A.super.greet();    }}\n```"
+    },
+    {
+      "question": "Can an abstract class implement an interface?",
+      "answer": "Answer: Yes. An abstract class may implement all, some or none of the required abstract methods. A concrete subclass must provide the remaining implementations. An abstract class is not instantiated directly. Code:\n\n```java\ninterface Task { void run(); }abstract class Base implements Task { }class Worker extends Base {    public void run() {        System.out.println(\"Running\");    }}\n```"
+    },
+    {
+      "question": "Can a class implement an abstract class?",
+      "answer": "Answer: No. A class extends an abstract class, just as it extends a concrete class. The implements keyword is reserved for interfaces. A subclass can be abstract or concrete, subject to whether it fulfills inherited abstract methods."
+    },
+    {
+      "question": "What is the difference between an abstract class and an interface?",
+      "answer": "Answer: An abstract class can have constructors, instance fields, concrete methods and abstract methods. An interface has no constructors or per-instance fields; its fields are constants. It can declare abstract, default, static and private methods. A class can extend only one class but implement multiple interfaces. Both support abstraction and polymorphism."
+    },
+    {
+      "question": "How do JDBC interfaces illustrate standardization?",
+      "answer": "Answer: JDBC provides common interfaces such as Connection, Statement, PreparedStatement and ResultSet. Database drivers implement these contracts so Java applications can use consistent operations across supported databases. Database-specific configuration and SQL differences may still require changes. Illustrative JDBC fragment:\n\n```java\nConnection con = DriverManager.getConnection(    url, username, password);PreparedStatement ps = con.prepareStatement(sql);\n```"
+    },
+    {
+      "question": "When should an interface be preferred over an abstract class?",
+      "answer": "Answer: Use an interface to define a common capability or contract across potentially unrelated classes, especially when multiple contracts are needed. Use an abstract class when closely related subclasses share instance state, constructor initialization or common implementation. A design may use both together."
+    }
+  ]
+}
