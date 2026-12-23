@@ -1,0 +1,111 @@
+{
+  "title": "Notes Dsa Recursion On Strings 2",
+  "itemsPerPage": 2,
+  "source": "notes-dsa-recursion-on-strings-2.docx",
+  "items": [
+    {
+      "question": "What is recursion in string problem-solving?",
+      "answer": "Answer: Recursion solves a string problem by processing a small portion of the string and calling the same method for a smaller remaining problem. Each call must make progress toward a base condition, where the method returns without another recursive call."
+    },
+    {
+      "question": "What are the two common approaches to processing a string recursively?",
+      "answer": "Answer: The substring approach extracts the first character and passes the remaining substring to the next call. The index approach keeps the original string unchanged and passes the next index. The second approach avoids repeatedly creating smaller strings. Representation: First character: s.charAt(0)Remaining string: s.substring(1)Index approach: s.charAt(index)Next call: process(s, index + 1)"
+    },
+    {
+      "question": "What is a base condition in string recursion?",
+      "answer": "Answer: A base condition identifies when no further recursive processing is required. For reversal, an empty or single-character string is already reversed. For processing each character by index, reaching the length of the string means no characters remain. For a two-pointer palindrome check, the pointers meeting or crossing means all required comparisons are complete."
+    },
+    {
+      "question": "How do length(), charAt() and substring() help in recursive algorithms?",
+      "answer": "Answer: The length() method returns the number of UTF-16 code units. The charAt() method accesses a code unit at a valid index. The substring() method returns a portion of the string. Java strings are immutable; these operations do not change the original string. The following examples assume ordinary English characters. Example:\n\n```java\nString s = \"Java\";System.out.println(s.length());System.out.println(s.charAt(0));System.out.println(s.substring(1));\n```\n\nOutput: 4Java"
+    },
+    {
+      "question": "How can a string be reversed using recursion?",
+      "answer": "Answer: Extract the first character and recursively reverse the remaining substring. Append the first character after the reversed remainder. If the string contains at most one character, return it directly. This places the original first character at the end of the result. Java program:\n\n```java\nimport java.util.Scanner;public class Demo {    public static String reverse(String s) {        if (s.length() <= 1) {            return s;        }        return reverse(s.substring(1)) + s.charAt(0);    }    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            String s = sc.nextLine();            System.out.println(reverse(s));        }    }}\n```\n\nSample input: Java Output: avaJ"
+    },
+    {
+      "question": "How does recursive string reversal execute step by step?",
+      "answer": "Answer: During the calling phase, the input becomes shorter until the base condition is reached. During the returning phase, each saved first character is appended to the result of the deeper call. Execution trace: Calls:reverse(\"Java\") reverse(\"ava\") reverse(\"va\") reverse(\"a\") -> \"a\"Returns:reverse(\"va\") -> \"a\" + 'v' = \"av\"reverse(\"ava\") -> \"av\" + 'a' = \"ava\"reverse(\"Java\") -> \"ava\" + 'J' = \"avaJ\""
+    },
+    {
+      "question": "What is the complexity of recursive string reversal using substring()?",
+      "answer": "Answer: For n characters, there are O(n) nested calls. In modern Java implementations, creating substrings and concatenating progressively larger strings can copy characters repeatedly, giving O(n²) time and potentially O(n²) total auxiliary character storage, plus O(n) call-stack space. An index-based approach with a shared StringBuilder can avoid repeated copying."
+    },
+    {
+      "question": "What is a palindrome?",
+      "answer": "Answer: A palindrome is a string that reads identically from left to right and right to left. Examples include madam, level and noon. The exact comparison used here is case-sensitive and includes spaces and punctuation."
+    },
+    {
+      "question": "How does the two-pointer approach check a palindrome?",
+      "answer": "Answer: Initialize left to zero and right to length minus one. Compare the characters at these positions. If they differ, return false. If they match, move left one position forward and right one position backward. When the pointers meet or cross, return true. Pointer trace: String: m a d a mIndex: 0 1 2 3 4left=0, right=4: m == mleft=1, right=3: a == aleft=2, right=2: stop, return true"
+    },
+    {
+      "question": "How can a palindrome be checked recursively in Java?",
+      "answer": "Answer: Pass the original string along with the left and right indices. Check the stopping condition before accessing the characters. Recursively compare the inner portion only when the current pair matches. Java program:\n\n```java\nimport java.util.Scanner;public class Demo {    public static boolean isPalindrome(String s,                                       int left, int right) {        if (left >= right) {            return true;        }        if (s.charAt(left) != s.charAt(right)) {            return false;        }        return isPalindrome(s, left + 1, right - 1);    }    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            String s = sc.nextLine();            System.out.println(isPalindrome(s, 0,                                            s.length() - 1));        }    }}\n```\n\nSample input: madam Output: true"
+    },
+    {
+      "question": "What happens if the characters do not match?",
+      "answer": "Answer: The method returns false immediately. No further recursive calls are necessary. For example, the first and last letters of abca match, but the inner letters b and c differ. Execution trace: isPalindrome(\"abca\", 0, 3) a == a isPalindrome(\"abca\", 1, 2) b != c -> false return false"
+    },
+    {
+      "question": "What are the time and space complexities of recursive palindrome checking?",
+      "answer": "Answer: At most floor(n/2) character pairs are compared. The worst-case time complexity is O(n), with O(n) recursive call-stack space. An iterative two-pointer solution performs the same comparisons with O(1) auxiliary space. An empty string and a single-character string both return true."
+    },
+    {
+      "question": "How can vowels be counted in a string recursively?",
+      "answer": "Answer: Keep the string unchanged and pass an index starting at zero. If the index reaches the length, return zero. Otherwise, determine whether the current character is a vowel. Add one if it is a vowel, or zero otherwise, to the count returned by the next recursive call."
+    },
+    {
+      "question": "Why is Character.toLowerCase() useful when counting vowels?",
+      "answer": "Answer: Character is the wrapper class associated with the primitive char type. Its static toLowerCase() method converts a character to lowercase when a lowercase equivalent exists. This lets the algorithm check a, e, i, o and u without writing separate conditions for uppercase vowels. Example:\n\n```java\nchar ch = Character.toLowerCase('A');System.out.println(ch);\n```\n\nOutput: a"
+    },
+    {
+      "question": "How can the vowel-counting algorithm be implemented in Java?",
+      "answer": "Answer: The following program accepts an entire line and counts English vowels regardless of letter case. Spaces, digits and other characters do not increase the count. Java program:\n\n```java\nimport java.util.Scanner;public class Demo {    public static int countVowels(String s, int index) {        if (index == s.length()) {            return 0;        }        char ch = Character.toLowerCase(s.charAt(index));        int count = (ch == 'a' || ch == 'e' || ch == 'i'                  || ch == 'o' || ch == 'u') ? 1 : 0;        return count + countVowels(s, index + 1);    }    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            String s = sc.nextLine();            System.out.println(countVowels(s, 0));        }    }}\n```\n\nSample input: Programming Output: 3"
+    },
+    {
+      "question": "How is the vowel count accumulated as recursive calls return?",
+      "answer": "Answer: Each call contributes either zero or one. The base case returns zero, and every previous call adds its own contribution. For the illustrative input Bio, the count is two. Execution trace: countVowels(\"Bio\", 0) = 0 + countVowels(\"Bio\", 1)countVowels(\"Bio\", 1) = 1 + countVowels(\"Bio\", 2)countVowels(\"Bio\", 2) = 1 + countVowels(\"Bio\", 3)countVowels(\"Bio\", 3) = 0Returning: 0 -> 1 -> 2 -> 2"
+    },
+    {
+      "question": "How many activation records are created for vowel counting?",
+      "answer": "Answer: For a string of length n, the recursive method is invoked n + 1 times, including the base-case invocation at index n. At maximum recursion depth, these calls coexist with the main method frame, if main initiated the recursion. The time and call-stack space are both O(n)."
+    },
+    {
+      "question": "How can all occurrences of a target character be removed recursively?",
+      "answer": "Answer: Extract the first character and recursively process the remaining substring. If the first character equals the target, return only the processed remainder. Otherwise, prepend the first character to that remainder. The base case returns an empty string, not a string containing a space. Java program:\n\n```java\nimport java.util.Scanner;public class Demo {    public static String removeChar(String s, char target) {        if (s.isEmpty()) {            return \"\";        }        char first = s.charAt(0);        String result = removeChar(s.substring(1), target);        if (first == target) {            return result;        }        return first + result;    }    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            String s = sc.nextLine();            char target = sc.next().charAt(0);            System.out.println(removeChar(s, target));        }    }}\n```\n\nSample input: babaa Output: bb"
+    },
+    {
+      "question": "How does recursive character removal work for the string baba?",
+      "answer": "Answer: For target a, both occurrences of a are skipped and both occurrences of b are preserved in their original order. The following trace shows the return values from the base condition outward. Execution trace: removeChar(\"baba\", 'a') removeChar(\"aba\", 'a') removeChar(\"ba\", 'a') removeChar(\"a\", 'a') removeChar(\"\", 'a') -> \"\" -> \"\" (skip a) -> \"b\" (keep b) -> \"b\" (skip a)-> \"bb\" (keep b)"
+    },
+    {
+      "question": "How can character removal be implemented with an index instead of substring()?",
+      "answer": "Answer: A shared StringBuilder stores only the characters that should be kept. Each recursive call advances the index, so there is no need to allocate a substring for each call. This supplementary implementation takes O(n) time and O(n) auxiliary space, including the result and call stack. Java program:\n\n```java\npublic class Demo {    static void remove(String s, int index, char target,                       StringBuilder result) {        if (index == s.length()) {            return;        }        char ch = s.charAt(index);        if (ch != target) {            result.append(ch);        }        remove(s, index + 1, target, result);    }    public static void main(String[] args) {        StringBuilder result = new StringBuilder();        remove(\"banana\", 0, 'a', result);        System.out.println(result);    }}\n```\n\nOutput: bnn"
+    },
+    {
+      "question": "What edge cases should recursive string algorithms handle?",
+      "answer": "Answer: An empty string must stop before accessing a character. A one-character string reverses to itself and is a palindrome. Vowel counting should support uppercase and lowercase letters. Removing a character that does not occur should preserve the input; removing every character should return an empty string. Very long strings can cause StackOverflowError, so iterative approaches are often safer."
+    },
+    {
+      "question": "What is merge sort?",
+      "answer": "Answer: Merge sort is a divide-and-conquer sorting algorithm. It divides an array into smaller parts, recursively sorts those parts, and merges the sorted parts into one sorted sequence. An array segment with zero or one element needs no sorting."
+    },
+    {
+      "question": "How is the array divided in merge sort?",
+      "answer": "Answer: For an inclusive index range from low to high, calculate the midpoint as low + (high - low) / 2. Divide into low through mid and mid + 1 through high. Continue until low is greater than or equal to high. The sample below uses the five values from the example. Division diagram: [86, 42, 23, 18, 25] / \\ [86, 42, 23] [18, 25] / \\ / \\ [86, 42] [23] [18] [25] / \\ [86] [42]"
+    },
+    {
+      "question": "How are sorted subarrays merged?",
+      "answer": "Answer: Use one pointer for each sorted half. Compare the current values, copy the smaller value into a temporary array, and advance the corresponding pointer. When one half is exhausted, copy the remaining values from the other half. This produces a sorted combined segment. Merge trace: Left: [42, 86]Right: [23]42 vs 23 -> take 23Right exhausted -> copy 42, 86Merged: [23, 42, 86]Final merge:[23, 42, 86] + [18, 25]-> [18, 23, 25, 42, 86]"
+    },
+    {
+      "question": "How can merge sort be implemented using recursion?",
+      "answer": "Answer: The following supplementary solved implementation completes the introductory merge-sort explanation. The temporary array is allocated once, and each merge writes the sorted values back into the original array. Java program:\n\n```java\nimport java.util.Arrays;public class Demo {    static void mergeSort(int[] a, int low, int high,                          int[] temp) {        if (low >= high) return;        int mid = low + (high - low) / 2;        mergeSort(a, low, mid, temp);        mergeSort(a, mid + 1, high, temp);        int i = low, j = mid + 1, k = low;        while (i <= mid && j <= high) {            if (a[i] <= a[j]) {                temp[k++] = a[i++];            } else {                temp[k++] = a[j++];            }        }        while (i <= mid) temp[k++] = a[i++];        while (j <= high) temp[k++] = a[j++];        for (k = low; k <= high; k++) {            a[k] = temp[k];        }    }    public static void main(String[] args) {        int[] a = {86, 42, 23, 18, 25};        mergeSort(a, 0, a.length - 1, new int[a.length]);        System.out.println(Arrays.toString(a));    }}\n```\n\nOutput: [18, 23, 25, 42, 86]"
+    },
+    {
+      "question": "What are the time and space complexities of merge sort?",
+      "answer": "Answer: Merge sort has O(n log n) time complexity in all cases. It uses O(n) temporary array space and O(log n) call-stack space. Choosing the left element first on ties preserves stability."
+    }
+  ]
+}
