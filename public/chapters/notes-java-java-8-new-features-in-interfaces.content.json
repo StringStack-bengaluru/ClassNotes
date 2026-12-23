@@ -1,0 +1,123 @@
+{
+  "title": "Notes Java Java 8 New Features In Interfaces",
+  "itemsPerPage": 2,
+  "source": "notes-java-java-8-new-features-in-interfaces.docx",
+  "items": [
+    {
+      "question": "Why are interfaces used for standardization in Java?",
+      "answer": "Answer: An interface defines a contract that multiple classes can implement. The contract specifies operations without requiring all implementations to use identical internal logic. For example, different banking applications may support withdrawal, deposit and balance checking while implementing their own validation and processing rules. The banking contract below is an illustrative software design, not an actual regulatory interface. Example:\n\n```java\ninterface BankingService {    void withdraw();    void deposit();    void checkBalance();}\n```"
+    },
+    {
+      "question": "What happens when an abstract method is added to an existing interface?",
+      "answer": "Answer: Every concrete implementing class must provide an implementation for the new abstract method unless it inherits a suitable implementation. Recompiling existing concrete classes that lack the method produces a compilation error. They do not automatically become abstract classes. Existing compiled binaries may fail with AbstractMethodError when the new method is invoked. Modified contract:\n\n```java\ninterface BankingService {    void withdraw();    void deposit();    void checkBalance();    void withdrawalLimit();}\n```"
+    },
+    {
+      "question": "How did Java improve the evolution of interfaces?",
+      "answer": "Answer: Java 8 introduced default and static methods with bodies. Java 9 introduced private instance and private static methods. Default methods allow suitable common behavior to be added without requiring every existing implementation to define the new method. Static and private methods serve different purposes; neither becomes an inherited instance method."
+    },
+    {
+      "question": "What is a default method?",
+      "answer": "Answer: A default method is a public instance method declared with the default keyword and a body inside an interface. Implementing classes inherit it unless they override it or another applicable method takes precedence. Example:\n\n```java\ndefault void withdrawalLimit() {    System.out.println(\"Default limit: 2000\");}\n```"
+    },
+    {
+      "question": "How can a banking interface be extended without changing an existing implementing class?",
+      "answer": "Answer: The following reconstructed example adds a default withdrawal-limit operation to a banking contract. The existing AxisBank implementation supplies only the three abstract operations. The default method provides illustrative behavior, not a real banking limit. Program (Main.java):\n\n```java\ninterface BankingService {    void withdraw();    void deposit();    void checkBalance();    default void withdrawalLimit() {        System.out.println(\"Default limit: 2000\");    }}class AxisBank implements BankingService {    public void withdraw() {        System.out.println(\"Withdrawal requested\");    }    public void deposit() {        System.out.println(\"Deposit requested\");    }    public void checkBalance() {        System.out.println(\"Balance requested\");    }}public class Main {    public static void main(String[] args) {        BankingService bank = new AxisBank();        bank.withdraw();        bank.deposit();        bank.checkBalance();        bank.withdrawalLimit();    }}\n```\n\nOutput: Withdrawal requestedDeposit requestedBalance requestedDefault limit: 2000"
+    },
+    {
+      "question": "Can an implementing class override a default method?",
+      "answer": "Answer: Yes. An implementing class can provide its own public implementation of a default method. The overridden implementation is selected at runtime according to the actual object. Program (Main.java):\n\n```java\ninterface Bank {    default void limit() {        System.out.println(2000);    }}class CustomBank implements Bank {    @Override    public void limit() {        System.out.println(5000);    }}public class Main {    public static void main(String[] args) {        Bank bank = new CustomBank();        bank.limit();    }}\n```\n\nOutput: 5000"
+    },
+    {
+      "question": "What is a static method in an interface?",
+      "answer": "Answer: A static interface method belongs to the interface itself. It is called through the interface name, not through an implementing object. It is not inherited by implementing classes. Static methods are useful for related utilities. Program (Main.java):\n\n```java\ninterface Bank {    static boolean isValidAmount(int amount) {        return amount > 0;    }}public class Main {    public static void main(String[] args) {        System.out.println(Bank.isValidAmount(100));        System.out.println(Bank.isValidAmount(-5));    }}\n```\n\nOutput: truefalse"
+    },
+    {
+      "question": "What is a private method in an interface?",
+      "answer": "Answer: Since Java 9, an interface can define private methods with bodies to share implementation logic among its own methods. Private instance methods may be used by default or other private instance methods. Private static methods may also be used by static methods. They are not accessible to implementing classes or external callers. Program (Main.java):\n\n```java\ninterface Bank {    private void log(String operation) {        System.out.println(\"Requested: \" + operation);    }    default void deposit() {        log(\"Deposit\");    }    default void withdraw() {        log(\"Withdrawal\");    }}class DemoBank implements Bank { }public class Main {    public static void main(String[] args) {        Bank bank = new DemoBank();        bank.deposit();        bank.withdraw();    }}\n```\n\nOutput: Requested: DepositRequested: Withdrawal"
+    },
+    {
+      "question": "What are the access and implementation rules for interface methods?",
+      "answer": "Answer: Ordinary abstract interface methods are implicitly public and abstract. Default methods are public instance methods with bodies. Static methods have bodies and are public unless declared private. Private methods require bodies and cannot be abstract or default. An implementation of a public abstract method must be public. Valid interface (Java 9 or later):\n\n```java\ninterface Sample {    void greet();    default void bye() { }    static void info() { }    private void helper() { }}\n```"
+    },
+    {
+      "question": "Can an interface contain a main method?",
+      "answer": "Answer: Yes. Since Java 8, an interface can contain a public static main method with a body. It can be launched directly using the conventional Java entry-point signature. Example:\n\n```java\ninterface Application {    public static void main(String[] args) {        System.out.println(\"Hello Java\");    }}\n```\n\nExpected output: Hello Java"
+    },
+    {
+      "question": "What is the difference between an abstract class and an interface?",
+      "answer": "Answer: An abstract class can have constructors, instance fields, abstract methods and concrete methods with appropriate access modifiers. An interface has no constructors or per-object instance fields; its fields are public static final. Interfaces can contain abstract, default, static and private methods according to the Java version. A class can extend one class and implement multiple interfaces. An interface can extend multiple interfaces, but cannot extend a class. Neither an abstract class nor an interface can be instantiated directly."
+    },
+    {
+      "question": "What is a nested class?",
+      "answer": "Answer: A nested class is a class declared within another class or interface. It is useful for organizing closely related types and controlling visibility. In Java terminology, a static nested class is not an inner class. Non-static nested classes include member inner, local inner and anonymous classes. Conceptual structure: Outer class |-- Member inner class |-- Static nested class |-- Method |-- Local class |-- Anonymous class"
+    },
+    {
+      "question": "Why might an Address class be nested inside Student?",
+      "answer": "Answer: A student has an ID, a name and an address. An address may itself consist of a house number, street and city. If the address type is specific to the Student implementation, nesting it can express that relationship. If other unrelated classes also use the same address type, a separate top-level class may be more appropriate. Nesting alone does not establish composition or ownership. Example:\n\n```java\nclass Student {    int id;    String name;    Address address;    class Address {        int houseNumber;        String street;        String city;    }}\n```"
+    },
+    {
+      "question": "What is a member inner class?",
+      "answer": "Answer: A member inner class is a non-static class declared directly in another class. Each instance has an associated enclosing object. It can access members of that enclosing object, including private members. A member inner class can have its own fields, constructors and methods."
+    },
+    {
+      "question": "How is a member inner class instantiated from outside its enclosing class?",
+      "answer": "Answer: First construct an enclosing Student object. Then use that object to create an Address instance. The reference type is qualified using the outer class name. The syntax uses the enclosing object followed by .new. Program (Main.java): Output:"
+    },
+    {
+      "question": "How can a member inner class access the outer object?",
+      "answer": "Answer: The inner class can refer directly to accessible outer fields. If names overlap, the qualified this expression identifies the enclosing instance explicitly. Program (Main.java):\n\n```java\nclass Student {    private String name = \"Anu\";    class Address {        void display() {            System.out.println(Student.this.name);        }    }}public class Main {    public static void main(String[] args) {        Student s = new Student();        Student.Address a = s.new Address();        a.display();    }}\n```\n\nOutput: Anu"
+    },
+    {
+      "question": "How are nested classes used in a linked list?",
+      "answer": "Answer: A linked list contains nodes. Each node stores data and a reference to the next node. A node type can be nested within the linked-list class when it is an implementation detail. A static nested Node class avoids requiring a reference to a particular list object. Program (Main.java):\n\n```java\nclass LinkedList {    static class Node {        int data;        Node next;        Node(int data) {            this.data = data;        }    }    Node head;    void display() {        Node current = head;        while (current != null) {            System.out.println(current.data);            current = current.next;        }    }}public class Main {    public static void main(String[] args) {        LinkedList list = new LinkedList();        list.head = new LinkedList.Node(10);        list.head.next = new LinkedList.Node(20);        list.display();    }}\n```\n\nOutput: 1020"
+    },
+    {
+      "question": "What is a static nested class?",
+      "answer": "Answer: A static nested class is a member class declared with the static keyword. Unlike a member inner class, it has no implicit enclosing instance. It can directly access static members of the enclosing class. To access instance members it needs an object reference. Program (Main.java): Output:"
+    },
+    {
+      "question": "How does object creation differ between member inner and static nested classes?",
+      "answer": "Answer: A member inner class needs an enclosing object. A static nested class does not. In both cases the nested type can be qualified using the enclosing class name when it is accessible. Syntax comparison (assuming the types exist):\n\n```java\n// Member inner classOuter o = new Outer();Outer.Inner i = o.new Inner();// Static nested classOuter.Nested n = new Outer.Nested();\n```"
+    },
+    {
+      "question": "Can a top-level class be declared static?",
+      "answer": "Answer: No. A top-level class cannot have the static modifier. A member nested class can be declared static. This is a distinction between a top-level type and a member type. Invalid top-level declaration:\n\n```java\nstatic class Student { }\n```\n\nIllustrative compiler error: Compilation error: static is not allowed here."
+    },
+    {
+      "question": "What is a local inner class?",
+      "answer": "Answer: A local inner class is declared inside a block, commonly inside a method. Its name is visible only within its scope after its declaration. It can be instantiated there. An instance may still be returned or passed elsewhere through an accessible supertype. It may capture final or effectively final local variables. Program (Main.java):\n\n```java\nclass Student {    void display() {        String message = \"Hello Student\";        class Greet {            void sayHi() {                System.out.println(message);            }        }        Greet g = new Greet();        g.sayHi();    }}public class Main {    public static void main(String[] args) {        new Student().display();    }}\n```\n\nOutput: Hello Student"
+    },
+    {
+      "question": "How can an interface be implemented using a regular named class?",
+      "answer": "Answer: A named implementing class is suitable when an implementation is reused or has substantial behavior. A reference of the interface type can point to an object of the implementing class. Program (Main.java):\n\n```java\ninterface Sample {    void greet();}class Demo implements Sample {    public void greet() {        System.out.println(\"Hello\");    }}public class Main {    public static void main(String[] args) {        Sample s = new Demo();        s.greet();    }}\n```\n\nOutput: Hello"
+    },
+    {
+      "question": "How can an interface be implemented using a local class?",
+      "answer": "Answer: A named local class can implement an interface inside a method. This keeps the implementation scoped to that method while retaining a class name for repeated construction within the scope. Program (Main.java):\n\n```java\ninterface Sample {    void greet();}public class Main {    public static void main(String[] args) {        class Demo implements Sample {            public void greet() {                System.out.println(\"Hello\");            }        }        Sample s = new Demo();        s.greet();    }}\n```\n\nOutput: Hello"
+    },
+    {
+      "question": "What is an anonymous inner class?",
+      "answer": "Answer: An anonymous class is an unnamed class declared and instantiated in one expression. It is useful for short, one-off implementations of an interface or subclasses of a class. The object may have a named reference variable even though its class has no declared name. Program (Main.java):\n\n```java\ninterface Sample {    void greet();}public class Main {    public static void main(String[] args) {        Sample s = new Sample() {            @Override            public void greet() {                System.out.println(\"Hello\");            }        };        s.greet();    }}\n```\n\nOutput: Hello"
+    },
+    {
+      "question": "Does an anonymous class instantiate an interface directly?",
+      "answer": "Answer: No. The expression declares an unnamed concrete class that implements the interface and creates an object of that class. The resulting reference can be assigned to an interface variable. An ordinary interface construction expression without an anonymous class body is invalid. Invalid direct instantiation:\n\n```java\nSample s = new Sample();\n```\n\nIllustrative compiler error: Compilation error: Sample is abstract;cannot be instantiated."
+    },
+    {
+      "question": "Can an anonymous class implement multiple abstract methods of an interface?",
+      "answer": "Answer: Yes. It must implement all remaining abstract methods required by the interface. It can also override default methods when appropriate. There is no requirement that the interface contain only one abstract method. Program (Main.java):\n\n```java\ninterface Sample {    void greet();    void sayBye();}public class Main {    public static void main(String[] args) {        Sample s = new Sample() {            public void greet() {                System.out.println(\"Hello\");            }            public void sayBye() {                System.out.println(\"Goodbye\");            }        };        s.greet();        s.sayBye();    }}\n```\n\nOutput: HelloGoodbye"
+    },
+    {
+      "question": "Can an anonymous class extend an abstract class?",
+      "answer": "Answer: Yes. An anonymous subclass can provide implementations for the remaining abstract methods of an abstract class. It can use an accessible superclass constructor and inherit concrete methods. The abstract parent itself is not instantiated. Program (Main.java):\n\n```java\nabstract class Greeting {    public abstract void greet();    public abstract void sayHi();}public class Main {    public static void main(String[] args) {        Greeting g = new Greeting() {            public void greet() {                System.out.println(\"Good morning\");            }            public void sayHi() {                System.out.println(\"Hi\");            }        };        g.greet();        g.sayHi();    }}\n```\n\nOutput: Good morningHi"
+    },
+    {
+      "question": "What is the difference between an anonymous class and an object without a named reference?",
+      "answer": "Answer: An anonymous class has no declared class name, while an object created without storing its reference in a variable can belong to a named class. These are independent concepts. An anonymous class object can be stored in a named variable, and an object of a named class can be used immediately without storing it. Example:\n\n```java\n// Named class, no stored referencenew Demo().greet();// Anonymous class, named referenceSample s = new Sample() {    public void greet() {        System.out.println(\"Hello\");    }};s.greet();\n```"
+    },
+    {
+      "question": "When should a named class, local class or anonymous class be selected?",
+      "answer": "Answer: Use a named class when the implementation is substantial or reusable across different locations. Use a local class when its type should remain scoped to a block and may be instantiated repeatedly there. Use an anonymous class for a concise one-off implementation. Lambda expressions are another option for functional interfaces, but their detailed syntax is a separate topic."
+    }
+  ]
+}
