@@ -1,0 +1,123 @@
+{
+  "title": "Notes Java Transaction Library Framework And Api",
+  "itemsPerPage": 2,
+  "source": "notes-java-transaction-library-framework-and-api.docx",
+  "items": [
+    {
+      "question": "What is a database transaction?",
+      "answer": "Answer: A transaction is a logical unit of work containing one or more database operations. The operations must be treated as a single unit so that either all required changes are committed or the incomplete work is rolled back. A bank transfer is a common example."
+    },
+    {
+      "question": "Why does a bank transfer require a transaction?",
+      "answer": "Answer: Transferring money requires debiting the sender and crediting the receiver. If the debit succeeds but the credit fails, the balances become incorrect. Both operations must succeed before the transaction is committed. Illustrative transaction: Before transfer: A = 5000, B = 2000Transfer amount: 1000Debit A: A = 4000Credit B: B = 3000Commit both changes.Total balance: 7000"
+    },
+    {
+      "question": "What is the purpose of commit?",
+      "answer": "Answer: Commit completes the current transaction and makes its changes durable. Once a transaction has been successfully committed, an ordinary rollback cannot undo it. A new compensating transaction may be necessary. JDBC syntax:\n\n```java\nconnection.commit();\n```"
+    },
+    {
+      "question": "What is the purpose of rollback?",
+      "answer": "Answer: Rollback undoes uncommitted changes made in the current transaction. If the credit operation fails after a debit, rolling back restores the original balances, provided both operations are in the same transaction on a transactional storage engine. JDBC syntax:\n\n```java\nconnection.rollback();\n```"
+    },
+    {
+      "question": "What is auto-commit in JDBC?",
+      "answer": "Answer: A new JDBC connection normally starts in auto-commit mode. Each completed SQL statement is committed as its own transaction. Consequently, two separate updates do not automatically form a single atomic transfer. Example:\n\n```java\nSystem.out.println(connection.getAutoCommit());\n```\n\nExpected output for a new connection: true"
+    },
+    {
+      "question": "How can auto-commit be disabled?",
+      "answer": "Answer: Use setAutoCommit(false) on the connection before executing the first update. Subsequent operations can then be grouped into a transaction. The program must explicitly commit or roll back the work. JDBC syntax:\n\n```java\nconnection.setAutoCommit(false);\n```"
+    },
+    {
+      "question": "What table is required to demonstrate bank transactions?",
+      "answer": "Answer: An accounts table stores a unique account ID, account holder name and balance. DECIMAL is appropriate for exact monetary amounts, rather than floating-point values. InnoDB supports transactions. The following sample schema and values are reconstructed for the demonstration. SQL setup (fresh demonstration database):\n\n```java\nCREATE DATABASE IF NOT EXISTS bank;USE bank;CREATE TABLE accounts (    id INT PRIMARY KEY,    name VARCHAR(100) NOT NULL,    balance DECIMAL(12,2) NOT NULL,    CHECK (balance >= 0)) ENGINE=InnoDB;INSERT INTO accounts VALUES    (1, 'Ravi', 5000.00),    (2, 'Anu', 2000.00);\n```\n\nSQL query: SELECT id, name, balance FROM accounts ORDER BY id; Expected output: id name balance1 Ravi 5000.002 Anu 2000.00"
+    },
+    {
+      "question": "How are debit and credit operations written in SQL?",
+      "answer": "Answer: The debit subtracts the amount from the sender. The credit adds the same amount to the receiver. The debit condition also ensures sufficient funds. In a JDBC program, placeholders should be used for the amount and account IDs. SQL statements:\n\n```java\nUPDATE accountsSET balance = balance - 1000WHERE id = 1 AND balance >= 1000;UPDATE accountsSET balance = balance + 1000WHERE id = 2;\n```"
+    },
+    {
+      "question": "What happens if auto-commit remains enabled and the second statement fails?",
+      "answer": "Answer: The first successful update may already be committed. A wrong table name in the second statement causes an SQLException, but the earlier committed debit cannot be undone by rolling back that transaction. The following scenario assumes the initial sample balances. Failure trace: Initial: A = 5000, B = 2000Debit: A = 4000 (committed)Credit: SQLException (wrong table name)Final: A = 4000, B = 2000"
+    },
+    {
+      "question": "How can the same problem be prevented using a transaction?",
+      "answer": "Answer: Disable auto-commit, execute both updates using the same connection, check their results, and commit only after both succeed. If an exception occurs before commit, roll back the transaction. Transaction flow: Disable auto-commit |Execute debit and credit |Both updates successful? Yes -> commit No -> rollback"
+    },
+    {
+      "question": "What is the role of executeUpdate() in a transaction?",
+      "answer": "Answer: executeUpdate returns the number of affected rows for UPDATE, INSERT and DELETE statements. An update that affects zero rows does not necessarily throw an exception. For a transfer, each update must affect exactly one account. A zero count must be treated as a failure and trigger rollback. Java example:\n\n```java\nint rows = statement.executeUpdate();if (rows != 1) {    throw new SQLException(\"Account update failed\");}\n```"
+    },
+    {
+      "question": "How can a complete JDBC bank transfer be implemented?",
+      "answer": "Answer: Use a single connection and two PreparedStatements, parameterize both updates and use BigDecimal for money. The following standalone example uses environment variables DB_USER and DB_PASSWORD, and requires MySQL Connector/J on the runtime classpath. It validates the amount and account IDs and checks the affected row counts. Complete Java program: BankTransfer.java\n\n```java\nimport java.sql.*;import java.math.BigDecimal;public class BankTransfer {    public static void main(String[] args)            throws SQLException {        String url = \"jdbc:mysql://localhost:3306/bank\";        String user = System.getenv(\"DB_USER\");        String password = System.getenv(\"DB_PASSWORD\");        try (Connection con = DriverManager.getConnection(                url, user, password)) {            transfer(con, 1, 2, new BigDecimal(\"1000.00\"));            System.out.println(\"Transaction successful\");        }    }    static void transfer(Connection con, int from, int to,            BigDecimal amount) throws SQLException {        if (from == to || amount.signum() <= 0) {            throw new IllegalArgumentException(                    \"Invalid transfer\");        }        String debit = \"UPDATE accounts \"                + \"SET balance = balance - ? \"                + \"WHERE id = ? AND balance >= ?\";        String credit = \"UPDATE accounts \"                + \"SET balance = balance + ? \"                + \"WHERE id = ?\";        con.setAutoCommit(false);        try (PreparedStatement d =                     con.prepareStatement(debit);             PreparedStatement c =                     con.prepareStatement(credit)) {            d.setBigDecimal(1, amount);            d.setInt(2, from);            d.setBigDecimal(3, amount);            if (d.executeUpdate() != 1) {                throw new SQLException(\"Debit failed\");            }            c.setBigDecimal(1, amount);            c.setInt(2, to);            if (c.executeUpdate() != 1) {                throw new SQLException(\"Credit failed\");            }            con.commit();        } catch (SQLException | RuntimeException e) {            try {                con.rollback();            } catch (SQLException rollbackError) {                e.addSuppressed(rollbackError);            }            throw e;        }    }}\n```\n\nExpected console message and resulting balances: Transaction successfulAccount 1: 4000.00Account 2: 3000.00"
+    },
+    {
+      "question": "How can rollback be demonstrated when the receiver does not exist?",
+      "answer": "Answer: On a fresh copy of the initial dataset, call the transfer method with receiver ID 99. The debit succeeds temporarily, but the credit affects zero rows. The method throws an exception and rolls back. The balance of the sender remains unchanged. Alternative method call:\n\n```java\ntransfer(con, 1, 99, new BigDecimal(\"1000.00\"));\n```\n\nExpected outcome after rollback: SQLException: Credit failedAccount 1: 5000.00Account 2: 2000.00"
+    },
+    {
+      "question": "How does a wrong table name cause a transaction failure?",
+      "answer": "Answer: An UPDATE referencing a nonexistent table raises SQLException. To demonstrate this, replace the credit SQL in a test copy of the program with the following invalid table name. Do not run this test on a production database. Depending on driver behavior, the error may occur when preparing or executing the statement. Intentional error example:\n\n```java\nString credit = \"UPDATE missing_accounts \"        + \"SET balance = balance + ? WHERE id = ?\";\n```\n\nIllustrative outcome (error wording varies): SQLException: table does not existUncommitted changes rolled back."
+    },
+    {
+      "question": "Why must rollback occur before the connection is closed?",
+      "answer": "Answer: Rollback requires an open connection and an active transaction. Closing a connection before explicitly completing the transaction leaves its outcome dependent on driver behavior. Handle rollback inside the connection resource scope. Close statements and connections using try-with-resources."
+    },
+    {
+      "question": "Should auto-commit be restored immediately after the updates?",
+      "answer": "Answer: No. Changing auto-commit from false to true while a transaction is active commits that transaction. First commit or roll back, then restore the original connection state if the connection is to be reused. If rollback fails or the transaction outcome is uncertain, discard the connection rather than blindly re-enabling auto-commit. The standalone example closes its dedicated connection."
+    },
+    {
+      "question": "What are the ACID properties of transactions?",
+      "answer": "Answer: Atomicity means all required operations succeed together or none are committed. Consistency means transactions preserve the database rules and application invariants. Isolation controls how concurrent transactions interact. Durability means committed changes survive failures under the database durability guarantees. These properties are particularly important in banking systems."
+    },
+    {
+      "question": "What is the difference between an exception and a rollback?",
+      "answer": "Answer: An exception reports a failure in the program or database. Rollback is a separate database operation that reverses uncommitted changes. Catching and printing an exception alone does not guarantee that the entire transaction is undone."
+    },
+    {
+      "question": "How should database transaction results be verified?",
+      "answer": "Answer: Query both accounts after the transaction completes. For a successful transfer, the sender decreases by the same amount that the receiver increases. For a failed transfer, both balances remain at their original values. The sum is unchanged in either case. Verification SQL:\n\n```java\nSELECT id, name, balanceFROM accountsORDER BY id;SELECT SUM(balance) AS total_balanceFROM accounts;\n```\n\nExpected output: After successful transfer:1 Ravi 4000.002 Anu 3000.00total_balance = 7000.00"
+    },
+    {
+      "question": "Can a database transaction solve every payment failure?",
+      "answer": "Answer: No. A local transaction protects work within its database transaction boundary. Transfers involving independent services or external payment systems may require idempotency, reconciliation, retries and compensating operations. A lost connection during commit can leave the client uncertain whether the database committed; verify the outcome before retrying."
+    },
+    {
+      "question": "What is an API?",
+      "answer": "Answer: An Application Programming Interface is a defined contract through which software components interact. It specifies available operations, inputs, outputs and behavior. An API may be a programming interface inside a process or a network interface exposed by a service. It is not necessarily a graphical user interface or a separate server."
+    },
+    {
+      "question": "Is JDBC a library, framework or API?",
+      "answer": "Answer: JDBC is a standard Java API for interacting with databases. Its interfaces and classes are available through java.sql and javax.sql. Database-specific drivers implement the connectivity behavior. MySQL Connector/J is a driver library that implements the JDBC contract. JDBC architecture: Java application | JDBC API |MySQL Connector/J driver | MySQL database"
+    },
+    {
+      "question": "What is the difference between a library and a framework?",
+      "answer": "Answer: A library supplies reusable code that an application calls when needed. A framework provides structure and often controls part of the application lifecycle, calling application code at defined extension points. The distinction is commonly explained using inversion of control, although some tools combine both characteristics. Control flow comparison: Library: Application -> Library methodFramework: Framework -> Application callback"
+    },
+    {
+      "question": "What are examples of libraries and frameworks?",
+      "answer": "Answer: Java libraries include database drivers and utility libraries. The Java Collections Framework is a standardized collection architecture containing interfaces, implementations and algorithms. Spring is an application framework, and Hibernate ORM is a persistence framework. In Python, pandas, scikit-learn and Matplotlib are examples of reusable libraries."
+    },
+    {
+      "question": "How does Hibernate relate to JDBC?",
+      "answer": "Answer: Hibernate ORM maps Java objects to relational database tables and manages persistence operations. It normally uses JDBC underneath to execute SQL and communicate with the database. Hibernate does not eliminate the need to understand database transactions; the framework provides abstractions for managing them."
+    },
+    {
+      "question": "Why is knowledge of JDBC useful before learning Hibernate?",
+      "answer": "Answer: JDBC makes the connection, SQL execution, result processing and transaction boundaries explicit. Understanding these fundamentals helps diagnose persistence errors, resource leaks and transaction failures when using higher-level frameworks."
+    },
+    {
+      "question": "What are Maven and Gradle?",
+      "answer": "Answer: Maven and Gradle are build automation tools that help manage project dependencies, compilation, tests and packaging. A JDBC driver or Hibernate dependency can be declared in a project build configuration rather than manually adding every JAR file. They are build tools, not database APIs."
+    },
+    {
+      "question": "What is the difference between machine learning and deep learning?",
+      "answer": "Answer: Machine learning is a field in which models learn patterns from data. Deep learning is a subset of machine learning based on neural networks with multiple layers. Backpropagation computes gradients used during neural-network training. Libraries and frameworks provide implementations of these operations. A deep learning model does not necessarily think like a human."
+    },
+    {
+      "question": "What are the key rules for safe JDBC transaction management?",
+      "answer": "Answer: Use a transactional database engine and a single connection for related operations. Disable auto-commit before executing them, validate inputs and affected rows, commit only after success, roll back on failure, and close resources reliably. Use exact decimal values for monetary amounts and verify both success and failure cases."
+    }
+  ]
+}

@@ -1,0 +1,2784 @@
+{
+  "title": "Notes Java Transaction Library Framework And Api",
+  "mode": "document",
+  "source": "notes-java-transaction-library-framework-and-api.docx",
+  "pageCount": 6,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a database transaction?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A transaction is a logical unit of work containing one or more database operations. The operations must be treated as a single unit so that either all required changes are committed or the incomplete work is rolled back. A bank transfer is a common example.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. Why does a bank transfer require a transaction?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Transferring money requires debiting the sender and crediting the receiver. If the debit succeeds but the credit fails, the balances become incorrect. Both operations must succeed before the transaction is committed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative transaction:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Before transfer:  A = 5000, B = 2000\nTransfer amount:  1000\nDebit A:          A = 4000\nCredit B:         B = 3000\nCommit both changes.\nTotal balance:    7000"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. What is the purpose of commit?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Commit completes the current transaction and makes its changes durable. Once a transaction has been successfully committed, an ordinary rollback cannot undo it. A new compensating transaction may be necessary.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC syntax:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "connection.commit();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is the purpose of rollback?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Rollback undoes uncommitted changes made in the current transaction. If the credit operation fails after a debit, rolling back restores the original balances, provided both operations are in the same transaction on a transactional storage engine.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC syntax:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "connection.rollback();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. What is auto-commit in JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A new JDBC connection normally starts in auto-commit mode. Each completed SQL statement is committed as its own transaction. Consequently, two separate updates do not automatically form a single atomic transfer.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "System.out.println(connection.getAutoCommit());"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output for a new connection:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. How can auto-commit be disabled?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use setAutoCommit(false) on the connection before executing the first update. Subsequent operations can then be grouped into a transaction. The program must explicitly commit or roll back the work.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC syntax:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "connection.setAutoCommit(false);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What table is required to demonstrate bank transactions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An accounts table stores a unique account ID, account holder name and balance. DECIMAL is appropriate for exact monetary amounts, rather than floating-point values. InnoDB supports transactions. The following sample schema and values are reconstructed for the demonstration.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL setup (fresh demonstration database):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE DATABASE IF NOT EXISTS bank;\nUSE bank;\n\nCREATE TABLE accounts (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    balance DECIMAL(12,2) NOT NULL,\n    CHECK (balance >= 0)\n) ENGINE=InnoDB;\n\nINSERT INTO accounts VALUES\n    (1, 'Ravi', 5000.00),\n    (2, 'Anu', 2000.00);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL query:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT id, name, balance FROM accounts ORDER BY id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "id  name  balance\n1   Ravi  5000.00\n2   Anu   2000.00"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How are debit and credit operations written in SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The debit subtracts the amount from the sender. The credit adds the same amount to the receiver. The debit condition also ensures sufficient funds. In a JDBC program, placeholders should be used for the amount and account IDs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL statements:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "UPDATE accounts\nSET balance = balance - 1000\nWHERE id = 1 AND balance >= 1000;\n\nUPDATE accounts\nSET balance = balance + 1000\nWHERE id = 2;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. What happens if auto-commit remains enabled and the second statement fails?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The first successful update may already be committed. A wrong table name in the second statement causes an SQLException, but the earlier committed debit cannot be undone by rolling back that transaction. The following scenario assumes the initial sample balances.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Failure trace:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Initial: A = 5000, B = 2000\nDebit:   A = 4000 (committed)\nCredit:  SQLException (wrong table name)\nFinal:   A = 4000, B = 2000"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How can the same problem be prevented using a transaction?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Disable auto-commit, execute both updates using the same connection, check their results, and commit only after both succeed. If an exception occurs before commit, roll back the transaction.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Transaction flow:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Disable auto-commit\n        |\nExecute debit and credit\n        |\nBoth updates successful?\n   Yes -> commit\n   No  -> rollback"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What is the role of executeUpdate() in a transaction?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "executeUpdate returns the number of affected rows for UPDATE, INSERT and DELETE statements. An update that affects zero rows does not necessarily throw an exception. For a transfer, each update must affect exactly one account. A zero count must be treated as a failure and trigger rollback.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Java example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "int rows = statement.executeUpdate();\nif (rows != 1) {\n    throw new SQLException(\"Account update failed\");\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How can a complete JDBC bank transfer be implemented?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use a single connection and two PreparedStatements, parameterize both updates and use BigDecimal for money. The following standalone example uses environment variables DB_USER and DB_PASSWORD, and requires MySQL Connector/J on the runtime classpath. It validates the amount and account IDs and checks the affected row counts.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Complete Java program: BankTransfer.java",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.sql.*;\nimport java.math.BigDecimal;\n\npublic class BankTransfer {\n    public static void main(String[] args)\n            throws SQLException {\n        String url = \"jdbc:mysql://localhost:3306/bank\";\n        String user = System.getenv(\"DB_USER\");\n        String password = System.getenv(\"DB_PASSWORD\");\n        try (Connection con = DriverManager.getConnection(\n                url, user, password)) {\n            transfer(con, 1, 2, new BigDecimal(\"1000.00\"));\n            System.out.println(\"Transaction successful\");\n        }\n    }\n\n    static void transfer(Connection con, int from, int to,\n            BigDecimal amount) throws SQLException {\n        if (from == to || amount.signum() <= 0) {\n            throw new IllegalArgumentException(\n                    \"Invalid transfer\");\n        }\n        String debit = \"UPDATE accounts \"\n                + \"SET balance = balance - ? \"\n                + \"WHERE id = ? AND balance >= ?\";\n        String credit = \"UPDATE accounts \"\n                + \"SET balance = balance + ? \"\n                + \"WHERE id = ?\";\n        con.setAutoCommit(false);\n        try (PreparedStatement d =\n                     con.prepareStatement(debit);\n             PreparedStatement c =\n                     con.prepareStatement(credit)) {\n            d.setBigDecimal(1, amount);\n            d.setInt(2, from);\n            d.setBigDecimal(3, amount);\n            if (d.executeUpdate() != 1) {\n                throw new SQLException(\"Debit failed\");\n            }\n            c.setBigDecimal(1, amount);\n            c.setInt(2, to);\n            if (c.executeUpdate() != 1) {\n                throw new SQLException(\"Credit failed\");\n            }\n            con.commit();\n        } catch (SQLException | RuntimeException e) {\n            try {\n                con.rollback();\n            } catch (SQLException rollbackError) {\n                e.addSuppressed(rollbackError);\n            }\n            throw e;\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected console message and resulting balances:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Transaction successful\n\nAccount 1: 4000.00\nAccount 2: 3000.00"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How can rollback be demonstrated when the receiver does not exist?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "On a fresh copy of the initial dataset, call the transfer method with receiver ID 99. The debit succeeds temporarily, but the credit affects zero rows. The method throws an exception and rolls back. The balance of the sender remains unchanged.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Alternative method call:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "transfer(con, 1, 99, new BigDecimal(\"1000.00\"));"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected outcome after rollback:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SQLException: Credit failed\nAccount 1: 5000.00\nAccount 2: 2000.00"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How does a wrong table name cause a transaction failure?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An UPDATE referencing a nonexistent table raises SQLException. To demonstrate this, replace the credit SQL in a test copy of the program with the following invalid table name. Do not run this test on a production database. Depending on driver behavior, the error may occur when preparing or executing the statement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Intentional error example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "String credit = \"UPDATE missing_accounts \"\n        + \"SET balance = balance + ? WHERE id = ?\";"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative outcome (error wording varies):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SQLException: table does not exist\nUncommitted changes rolled back."
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. Why must rollback occur before the connection is closed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Rollback requires an open connection and an active transaction. Closing a connection before explicitly completing the transaction leaves its outcome dependent on driver behavior. Handle rollback inside the connection resource scope. Close statements and connections using try-with-resources.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Should auto-commit be restored immediately after the updates?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. Changing auto-commit from false to true while a transaction is active commits that transaction. First commit or roll back, then restore the original connection state if the connection is to be reused. If rollback fails or the transaction outcome is uncertain, discard the connection rather than blindly re-enabling auto-commit. The standalone example closes its dedicated connection.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. What are the ACID properties of transactions?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Atomicity means all required operations succeed together or none are committed. Consistency means transactions preserve the database rules and application invariants. Isolation controls how concurrent transactions interact. Durability means committed changes survive failures under the database durability guarantees. These properties are particularly important in banking systems.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is the difference between an exception and a rollback?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An exception reports a failure in the program or database. Rollback is a separate database operation that reverses uncommitted changes. Catching and printing an exception alone does not guarantee that the entire transaction is undone.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. How should database transaction results be verified?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Query both accounts after the transaction completes. For a successful transfer, the sender decreases by the same amount that the receiver increases. For a failed transfer, both balances remain at their original values. The sum is unchanged in either case.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Verification SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT id, name, balance\nFROM accounts\nORDER BY id;\n\nSELECT SUM(balance) AS total_balance\nFROM accounts;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "After successful transfer:\n1  Ravi  4000.00\n2  Anu   3000.00\ntotal_balance = 7000.00"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. Can a database transaction solve every payment failure?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "No. A local transaction protects work within its database transaction boundary. Transfers involving independent services or external payment systems may require idempotency, reconciliation, retries and compensating operations. A lost connection during commit can leave the client uncertain whether the database committed; verify the outcome before retrying.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. What is an API?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An Application Programming Interface is a defined contract through which software components interact. It specifies available operations, inputs, outputs and behavior. An API may be a programming interface inside a process or a network interface exposed by a service. It is not necessarily a graphical user interface or a separate server.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. Is JDBC a library, framework or API?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC is a standard Java API for interacting with databases. Its interfaces and classes are available through java.sql and javax.sql. Database-specific drivers implement the connectivity behavior. MySQL Connector/J is a driver library that implements the JDBC contract.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC architecture:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Java application\n       |\n    JDBC API\n       |\nMySQL Connector/J driver\n       |\n MySQL database"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is the difference between a library and a framework?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A library supplies reusable code that an application calls when needed. A framework provides structure and often controls part of the application lifecycle, calling application code at defined extension points. The distinction is commonly explained using inversion of control, although some tools combine both characteristics.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Control flow comparison:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Library:   Application -> Library method\nFramework: Framework -> Application callback"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What are examples of libraries and frameworks?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Java libraries include database drivers and utility libraries. The Java Collections Framework is a standardized collection architecture containing interfaces, implementations and algorithms. Spring is an application framework, and Hibernate ORM is a persistence framework. In Python, pandas, scikit-learn and Matplotlib are examples of reusable libraries.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How does Hibernate relate to JDBC?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Hibernate ORM maps Java objects to relational database tables and manages persistence operations. It normally uses JDBC underneath to execute SQL and communicate with the database. Hibernate does not eliminate the need to understand database transactions; the framework provides abstractions for managing them.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. Why is knowledge of JDBC useful before learning Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JDBC makes the connection, SQL execution, result processing and transaction boundaries explicit. Understanding these fundamentals helps diagnose persistence errors, resource leaks and transaction failures when using higher-level frameworks.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. What are Maven and Gradle?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Maven and Gradle are build automation tools that help manage project dependencies, compilation, tests and packaging. A JDBC driver or Hibernate dependency can be declared in a project build configuration rather than manually adding every JAR file. They are build tools, not database APIs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. What is the difference between machine learning and deep learning?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Machine learning is a field in which models learn patterns from data. Deep learning is a subset of machine learning based on neural networks with multiple layers. Backpropagation computes gradients used during neural-network training. Libraries and frameworks provide implementations of these operations. A deep learning model does not necessarily think like a human.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. What are the key rules for safe JDBC transaction management?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use a transactional database engine and a single connection for related operations. Disable auto-commit before executing them, validate inputs and affected rows, commit only after success, roll back on failure, and close resources reliably. Use exact decimal values for monetary amounts and verify both success and failure cases.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a database transaction?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A transaction is a logical unit of work containing one or more database operations. The operations must be treated as a single unit so that either all required changes are committed or the incomplete work is rolled back. A bank transfer is a common example.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. Why does a bank transfer require a transaction?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Transferring money requires debiting the sender and crediting the receiver. If the debit succeeds but the credit fails, the balances become incorrect. Both operations must succeed before the transaction is committed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative transaction:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Before transfer:  A = 5000, B = 2000\nTransfer amount:  1000\nDebit A:          A = 4000\nCredit B:         B = 3000\nCommit both changes.\nTotal balance:    7000"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. What is the purpose of commit?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Commit completes the current transaction and makes its changes durable. Once a transaction has been successfully committed, an ordinary rollback cannot undo it. A new compensating transaction may be necessary.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC syntax:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "connection.commit();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is the purpose of rollback?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Rollback undoes uncommitted changes made in the current transaction. If the credit operation fails after a debit, rolling back restores the original balances, provided both operations are in the same transaction on a transactional storage engine.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC syntax:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "connection.rollback();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. What is auto-commit in JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A new JDBC connection normally starts in auto-commit mode. Each completed SQL statement is committed as its own transaction. Consequently, two separate updates do not automatically form a single atomic transfer.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "System.out.println(connection.getAutoCommit());"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output for a new connection:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "true"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. How can auto-commit be disabled?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use setAutoCommit(false) on the connection before executing the first update. Subsequent operations can then be grouped into a transaction. The program must explicitly commit or roll back the work.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC syntax:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "connection.setAutoCommit(false);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What table is required to demonstrate bank transactions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An accounts table stores a unique account ID, account holder name and balance. DECIMAL is appropriate for exact monetary amounts, rather than floating-point values. InnoDB supports transactions. The following sample schema and values are reconstructed for the demonstration.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL setup (fresh demonstration database):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE DATABASE IF NOT EXISTS bank;\nUSE bank;\n\nCREATE TABLE accounts (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    balance DECIMAL(12,2) NOT NULL,\n    CHECK (balance >= 0)\n) ENGINE=InnoDB;\n\nINSERT INTO accounts VALUES\n    (1, 'Ravi', 5000.00),\n    (2, 'Anu', 2000.00);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL query:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT id, name, balance FROM accounts ORDER BY id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "id  name  balance\n1   Ravi  5000.00\n2   Anu   2000.00"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How are debit and credit operations written in SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The debit subtracts the amount from the sender. The credit adds the same amount to the receiver. The debit condition also ensures sufficient funds. In a JDBC program, placeholders should be used for the amount and account IDs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL statements:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "UPDATE accounts\nSET balance = balance - 1000\nWHERE id = 1 AND balance >= 1000;\n\nUPDATE accounts\nSET balance = balance + 1000\nWHERE id = 2;"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. What happens if auto-commit remains enabled and the second statement fails?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The first successful update may already be committed. A wrong table name in the second statement causes an SQLException, but the earlier committed debit cannot be undone by rolling back that transaction. The following scenario assumes the initial sample balances.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Failure trace:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Initial: A = 5000, B = 2000\nDebit:   A = 4000 (committed)\nCredit:  SQLException (wrong table name)\nFinal:   A = 4000, B = 2000"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How can the same problem be prevented using a transaction?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Disable auto-commit, execute both updates using the same connection, check their results, and commit only after both succeed. If an exception occurs before commit, roll back the transaction.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Transaction flow:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Disable auto-commit\n        |\nExecute debit and credit\n        |\nBoth updates successful?\n   Yes -> commit\n   No  -> rollback"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What is the role of executeUpdate() in a transaction?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "executeUpdate returns the number of affected rows for UPDATE, INSERT and DELETE statements. An update that affects zero rows does not necessarily throw an exception. For a transfer, each update must affect exactly one account. A zero count must be treated as a failure and trigger rollback.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Java example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "int rows = statement.executeUpdate();\nif (rows != 1) {\n    throw new SQLException(\"Account update failed\");\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How can a complete JDBC bank transfer be implemented?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use a single connection and two PreparedStatements, parameterize both updates and use BigDecimal for money. The following standalone example uses environment variables DB_USER and DB_PASSWORD, and requires MySQL Connector/J on the runtime classpath. It validates the amount and account IDs and checks the affected row counts.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Complete Java program: BankTransfer.java",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.sql.*;\nimport java.math.BigDecimal;\n\npublic class BankTransfer {\n    public static void main(String[] args)\n            throws SQLException {\n        String url = \"jdbc:mysql://localhost:3306/bank\";\n        String user = System.getenv(\"DB_USER\");\n        String password = System.getenv(\"DB_PASSWORD\");\n        try (Connection con = DriverManager.getConnection(\n                url, user, password)) {\n            transfer(con, 1, 2, new BigDecimal(\"1000.00\"));\n            System.out.println(\"Transaction successful\");\n        }\n    }\n\n    static void transfer(Connection con, int from, int to,\n            BigDecimal amount) throws SQLException {\n        if (from == to || amount.signum() <= 0) {\n            throw new IllegalArgumentException(\n                    \"Invalid transfer\");\n        }\n        String debit = \"UPDATE accounts \"\n                + \"SET balance = balance - ? \"\n                + \"WHERE id = ? AND balance >= ?\";\n        String credit = \"UPDATE accounts \"\n                + \"SET balance = balance + ? \"\n                + \"WHERE id = ?\";\n        con.setAutoCommit(false);\n        try (PreparedStatement d =\n                     con.prepareStatement(debit);\n             PreparedStatement c =\n                     con.prepareStatement(credit)) {\n            d.setBigDecimal(1, amount);\n            d.setInt(2, from);\n            d.setBigDecimal(3, amount);\n            if (d.executeUpdate() != 1) {\n                throw new SQLException(\"Debit failed\");\n            }\n            c.setBigDecimal(1, amount);\n            c.setInt(2, to);\n            if (c.executeUpdate() != 1) {\n                throw new SQLException(\"Credit failed\");\n            }\n            con.commit();\n        } catch (SQLException | RuntimeException e) {\n            try {\n                con.rollback();\n            } catch (SQLException rollbackError) {\n                e.addSuppressed(rollbackError);\n            }\n            throw e;\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected console message and resulting balances:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Transaction successful\n\nAccount 1: 4000.00\nAccount 2: 3000.00"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How can rollback be demonstrated when the receiver does not exist?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "On a fresh copy of the initial dataset, call the transfer method with receiver ID 99. The debit succeeds temporarily, but the credit affects zero rows. The method throws an exception and rolls back. The balance of the sender remains unchanged.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Alternative method call:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "transfer(con, 1, 99, new BigDecimal(\"1000.00\"));"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected outcome after rollback:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SQLException: Credit failed\nAccount 1: 5000.00\nAccount 2: 2000.00"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How does a wrong table name cause a transaction failure?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An UPDATE referencing a nonexistent table raises SQLException. To demonstrate this, replace the credit SQL in a test copy of the program with the following invalid table name. Do not run this test on a production database. Depending on driver behavior, the error may occur when preparing or executing the statement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Intentional error example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "String credit = \"UPDATE missing_accounts \"\n        + \"SET balance = balance + ? WHERE id = ?\";"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative outcome (error wording varies):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SQLException: table does not exist\nUncommitted changes rolled back."
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. Why must rollback occur before the connection is closed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Rollback requires an open connection and an active transaction. Closing a connection before explicitly completing the transaction leaves its outcome dependent on driver behavior. Handle rollback inside the connection resource scope. Close statements and connections using try-with-resources.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Should auto-commit be restored immediately after the updates?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. Changing auto-commit from false to true while a transaction is active commits that transaction. First commit or roll back, then restore the original connection state if the connection is to be reused. If rollback fails or the transaction outcome is uncertain, discard the connection rather than blindly re-enabling auto-commit. The standalone example closes its dedicated connection.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. What are the ACID properties of transactions?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Atomicity means all required operations succeed together or none are committed. Consistency means transactions preserve the database rules and application invariants. Isolation controls how concurrent transactions interact. Durability means committed changes survive failures under the database durability guarantees. These properties are particularly important in banking systems.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is the difference between an exception and a rollback?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An exception reports a failure in the program or database. Rollback is a separate database operation that reverses uncommitted changes. Catching and printing an exception alone does not guarantee that the entire transaction is undone.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. How should database transaction results be verified?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Query both accounts after the transaction completes. For a successful transfer, the sender decreases by the same amount that the receiver increases. For a failed transfer, both balances remain at their original values. The sum is unchanged in either case.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Verification SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT id, name, balance\nFROM accounts\nORDER BY id;\n\nSELECT SUM(balance) AS total_balance\nFROM accounts;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "After successful transfer:\n1  Ravi  4000.00\n2  Anu   3000.00\ntotal_balance = 7000.00"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. Can a database transaction solve every payment failure?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "No. A local transaction protects work within its database transaction boundary. Transfers involving independent services or external payment systems may require idempotency, reconciliation, retries and compensating operations. A lost connection during commit can leave the client uncertain whether the database committed; verify the outcome before retrying.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. What is an API?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An Application Programming Interface is a defined contract through which software components interact. It specifies available operations, inputs, outputs and behavior. An API may be a programming interface inside a process or a network interface exposed by a service. It is not necessarily a graphical user interface or a separate server.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. Is JDBC a library, framework or API?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC is a standard Java API for interacting with databases. Its interfaces and classes are available through java.sql and javax.sql. Database-specific drivers implement the connectivity behavior. MySQL Connector/J is a driver library that implements the JDBC contract.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC architecture:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Java application\n       |\n    JDBC API\n       |\nMySQL Connector/J driver\n       |\n MySQL database"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is the difference between a library and a framework?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A library supplies reusable code that an application calls when needed. A framework provides structure and often controls part of the application lifecycle, calling application code at defined extension points. The distinction is commonly explained using inversion of control, although some tools combine both characteristics.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Control flow comparison:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Library:   Application -> Library method\nFramework: Framework -> Application callback"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What are examples of libraries and frameworks?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Java libraries include database drivers and utility libraries. The Java Collections Framework is a standardized collection architecture containing interfaces, implementations and algorithms. Spring is an application framework, and Hibernate ORM is a persistence framework. In Python, pandas, scikit-learn and Matplotlib are examples of reusable libraries.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How does Hibernate relate to JDBC?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Hibernate ORM maps Java objects to relational database tables and manages persistence operations. It normally uses JDBC underneath to execute SQL and communicate with the database. Hibernate does not eliminate the need to understand database transactions; the framework provides abstractions for managing them.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. Why is knowledge of JDBC useful before learning Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JDBC makes the connection, SQL execution, result processing and transaction boundaries explicit. Understanding these fundamentals helps diagnose persistence errors, resource leaks and transaction failures when using higher-level frameworks.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. What are Maven and Gradle?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Maven and Gradle are build automation tools that help manage project dependencies, compilation, tests and packaging. A JDBC driver or Hibernate dependency can be declared in a project build configuration rather than manually adding every JAR file. They are build tools, not database APIs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. What is the difference between machine learning and deep learning?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Machine learning is a field in which models learn patterns from data. Deep learning is a subset of machine learning based on neural networks with multiple layers. Backpropagation computes gradients used during neural-network training. Libraries and frameworks provide implementations of these operations. A deep learning model does not necessarily think like a human.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. What are the key rules for safe JDBC transaction management?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use a transactional database engine and a single connection for related operations. Disable auto-commit before executing them, validate inputs and affected rows, commit only after success, roll back on failure, and close resources reliably. Use exact decimal values for monetary amounts and verify both success and failure cases.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}
