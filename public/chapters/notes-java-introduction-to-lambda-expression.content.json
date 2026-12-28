@@ -1,0 +1,131 @@
+{
+  "title": "Notes Java Introduction To Lambda Expression",
+  "itemsPerPage": 2,
+  "source": "notes-java-introduction-to-lambda-expression.docx",
+  "items": [
+    {
+      "question": "What is a functional interface in Java?",
+      "answer": "Answer: A functional interface has exactly one abstract method contract. It may also declare default, static and private methods, subject to the Java version. A lambda expression can provide the implementation of its single abstract method. The Cooking interface is an example. Code:\n\n```java\n@FunctionalInterfaceinterface Cooking {    void cook();}\n```"
+    },
+    {
+      "question": "Why are interface methods declared without a body?",
+      "answer": "Answer: An abstract method defines a contract that an implementing class must fulfill. The method cook has no body in the interface. It is implicitly public and abstract. A concrete implementation supplies the behavior."
+    },
+    {
+      "question": "How can a named class implement the Cooking interface?",
+      "answer": "Answer: The Chef class implements Cooking and overrides cook. The main method creates a Chef object and invokes its behavior through a Cooking reference. This is the conventional class-based approach. CookingDemo.java:\n\n```java\ninterface Cooking {    void cook();}class Chef implements Cooking {    @Override    public void cook() {        System.out.println(\"Chef is cooking a dessert\");    }}public class CookingDemo {    public static void main(String[] args) {        Cooking c = new Chef();        c.cook();    }}\n```\n\nExpected output: Chef is cooking a dessert"
+    },
+    {
+      "question": "What is the advantage of using an interface reference?",
+      "answer": "Answer: A reference declared with an interface type can refer to any compatible implementation. This reduces dependence on a specific class. Calling the overridden method invokes the implementation associated with the actual object, which is runtime polymorphism."
+    },
+    {
+      "question": "How can a local inner class implement an interface?",
+      "answer": "Answer: A local class is declared inside a method or another block. Its name is available only within its scope. A local Chef class can implement Cooking and be instantiated inside main without a separate top-level Chef declaration. LocalDemo.java:\n\n```java\ninterface Cooking {    void cook();}public class LocalDemo {    public static void main(String[] args) {        class Chef implements Cooking {            public void cook() {                System.out.println(\"Chef is cooking a dessert\");            }        }        Cooking c = new Chef();        c.cook();    }}\n```\n\nExpected output: Chef is cooking a dessert"
+    },
+    {
+      "question": "How can an anonymous inner class implement an interface?",
+      "answer": "Answer: An anonymous class has no declared class name. Its definition and object creation occur in the same expression. The body must implement all required abstract methods. Java creates an instance of the anonymous implementing class, not an instance of the interface itself. AnonymousDemo.java:\n\n```java\ninterface Cooking {    void cook();}public class AnonymousDemo {    public static void main(String[] args) {        Cooking c = new Cooking() {            @Override            public void cook() {                System.out.println(\"Chef is cooking a dessert\");            }        };        c.cook();    }}\n```\n\nExpected output: Chef is cooking a dessert"
+    },
+    {
+      "question": "What is a lambda expression?",
+      "answer": "Answer: A lambda expression, introduced in Java 8, is a concise way to supply behavior for the abstract method of a functional interface. It avoids writing a separate implementation class or the full anonymous-class syntax. Its parameter and return types must be compatible with the target interface. General syntax: (parameters) -> expression(parameters) -> { statements; }"
+    },
+    {
+      "question": "How can a lambda expression implement a method that accepts no parameters?",
+      "answer": "Answer: Use an empty pair of parentheses, followed by the arrow operator and the implementation. The target type Cooking determines that the lambda implements cook. The lambda body runs when cook is invoked, not merely when the lambda is assigned. LambdaDemo.java:\n\n```java\n@FunctionalInterfaceinterface Cooking {    void cook();}public class LambdaDemo {    public static void main(String[] args) {        Cooking c = () ->            System.out.println(\"Chef is cooking a dessert\");        c.cook();    }}\n```\n\nExpected output: Chef is cooking a dessert"
+    },
+    {
+      "question": "How can a lambda contain multiple statements?",
+      "answer": "Answer: Use a block enclosed in curly braces when the body contains multiple statements. For a void method no returned value is needed. The following example reconstructs the cooking example with two statements. BlockDemo.java:\n\n```java\ninterface Cooking {    void cook();}public class BlockDemo {    public static void main(String[] args) {        Cooking c = () -> {            System.out.println(\"Preparing ingredients\");            System.out.println(\"Cooking dessert\");        };        c.cook();    }}\n```\n\nExpected output: Preparing ingredientsCooking dessert"
+    },
+    {
+      "question": "How can a lambda expression accept a parameter?",
+      "answer": "Answer: The parameter list must match the abstract method. If Cooking accepts a String, the lambda must accept one String-compatible parameter. The parameter type may be inferred from the target interface, and parentheses are optional for a single implicitly typed parameter. ParameterDemo.java:\n\n```java\ninterface Cooking {    void cook(String name);}public class ParameterDemo {    public static void main(String[] args) {        Cooking c = name ->            System.out.println(name + \" is cooking\");        c.cook(\"Ravi\");    }}\n```\n\nExpected output: Ravi is cooking"
+    },
+    {
+      "question": "Must the lambda parameter name match the interface parameter name?",
+      "answer": "Answer: No. The parameter names may differ. The number, compatible types and return behavior must match the abstract method contract. Descriptive names improve readability. Equivalent parameter declarations:\n\n```java\n// Both match void cook(String name).Cooking c1 = name -> System.out.println(name);Cooking c2 = person -> System.out.println(person);\n```"
+    },
+    {
+      "question": "Can a lambda implement an interface with two unrelated abstract methods?",
+      "answer": "Answer: No. The compiler cannot assign one lambda body to an interface with multiple independent abstract method contracts. Use a named class, local class or anonymous class that implements both methods. Default and static methods do not count toward the single abstract method requirement. Example of a non-functional interface:\n\n```java\ninterface Work {    void cook();    void clean();}// Invalid: Work w = () -> System.out.println(\"Work\");\n```"
+    },
+    {
+      "question": "What is the purpose of @FunctionalInterface?",
+      "answer": "Answer: This optional annotation asks the compiler to verify that the interface satisfies the functional-interface rules. It helps prevent accidental addition of an incompatible abstract method. A valid functional interface can still be used with lambdas without this annotation."
+    },
+    {
+      "question": "How does a lambda differ from an anonymous inner class?",
+      "answer": "Answer: Both can implement a functional interface, but a lambda is more concise and does not introduce a separate class scope in the same way. An anonymous class can implement multiple abstract methods, whereas a lambda requires a functional interface. Technical clarification: the Java implementation is not required to create a new object or a conventional anonymous class for every lambda evaluation."
+    },
+    {
+      "question": "How can two integer parameters be passed to a calculator lambda?",
+      "answer": "Answer: Define a Calculator functional interface with one method that accepts two integers. Supply the operation as a lambda and call the interface method with actual arguments. The following reconstructed example uses a void method, as in the calculation demonstration. AddDemo.java:\n\n```java\ninterface Calculator {    void calculate(int a, int b);}public class AddDemo {    public static void main(String[] args) {        Calculator c = (a, b) ->            System.out.println(\"Addition = \" + (a + b));        c.calculate(10, 20);    }}\n```\n\nExpected output: Addition = 30"
+    },
+    {
+      "question": "How can the same functional interface perform different arithmetic operations?",
+      "answer": "Answer: A reference of type Calculator can be reassigned to different lambda implementations. Each implementation performs a particular operation using the same abstract method signature. Reassignment changes which behavior is invoked; it does not modify the interface definition. CalculatorDemo.java:\n\n```java\n@FunctionalInterfaceinterface Calculator {    void calculate(int a, int b);}public class CalculatorDemo {    public static void main(String[] args) {        Calculator c = (a, b) ->            System.out.println(\"Add: \" + (a + b));        c.calculate(20, 10);        c = (a, b) ->            System.out.println(\"Subtract: \" + (a - b));        c.calculate(20, 10);        c = (a, b) ->            System.out.println(\"Multiply: \" + (a * b));        c.calculate(20, 10);        c = (a, b) ->            System.out.println(\"Divide: \" + (a / b));        c.calculate(20, 10);        c = (a, b) ->            System.out.println(\"Remainder: \" + (a % b));        c.calculate(20, 10);    }}\n```\n\nExpected output: Add: 30Subtract: 10Multiply: 200Divide: 2Remainder: 0"
+    },
+    {
+      "question": "How can bitwise and shift operations be implemented with the same approach?",
+      "answer": "Answer: The Calculator method can also accept a lambda that performs bitwise AND, OR, XOR, left shift or right shift. Each uses two integer operands. For example, 6 is binary 110 and 2 is binary 010. BitwiseDemo.java:\n\n```java\ninterface Calculator {    void calculate(int a, int b);}public class BitwiseDemo {    public static void main(String[] args) {        Calculator c = (a, b) -> System.out.println(a & b);        c.calculate(6, 2);        c = (a, b) -> System.out.println(a | b);        c.calculate(6, 2);        c = (a, b) -> System.out.println(a ^ b);        c.calculate(6, 2);        c = (a, b) -> System.out.println(a << b);        c.calculate(6, 2);        c = (a, b) -> System.out.println(a >> b);        c.calculate(6, 2);    }}\n```\n\nExpected output: 264241"
+    },
+    {
+      "question": "Can a lambda return a value instead of printing it?",
+      "answer": "Answer: Yes. Supplementary example: if the abstract method returns an int, an expression-bodied lambda returns the expression result implicitly. A block-bodied lambda must use a compatible return statement on every normally completing path. ReturnDemo.java:\n\n```java\ninterface Operation {    int calculate(int a, int b);}public class ReturnDemo {    public static void main(String[] args) {        Operation add = (a, b) -> a + b;        Operation multiply = (a, b) -> {            return a * b;        };        System.out.println(add.calculate(10, 20));        System.out.println(multiply.calculate(10, 20));    }}\n```\n\nExpected output: 30200"
+    },
+    {
+      "question": "What are the advantages of lambda expressions?",
+      "answer": "Answer: They reduce boilerplate, allow behavior to be supplied where it is needed, and support flexible implementations of a common method contract. Named classes remain useful for complex behavior, multiple methods or reusable state. A lambda is not a replacement for all object-oriented classes."
+    },
+    {
+      "question": "How is a Java program compiled and executed?",
+      "answer": "Answer: Java source code is saved in a .java file. The javac compiler produces bytecode in one or more .class files. The JVM loads and verifies bytecode and executes it using interpretation and, where appropriate, just-in-time compilation. The processor executes the resulting machine instructions. Execution flow: Java source (.java) | javacBytecode (.class) | JVM (loading, verification, execution)Interpreter / JIT compiler |Processor execution and output"
+    },
+    {
+      "question": "What is the difference between compile time and runtime?",
+      "answer": "Answer: Compile time is the stage at which the compiler checks and translates source code. Runtime is the stage at which the compiled program executes. Compilation can detect syntax and type errors, but successful compilation does not guarantee that execution will succeed."
+    },
+    {
+      "question": "What is a syntax error?",
+      "answer": "Answer: A syntax error occurs when source code violates the grammar of Java. The compiler reports it, and the erroneous source cannot be compiled successfully. For example, a missing semicolon in a local variable declaration must be corrected before execution. Invalid code:\n\n```java\nint number = 10  // Missing semicolonSystem.out.println(number);\n```\n\nCorrected code:\n\n```java\nint number = 10;System.out.println(number);\n```"
+    },
+    {
+      "question": "What is an exception in Java?",
+      "answer": "Answer: An exception is an event represented by an object that disrupts normal execution. It can occur because of invalid input, an invalid operation, a program defect or an external failure. Technical clarification: exceptions are not limited to user input mistakes; Java also has a separate Error hierarchy for serious failures."
+    },
+    {
+      "question": "How can an exception occur even when the program compiles successfully?",
+      "answer": "Answer: A program may contain a valid integer division expression but receive a zero divisor at runtime. Java then throws ArithmeticException. This is a reconstructed example illustrating the difference between compilation and execution. DivisionFailure.java:\n\n```java\npublic class DivisionFailure {    public static void main(String[] args) {        int a = 20;        int b = 0;        System.out.println(a / b);        System.out.println(\"Completed\");    }}\n```\n\nIllustrative exception output: Exception in thread \"main\"java.lang.ArithmeticException: / by zero(stack trace follows)"
+    },
+    {
+      "question": "What happens when an exception is not handled?",
+      "answer": "Answer: The runtime looks for a compatible exception handler, starting at the point of failure and moving outward through method calls. If no handler is found, the thread terminates after its uncaught-exception handling mechanism is invoked. A typical main-thread failure prints a stack trace. Other running threads may continue. Exception propagation: Exception thrown |Search for compatible catch handler | +-- Found: execute handler | continue as appropriate +-- Not found: uncaught exception handler thread terminates"
+    },
+    {
+      "question": "Why is exception handling important?",
+      "answer": "Answer: Handling expected failures allows an application to report useful errors, recover when possible, roll back incomplete work and release resources. Without proper handling, a task may stop prematurely and skip normal cleanup. An exception handler should not simply ignore failures."
+    },
+    {
+      "question": "How do default and programmer-defined exception handlers differ?",
+      "answer": "Answer: A programmer-defined handler is application code that catches and responds to a particular exception. If an exception escapes a thread, Java invokes its uncaught exception handler, which commonly reports the exception. These mechanisms do not guarantee that every failure is recoverable or that the whole application will continue."
+    },
+    {
+      "question": "How can a programmer handle an exception using try and catch?",
+      "answer": "Answer: Supplementary solved example: the try block contains code that may fail, and catch handles a compatible exception. After the handler finishes normally, execution can continue after the try-catch statement. The detailed syntax extends the introductory discussion of exception handling. HandledDemo.java:\n\n```java\npublic class HandledDemo {    public static void main(String[] args) {        int a = 20;        int b = 0;        try {            System.out.println(a / b);        } catch (ArithmeticException e) {            System.out.println(\"Cannot divide by zero\");        }        System.out.println(\"Completed\");    }}\n```\n\nExpected output: Cannot divide by zeroCompleted"
+    },
+    {
+      "question": "Why is resource cleanup necessary when an exception occurs?",
+      "answer": "Answer: Database connections, files and sockets are resources that should be released when no longer needed. A failure can skip ordinary cleanup statements. In a long-running application, unreleased resources can exhaust connection pools or file handles. Technical clarification: a process terminating does not automatically mean that its connection remains open or that an attacker can take it over."
+    },
+    {
+      "question": "How can a finally block support resource cleanup?",
+      "answer": "Answer: Supplementary solved example: finally normally executes when control leaves the try or catch block, whether execution succeeds or throws an exception. It is useful for cleanup, although try-with-resources is preferred for AutoCloseable resources. It is not guaranteed to run if the JVM is forcibly terminated. CleanupDemo.java:\n\n```java\npublic class CleanupDemo {    public static void main(String[] args) {        try {            System.out.println(\"Resource acquired\");            int divisor = 0;            System.out.println(10 / divisor);        } catch (ArithmeticException e) {            System.out.println(\"Operation failed\");        } finally {            System.out.println(\"Resource cleanup\");        }        System.out.println(\"Program completed\");    }}\n```\n\nExpected output: Resource acquiredOperation failedResource cleanupProgram completed"
+    },
+    {
+      "question": "How should an application respond to an exception during a database transaction?",
+      "answer": "Answer: If a database operation fails, the application should roll back uncommitted changes when appropriate, release or return the connection safely, and report the failure without exposing sensitive information. A controlled failure is preferable to silently continuing with incomplete data. This is a conceptual introduction rather than a complete JDBC implementation."
+    }
+  ]
+}
