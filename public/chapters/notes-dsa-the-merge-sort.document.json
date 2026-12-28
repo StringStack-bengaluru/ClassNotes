@@ -1,0 +1,2249 @@
+{
+  "title": "Notes Dsa The Merge Sort",
+  "mode": "document",
+  "source": "notes-dsa-the-merge-sort.docx",
+  "pageCount": 5,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is merge sort?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Merge sort is a sorting algorithm that uses the divide-and-conquer approach. It divides an array into smaller subarrays until each contains at most one element, then combines the sorted subarrays by comparing their elements. The final merged array is sorted.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What is the divide-and-conquer approach?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Divide a large problem into smaller problems, solve those problems, and combine their solutions. In merge sort, division produces smaller index ranges, recursion sorts them, and merging combines the sorted ranges.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. How does merge sort divide an array?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Consider the following seven-element array. The indices begin at zero. Each range is divided at its middle index until it contains a single element.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Division diagram:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Array: [38, 27, 43, 3, 9, 82, 10]\nIndex:   0   1   2  3  4   5   6\n\n[38, 27, 43, 3, 9, 82, 10]\n          /                 \\\n[38, 27, 43, 3]          [9, 82, 10]\n     /       \\               /    \\\n[38,27]    [43,3]         [9,82]  [10]\n /   \\      /  \\          /  \\\n[38] [27]  [43] [3]       [9] [82]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How are the left and right boundaries initialized?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For an array of length n, the initial left index is zero and the initial right index is n minus one. Both boundaries are inclusive. These values are passed to the divide method along with the original array.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "int[] a = {38, 27, 43, 3, 9, 82, 10};\nint left = 0;\nint right = a.length - 1;\ndivide(a, left, right);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How is the middle index calculated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The middle index is calculated using the difference between right and left. Adding the two indices directly before division can cause integer overflow for sufficiently large indices. The difference-based formula avoids this problem for valid nonnegative array indices.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "int mid = left + (right - left) / 2;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What ranges are passed to the two recursive calls?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The first call handles the inclusive range from left to mid. The second call handles the inclusive range from mid plus one to right. Together they cover every element of the original range without overlap.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "divide(a, left, mid);\ndivide(a, mid + 1, right);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What is the base condition in merge sort?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "When left is equal to right, the range contains one element and is already sorted. When left is greater than right, the range is empty. Returning in either case prevents unnecessary recursion and allows an empty array to be handled safely.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "if (left >= right) {\n    return;\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How is the divide method implemented?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The method first checks the base condition. It calculates the midpoint, recursively sorts the left and right ranges, then calls merge. The merge call must occur after both recursive calls return, because it expects two sorted ranges.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "static void divide(int[] a, int left, int right) {\n    if (left >= right) {\n        return;\n    }\n    int mid = left + (right - left) / 2;\n    divide(a, left, mid);\n    divide(a, mid + 1, right);\n    merge(a, left, mid, right);\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How does the merging phase work?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Merging compares the first unprocessed element of each sorted range and copies the smaller one to a temporary array. The index of the chosen element advances. When one range is exhausted, all remaining elements of the other range are copied. The temporary array is then copied back into the corresponding original range.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Merging diagram:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "[38] + [27] -> [27, 38]\n[43] + [3]  -> [3, 43]\n[9]  + [82] -> [9, 82]\n[27,38] + [3,43] -> [3,27,38,43]\n[9,82] + [10]    -> [9,10,82]\n[3,27,38,43] + [9,10,82]\n    -> [3,9,10,27,38,43,82]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. Why is a temporary array required during merging?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The temporary array stores elements in sorted order without overwriting values in the original array that have not yet been compared. Because both endpoints are inclusive, the temporary array needs right minus left plus one positions.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "int[] temp = new int[right - left + 1];"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What are the roles of i, j and k in the merge method?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The variable i points to the next unprocessed element of the left range. The variable j points to the next unprocessed element of the right range. The variable k points to the next available position of the temporary array. Initially, i is left, j is mid plus one and k is zero.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "int i = left;\nint j = mid + 1;\nint k = 0;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. How are elements compared and copied into the temporary array?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both ranges must still contain unprocessed elements for a comparison to be valid. If the left element is smaller than or equal to the right element, copy the left element and advance i. Otherwise copy the right element and advance j. Advance k after every copy.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "while (i <= mid && j <= right) {\n    if (a[i] <= a[j]) {\n        temp[k] = a[i];\n        i++;\n    } else {\n        temp[k] = a[j];\n        j++;\n    }\n    k++;\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How does the final merge proceed for the seven-element example?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The sorted left range is [3, 27, 38, 43] and the sorted right range is [9, 10, 82]. Each comparison selects the smaller current element. Once the left range is exhausted, the remaining 82 is copied without another comparison.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Dry run:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Left: [3,27,38,43]  Right: [9,10,82]\nCompare   Select   Temporary array\n3, 9      3        [3]\n27, 9     9        [3,9]\n27, 10    10       [3,9,10]\n27, 82    27       [3,9,10,27]\n38, 82    38       [3,9,10,27,38]\n43, 82    43       [3,9,10,27,38,43]\nRemaining 82      [3,9,10,27,38,43,82]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. Why are two additional while loops needed after the comparison loop?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The comparison loop stops as soon as either range is exhausted. It does not guarantee that both are exhausted. One loop copies any remaining left elements and the other copies any remaining right elements. At most one of these loops will copy elements in a particular merge.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "while (i <= mid) {\n    temp[k++] = a[i++];\n}\nwhile (j <= right) {\n    temp[k++] = a[j++];\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. Why is left added to the temporary array index during copying?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The temporary array always starts at index zero, but the original range may start at a nonzero index. Adding left ensures each sorted element is placed in the original range being merged, rather than overwriting earlier elements.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "for (int x = 0; x < temp.length; x++) {\n    a[left + x] = temp[x];\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Copy-back illustration:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Original: [27,38,3,43,10,82,9]\nMerge range: left = 4, right = 6\nTemporary: [9,10,82]\na[4 + 0] = 9\na[4 + 1] = 10\na[4 + 2] = 82\nResult: [27,38,3,43,9,10,82]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. What is the complete Java implementation of merge sort?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The following reconstructed program uses the five-element example and the divide and merge methods. It prints the original array, recursively sorts it, and prints the result. Arrays.toString is used for readable array output.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MergeSort.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.util.Arrays;\n\npublic class MergeSort {\n    static void divide(int[] a, int left, int right) {\n        if (left >= right) {\n            return;\n        }\n        int mid = left + (right - left) / 2;\n        divide(a, left, mid);\n        divide(a, mid + 1, right);\n        merge(a, left, mid, right);\n    }\n\n    static void merge(int[] a, int left,\n                      int mid, int right) {\n        int[] temp = new int[right - left + 1];\n        int i = left, j = mid + 1, k = 0;\n        while (i <= mid && j <= right) {\n            if (a[i] <= a[j]) {\n                temp[k++] = a[i++];\n            } else {\n                temp[k++] = a[j++];\n            }\n        }\n        while (i <= mid) {\n            temp[k++] = a[i++];\n        }\n        while (j <= right) {\n            temp[k++] = a[j++];\n        }\n        for (int x = 0; x < temp.length; x++) {\n            a[left + x] = temp[x];\n        }\n    }\n\n    public static void main(String[] args) {\n        int[] a = {86, 42, 23, 18, 25};\n        System.out.println(\"Before sorting: \"\n                + Arrays.toString(a));\n        divide(a, 0, a.length - 1);\n        System.out.println(\"After sorting: \"\n                + Arrays.toString(a));\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Before sorting: [86, 42, 23, 18, 25]\nAfter sorting: [18, 23, 25, 42, 86]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How do recursive calls execute for the five-element array?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The first call covers indices zero through four. It recursively sorts indices zero through two, then three through four. Each call has its own local left, right and mid values. On returning from the smaller calls, the merge operations combine their results.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Recursive execution:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "divide(0,4)\n  divide(0,2)\n    divide(0,1)\n      divide(0,0) -> return\n      divide(1,1) -> return\n      merge(0,0,1) -> [42,86]\n    divide(2,2) -> return\n    merge(0,1,2) -> [23,42,86]\n  divide(3,4)\n    divide(3,3) -> return\n    divide(4,4) -> return\n    merge(3,3,4) -> [18,25]\n  merge(0,2,4) -> [18,23,25,42,86]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. What is the time complexity of merge sort?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Each level of recursion merges a total of n elements, requiring O(n) work. Repeatedly dividing the array into halves produces O(log n) levels. Therefore the standard implementation takes O(n log n) time in the best, average and worst cases. This is a supplementary complexity clarification.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What is the space complexity of merge sort?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The temporary arrays require O(n) peak auxiliary space in this implementation, and the recursive call stack requires O(log n) space. Although multiple temporary arrays are allocated throughout the execution, their cumulative allocation is not the same as peak live auxiliary space. Overall auxiliary space is O(n).",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. Is merge sort stable?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Supplementary clarification: merge sort is stable when equal elements from the left range are selected before equal elements from the right range. The less-than-or-equal comparison used in this implementation preserves that order. Stability matters when sorting records that have equal sorting keys.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How does the implementation behave for empty arrays, duplicates and negative values?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The base condition handles empty and single-element arrays. Duplicate values are preserved, and ordinary integer comparison also handles negative values. The following supplementary test cases verify these behaviors using the same divide and merge methods.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "MergeSortTest.java (same folder as MergeSort.java):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "import java.util.Arrays;\npublic class MergeSortTest {\n    public static void main(String[] args) {\n        int[][] cases = {{}, {7}, {4, 2, 4, 2},\n                         {-3, 5, 0, -1}, {3, 2, 1}};\n        for (int[] a : cases) {\n            MergeSort.divide(a, 0, a.length - 1);\n            System.out.println(Arrays.toString(a));\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "[]\n[7]\n[2, 2, 4, 4]\n[-3, -1, 0, 5]\n[1, 2, 3]"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can merge sort reduce repeated temporary array allocations?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Supplementary optimization: a single auxiliary array of length n can be allocated before recursion and passed to the merge method. Each merge uses the relevant range of that array. This reduces repeated allocations while retaining O(n) auxiliary space and O(n log n) time.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. How does merge sort differ from quicksort?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Merge sort divides by index and merges sorted halves. Quicksort partitions around a pivot. Typical in-place quicksort avoids the O(n) merge buffer, but can take O(n²) time in the worst case. This is a supplementary comparison.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is merge sort?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Merge sort is a sorting algorithm that uses the divide-and-conquer approach. It divides an array into smaller subarrays until each contains at most one element, then combines the sorted subarrays by comparing their elements. The final merged array is sorted.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What is the divide-and-conquer approach?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Divide a large problem into smaller problems, solve those problems, and combine their solutions. In merge sort, division produces smaller index ranges, recursion sorts them, and merging combines the sorted ranges.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. How does merge sort divide an array?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Consider the following seven-element array. The indices begin at zero. Each range is divided at its middle index until it contains a single element.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Division diagram:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Array: [38, 27, 43, 3, 9, 82, 10]\nIndex:   0   1   2  3  4   5   6\n\n[38, 27, 43, 3, 9, 82, 10]\n          /                 \\\n[38, 27, 43, 3]          [9, 82, 10]\n     /       \\               /    \\\n[38,27]    [43,3]         [9,82]  [10]\n /   \\      /  \\          /  \\\n[38] [27]  [43] [3]       [9] [82]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How are the left and right boundaries initialized?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For an array of length n, the initial left index is zero and the initial right index is n minus one. Both boundaries are inclusive. These values are passed to the divide method along with the original array.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "int[] a = {38, 27, 43, 3, 9, 82, 10};\nint left = 0;\nint right = a.length - 1;\ndivide(a, left, right);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How is the middle index calculated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The middle index is calculated using the difference between right and left. Adding the two indices directly before division can cause integer overflow for sufficiently large indices. The difference-based formula avoids this problem for valid nonnegative array indices.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "int mid = left + (right - left) / 2;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What ranges are passed to the two recursive calls?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The first call handles the inclusive range from left to mid. The second call handles the inclusive range from mid plus one to right. Together they cover every element of the original range without overlap.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "divide(a, left, mid);\ndivide(a, mid + 1, right);"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What is the base condition in merge sort?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "When left is equal to right, the range contains one element and is already sorted. When left is greater than right, the range is empty. Returning in either case prevents unnecessary recursion and allows an empty array to be handled safely.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "if (left >= right) {\n    return;\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How is the divide method implemented?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The method first checks the base condition. It calculates the midpoint, recursively sorts the left and right ranges, then calls merge. The merge call must occur after both recursive calls return, because it expects two sorted ranges.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "static void divide(int[] a, int left, int right) {\n    if (left >= right) {\n        return;\n    }\n    int mid = left + (right - left) / 2;\n    divide(a, left, mid);\n    divide(a, mid + 1, right);\n    merge(a, left, mid, right);\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How does the merging phase work?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Merging compares the first unprocessed element of each sorted range and copies the smaller one to a temporary array. The index of the chosen element advances. When one range is exhausted, all remaining elements of the other range are copied. The temporary array is then copied back into the corresponding original range.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Merging diagram:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "[38] + [27] -> [27, 38]\n[43] + [3]  -> [3, 43]\n[9]  + [82] -> [9, 82]\n[27,38] + [3,43] -> [3,27,38,43]\n[9,82] + [10]    -> [9,10,82]\n[3,27,38,43] + [9,10,82]\n    -> [3,9,10,27,38,43,82]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. Why is a temporary array required during merging?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The temporary array stores elements in sorted order without overwriting values in the original array that have not yet been compared. Because both endpoints are inclusive, the temporary array needs right minus left plus one positions.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "int[] temp = new int[right - left + 1];"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What are the roles of i, j and k in the merge method?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The variable i points to the next unprocessed element of the left range. The variable j points to the next unprocessed element of the right range. The variable k points to the next available position of the temporary array. Initially, i is left, j is mid plus one and k is zero.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "int i = left;\nint j = mid + 1;\nint k = 0;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. How are elements compared and copied into the temporary array?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both ranges must still contain unprocessed elements for a comparison to be valid. If the left element is smaller than or equal to the right element, copy the left element and advance i. Otherwise copy the right element and advance j. Advance k after every copy.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "while (i <= mid && j <= right) {\n    if (a[i] <= a[j]) {\n        temp[k] = a[i];\n        i++;\n    } else {\n        temp[k] = a[j];\n        j++;\n    }\n    k++;\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How does the final merge proceed for the seven-element example?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The sorted left range is [3, 27, 38, 43] and the sorted right range is [9, 10, 82]. Each comparison selects the smaller current element. Once the left range is exhausted, the remaining 82 is copied without another comparison.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Dry run:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Left: [3,27,38,43]  Right: [9,10,82]\nCompare   Select   Temporary array\n3, 9      3        [3]\n27, 9     9        [3,9]\n27, 10    10       [3,9,10]\n27, 82    27       [3,9,10,27]\n38, 82    38       [3,9,10,27,38]\n43, 82    43       [3,9,10,27,38,43]\nRemaining 82      [3,9,10,27,38,43,82]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. Why are two additional while loops needed after the comparison loop?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The comparison loop stops as soon as either range is exhausted. It does not guarantee that both are exhausted. One loop copies any remaining left elements and the other copies any remaining right elements. At most one of these loops will copy elements in a particular merge.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "while (i <= mid) {\n    temp[k++] = a[i++];\n}\nwhile (j <= right) {\n    temp[k++] = a[j++];\n}"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. Why is left added to the temporary array index during copying?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The temporary array always starts at index zero, but the original range may start at a nonzero index. Adding left ensures each sorted element is placed in the original range being merged, rather than overwriting earlier elements.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "for (int x = 0; x < temp.length; x++) {\n    a[left + x] = temp[x];\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Copy-back illustration:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Original: [27,38,3,43,10,82,9]\nMerge range: left = 4, right = 6\nTemporary: [9,10,82]\na[4 + 0] = 9\na[4 + 1] = 10\na[4 + 2] = 82\nResult: [27,38,3,43,9,10,82]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. What is the complete Java implementation of merge sort?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The following reconstructed program uses the five-element example and the divide and merge methods. It prints the original array, recursively sorts it, and prints the result. Arrays.toString is used for readable array output.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MergeSort.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.util.Arrays;\n\npublic class MergeSort {\n    static void divide(int[] a, int left, int right) {\n        if (left >= right) {\n            return;\n        }\n        int mid = left + (right - left) / 2;\n        divide(a, left, mid);\n        divide(a, mid + 1, right);\n        merge(a, left, mid, right);\n    }\n\n    static void merge(int[] a, int left,\n                      int mid, int right) {\n        int[] temp = new int[right - left + 1];\n        int i = left, j = mid + 1, k = 0;\n        while (i <= mid && j <= right) {\n            if (a[i] <= a[j]) {\n                temp[k++] = a[i++];\n            } else {\n                temp[k++] = a[j++];\n            }\n        }\n        while (i <= mid) {\n            temp[k++] = a[i++];\n        }\n        while (j <= right) {\n            temp[k++] = a[j++];\n        }\n        for (int x = 0; x < temp.length; x++) {\n            a[left + x] = temp[x];\n        }\n    }\n\n    public static void main(String[] args) {\n        int[] a = {86, 42, 23, 18, 25};\n        System.out.println(\"Before sorting: \"\n                + Arrays.toString(a));\n        divide(a, 0, a.length - 1);\n        System.out.println(\"After sorting: \"\n                + Arrays.toString(a));\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Before sorting: [86, 42, 23, 18, 25]\nAfter sorting: [18, 23, 25, 42, 86]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How do recursive calls execute for the five-element array?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The first call covers indices zero through four. It recursively sorts indices zero through two, then three through four. Each call has its own local left, right and mid values. On returning from the smaller calls, the merge operations combine their results.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Recursive execution:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "divide(0,4)\n  divide(0,2)\n    divide(0,1)\n      divide(0,0) -> return\n      divide(1,1) -> return\n      merge(0,0,1) -> [42,86]\n    divide(2,2) -> return\n    merge(0,1,2) -> [23,42,86]\n  divide(3,4)\n    divide(3,3) -> return\n    divide(4,4) -> return\n    merge(3,3,4) -> [18,25]\n  merge(0,2,4) -> [18,23,25,42,86]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. What is the time complexity of merge sort?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Each level of recursion merges a total of n elements, requiring O(n) work. Repeatedly dividing the array into halves produces O(log n) levels. Therefore the standard implementation takes O(n log n) time in the best, average and worst cases. This is a supplementary complexity clarification.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What is the space complexity of merge sort?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The temporary arrays require O(n) peak auxiliary space in this implementation, and the recursive call stack requires O(log n) space. Although multiple temporary arrays are allocated throughout the execution, their cumulative allocation is not the same as peak live auxiliary space. Overall auxiliary space is O(n).",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. Is merge sort stable?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Supplementary clarification: merge sort is stable when equal elements from the left range are selected before equal elements from the right range. The less-than-or-equal comparison used in this implementation preserves that order. Stability matters when sorting records that have equal sorting keys.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How does the implementation behave for empty arrays, duplicates and negative values?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The base condition handles empty and single-element arrays. Duplicate values are preserved, and ordinary integer comparison also handles negative values. The following supplementary test cases verify these behaviors using the same divide and merge methods.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "MergeSortTest.java (same folder as MergeSort.java):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "import java.util.Arrays;\npublic class MergeSortTest {\n    public static void main(String[] args) {\n        int[][] cases = {{}, {7}, {4, 2, 4, 2},\n                         {-3, 5, 0, -1}, {3, 2, 1}};\n        for (int[] a : cases) {\n            MergeSort.divide(a, 0, a.length - 1);\n            System.out.println(Arrays.toString(a));\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "[]\n[7]\n[2, 2, 4, 4]\n[-3, -1, 0, 5]\n[1, 2, 3]"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can merge sort reduce repeated temporary array allocations?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Supplementary optimization: a single auxiliary array of length n can be allocated before recursion and passed to the merge method. Each merge uses the relevant range of that array. This reduces repeated allocations while retaining O(n) auxiliary space and O(n log n) time.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. How does merge sort differ from quicksort?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Merge sort divides by index and merges sorted halves. Quicksort partitions around a pivot. Typical in-place quicksort avoids the O(n) merge buffer, but can take O(n²) time in the worst case. This is a supplementary comparison.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

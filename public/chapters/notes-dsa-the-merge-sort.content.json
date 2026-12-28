@@ -1,0 +1,99 @@
+{
+  "title": "Notes Dsa The Merge Sort",
+  "itemsPerPage": 2,
+  "source": "notes-dsa-the-merge-sort.docx",
+  "items": [
+    {
+      "question": "What is merge sort?",
+      "answer": "Answer: Merge sort is a sorting algorithm that uses the divide-and-conquer approach. It divides an array into smaller subarrays until each contains at most one element, then combines the sorted subarrays by comparing their elements. The final merged array is sorted."
+    },
+    {
+      "question": "What is the divide-and-conquer approach?",
+      "answer": "Answer: Divide a large problem into smaller problems, solve those problems, and combine their solutions. In merge sort, division produces smaller index ranges, recursion sorts them, and merging combines the sorted ranges."
+    },
+    {
+      "question": "How does merge sort divide an array?",
+      "answer": "Answer: Consider the following seven-element array. The indices begin at zero. Each range is divided at its middle index until it contains a single element. Division diagram: Array: [38, 27, 43, 3, 9, 82, 10]Index: 0 1 2 3 4 5 6[38, 27, 43, 3, 9, 82, 10] / \\[38, 27, 43, 3] [9, 82, 10] / \\ / \\[38,27] [43,3] [9,82] [10] / \\ / \\ / \\[38] [27] [43] [3] [9] [82]"
+    },
+    {
+      "question": "How are the left and right boundaries initialized?",
+      "answer": "Answer: For an array of length n, the initial left index is zero and the initial right index is n minus one. Both boundaries are inclusive. These values are passed to the divide method along with the original array. Code:\n\n```java\nint[] a = {38, 27, 43, 3, 9, 82, 10};int left = 0;int right = a.length - 1;divide(a, left, right);\n```"
+    },
+    {
+      "question": "How is the middle index calculated?",
+      "answer": "Answer: The middle index is calculated using the difference between right and left. Adding the two indices directly before division can cause integer overflow for sufficiently large indices. The difference-based formula avoids this problem for valid nonnegative array indices. Code:\n\n```java\nint mid = left + (right - left) / 2;\n```"
+    },
+    {
+      "question": "What ranges are passed to the two recursive calls?",
+      "answer": "Answer: The first call handles the inclusive range from left to mid. The second call handles the inclusive range from mid plus one to right. Together they cover every element of the original range without overlap. Code:\n\n```java\ndivide(a, left, mid);divide(a, mid + 1, right);\n```"
+    },
+    {
+      "question": "What is the base condition in merge sort?",
+      "answer": "Answer: When left is equal to right, the range contains one element and is already sorted. When left is greater than right, the range is empty. Returning in either case prevents unnecessary recursion and allows an empty array to be handled safely. Code:\n\n```java\nif (left >= right) {    return;}\n```"
+    },
+    {
+      "question": "How is the divide method implemented?",
+      "answer": "Answer: The method first checks the base condition. It calculates the midpoint, recursively sorts the left and right ranges, then calls merge. The merge call must occur after both recursive calls return, because it expects two sorted ranges. Code:\n\n```java\nstatic void divide(int[] a, int left, int right) {    if (left >= right) {        return;    }    int mid = left + (right - left) / 2;    divide(a, left, mid);    divide(a, mid + 1, right);    merge(a, left, mid, right);}\n```"
+    },
+    {
+      "question": "How does the merging phase work?",
+      "answer": "Answer: Merging compares the first unprocessed element of each sorted range and copies the smaller one to a temporary array. The index of the chosen element advances. When one range is exhausted, all remaining elements of the other range are copied. The temporary array is then copied back into the corresponding original range. Merging diagram: [38] + [27] -> [27, 38][43] + [3] -> [3, 43][9] + [82] -> [9, 82][27,38] + [3,43] -> [3,27,38,43][9,82] + [10] -> [9,10,82][3,27,38,43] + [9,10,82] -> [3,9,10,27,38,43,82]"
+    },
+    {
+      "question": "Why is a temporary array required during merging?",
+      "answer": "Answer: The temporary array stores elements in sorted order without overwriting values in the original array that have not yet been compared. Because both endpoints are inclusive, the temporary array needs right minus left plus one positions. Code:\n\n```java\nint[] temp = new int[right - left + 1];\n```"
+    },
+    {
+      "question": "What are the roles of i, j and k in the merge method?",
+      "answer": "Answer: The variable i points to the next unprocessed element of the left range. The variable j points to the next unprocessed element of the right range. The variable k points to the next available position of the temporary array. Initially, i is left, j is mid plus one and k is zero. Code:\n\n```java\nint i = left;int j = mid + 1;int k = 0;\n```"
+    },
+    {
+      "question": "How are elements compared and copied into the temporary array?",
+      "answer": "Answer: Both ranges must still contain unprocessed elements for a comparison to be valid. If the left element is smaller than or equal to the right element, copy the left element and advance i. Otherwise copy the right element and advance j. Advance k after every copy. Code:\n\n```java\nwhile (i <= mid && j <= right) {    if (a[i] <= a[j]) {        temp[k] = a[i];        i++;    } else {        temp[k] = a[j];        j++;    }    k++;}\n```"
+    },
+    {
+      "question": "How does the final merge proceed for the seven-element example?",
+      "answer": "Answer: The sorted left range is [3, 27, 38, 43] and the sorted right range is [9, 10, 82]. Each comparison selects the smaller current element. Once the left range is exhausted, the remaining 82 is copied without another comparison. Dry run: Left: [3,27,38,43] Right: [9,10,82]Compare Select Temporary array3, 9 3 [3]27, 9 9 [3,9]27, 10 10 [3,9,10]27, 82 27 [3,9,10,27]38, 82 38 [3,9,10,27,38]43, 82 43 [3,9,10,27,38,43]Remaining 82 [3,9,10,27,38,43,82]"
+    },
+    {
+      "question": "Why are two additional while loops needed after the comparison loop?",
+      "answer": "Answer: The comparison loop stops as soon as either range is exhausted. It does not guarantee that both are exhausted. One loop copies any remaining left elements and the other copies any remaining right elements. At most one of these loops will copy elements in a particular merge. Code:\n\n```java\nwhile (i <= mid) {    temp[k++] = a[i++];}while (j <= right) {    temp[k++] = a[j++];}\n```"
+    },
+    {
+      "question": "Why is left added to the temporary array index during copying?",
+      "answer": "Answer: The temporary array always starts at index zero, but the original range may start at a nonzero index. Adding left ensures each sorted element is placed in the original range being merged, rather than overwriting earlier elements. Code:\n\n```java\nfor (int x = 0; x < temp.length; x++) {    a[left + x] = temp[x];}\n```\n\nCopy-back illustration: Original: [27,38,3,43,10,82,9]Merge range: left = 4, right = 6Temporary: [9,10,82]a[4 + 0] = 9a[4 + 1] = 10a[4 + 2] = 82Result: [27,38,3,43,9,10,82]"
+    },
+    {
+      "question": "What is the complete Java implementation of merge sort?",
+      "answer": "Answer: The following reconstructed program uses the five-element example and the divide and merge methods. It prints the original array, recursively sorts it, and prints the result. Arrays.toString is used for readable array output. MergeSort.java:\n\n```java\nimport java.util.Arrays;public class MergeSort {    static void divide(int[] a, int left, int right) {        if (left >= right) {            return;        }        int mid = left + (right - left) / 2;        divide(a, left, mid);        divide(a, mid + 1, right);        merge(a, left, mid, right);    }    static void merge(int[] a, int left,                      int mid, int right) {        int[] temp = new int[right - left + 1];        int i = left, j = mid + 1, k = 0;        while (i <= mid && j <= right) {            if (a[i] <= a[j]) {                temp[k++] = a[i++];            } else {                temp[k++] = a[j++];            }        }        while (i <= mid) {            temp[k++] = a[i++];        }        while (j <= right) {            temp[k++] = a[j++];        }        for (int x = 0; x < temp.length; x++) {            a[left + x] = temp[x];        }    }    public static void main(String[] args) {        int[] a = {86, 42, 23, 18, 25};        System.out.println(\"Before sorting: \"                + Arrays.toString(a));        divide(a, 0, a.length - 1);        System.out.println(\"After sorting: \"                + Arrays.toString(a));    }}\n```\n\nExpected output: Before sorting: [86, 42, 23, 18, 25]After sorting: [18, 23, 25, 42, 86]"
+    },
+    {
+      "question": "How do recursive calls execute for the five-element array?",
+      "answer": "Answer: The first call covers indices zero through four. It recursively sorts indices zero through two, then three through four. Each call has its own local left, right and mid values. On returning from the smaller calls, the merge operations combine their results. Recursive execution: divide(0,4) divide(0,2) divide(0,1) divide(0,0) -> return divide(1,1) -> return merge(0,0,1) -> [42,86] divide(2,2) -> return merge(0,1,2) -> [23,42,86] divide(3,4) divide(3,3) -> return divide(4,4) -> return merge(3,3,4) -> [18,25] merge(0,2,4) -> [18,23,25,42,86]"
+    },
+    {
+      "question": "What is the time complexity of merge sort?",
+      "answer": "Answer: Each level of recursion merges a total of n elements, requiring O(n) work. Repeatedly dividing the array into halves produces O(log n) levels. Therefore the standard implementation takes O(n log n) time in the best, average and worst cases. This is a supplementary complexity clarification."
+    },
+    {
+      "question": "What is the space complexity of merge sort?",
+      "answer": "Answer: The temporary arrays require O(n) peak auxiliary space in this implementation, and the recursive call stack requires O(log n) space. Although multiple temporary arrays are allocated throughout the execution, their cumulative allocation is not the same as peak live auxiliary space. Overall auxiliary space is O(n)."
+    },
+    {
+      "question": "Is merge sort stable?",
+      "answer": "Answer: Supplementary clarification: merge sort is stable when equal elements from the left range are selected before equal elements from the right range. The less-than-or-equal comparison used in this implementation preserves that order. Stability matters when sorting records that have equal sorting keys."
+    },
+    {
+      "question": "How does the implementation behave for empty arrays, duplicates and negative values?",
+      "answer": "Answer: The base condition handles empty and single-element arrays. Duplicate values are preserved, and ordinary integer comparison also handles negative values. The following supplementary test cases verify these behaviors using the same divide and merge methods. MergeSortTest.java (same folder as MergeSort.java):\n\n```java\nimport java.util.Arrays;public class MergeSortTest {    public static void main(String[] args) {        int[][] cases = {{}, {7}, {4, 2, 4, 2},                         {-3, 5, 0, -1}, {3, 2, 1}};        for (int[] a : cases) {            MergeSort.divide(a, 0, a.length - 1);            System.out.println(Arrays.toString(a));        }    }}\n```\n\nExpected output: [][7][2, 2, 4, 4][-3, -1, 0, 5][1, 2, 3]"
+    },
+    {
+      "question": "How can merge sort reduce repeated temporary array allocations?",
+      "answer": "Answer: Supplementary optimization: a single auxiliary array of length n can be allocated before recursion and passed to the merge method. Each merge uses the relevant range of that array. This reduces repeated allocations while retaining O(n) auxiliary space and O(n log n) time."
+    },
+    {
+      "question": "How does merge sort differ from quicksort?",
+      "answer": "Answer: Merge sort divides by index and merges sorted halves. Quicksort partitions around a pivot. Typical in-place quicksort avoids the O(n) merge buffer, but can take O(n²) time in the worst case. This is a supplementary comparison."
+    }
+  ]
+}
