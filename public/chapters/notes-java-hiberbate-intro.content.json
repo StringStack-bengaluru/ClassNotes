@@ -1,0 +1,139 @@
+{
+  "title": "Notes Java Hiberbate Intro",
+  "itemsPerPage": 2,
+  "source": "notes-java-hiberbate-intro.docx",
+  "items": [
+    {
+      "question": "What is Hibernate?",
+      "answer": "Answer: Hibernate ORM is a Java persistence framework that maps Java objects to relational database records. It generates and executes SQL through JDBC, manages entity state and supports transactions. Developers still need to configure the database and define mappings."
+    },
+    {
+      "question": "Why is Hibernate used instead of writing all database operations using JDBC?",
+      "answer": "Answer: With JDBC, developers explicitly obtain connections, prepare SQL statements, bind parameters, execute queries and convert result sets into objects. Hibernate automates much of this repetitive work. SQL knowledge remains important for debugging, performance and database design."
+    },
+    {
+      "question": "What is Object-Relational Mapping (ORM)?",
+      "answer": "Answer: ORM connects an object-oriented model to a relational model. An entity class typically maps to a table, an entity instance to a row, and persistent attributes to columns. An identifier maps to a primary key. Relationships can also be mapped. Mapping diagram: Java class: Student Database table: students------------------- ------------------------int id ------> id (PRIMARY KEY)String name ------> nameint marks ------> marksStudent(1, \"Ravi\", 85) ---> (1, Ravi, 85)"
+    },
+    {
+      "question": "How do JDBC, JPA and Hibernate work together?",
+      "answer": "Answer: JDBC is the standard Java API for database connectivity. Jakarta Persistence (formerly Java Persistence API, or JPA) is a specification defining persistence annotations and APIs. Hibernate implements that specification and also provides its own native APIs. The JDBC driver communicates with the database server. Architecture: Java application |Jakarta Persistence / Hibernate APIs |Hibernate ORM |JDBC API and MySQL Connector/J |MySQL database"
+    },
+    {
+      "question": "Does Hibernate eliminate the need for a JDBC driver?",
+      "answer": "Answer: No. Hibernate uses a JDBC driver to establish database connections and execute SQL. For MySQL, MySQL Connector/J must be available on the runtime classpath. Hibernate reduces manual JDBC code, rather than replacing the underlying database connectivity mechanism."
+    },
+    {
+      "question": "What is Maven and why is it used?",
+      "answer": "Answer: Apache Maven is a build and dependency management tool. It standardizes project structure, downloads dependencies, compiles code, runs configured tests and packages applications. It does not automatically design an application, write tests or deploy it to production without configuration."
+    },
+    {
+      "question": "How is a Maven project created in Eclipse?",
+      "answer": "Answer: Select File > New > Other > Maven > Maven Project. Select the simple-project option if a minimal project is required. Provide a group ID, artifact ID and version, select jar packaging, and finish. Wait for dependency resolution. The exact labels may vary with the IDE version."
+    },
+    {
+      "question": "What are groupId, artifactId and version?",
+      "answer": "Answer: The group ID identifies an organization or namespace; it often follows a reversed domain convention. The artifact ID identifies the project or library. The version identifies a particular release. Together these coordinates identify a Maven artifact. A group ID is not necessarily the Java package name. Example Maven coordinates: <groupId>com.example</groupId><artifactId>hibernate-demo</artifactId><version>1.0-SNAPSHOT</version>"
+    },
+    {
+      "question": "What is the standard Maven project structure?",
+      "answer": "Answer: Java source files belong in src/main/java, application resources in src/main/resources, and tests in src/test/java. Maven places generated build output under target. The POM is placed in the project root. Project structure: hibernate-demo/ pom.xml src/ main/ java/com/example/Student.java java/com/example/Main.java resources/hibernate.cfg.xml test/java/ target/"
+    },
+    {
+      "question": "What is pom.xml?",
+      "answer": "Answer: POM stands for Project Object Model. The pom.xml file is an XML document containing project metadata, dependency declarations, build configuration and plugin settings. Maven reads this file to determine how to build the project."
+    },
+    {
+      "question": "What are direct and transitive dependencies?",
+      "answer": "Answer: A direct dependency is explicitly declared in the POM. A transitive dependency is a library required by another dependency. Maven resolves both according to dependency scope, version mediation and exclusions. Hibernate Core brings several required libraries, including the compatible Jakarta Persistence API."
+    },
+    {
+      "question": "How does Maven download and store dependencies?",
+      "answer": "Answer: Maven first checks its local repository, normally in the .m2/repository directory under the user home directory. Missing artifacts are fetched from configured remote repositories, commonly Maven Central. Downloaded files are cached locally for reuse. The Maven Dependencies node in Eclipse displays resolved project libraries. Dependency resolution: pom.xml |Maven dependency resolution |Local repository (~/.m2/repository) | if artifact is missingConfigured remote repository"
+    },
+    {
+      "question": "How can Hibernate and MySQL dependencies be added to a Maven project?",
+      "answer": "Answer: Declare Hibernate Core and MySQL Connector/J in the POM. The following complete POM uses fixed example versions from the Hibernate 6 family and Java 21, rather than attempting to reproduce unclear release numbers. These are illustrative versions, not a claim about the latest releases. pom.xml: <project xmlns=\"http://maven.apache.org/POM/4.0.0\"> <modelVersion>4.0.0</modelVersion> <groupId>com.example</groupId> <artifactId>hibernate-demo</artifactId> <version>1.0-SNAPSHOT</version> <properties> <maven.compiler.source>21</maven.compiler.source> <maven.compiler.target>21</maven.compiler.target> <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding> </properties> <dependencies> <dependency> <groupId>org.hibernate.orm</groupId> <artifactId>hibernate-core</artifactId> <version>6.6.4.Final</version> </dependency> <dependency> <groupId>com.mysql</groupId> <artifactId>mysql-connector-j</artifactId> <version>9.1.0</version> </dependency> </dependencies></project>"
+    },
+    {
+      "question": "What is a Maven build and how can dependencies be checked?",
+      "answer": "Answer: The compile phase compiles application sources. The test phase runs configured tests, and package creates the packaged artifact. The dependency tree goal displays direct and transitive dependencies. In Eclipse, Maven > Update Project can refresh project configuration after editing the POM. Commands: mvn clean compilemvn dependency:treemvn clean package"
+    },
+    {
+      "question": "What information is needed to connect Hibernate to MySQL?",
+      "answer": "Answer: Hibernate needs a JDBC URL, database credentials, a compatible driver and entity mappings. The SQL dialect tells Hibernate how to generate SQL for the target database. Modern Hibernate can normally determine the dialect automatically from JDBC metadata. The database itself must exist unless separately provisioned. SQL setup: CREATE DATABASE IF NOT EXISTS college;"
+    },
+    {
+      "question": "What is hibernate.cfg.xml?",
+      "answer": "Answer: It is a conventional Hibernate native configuration file. Place it in src/main/resources so it is available on the classpath. A call to configure() loads this default file. The example enables SQL logging and development-only schema update. Credentials are supplied separately through environment variables in Main.java. hibernate.cfg.xml: <?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE hibernate-configuration PUBLIC \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\" \"https://hibernate.org/dtd/hibernate-configuration-3.0.dtd\"><hibernate-configuration> <session-factory> <property name=\"hibernate.connection.driver_class\"> com.mysql.cj.jdbc.Driver </property> <property name=\"hibernate.connection.url\"> jdbc:mysql://localhost:3306/college </property> <property name=\"hibernate.hbm2ddl.auto\">update</property> <property name=\"hibernate.show_sql\">true</property> <property name=\"hibernate.format_sql\">true</property> <mapping class=\"com.example.Student\"/> </session-factory></hibernate-configuration>"
+    },
+    {
+      "question": "What does the hibernate.hbm2ddl.auto property control?",
+      "answer": "Answer: It controls schema management. The update option attempts to update the existing schema and create missing tables. The create option recreates the schema at startup and can destroy existing data; create-drop also drops it at shutdown. Validate checks the schema without modifying it. For production, use reviewed migrations and normally validate or disable automatic schema changes."
+    },
+    {
+      "question": "What is an entity class?",
+      "answer": "Answer: An entity is a persistent Java class mapped by Jakarta Persistence or Hibernate. The Entity annotation marks the class for persistence. Table specifies the target table, Id identifies the primary key, and Column controls column mapping. An entity normally has a public or protected no-argument constructor."
+    },
+    {
+      "question": "How can a Student class be mapped to a database table?",
+      "answer": "Answer: The following entity uses an explicitly assigned integer identifier, a student name and marks. The field annotations cause field-based access, so Hibernate can read and write mapped fields directly. Getters and setters make the attributes available to application code. Student.java:\n\n```java\npackage com.example;import jakarta.persistence.Entity;import jakarta.persistence.Table;import jakarta.persistence.Id;import jakarta.persistence.Column;@Entity@Table(name = \"students\")public class Student {    @Id    private int id;    @Column(nullable = false)    private String name;    private int marks;    public Student() { }    public Student(int id, String name, int marks) {        this.id = id;        this.name = name;        this.marks = marks;    }    public int getId() { return id; }    public String getName() { return name; }    public int getMarks() { return marks; }    public void setId(int id) { this.id = id; }    public void setName(String name) { this.name = name; }    public void setMarks(int marks) { this.marks = marks; }}\n```"
+    },
+    {
+      "question": "Why is the Id annotation required?",
+      "answer": "Answer: Each entity must have an identifier so Hibernate can distinguish persistent instances and locate the corresponding database row. The identifier maps to a primary key. In this example IDs are supplied explicitly. Inserting a second student with the same ID violates the primary key constraint."
+    },
+    {
+      "question": "What is the Configuration class in Hibernate?",
+      "answer": "Answer: The native Configuration class collects Hibernate settings and entity mappings. Its configure method reads the XML configuration file. A custom file name can also be supplied. The resulting configuration is used to build the SessionFactory. Example (inside an application):\n\n```java\nConfiguration config = new Configuration();config.configure();SessionFactory factory = config.buildSessionFactory();\n```"
+    },
+    {
+      "question": "What is SessionFactory?",
+      "answer": "Answer: SessionFactory is a thread-safe, relatively expensive object that holds compiled mapping information and configuration and creates Session objects. Usually one factory is created per database configuration and reused for the application lifetime. It must be closed during application shutdown."
+    },
+    {
+      "question": "What is a Session?",
+      "answer": "Answer: A Session is a short-lived, non-thread-safe persistence context that manages entity instances and coordinates database operations. It is normally opened for a unit of work and closed when that unit completes. It is not identical to a JDBC connection and should not be shared across concurrent requests. Opening a session:\n\n```java\nSession session = factory.openSession();\n```"
+    },
+    {
+      "question": "What is a Hibernate Transaction?",
+      "answer": "Answer: A Transaction defines a unit of work that either succeeds and commits or fails and rolls back. A transaction should surround write operations. Hibernate may defer SQL until flushing or committing. A successful persist call alone does not guarantee committed data. Transaction sequence (simplified):\n\n```java\nTransaction tx = session.beginTransaction();session.persist(student);tx.commit();\n```"
+    },
+    {
+      "question": "How can a Student object be stored in MySQL using Hibernate?",
+      "answer": "Answer: This complete example loads the configuration, supplies credentials, opens a session, starts a transaction, persists a Student object and commits. If the work fails before commit, it attempts rollback and propagates the error. Try-with-resources closes the session and factory. Set DB_USER and DB_PASSWORD in the run environment before executing. Use an empty development table or an unused student ID. Main.java:\n\n```java\npackage com.example;import java.util.Objects;import org.hibernate.Session;import org.hibernate.SessionFactory;import org.hibernate.Transaction;import org.hibernate.cfg.Configuration;public class Main {    public static void main(String[] args) {        Configuration config = new Configuration().configure();        config.setProperty(\"hibernate.connection.username\",            Objects.requireNonNull(System.getenv(\"DB_USER\")));        config.setProperty(\"hibernate.connection.password\",            Objects.requireNonNull(System.getenv(\"DB_PASSWORD\")));        try (SessionFactory factory = config.buildSessionFactory();             Session session = factory.openSession()) {            Transaction tx = session.beginTransaction();            try {                Student student = new Student(1, \"Ravi\", 85);                session.persist(student);                tx.commit();                System.out.println(\"Student saved successfully\");            } catch (RuntimeException ex) {                if (tx.isActive()) {                    try {                        tx.rollback();                    } catch (RuntimeException rollbackError) {                        ex.addSuppressed(rollbackError);                    }                }                throw ex;            }        }    }}\n```\n\nExpected output (illustrative): Hibernate: insert into students (marks,name,id) values (?,?,?)Student saved successfully"
+    },
+    {
+      "question": "How can the inserted student record be verified?",
+      "answer": "Answer: After successful commit, connect to the college database with a MySQL client and query the students table. The following result assumes the example was run once against a new table. Hibernate log formatting and SQL column order can vary. SQL query: SELECT id, name, marks FROM college.students; Expected output (illustrative): +----+------+-------+| id | name | marks |+----+------+-------+| 1 | Ravi | 85 |+----+------+-------+"
+    },
+    {
+      "question": "What happens internally when persist is called?",
+      "answer": "Answer: The new Student instance becomes managed by the persistence context. Hibernate schedules an INSERT and synchronizes its state with the database when required, commonly during flush before commit. JDBC executes the SQL with bound parameters. Commit completes the transaction; closing the session detaches the entity. Execution flow: New Student object | persist()Managed entity in Session | flush (SQL INSERT)Database transaction | commit()Committed database row"
+    },
+    {
+      "question": "What is the difference between persist and the older save method?",
+      "answer": "Answer: Persist is part of the Jakarta Persistence API and returns void. Older Hibernate versions offered the native save method, which returned an identifier. Use persist for new entities with modern Hibernate APIs. Persist is not an update operation for arbitrary detached entities."
+    },
+    {
+      "question": "What is the difference between flush and commit?",
+      "answer": "Answer: Flush synchronizes pending changes in the persistence context with the database within the current transaction. Commit finalizes the transaction. SQL may execute before commit, but it can still be rolled back if the transaction has not committed. Flush is not a substitute for commit."
+    },
+    {
+      "question": "Why do Session and SessionFactory need to be closed?",
+      "answer": "Answer: Closing the session releases its persistence context and associated resources. Closing the factory releases factory-level resources such as connection services and caches. Create the factory once in a long-running application, not once for each insert. Try-with-resources is appropriate for the standalone example."
+    },
+    {
+      "question": "How can common Hibernate configuration errors be resolved?",
+      "answer": "Answer: If the XML file is not found, verify its exact name and its location under src/main/resources. If imports fail, refresh Maven and check dependency resolution. If database authentication fails, verify the credentials and permissions. If a table is missing, check the database URL, entity mapping and schema-management setting. If a primary key already exists, use a new identifier rather than repeatedly inserting the same ID."
+    },
+    {
+      "question": "How do Hibernate annotations differ between older and modern projects?",
+      "answer": "Answer: Older JPA applications use the javax.persistence namespace. Modern Hibernate 6 applications use jakarta.persistence. Keep the framework, persistence API and annotations compatible. Mixing the old and new packages can cause compilation errors or mappings not being recognized."
+    },
+    {
+      "question": "What are the main steps in a standalone Hibernate application?",
+      "answer": "Answer: Create the Maven project, declare dependencies, provision the database, define the entity, configure Hibernate, build a SessionFactory, open a Session, begin a Transaction, persist the object, commit or roll back, and close resources. The configuration and source files above form one coherent example. Summary workflow: Maven project + dependencies |Database + entity mapping + XML configuration |Configuration -> SessionFactory -> Session |Begin transaction -> persist -> commit |Close resources -> verify database row"
+    }
+  ]
+}
