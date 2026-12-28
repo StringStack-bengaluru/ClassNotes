@@ -1,0 +1,131 @@
+{
+  "title": "Notes Java Update Read Delete Using Hibernate",
+  "itemsPerPage": 2,
+  "source": "notes-java-update-read-delete-using-hibernate.docx",
+  "items": [
+    {
+      "question": "What is Hibernate and how does it communicate with a database?",
+      "answer": "Answer: Hibernate is an object-relational mapping (ORM) framework for Java. It maps entity objects to relational tables and translates persistence operations into SQL. JDBC and the database-specific driver handle communication with the database. Jakarta Persistence (JPA) defines a standard API and mapping rules; Hibernate implements that standard and provides additional native APIs. Architecture: Java application | vHibernate ORM (implements JPA) | vJDBC API and MySQL Connector/J | vMySQL database"
+    },
+    {
+      "question": "What are CRUD operations in Hibernate?",
+      "answer": "Answer: CRUD stands for Create, Read, Update and Delete. Create inserts a new entity, Read retrieves an existing entity, Update changes its state, and Delete removes it. Hibernate provides methods to perform these operations using Java objects instead of manually writing SQL for each operation. Operation summary: Create : persist(entity)Read : find(Student.class, id)Update : modify a managed entityDelete : remove(managedEntity)"
+    },
+    {
+      "question": "What dependencies are required for a Hibernate Maven project?",
+      "answer": "Answer: The project needs Hibernate ORM and a JDBC driver for the database. Hibernate also depends on the Jakarta Persistence API, which Maven normally resolves transitively. The following dependency versions are an illustrative compatible Hibernate 6 setup, not a claim about the latest releases. Java 21 can be used for this example. pom.xml: <project xmlns=\"http://maven.apache.org/POM/4.0.0\"> <modelVersion>4.0.0</modelVersion> <groupId>com.example</groupId> <artifactId>hibernate-crud</artifactId> <version>1.0.0</version> <properties> <maven.compiler.source>21</maven.compiler.source> <maven.compiler.target>21</maven.compiler.target> </properties> <dependencies> <dependency> <groupId>org.hibernate.orm</groupId> <artifactId>hibernate-core</artifactId> <version>6.6.4.Final</version> </dependency> <dependency> <groupId>com.mysql</groupId> <artifactId>mysql-connector-j</artifactId> <version>9.1.0</version> </dependency> </dependencies></project>"
+    },
+    {
+      "question": "What is the standard directory structure of the Maven project?",
+      "answer": "Answer: Java source files belong under src/main/java. Configuration resources belong under src/main/resources, so Maven includes them on the runtime classpath. Project structure: hibernate-crud/ pom.xml src/main/java/com/example/Student.java src/main/java/com/example/Main.java src/main/resources/hibernate.cfg.xml"
+    },
+    {
+      "question": "How is the database prepared for the Student example?",
+      "answer": "Answer: The database must exist and the application user must have permission to connect and modify the table. The following schema uses manually assigned integer identifiers. Sample names and marks are illustrative. MySQL setup:\n\n```java\nCREATE DATABASE college;USE college;CREATE TABLE student (    id INT PRIMARY KEY,    name VARCHAR(100) NOT NULL,    marks INT NOT NULL);\n```"
+    },
+    {
+      "question": "What is hibernate.cfg.xml?",
+      "answer": "Answer: It is a configuration resource containing JDBC connection settings, SQL logging settings, schema management and entity mappings. In this example the username and password are supplied from environment variables in Java rather than stored in the XML file. hibernate.cfg.xml: <?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE hibernate-configuration PUBLIC \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\" \"https://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\"><hibernate-configuration> <session-factory> <property name=\"hibernate.connection.driver_class\"> com.mysql.cj.jdbc.Driver </property> <property name=\"hibernate.connection.url\"> jdbc:mysql://localhost:3306/college </property> <property name=\"hibernate.hbm2ddl.auto\"> validate </property> <property name=\"hibernate.show_sql\">true</property> <property name=\"hibernate.format_sql\">true</property> <mapping class=\"com.example.Student\"/> </session-factory></hibernate-configuration>"
+    },
+    {
+      "question": "What do the configuration properties mean?",
+      "answer": "Answer: The driver class identifies the MySQL JDBC driver. The URL identifies the database server, port and schema. Connection username and password authenticate the database user. show_sql displays generated SQL; format_sql improves readability. The validate schema option checks the mapping against existing tables without creating or dropping them. Hibernate can generally detect the database dialect from JDBC metadata."
+    },
+    {
+      "question": "How is a Student class mapped to the database table?",
+      "answer": "Answer: The Entity annotation identifies a persistent class. Table specifies the database table; Id identifies the primary key and Column maps a field to a column. A public or protected no-argument constructor allows the persistence provider to instantiate entities. Field annotations select field-based access. Student.java:\n\n```java\npackage com.example;import jakarta.persistence.*;@Entity@Table(name = \"student\")public class Student {    @Id    private int id;    @Column(nullable = false, length = 100)    private String name;    @Column(nullable = false)    private int marks;    protected Student() { }    public Student(int id, String name, int marks) {        this.id = id;        this.name = name;        this.marks = marks;    }    public int getId() { return id; }    public String getName() { return name; }    public int getMarks() { return marks; }    public void setMarks(int marks) {        this.marks = marks;    }}\n```"
+    },
+    {
+      "question": "What is the Configuration class?",
+      "answer": "Answer: Configuration is a Hibernate class used to collect configuration settings and mappings. Calling configure() loads the default hibernate.cfg.xml resource. Building the SessionFactory initializes the persistence infrastructure; merely creating a Configuration object does not perform all database operations. Code:\n\n```java\nimport org.hibernate.cfg.Configuration;Configuration cfg = new Configuration().configure();cfg.setProperty(\"hibernate.connection.username\",                System.getenv(\"DB_USER\"));cfg.setProperty(\"hibernate.connection.password\",                System.getenv(\"DB_PASSWORD\"));\n```"
+    },
+    {
+      "question": "What is SessionFactory?",
+      "answer": "Answer: SessionFactory is a heavyweight, thread-safe factory for Session objects. It holds mapping metadata and shared services. Typically one factory is built for each database configuration and reused throughout the application. It should be closed when the application shuts down. Code:\n\n```java\nSessionFactory factory = cfg.buildSessionFactory();\n```"
+    },
+    {
+      "question": "What is a Session?",
+      "answer": "Answer: A Session represents a unit of work and provides a persistence context for managed entities. It is not thread-safe and should not be shared across concurrent requests. It obtains JDBC connections as needed rather than necessarily holding one physical connection for its entire lifetime. Code:\n\n```java\nSession session = factory.openSession();\n```"
+    },
+    {
+      "question": "Why is a transaction needed?",
+      "answer": "Answer: A transaction groups database operations into a consistent unit of work. Commit makes successful changes durable; rollback cancels uncommitted changes. Explicit transactions are recommended for reads as well as writes. Code:\n\n```java\nTransaction tx = session.beginTransaction();// Database operationstx.commit();\n```"
+    },
+    {
+      "question": "How do Configuration, SessionFactory, Session and Transaction work together?",
+      "answer": "Answer: Configuration collects settings. The factory is built from these settings and creates sessions. Each session performs database operations within a transaction. Resources are closed after their useful lifetime. Execution flow: Configuration -> SessionFactory | v Session | v Transaction | CRUD / flush / commit"
+    },
+    {
+      "question": "How is a new Student inserted using persist()?",
+      "answer": "Answer: Create a new Student object and pass it to persist() in an active transaction. The object becomes managed. Hibernate schedules the insertion and executes SQL during flushing, which normally occurs before commit. The precise SQL execution time can vary. Code:\n\n```java\nStudent student = new Student(101, \"Ravi\", 90);session.persist(student);tx.commit();\n```\n\nExpected table contents: id name marks101 Ravi 90"
+    },
+    {
+      "question": "How is a Student retrieved using find()?",
+      "answer": "Answer: The find method accepts an entity class and its primary key. It returns the managed entity, or null if the row does not exist. The persistence context may supply the entity without another SQL query. Code: Student student = session.find(Student.class, 101);if (student != null) { System.out.println(student.getName()); System.out.println(student.getMarks());} Expected output: Ravi90"
+    },
+    {
+      "question": "Why is Student.class passed to find()?",
+      "answer": "Answer: Student.class is a class literal of type Class<Student>. It tells Hibernate which mapped entity type to retrieve. The second argument identifies the specific row by its primary key. Hibernate uses the entity mapping to construct and populate the appropriate object."
+    },
+    {
+      "question": "How is an existing record updated using Hibernate?",
+      "answer": "Answer: Retrieve the existing entity in an active session and transaction. Modify the required field through its setter. Hibernate detects the changed managed state and synchronizes it with the database when the session flushes. A separate persist or update call is unnecessary for a managed entity. Code:\n\n```java\nStudent student = session.find(Student.class, 101);if (student != null) {    student.setMarks(95);}tx.commit();\n```\n\nExpected table contents: id name marks101 Ravi 95"
+    },
+    {
+      "question": "What is dirty checking in Hibernate?",
+      "answer": "Answer: Dirty checking is the automatic detection of changes to managed entity state. Hibernate commonly compares the current persistent fields with a stored snapshot, or uses enhanced change tracking when enabled. It does not need to create a second complete Java entity object. When flushing, it generates the necessary SQL for detected changes. Dirty-checking trace: Loaded state: id=101, name=Ravi, marks=90Current state: id=101, name=Ravi, marks=95Detected change: marksFlush: SQL UPDATECommit: database transaction completed"
+    },
+    {
+      "question": "Does Hibernate always update only the modified column?",
+      "answer": "Answer: No. Dirty checking identifies whether an entity requires an update. By default Hibernate may include other updatable mapped columns in the generated UPDATE statement. The Hibernate-specific DynamicUpdate annotation can produce SQL containing only changed columns. The exact SQL depends on mapping and configuration. Illustrative SQL:\n\n```java\nUPDATE student SET name=?, marks=? WHERE id=?;-- Possible SQL with dynamic update:UPDATE student SET marks=? WHERE id=?;\n```"
+    },
+    {
+      "question": "What is the difference between flush and commit?",
+      "answer": "Answer: Flush synchronizes pending entity changes with the database within the current transaction. Commit completes the transaction and makes its changes durable. A flush does not itself commit the transaction; a rollback can undo changes that were flushed but not committed."
+    },
+    {
+      "question": "What are the different entity lifecycle states?",
+      "answer": "Answer: A transient entity is newly created and not managed. A managed entity belongs to an active persistence context. A detached entity is no longer managed, for example after its session closes. A removed entity is scheduled for deletion. Automatic dirty checking applies to managed entities, not arbitrary detached objects. Lifecycle summary:\n\n```java\nnew Student() -> transientpersist()     -> managedclose()       -> detachedremove()      -> removed\n```"
+    },
+    {
+      "question": "How are all students retrieved from the database?",
+      "answer": "Answer: A typed Hibernate query returns a List<Student>. HQL operates on entity names and mapped attributes, not physical database table and column names. getResultList() executes the selection and returns an empty list if no matching entities exist. Code:\n\n```java\nimport java.util.List;List<Student> students = session.createQuery(    \"from Student order by id\", Student.class).getResultList();for (Student s : students) {    System.out.println(s.getId() + \" \"        + s.getName() + \" \" + s.getMarks());}\n```\n\nExpected output with sample rows: 101 Ravi 95102 Meena 85103 Arun 92"
+    },
+    {
+      "question": "What is the difference between HQL and SQL?",
+      "answer": "Answer: HQL queries mapped entity types and Java attributes; SQL queries tables and columns directly. Hibernate translates HQL into SQL suitable for the configured database. In this example Student is an entity name and student is a table name. Comparison:\n\n```java\nHQL: from Student where marks >= 90SQL: SELECT * FROM student WHERE marks >= 90;\n```"
+    },
+    {
+      "question": "How can a query retrieve students whose marks exceed a given value?",
+      "answer": "Answer: Use a named query parameter and bind its value using setParameter. This keeps values separate from the query text, avoids concatenating user input into the query and supports typed query results. Code:\n\n```java\nList<Student> result = session.createQuery(    \"from Student where marks > :minMarks\",    Student.class).setParameter(\"minMarks\", 90).getResultList();\n```"
+    },
+    {
+      "question": "How can students be sorted according to marks?",
+      "answer": "Answer: A database query can sort using ORDER BY. Alternatively, after fetching records, a Java Comparator can sort a mutable list in memory. SQL query results do not have guaranteed ordering without an explicit ORDER BY clause. Database sorting:\n\n```java\nList<Student> students = session.createQuery(    \"from Student order by marks asc, id asc\",    Student.class).getResultList();\n```\n\nJava sorting:\n\n```java\nstudents.sort(java.util.Comparator    .comparingInt(Student::getMarks)    .thenComparingInt(Student::getId));\n```\n\nExpected sorted output: 102 Meena 85103 Arun 92101 Ravi 95"
+    },
+    {
+      "question": "How do Comparable and Comparator differ when sorting entities?",
+      "answer": "Answer: Comparable defines a natural ordering in the entity class through compareTo(). Comparator defines an external ordering and allows multiple sorting criteria without changing the entity class. For sorting fetched students by marks, Comparator.comparingInt is convenient; Integer.compare avoids arithmetic overflow in custom comparisons."
+    },
+    {
+      "question": "How is a record deleted using Hibernate?",
+      "answer": "Answer: Find the entity by its identifier. If it exists, call remove() on the managed entity. Hibernate schedules the DELETE and executes it during flushing. Commit completes the deletion. A null check prevents trying to remove a missing object. Code:\n\n```java\nStudent student = session.find(Student.class, 101);if (student != null) {    session.remove(student);}tx.commit();\n```\n\nExpected remaining records: id name marks102 Meena 85103 Arun 92"
+    },
+    {
+      "question": "How can the identifier for deletion be accepted from a user?",
+      "answer": "Answer: Read the identifier using Scanner, then pass it to find(). This allows the same operation to work for different student IDs rather than hardcoding the primary key. The user must supply a valid integer, and authorization checks are necessary in a real application. Code: java.util.Scanner sc = new java.util.Scanner(System.in);System.out.print(\"Enter student ID: \");int id = sc.nextInt();Student s = session.find(Student.class, id);if (s != null) { session.remove(s);} else { System.out.println(\"Student not found\");}"
+    },
+    {
+      "question": "What is a complete Hibernate CRUD program?",
+      "answer": "Answer: The following standalone demonstration uses the previously defined entity, Maven dependencies and XML configuration. It requires the college schema and DB_USER and DB_PASSWORD environment variables. Run it against a clean student table. Each operation uses its own transaction, and a reusable helper rolls back unsuccessful operations. The example is illustrative and has not been run against a live MySQL database. Main.java:\n\n```java\npackage com.example;import org.hibernate.Session;import org.hibernate.SessionFactory;import org.hibernate.Transaction;import org.hibernate.cfg.Configuration;import java.util.function.Consumer;public class Main {    public static void main(String[] args) {        Configuration cfg = new Configuration().configure();        cfg.setProperty(\"hibernate.connection.username\",            System.getenv(\"DB_USER\"));        cfg.setProperty(\"hibernate.connection.password\",            System.getenv(\"DB_PASSWORD\"));        try (SessionFactory factory =                 cfg.buildSessionFactory()) {            work(factory, s -> {                s.persist(new Student(101, \"Ravi\", 90));                s.persist(new Student(102, \"Meena\", 85));                s.persist(new Student(103, \"Arun\", 92));            });            work(factory, s -> {                Student a = s.find(Student.class, 101);                if (a != null) a.setMarks(95);            });            work(factory, s -> {                for (Student a : s.createQuery(                    \"from Student order by marks asc\",                    Student.class).getResultList()) {                    System.out.println(a.getName() + \" \"                        + a.getMarks());                }            });            work(factory, s -> {                Student a = s.find(Student.class, 101);                if (a != null) s.remove(a);            });        }    }    static void work(SessionFactory factory,                     Consumer<Session> action) {        try (Session session = factory.openSession()) {            Transaction tx = session.beginTransaction();            try {                action.accept(session);                tx.commit();            } catch (RuntimeException ex) {                if (tx.isActive()) {                    try {                        tx.rollback();                    } catch (RuntimeException rollbackError) {                        ex.addSuppressed(rollbackError);                    }                }                throw ex;            }        }    }}\n```\n\nExpected application output (excluding SQL logs): Meena 85Arun 92Ravi 95"
+    },
+    {
+      "question": "What common errors occur in Hibernate CRUD applications?",
+      "answer": "Answer: A missing configuration resource prevents startup. Incorrect credentials or a wrong JDBC URL cause connection errors. Unregistered entity classes cause mapping failures. A missing Id annotation prevents valid entity mapping. Reusing an existing primary key during persist can cause a constraint violation. A missing row makes find return null. Always read the root cause of an exception and roll back failed transactions."
+    },
+    {
+      "question": "How should Hibernate resources be managed in a real application?",
+      "answer": "Answer: Reuse the SessionFactory and close individual sessions after each unit of work. Use try-with-resources, transaction boundaries and rollback on failure. Keep credentials outside source code, use a restricted database account, and use a production-grade connection pool. Spring Boot can automate much of this configuration and transaction management."
+    }
+  ]
+}
