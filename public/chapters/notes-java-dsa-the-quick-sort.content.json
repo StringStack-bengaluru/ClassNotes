@@ -1,0 +1,131 @@
+{
+  "title": "Notes Java Dsa The Quick Sort",
+  "itemsPerPage": 2,
+  "source": "notes-java-dsa-the-quick-sort.docx",
+  "items": [
+    {
+      "question": "What is quick sort?",
+      "answer": "Answer: Quick sort is a divide-and-conquer sorting algorithm. It selects a pivot, partitions the current range around that pivot, and recursively sorts the ranges on either side. The implementation below selects the last element as the pivot."
+    },
+    {
+      "question": "What is a pivot element?",
+      "answer": "Answer: A pivot is the value used to compare other elements during partitioning. After partitioning, the pivot occupies its correct position in the current sorted range. With the strict less-than comparison used here, smaller values are placed to its left and greater or equal values to its right. Reconstructed example: Original: [160, 145, 172, 138, 165, 150, 155]Pivot: 155After partition: [145, 138, 150, 155, 165, 172, 160] smaller | greater or equal"
+    },
+    {
+      "question": "Does one partition completely sort the array?",
+      "answer": "Answer: No. It places one pivot in its correct position and separates values into two groups. The elements within each group may still be unsorted. Both groups must be sorted recursively."
+    },
+    {
+      "question": "What do low, high, i and j represent in partitioning?",
+      "answer": "Answer: Low and high are the inclusive boundaries of the current range. The variable i marks the last position occupied by an element smaller than the pivot. The variable j scans the elements from low through high minus one. Initially i is one position before low. Initialization:\n\n```java\nint pivot = a[high];int i = low - 1;for (int j = low; j < high; j++) {    // Compare a[j] with pivot}\n```"
+    },
+    {
+      "question": "Why is i initialized to low minus one instead of minus one?",
+      "answer": "Answer: Recursive calls may operate on a range that begins at an index other than zero. Initializing i relative to low prevents the partition from modifying an earlier range. For low equal to 4, i must begin at 3, not -1."
+    },
+    {
+      "question": "How does the scanning loop move smaller values to the left?",
+      "answer": "Answer: For each scanned element, compare it with the pivot. If the element is smaller, increment i and exchange the elements at i and j. Otherwise, leave i unchanged. In both cases, advance j to the next index. Partition logic:\n\n```java\nif (a[j] < pivot) {    i++;    swap(a, i, j);}\n```"
+    },
+    {
+      "question": "How does the swap method exchange two array elements?",
+      "answer": "Answer: A temporary variable preserves the first value while the second value is assigned to the first position. The saved value is then assigned to the second position. Java passes the array reference by value, so modifications to its elements are visible to the caller. Java method:\n\n```java\nstatic void swap(int[] a, int i, int j) {    int temp = a[i];    a[i] = a[j];    a[j] = temp;}\n```"
+    },
+    {
+      "question": "How is the first partition performed on the seven-element example?",
+      "answer": "Answer: The reconstructed array uses 145 consistently for the value that is transcribed inconsistently as 144 or 145. The pivot is 155. The following trace follows the actual swap algorithm rather than rearranging the two groups arbitrarily. Partition dry run: Initial: [160, 145, 172, 138, 165, 150, 155]j value i action0 160 -1 skip [160, 145, 172, 138, 165, 150, 155]1 145 0 swap 0,1 [145, 160, 172, 138, 165, 150, 155]2 172 0 skip [145, 160, 172, 138, 165, 150, 155]3 138 1 swap 1,3 [145, 138, 172, 160, 165, 150, 155]4 165 1 skip [145, 138, 172, 160, 165, 150, 155]5 150 2 swap 2,5 [145, 138, 150, 160, 165, 172, 155]Final swap: indices 3 and 6[145, 138, 150, 155, 165, 172, 160]Returned pivot index: 3"
+    },
+    {
+      "question": "Why is the pivot swapped with the element at i plus one?",
+      "answer": "Answer: After scanning, all positions from low through i contain values smaller than the pivot. The next position is the boundary where the pivot belongs. Swapping it with the last element places it between the two groups. The method returns that index, not the pivot value. Final partition steps:\n\n```java\nswap(a, i + 1, high);return i + 1;\n```"
+    },
+    {
+      "question": "What is the complete partition method?",
+      "answer": "Answer: The following method implements last-element partitioning, commonly called the Lomuto partition scheme. It modifies the existing array and returns the final index of the pivot. Java method:\n\n```java\nstatic int partition(int[] a, int low, int high) {    int pivot = a[high];    int i = low - 1;    for (int j = low; j < high; j++) {        if (a[j] < pivot) {            i++;            swap(a, i, j);        }    }    swap(a, i + 1, high);    return i + 1;}\n```"
+    },
+    {
+      "question": "How are the two recursive calls made after partitioning?",
+      "answer": "Answer: The pivot index p is excluded from both recursive calls because the pivot is already in its correct position. The left range ends at p minus one, and the right range starts at p plus one. Java method:\n\n```java\nstatic void quickSort(int[] a, int low, int high) {    if (low >= high) {        return;    }    int p = partition(a, low, high);    quickSort(a, low, p - 1);    quickSort(a, p + 1, high);}\n```"
+    },
+    {
+      "question": "What is the base condition of quick sort?",
+      "answer": "Answer: When low is greater than or equal to high, the current range has zero or one element. There is nothing to sort, so the method returns immediately. This also handles empty ranges created when a pivot is the smallest or largest element."
+    },
+    {
+      "question": "How does the recursive call sequence work?",
+      "answer": "Answer: For the seven-element example, the first partition returns index 3. The left side is sorted first, followed by the right side. Each call has its own low and high values. The following trace uses the actual partition swaps. Recursive call trace: quickSort(0, 6): pivot 155, p=3 quickSort(0, 2): pivot 150, p=2 quickSort(0, 1): pivot 138, p=0 quickSort(0, -1): return quickSort(1, 1): return quickSort(3, 2): return quickSort(4, 6): pivot 160, p=4 quickSort(4, 3): return quickSort(5, 6): pivot 165, p=5 quickSort(5, 4): return quickSort(6, 6): returnSorted: [138, 145, 150, 155, 160, 165, 172]"
+    },
+    {
+      "question": "How can quick sort be implemented with input from the user?",
+      "answer": "Answer: Read the size and the elements with Scanner. Display the original array, invoke quickSort with the complete index range, and display the sorted array. The methods are static because they operate on the array passed to them. This complete program reconstructs the three-method implementation. Program (Main.java):\n\n```java\nimport java.util.Arrays;import java.util.Scanner;public class Main {    static void swap(int[] a, int i, int j) {        int temp = a[i];        a[i] = a[j];        a[j] = temp;    }    static int partition(int[] a, int low, int high) {        int pivot = a[high];        int i = low - 1;        for (int j = low; j < high; j++) {            if (a[j] < pivot) {                i++;                swap(a, i, j);            }        }        swap(a, i + 1, high);        return i + 1;    }    static void quickSort(int[] a, int low, int high) {        if (low >= high) {            return;        }        int p = partition(a, low, high);        quickSort(a, low, p - 1);        quickSort(a, p + 1, high);    }    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        int n = sc.nextInt();        if (n < 0) {            System.out.println(\"Invalid size\");            return;        }        int[] a = new int[n];        for (int i = 0; i < n; i++) {            a[i] = sc.nextInt();        }        System.out.println(\"Before: \" + Arrays.toString(a));        quickSort(a, 0, a.length - 1);        System.out.println(\"After: \" + Arrays.toString(a));    }}\n```\n\nSample input: 586 42 23 18 25 Output: Before: [86, 42, 23, 18, 25]After: [18, 23, 25, 42, 86] Sample input: 7160 145 172 138 165 150 155 Output: Before: [160, 145, 172, 138, 165, 150, 155]After: [138, 145, 150, 155, 160, 165, 172] Sample input: 53 -1 3 0 -1 Output: Before: [3, -1, 3, 0, -1]After: [-1, -1, 0, 3, 3] Sample input: 0 Output: Before: []After: [] Sample input: 19 Output: Before: [9]After: [9]"
+    },
+    {
+      "question": "What are the time and space complexities of quick sort?",
+      "answer": "Answer: Additional analysis: Partitioning a range of n elements takes O(n) time. Balanced partitions give O(n log n) time, and average time is O(n log n) under typical random-order assumptions. Repeatedly choosing an extreme pivot gives O(n²) time. The algorithm uses constant extra storage per call; recursion consumes O(log n) stack space for balanced partitions and O(n) in the worst case. The last-pivot implementation is not stable."
+    },
+    {
+      "question": "How is quick sort different from merge sort?",
+      "answer": "Answer: Additional comparison: Quick sort partitions around a pivot and usually sorts in place. Merge sort divides into halves and merges sorted halves, normally requiring O(n) auxiliary array storage. Merge sort has O(n log n) worst-case time and can be stable. Quick sort has O(n²) worst-case time in this implementation. Object-Oriented Implementation of Arrays"
+    },
+    {
+      "question": "Can one data structure be implemented using another data structure?",
+      "answer": "Answer: Yes. A stack can be implemented using an array or a linked list. A queue can also use either representation. The implementation determines how values are stored, while the behavior defines the abstract data structure. A stack follows last-in, first-out behavior regardless of its storage mechanism."
+    },
+    {
+      "question": "How can an array be represented as a Java class?",
+      "answer": "Answer: A class can encapsulate an integer array and provide methods for operating on it. The internal array is private, and public methods control access. The constructor creates the backing array of the requested size. Each instance owns its own array. Basic class:\n\n```java\nclass MyArray {    private final int[] arr;    private final int size;    public MyArray(int size) {        this.arr = new int[size];        this.size = size;    }}\n```"
+    },
+    {
+      "question": "What is the difference between an array reference and an array object?",
+      "answer": "Answer: The field arr holds a reference to an array object. Before initialization an instance reference field defaults to null; after the constructor assigns a newly created array, it refers to that array. An integer array of size five initially contains five zero values. Conceptual memory representation: MyArray object size = 5 arr ---------> [0, 0, 0, 0, 0]"
+    },
+    {
+      "question": "How can invalid array sizes and positions be prevented?",
+      "answer": "Answer: The menu application accepts only a positive size as its policy. Java itself permits zero-length arrays, but negative lengths throw NegativeArraySizeException. A position is valid when it is greater than or equal to zero and smaller than the array length. For a size of five, valid indices are zero through four. Index validation:\n\n```java\nprivate boolean valid(int position) {    return position >= 0 && position < size;}\n```"
+    },
+    {
+      "question": "How can an element be inserted at a specified position?",
+      "answer": "Answer: In this fixed-slot design, insertion means assigning a value to an existing index. It does not increase the size or shift elements. A valid position receives the value; an invalid position is rejected. Assigning to an occupied slot replaces its existing value. Java method:\n\n```java\npublic void insert(int element, int position) {    if (valid(position)) {        arr[position] = element;        System.out.println(\"Insertion successful\");    } else {        System.out.println(\"Invalid position\");    }}\n```"
+    },
+    {
+      "question": "How is deletion performed in a fixed-size integer array?",
+      "answer": "Answer: The demonstrated operation resets the selected slot to zero. It does not remove the index, shrink the array, or shift later elements. A real list-style deletion requires additional logic to shift elements and maintain a logical element count. Java method:\n\n```java\npublic void delete(int position) {    if (valid(position)) {        arr[position] = 0;        System.out.println(\"Deletion successful\");    } else {        System.out.println(\"Invalid position\");    }}\n```"
+    },
+    {
+      "question": "How can an existing value be updated?",
+      "answer": "Answer: Update uses the same index validation as insertion and assigns the new value at that position. In this simple fixed-slot implementation insertion and update have the same assignment behavior. Java method:\n\n```java\npublic void update(int element, int position) {    if (valid(position)) {        arr[position] = element;        System.out.println(\"Update successful\");    } else {        System.out.println(\"Invalid position\");    }}\n```"
+    },
+    {
+      "question": "How can all elements of the array be displayed?",
+      "answer": "Answer: A loop can traverse every index and print the stored value. The display includes zero-valued slots because the underlying array always contains exactly size elements. Java method:\n\n```java\npublic void display() {    for (int value : arr) {        System.out.print(value + \" \");    }    System.out.println();}\n```"
+    },
+    {
+      "question": "How can array operations be provided through a menu?",
+      "answer": "Answer: The application accepts a size, creates a MyArray object, and repeatedly presents four choices. A switch executes the selected operation. An additional number ends the program using return from main. The input and menu logic stay outside the class that stores the data. Menu: 1. Insertion2. Deletion3. Update4. DisplayAny other number: Exit"
+    },
+    {
+      "question": "What is the complete menu-driven array application?",
+      "answer": "Answer: The following reconstructed program combines the fixed-slot operations and validation. The array fields remain private. A do-while loop continues until the user chooses an option outside one through four. Input is assumed to consist of integers. Program (Main.java):\n\n```java\nimport java.util.Scanner;import java.util.Arrays;class MyArray {    private final int[] arr;    private final int size;    MyArray(int size) {        this.size = size;        arr = new int[size];    }    private boolean valid(int p) {        return p >= 0 && p < size;    }    void insert(int element, int p) {        if (valid(p)) {            arr[p] = element;            System.out.println(\"Insertion successful\");        } else {            System.out.println(\"Invalid position\");        }    }    void delete(int p) {        if (valid(p)) {            arr[p] = 0;            System.out.println(\"Deletion successful\");        } else {            System.out.println(\"Invalid position\");        }    }    void update(int element, int p) {        if (valid(p)) {            arr[p] = element;            System.out.println(\"Update successful\");        } else {            System.out.println(\"Invalid position\");        }    }    void display() {        System.out.println(Arrays.toString(arr));    }}public class Main {    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        int size = sc.nextInt();        if (size <= 0) {            System.out.println(\"Invalid size\");            return;        }        MyArray array = new MyArray(size);        System.out.println(\"Array created: \" + size);        do {            System.out.println(\"1.Insert 2.Delete 3.Update 4.Display\");            System.out.println(\"Other number: Exit\");            int choice = sc.nextInt();            switch (choice) {                case 1: {                    int value = sc.nextInt();                    int position = sc.nextInt();                    array.insert(value, position);                    break;                }                case 2:                    array.delete(sc.nextInt());                    break;                case 3: {                    int value = sc.nextInt();                    int position = sc.nextInt();                    array.update(value, position);                    break;                }                case 4:                    array.display();                    break;                default:                    return;            }        } while (true);    }}\n```\n\nSample input: 51 200 01 400 141 300 22 13 34 240 Output: Array created: 51.Insert 2.Delete 3.Update 4.DisplayOther number: ExitInsertion successful1.Insert 2.Delete 3.Update 4.DisplayOther number: ExitInsertion successful1.Insert 2.Delete 3.Update 4.DisplayOther number: Exit[200, 400, 0, 0, 0]1.Insert 2.Delete 3.Update 4.DisplayOther number: ExitInsertion successful1.Insert 2.Delete 3.Update 4.DisplayOther number: ExitDeletion successful1.Insert 2.Delete 3.Update 4.DisplayOther number: ExitUpdate successful1.Insert 2.Delete 3.Update 4.DisplayOther number: Exit[200, 0, 34, 0, 0]1.Insert 2.Delete 3.Update 4.DisplayOther number: Exit Sample input: 51 20 62 -140 Output: Array created: 51.Insert 2.Delete 3.Update 4.DisplayOther number: ExitInvalid position1.Insert 2.Delete 3.Update 4.DisplayOther number: ExitInvalid position1.Insert 2.Delete 3.Update 4.DisplayOther number: Exit[0, 0, 0, 0, 0]1.Insert 2.Delete 3.Update 4.DisplayOther number: Exit Sample input: -5 Output: Invalid size"
+    },
+    {
+      "question": "How can the array be checked for empty slots?",
+      "answer": "Answer: In the demonstrated zero-sentinel convention, an array is treated as empty when every slot contains zero. This is only valid if zero is reserved to mean unused. If zero is a legitimate stored value, the method cannot distinguish an empty slot from a stored zero. For general-purpose storage, maintain occupancy information or a logical element count instead. Zero-sentinel example:\n\n```java\npublic boolean isEmpty() {    for (int value : arr) {        if (value != 0) {            return false;        }    }    return true;}\n```"
+    },
+    {
+      "question": "What is the difference between checking whether an array exists and whether it is empty?",
+      "answer": "Answer: An array reference is present when it is not null. An existing array may have length zero, or contain only default values. A non-null reference does not imply that meaningful elements have been inserted. Additional methods:\n\n```java\npublic boolean isPresent() {    return arr != null;}public int getSize() {    return arr.length;}\n```"
+    },
+    {
+      "question": "How can the array be sorted or two positions exchanged?",
+      "answer": "Answer: Arrays.sort can sort the full backing array. For this fixed-slot design, zeros are included in sorting. A swap operation must validate both indices before exchanging their values. Java methods:\n\n```java\npublic void sort() {    java.util.Arrays.sort(arr);}public void swap(int i, int j) {    if (valid(i) && valid(j)) {        int temp = arr[i];        arr[i] = arr[j];        arr[j] = temp;    } else {        System.out.println(\"Invalid position\");    }}\n```"
+    },
+    {
+      "question": "How does this implementation relate to the Java Collections Framework?",
+      "answer": "Answer: The Java Collections Framework defines common behavior through interfaces such as Collection, List, Set and Queue. Classes such as ArrayList and LinkedList implement collection contracts using different storage strategies. Encapsulation hides internal storage details, while interfaces and polymorphism allow programs to work with a common contract. The custom fixed-size array is a simplified teaching example, not a complete implementation of List."
+    },
+    {
+      "question": "What are the complexities of the fixed-slot array operations?",
+      "answer": "Answer: Additional analysis: Access, insertion by assignment, update, deletion by resetting a slot and swapping two positions take O(1) time. Display and the zero-sentinel emptiness test take O(n) time in the worst case. The backing array uses O(n) space. The complexity of the sort method depends on the sorting algorithm employed."
+    }
+  ]
+}
