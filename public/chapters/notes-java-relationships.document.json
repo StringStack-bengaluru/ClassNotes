@@ -1,0 +1,2774 @@
+{
+  "title": "Notes Java Relationships",
+  "mode": "document",
+  "source": "notes-java-relationships.docx",
+  "pageCount": 7,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a relationship in Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A relationship is an association between two entity classes. Hibernate maps Java object references or collections to relational database keys and manages the SQL required to store and retrieve those associations. For example, a Student can refer to an IdCard object instead of storing only a card number in Java.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Object and database relationship:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Java: Student ----> IdCard\nDatabase: students.card_id ----> id_cards.id"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. What are the four types of entity relationships?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "One-to-one: one student has one ID card, and a card belongs to at most one student. One-to-many: one department has many employees. Many-to-one: many employees belong to one department. Many-to-many: many students can enroll in many courses. The cardinality describes how many entity instances can be associated, not how many tables exist.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Relationship diagram:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "One-to-one:    Student  1 ---- 1  IdCard\nOne-to-many:   Department 1 -- * Employee\nMany-to-one:   Employee * ---- 1 Department\nMany-to-many:  Student  * ---- * Course"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. How does a one-to-one relationship work between Student and IdCard?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Assume every student must have exactly one card, and each card can be assigned to at most one student. Student contains its own identifier and name, while IdCard contains its own identifier and university number. A unique, non-null foreign key in students references id_cards. A separate unique constraint on the university number is appropriate when the institution guarantees its uniqueness.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative table records:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "students                         id_cards\n+----+------+---------+          +-----+------------+\n| id | name | card_id |          | id  | number     |\n+----+------+---------+          +-----+------------+\n|  1 | Ravi | 101     |--------->| 101 | USN001     |\n+----+------+---------+          +-----+------------+"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. What is the difference between a primary key and a foreign key?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A primary key uniquely identifies a row in its own table. A foreign key references a key in another table and enforces referential integrity. For a one-to-one association, the foreign key must also be unique (or use a shared primary key). A foreign key alone allows multiple rows to reference the same target.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. How can Hibernate create tables automatically?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Hibernate can generate schema objects from registered entity mappings when the SessionFactory is built. The database itself must already exist in this example, and the connection user must have the necessary privileges. Set the following property in the Hibernate configuration file for a local learning database.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "XML configuration:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "<property name=\"hibernate.hbm2ddl.auto\">\n  update\n</property>"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What are the schema management options in Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The update option attempts to create missing schema objects and modify the existing schema. The create option recreates the schema at startup and can destroy existing data. The create-drop option also drops it when the factory closes normally. The validate option checks mappings against the existing schema without changing it. The none option disables automatic schema management. For production, prefer controlled migrations and validation; update is not a reliable migration strategy.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. What dependencies are needed for the one-to-one mapping project?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create a Maven project using Java 21. Add Hibernate ORM and MySQL Connector/J. Hibernate brings a compatible Jakarta Persistence API transitively, so a separate JPA dependency is not necessary for this example. The following fixed versions are illustrative and consistent with the earlier CRUD project.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "pom.xml:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>hibernate-one-to-one</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.source>21</maven.compiler.source>\n    <maven.compiler.target>21</maven.compiler.target>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.hibernate.orm</groupId>\n      <artifactId>hibernate-core</artifactId>\n      <version>6.6.4.Final</version>\n    </dependency>\n    <dependency>\n      <groupId>com.mysql</groupId>\n      <artifactId>mysql-connector-j</artifactId>\n      <version>9.1.0</version>\n    </dependency>\n  </dependencies>\n</project>"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How should the Maven project be organized?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Place entity classes and the main application in the Java source folder. Put the Hibernate XML configuration in the resources folder so it is available on the runtime classpath.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Project structure:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "hibernate-one-to-one/\n  pom.xml\n  src/main/java/com/example/\n    IdCard.java\n    Student.java\n    Main.java\n  src/main/resources/\n    hibernate.cfg.xml"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How is the database connection configured?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create a database named college in MySQL. Configure the JDBC driver, URL, schema management, SQL logging, and both entity mappings. The application reads the username and password from environment variables to avoid storing credentials in the project.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE DATABASE IF NOT EXISTS college;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "hibernate.cfg.xml:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE hibernate-configuration PUBLIC\n \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\"\n \"https://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\">\n<hibernate-configuration>\n  <session-factory>\n    <property name=\"hibernate.connection.driver_class\">\n      com.mysql.cj.jdbc.Driver\n    </property>\n    <property name=\"hibernate.connection.url\">\n      jdbc:mysql://localhost:3306/college\n    </property>\n    <property name=\"hibernate.hbm2ddl.auto\">\n      update\n    </property>\n    <property name=\"hibernate.show_sql\">true</property>\n    <property name=\"hibernate.format_sql\">true</property>\n    <mapping class=\"com.example.Student\"/>\n    <mapping class=\"com.example.IdCard\"/>\n  </session-factory>\n</hibernate-configuration>"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How is the IdCard entity class defined?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Entity annotation registers a persistent class. Table specifies the table name. Id identifies the primary key. Column specifies the database column name and constraints. A public or protected no-argument constructor is required for a portable JPA entity. Here the identifiers are assigned manually.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "IdCard.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "package com.example;\n\nimport jakarta.persistence.*;\n\n@Entity\n@Table(name = \"id_cards\")\npublic class IdCard {\n    @Id\n    private int id;\n\n    @Column(name = \"card_number\", nullable = false,\n            unique = true, length = 30)\n    private String number;\n\n    protected IdCard() {}\n\n    public IdCard(int id, String number) {\n        this.id = id;\n        this.number = number;\n    }\n\n    public int getId() { return id; }\n    public String getNumber() { return number; }\n\n    public void setNumber(String number) {\n        this.number = number;\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. How is the Student entity mapped to its ID card?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Student owns the association because its table contains the foreign key. OneToOne declares the cardinality. JoinColumn defines the foreign key column. CascadeType.PERSIST propagates persistence of a new student to its new ID card. The unique and nullable settings express the intended database constraints explicitly.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Student.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "package com.example;\n\nimport jakarta.persistence.*;\n\n@Entity\n@Table(name = \"students\")\npublic class Student {\n    @Id\n    private int id;\n\n    @Column(nullable = false, length = 100)\n    private String name;\n\n    @OneToOne(cascade = CascadeType.PERSIST,\n              optional = false)\n    @JoinColumn(name = \"card_id\", unique = true,\n                nullable = false)\n    private IdCard card;\n\n    protected Student() {}\n\n    public Student(int id, String name, IdCard card) {\n        this.id = id;\n        this.name = name;\n        this.card = card;\n    }\n\n    public int getId() { return id; }\n    public String getName() { return name; }\n    public IdCard getCard() { return card; }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. What does the OneToOne annotation do?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "It tells the persistence provider that the annotated attribute represents an association to another entity with one-to-one cardinality. The Java field contains an object reference, not the foreign key value itself. Hibernate uses the mapping to translate that reference into the database relationship.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. What does JoinColumn mean?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "JoinColumn identifies the column used to join the owning table to the target table. By default, the referenced column is the primary key of the target entity. Here card_id belongs to students and references id_cards.id. The column does not contain the entire IdCard object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Explicit referenced column example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "@JoinColumn(name = \"card_id\",\n            referencedColumnName = \"id\",\n            unique = true, nullable = false)"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. Why is the foreign key declared unique?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Without uniqueness, more than one student could reference the same card at the database level. The unique constraint prevents that. The non-null constraint prevents storing a student without a card. It does not require every existing card to be assigned to a student; that is a separate business rule.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. What is the purpose of cascading in Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Cascading propagates a selected entity operation from an entity to its associated entities. Persist cascade is useful when a new student and a new card must be stored together. Cascading is an ORM behavior; it is not the same as SQL ON DELETE CASCADE.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Persist cascade:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "@OneToOne(cascade = CascadeType.PERSIST)"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. Why does a transient object exception occur when saving associated entities?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If a new Student references a new IdCard that has not been persisted and the association does not cascade persistence, Hibernate may reject the association during persistence or flush. The exception may appear as a TransientPropertyValueException or another transient-object-related error. A reference alone does not make the target a managed entity.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Problematic example without persist cascade:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "IdCard card = new IdCard(101, \"USN001\");\nStudent student = new Student(1, \"Ravi\", card);\nsession.persist(student);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How can the transient object exception be resolved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Either configure CascadeType.PERSIST as in the Student mapping above, or explicitly persist the new card and then persist the new student in the same transaction. Both approaches make the target entity managed before the association is flushed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Explicit persistence without cascade:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "session.persist(card);\nsession.persist(student);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How can both entities be inserted with one persist operation?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create the card object, pass it to the student constructor, and persist the student inside a transaction. Hibernate propagates persistence to the card using the configured cascade. It orders SQL operations to satisfy the foreign key. The following complete application assumes the Maven project and two entity classes above, an existing college database, DB_USER and DB_PASSWORD environment variables, and unused sample identifiers.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Main.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "package com.example;\n\nimport org.hibernate.Session;\nimport org.hibernate.SessionFactory;\nimport org.hibernate.Transaction;\nimport org.hibernate.cfg.Configuration;\n\npublic class Main {\n    public static void main(String[] args) {\n        Configuration cfg = new Configuration()\n            .configure();\n        cfg.setProperty(\"hibernate.connection.username\",\n            System.getenv(\"DB_USER\"));\n        cfg.setProperty(\"hibernate.connection.password\",\n            System.getenv(\"DB_PASSWORD\"));\n\n        try (SessionFactory factory =\n                 cfg.buildSessionFactory()) {\n            try (Session session = factory.openSession()) {\n                Transaction tx = session.beginTransaction();\n                try {\n                    IdCard card = new IdCard(101, \"USN001\");\n                    Student student =\n                        new Student(1, \"Ravi\", card);\n                    session.persist(student);\n                    tx.commit();\n                    System.out.println(\"Student and card saved\");\n                } catch (RuntimeException e) {\n                    if (tx.isActive()) tx.rollback();\n                    throw e;\n                }\n            }\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected application output (illustrative):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student and card saved"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What SQL operations does Hibernate perform for this insertion?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Hibernate uses the entity mapping metadata to generate inserts for both tables. The following SQL illustrates the logical effect; actual generated statements may use placeholders, a different column order or different formatting.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "INSERT INTO id_cards (id, card_number)\nVALUES (101, 'USN001');\n\nINSERT INTO students (id, name, card_id)\nVALUES (1, 'Ravi', 101);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can the inserted records be verified in MySQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Query both tables after a successful commit. The student row holds a foreign key referring to the card row.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT id, name, card_id FROM students;\nSELECT id, card_number FROM id_cards;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result (illustrative):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "students\nid | name | card_id\n1  | Ravi | 101\n\nid_cards\nid  | card_number\n101 | USN001"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can a student and the associated ID card be retrieved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use the Session find method with the Student class and primary key. Access the card through the Java getter. The following method body is used inside an open session and active transaction. A null check avoids accessing a nonexistent student.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Java snippet:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student student = session.find(Student.class, 1);\nif (student != null) {\n    System.out.println(student.getName());\n    System.out.println(student.getCard().getNumber());\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output (illustrative):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Ravi\nUSN001"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. How can both tables be joined using SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The card_id foreign key can be joined to the primary key in id_cards. This provides the student name and card number in one result. Hibernate can also use SQL joins internally to load associated entities.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT s.name, c.card_number\nFROM students s\nJOIN id_cards c ON s.card_id = c.id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected result (illustrative):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "name | card_number\nRavi | USN001"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is the difference between unidirectional and bidirectional mapping?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In the unidirectional example, Student has a reference to IdCard but IdCard does not have a Student attribute. In a bidirectional mapping, both objects can navigate to one another. The inverse side uses mappedBy to identify the owning field, and the application should maintain both Java references consistently.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Supplementary bidirectional mapping:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "// Optional inverse field in IdCard:\n@OneToOne(mappedBy = \"card\")\nprivate Student student;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What happens when a student is removed with only persist cascade enabled?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Persist cascade does not propagate removal. Deleting a student will not automatically delete its card. CascadeType.REMOVE or orphanRemoval may be appropriate only when the associated object is exclusively owned and its lifecycle is tied to the parent. These options must be selected carefully to avoid accidental data loss.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. How can the one-to-one mapping be applied to Employee and Salary?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An Employee may reference a Salary entity representing the employee’s current salary structure. The Employee table can contain a unique salary_id foreign key. This is suitable if each employee has at most one current salary structure. If salary history or monthly payroll records must be retained, the relationship to those records is generally one-to-many instead.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Employee mapping example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "// Association field inside Employee entity\n@OneToOne(cascade = CascadeType.PERSIST,\n          optional = false)\n@JoinColumn(name = \"salary_id\", unique = true,\n            nullable = false)\nprivate Salary salary;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. What are common errors while implementing a one-to-one relationship?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "An unknown entity error can occur if an entity is not registered. A missing-table error may occur when automatic schema generation is disabled and the schema is absent. A transient-object error can result from an unsaved associated entity. Duplicate identifiers or repeated card assignments violate key constraints. Incorrect connection credentials prevent database access. Inspect the actual exception, mappings, SQL and database constraints before making changes.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. Why are transactions and resource management important for associated entities?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Both records should be committed as a single unit. If an insertion fails, rollback prevents a partially completed operation in a transactional database such as InnoDB. Reuse the SessionFactory for the application lifetime, use short-lived sessions for individual units of work, and close resources reliably. The sample uses try-with-resources and explicit transaction rollback.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a relationship in Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A relationship is an association between two entity classes. Hibernate maps Java object references or collections to relational database keys and manages the SQL required to store and retrieve those associations. For example, a Student can refer to an IdCard object instead of storing only a card number in Java.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Object and database relationship:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Java: Student ----> IdCard\nDatabase: students.card_id ----> id_cards.id"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. What are the four types of entity relationships?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "One-to-one: one student has one ID card, and a card belongs to at most one student. One-to-many: one department has many employees. Many-to-one: many employees belong to one department. Many-to-many: many students can enroll in many courses. The cardinality describes how many entity instances can be associated, not how many tables exist.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Relationship diagram:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "One-to-one:    Student  1 ---- 1  IdCard\nOne-to-many:   Department 1 -- * Employee\nMany-to-one:   Employee * ---- 1 Department\nMany-to-many:  Student  * ---- * Course"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. How does a one-to-one relationship work between Student and IdCard?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Assume every student must have exactly one card, and each card can be assigned to at most one student. Student contains its own identifier and name, while IdCard contains its own identifier and university number. A unique, non-null foreign key in students references id_cards. A separate unique constraint on the university number is appropriate when the institution guarantees its uniqueness.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative table records:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "students                         id_cards\n+----+------+---------+          +-----+------------+\n| id | name | card_id |          | id  | number     |\n+----+------+---------+          +-----+------------+\n|  1 | Ravi | 101     |--------->| 101 | USN001     |\n+----+------+---------+          +-----+------------+"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. What is the difference between a primary key and a foreign key?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A primary key uniquely identifies a row in its own table. A foreign key references a key in another table and enforces referential integrity. For a one-to-one association, the foreign key must also be unique (or use a shared primary key). A foreign key alone allows multiple rows to reference the same target.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. How can Hibernate create tables automatically?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Hibernate can generate schema objects from registered entity mappings when the SessionFactory is built. The database itself must already exist in this example, and the connection user must have the necessary privileges. Set the following property in the Hibernate configuration file for a local learning database.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "XML configuration:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "<property name=\"hibernate.hbm2ddl.auto\">\n  update\n</property>"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What are the schema management options in Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The update option attempts to create missing schema objects and modify the existing schema. The create option recreates the schema at startup and can destroy existing data. The create-drop option also drops it when the factory closes normally. The validate option checks mappings against the existing schema without changing it. The none option disables automatic schema management. For production, prefer controlled migrations and validation; update is not a reliable migration strategy.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. What dependencies are needed for the one-to-one mapping project?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create a Maven project using Java 21. Add Hibernate ORM and MySQL Connector/J. Hibernate brings a compatible Jakarta Persistence API transitively, so a separate JPA dependency is not necessary for this example. The following fixed versions are illustrative and consistent with the earlier CRUD project.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "pom.xml:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>hibernate-one-to-one</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.source>21</maven.compiler.source>\n    <maven.compiler.target>21</maven.compiler.target>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.hibernate.orm</groupId>\n      <artifactId>hibernate-core</artifactId>\n      <version>6.6.4.Final</version>\n    </dependency>\n    <dependency>\n      <groupId>com.mysql</groupId>\n      <artifactId>mysql-connector-j</artifactId>\n      <version>9.1.0</version>\n    </dependency>\n  </dependencies>\n</project>"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How should the Maven project be organized?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Place entity classes and the main application in the Java source folder. Put the Hibernate XML configuration in the resources folder so it is available on the runtime classpath.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Project structure:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "hibernate-one-to-one/\n  pom.xml\n  src/main/java/com/example/\n    IdCard.java\n    Student.java\n    Main.java\n  src/main/resources/\n    hibernate.cfg.xml"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How is the database connection configured?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create a database named college in MySQL. Configure the JDBC driver, URL, schema management, SQL logging, and both entity mappings. The application reads the username and password from environment variables to avoid storing credentials in the project.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE DATABASE IF NOT EXISTS college;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "hibernate.cfg.xml:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE hibernate-configuration PUBLIC\n \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\"\n \"https://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\">\n<hibernate-configuration>\n  <session-factory>\n    <property name=\"hibernate.connection.driver_class\">\n      com.mysql.cj.jdbc.Driver\n    </property>\n    <property name=\"hibernate.connection.url\">\n      jdbc:mysql://localhost:3306/college\n    </property>\n    <property name=\"hibernate.hbm2ddl.auto\">\n      update\n    </property>\n    <property name=\"hibernate.show_sql\">true</property>\n    <property name=\"hibernate.format_sql\">true</property>\n    <mapping class=\"com.example.Student\"/>\n    <mapping class=\"com.example.IdCard\"/>\n  </session-factory>\n</hibernate-configuration>"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How is the IdCard entity class defined?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Entity annotation registers a persistent class. Table specifies the table name. Id identifies the primary key. Column specifies the database column name and constraints. A public or protected no-argument constructor is required for a portable JPA entity. Here the identifiers are assigned manually.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "IdCard.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "package com.example;\n\nimport jakarta.persistence.*;\n\n@Entity\n@Table(name = \"id_cards\")\npublic class IdCard {\n    @Id\n    private int id;\n\n    @Column(name = \"card_number\", nullable = false,\n            unique = true, length = 30)\n    private String number;\n\n    protected IdCard() {}\n\n    public IdCard(int id, String number) {\n        this.id = id;\n        this.number = number;\n    }\n\n    public int getId() { return id; }\n    public String getNumber() { return number; }\n\n    public void setNumber(String number) {\n        this.number = number;\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. How is the Student entity mapped to its ID card?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Student owns the association because its table contains the foreign key. OneToOne declares the cardinality. JoinColumn defines the foreign key column. CascadeType.PERSIST propagates persistence of a new student to its new ID card. The unique and nullable settings express the intended database constraints explicitly.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Student.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "package com.example;\n\nimport jakarta.persistence.*;\n\n@Entity\n@Table(name = \"students\")\npublic class Student {\n    @Id\n    private int id;\n\n    @Column(nullable = false, length = 100)\n    private String name;\n\n    @OneToOne(cascade = CascadeType.PERSIST,\n              optional = false)\n    @JoinColumn(name = \"card_id\", unique = true,\n                nullable = false)\n    private IdCard card;\n\n    protected Student() {}\n\n    public Student(int id, String name, IdCard card) {\n        this.id = id;\n        this.name = name;\n        this.card = card;\n    }\n\n    public int getId() { return id; }\n    public String getName() { return name; }\n    public IdCard getCard() { return card; }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. What does the OneToOne annotation do?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "It tells the persistence provider that the annotated attribute represents an association to another entity with one-to-one cardinality. The Java field contains an object reference, not the foreign key value itself. Hibernate uses the mapping to translate that reference into the database relationship.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. What does JoinColumn mean?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "JoinColumn identifies the column used to join the owning table to the target table. By default, the referenced column is the primary key of the target entity. Here card_id belongs to students and references id_cards.id. The column does not contain the entire IdCard object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Explicit referenced column example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "@JoinColumn(name = \"card_id\",\n            referencedColumnName = \"id\",\n            unique = true, nullable = false)"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. Why is the foreign key declared unique?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Without uniqueness, more than one student could reference the same card at the database level. The unique constraint prevents that. The non-null constraint prevents storing a student without a card. It does not require every existing card to be assigned to a student; that is a separate business rule.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. What is the purpose of cascading in Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Cascading propagates a selected entity operation from an entity to its associated entities. Persist cascade is useful when a new student and a new card must be stored together. Cascading is an ORM behavior; it is not the same as SQL ON DELETE CASCADE.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Persist cascade:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "@OneToOne(cascade = CascadeType.PERSIST)"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. Why does a transient object exception occur when saving associated entities?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If a new Student references a new IdCard that has not been persisted and the association does not cascade persistence, Hibernate may reject the association during persistence or flush. The exception may appear as a TransientPropertyValueException or another transient-object-related error. A reference alone does not make the target a managed entity.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Problematic example without persist cascade:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "IdCard card = new IdCard(101, \"USN001\");\nStudent student = new Student(1, \"Ravi\", card);\nsession.persist(student);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How can the transient object exception be resolved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Either configure CascadeType.PERSIST as in the Student mapping above, or explicitly persist the new card and then persist the new student in the same transaction. Both approaches make the target entity managed before the association is flushed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Explicit persistence without cascade:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "session.persist(card);\nsession.persist(student);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How can both entities be inserted with one persist operation?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create the card object, pass it to the student constructor, and persist the student inside a transaction. Hibernate propagates persistence to the card using the configured cascade. It orders SQL operations to satisfy the foreign key. The following complete application assumes the Maven project and two entity classes above, an existing college database, DB_USER and DB_PASSWORD environment variables, and unused sample identifiers.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Main.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "package com.example;\n\nimport org.hibernate.Session;\nimport org.hibernate.SessionFactory;\nimport org.hibernate.Transaction;\nimport org.hibernate.cfg.Configuration;\n\npublic class Main {\n    public static void main(String[] args) {\n        Configuration cfg = new Configuration()\n            .configure();\n        cfg.setProperty(\"hibernate.connection.username\",\n            System.getenv(\"DB_USER\"));\n        cfg.setProperty(\"hibernate.connection.password\",\n            System.getenv(\"DB_PASSWORD\"));\n\n        try (SessionFactory factory =\n                 cfg.buildSessionFactory()) {\n            try (Session session = factory.openSession()) {\n                Transaction tx = session.beginTransaction();\n                try {\n                    IdCard card = new IdCard(101, \"USN001\");\n                    Student student =\n                        new Student(1, \"Ravi\", card);\n                    session.persist(student);\n                    tx.commit();\n                    System.out.println(\"Student and card saved\");\n                } catch (RuntimeException e) {\n                    if (tx.isActive()) tx.rollback();\n                    throw e;\n                }\n            }\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected application output (illustrative):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student and card saved"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What SQL operations does Hibernate perform for this insertion?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Hibernate uses the entity mapping metadata to generate inserts for both tables. The following SQL illustrates the logical effect; actual generated statements may use placeholders, a different column order or different formatting.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "INSERT INTO id_cards (id, card_number)\nVALUES (101, 'USN001');\n\nINSERT INTO students (id, name, card_id)\nVALUES (1, 'Ravi', 101);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can the inserted records be verified in MySQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Query both tables after a successful commit. The student row holds a foreign key referring to the card row.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT id, name, card_id FROM students;\nSELECT id, card_number FROM id_cards;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result (illustrative):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "students\nid | name | card_id\n1  | Ravi | 101\n\nid_cards\nid  | card_number\n101 | USN001"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can a student and the associated ID card be retrieved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use the Session find method with the Student class and primary key. Access the card through the Java getter. The following method body is used inside an open session and active transaction. A null check avoids accessing a nonexistent student.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Java snippet:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student student = session.find(Student.class, 1);\nif (student != null) {\n    System.out.println(student.getName());\n    System.out.println(student.getCard().getNumber());\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output (illustrative):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Ravi\nUSN001"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. How can both tables be joined using SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The card_id foreign key can be joined to the primary key in id_cards. This provides the student name and card number in one result. Hibernate can also use SQL joins internally to load associated entities.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT s.name, c.card_number\nFROM students s\nJOIN id_cards c ON s.card_id = c.id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected result (illustrative):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "name | card_number\nRavi | USN001"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is the difference between unidirectional and bidirectional mapping?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In the unidirectional example, Student has a reference to IdCard but IdCard does not have a Student attribute. In a bidirectional mapping, both objects can navigate to one another. The inverse side uses mappedBy to identify the owning field, and the application should maintain both Java references consistently.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Supplementary bidirectional mapping:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "// Optional inverse field in IdCard:\n@OneToOne(mappedBy = \"card\")\nprivate Student student;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What happens when a student is removed with only persist cascade enabled?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Persist cascade does not propagate removal. Deleting a student will not automatically delete its card. CascadeType.REMOVE or orphanRemoval may be appropriate only when the associated object is exclusively owned and its lifecycle is tied to the parent. These options must be selected carefully to avoid accidental data loss.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. How can the one-to-one mapping be applied to Employee and Salary?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An Employee may reference a Salary entity representing the employee’s current salary structure. The Employee table can contain a unique salary_id foreign key. This is suitable if each employee has at most one current salary structure. If salary history or monthly payroll records must be retained, the relationship to those records is generally one-to-many instead.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Employee mapping example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "// Association field inside Employee entity\n@OneToOne(cascade = CascadeType.PERSIST,\n          optional = false)\n@JoinColumn(name = \"salary_id\", unique = true,\n            nullable = false)\nprivate Salary salary;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. What are common errors while implementing a one-to-one relationship?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "An unknown entity error can occur if an entity is not registered. A missing-table error may occur when automatic schema generation is disabled and the schema is absent. A transient-object error can result from an unsaved associated entity. Duplicate identifiers or repeated card assignments violate key constraints. Incorrect connection credentials prevent database access. Inspect the actual exception, mappings, SQL and database constraints before making changes.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. Why are transactions and resource management important for associated entities?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Both records should be committed as a single unit. If an insertion fails, rollback prevents a partially completed operation in a transactional database such as InnoDB. Reuse the SessionFactory for the application lifetime, use short-lived sessions for individual units of work, and close resources reliably. The sample uses try-with-resources and explicit transaction rollback.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ]
+  ]
+}

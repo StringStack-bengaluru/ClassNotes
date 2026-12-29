@@ -1,0 +1,115 @@
+{
+  "title": "Notes Java Relationships",
+  "itemsPerPage": 2,
+  "source": "notes-java-relationships.docx",
+  "items": [
+    {
+      "question": "What is a relationship in Hibernate?",
+      "answer": "Answer: A relationship is an association between two entity classes. Hibernate maps Java object references or collections to relational database keys and manages the SQL required to store and retrieve those associations. For example, a Student can refer to an IdCard object instead of storing only a card number in Java. Object and database relationship: Java: Student ----> IdCardDatabase: students.card_id ----> id_cards.id"
+    },
+    {
+      "question": "What are the four types of entity relationships?",
+      "answer": "Answer: One-to-one: one student has one ID card, and a card belongs to at most one student. One-to-many: one department has many employees. Many-to-one: many employees belong to one department. Many-to-many: many students can enroll in many courses. The cardinality describes how many entity instances can be associated, not how many tables exist. Relationship diagram: One-to-one: Student 1 ---- 1 IdCardOne-to-many: Department 1 -- * EmployeeMany-to-one: Employee * ---- 1 DepartmentMany-to-many: Student * ---- * Course"
+    },
+    {
+      "question": "How does a one-to-one relationship work between Student and IdCard?",
+      "answer": "Answer: Assume every student must have exactly one card, and each card can be assigned to at most one student. Student contains its own identifier and name, while IdCard contains its own identifier and university number. A unique, non-null foreign key in students references id_cards. A separate unique constraint on the university number is appropriate when the institution guarantees its uniqueness. Illustrative table records: students id_cards+----+------+---------+ +-----+------------+| id | name | card_id | | id | number |+----+------+---------+ +-----+------------+| 1 | Ravi | 101 |--------->| 101 | USN001 |+----+------+---------+ +-----+------------+"
+    },
+    {
+      "question": "What is the difference between a primary key and a foreign key?",
+      "answer": "Answer: A primary key uniquely identifies a row in its own table. A foreign key references a key in another table and enforces referential integrity. For a one-to-one association, the foreign key must also be unique (or use a shared primary key). A foreign key alone allows multiple rows to reference the same target."
+    },
+    {
+      "question": "How can Hibernate create tables automatically?",
+      "answer": "Answer: Hibernate can generate schema objects from registered entity mappings when the SessionFactory is built. The database itself must already exist in this example, and the connection user must have the necessary privileges. Set the following property in the Hibernate configuration file for a local learning database. XML configuration: <property name=\"hibernate.hbm2ddl.auto\"> update</property>"
+    },
+    {
+      "question": "What are the schema management options in Hibernate?",
+      "answer": "Answer: The update option attempts to create missing schema objects and modify the existing schema. The create option recreates the schema at startup and can destroy existing data. The create-drop option also drops it when the factory closes normally. The validate option checks mappings against the existing schema without changing it. The none option disables automatic schema management. For production, prefer controlled migrations and validation; update is not a reliable migration strategy."
+    },
+    {
+      "question": "What dependencies are needed for the one-to-one mapping project?",
+      "answer": "Answer: Create a Maven project using Java 21. Add Hibernate ORM and MySQL Connector/J. Hibernate brings a compatible Jakarta Persistence API transitively, so a separate JPA dependency is not necessary for this example. The following fixed versions are illustrative and consistent with the earlier CRUD project. pom.xml: <project xmlns=\"http://maven.apache.org/POM/4.0.0\"> <modelVersion>4.0.0</modelVersion> <groupId>com.example</groupId> <artifactId>hibernate-one-to-one</artifactId> <version>1.0.0</version> <properties> <maven.compiler.source>21</maven.compiler.source> <maven.compiler.target>21</maven.compiler.target> </properties> <dependencies> <dependency> <groupId>org.hibernate.orm</groupId> <artifactId>hibernate-core</artifactId> <version>6.6.4.Final</version> </dependency> <dependency> <groupId>com.mysql</groupId> <artifactId>mysql-connector-j</artifactId> <version>9.1.0</version> </dependency> </dependencies></project>"
+    },
+    {
+      "question": "How should the Maven project be organized?",
+      "answer": "Answer: Place entity classes and the main application in the Java source folder. Put the Hibernate XML configuration in the resources folder so it is available on the runtime classpath. Project structure: hibernate-one-to-one/ pom.xml src/main/java/com/example/ IdCard.java Student.java Main.java src/main/resources/ hibernate.cfg.xml"
+    },
+    {
+      "question": "How is the database connection configured?",
+      "answer": "Answer: Create a database named college in MySQL. Configure the JDBC driver, URL, schema management, SQL logging, and both entity mappings. The application reads the username and password from environment variables to avoid storing credentials in the project. SQL: CREATE DATABASE IF NOT EXISTS college; hibernate.cfg.xml: <?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE hibernate-configuration PUBLIC \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\" \"https://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\"><hibernate-configuration> <session-factory> <property name=\"hibernate.connection.driver_class\"> com.mysql.cj.jdbc.Driver </property> <property name=\"hibernate.connection.url\"> jdbc:mysql://localhost:3306/college </property> <property name=\"hibernate.hbm2ddl.auto\"> update </property> <property name=\"hibernate.show_sql\">true</property> <property name=\"hibernate.format_sql\">true</property> <mapping class=\"com.example.Student\"/> <mapping class=\"com.example.IdCard\"/> </session-factory></hibernate-configuration>"
+    },
+    {
+      "question": "How is the IdCard entity class defined?",
+      "answer": "Answer: The Entity annotation registers a persistent class. Table specifies the table name. Id identifies the primary key. Column specifies the database column name and constraints. A public or protected no-argument constructor is required for a portable JPA entity. Here the identifiers are assigned manually. IdCard.java:\n\n```java\npackage com.example;import jakarta.persistence.*;@Entity@Table(name = \"id_cards\")public class IdCard {    @Id    private int id;    @Column(name = \"card_number\", nullable = false,            unique = true, length = 30)    private String number;    protected IdCard() {}    public IdCard(int id, String number) {        this.id = id;        this.number = number;    }    public int getId() { return id; }    public String getNumber() { return number; }    public void setNumber(String number) {        this.number = number;    }}\n```"
+    },
+    {
+      "question": "How is the Student entity mapped to its ID card?",
+      "answer": "Answer: Student owns the association because its table contains the foreign key. OneToOne declares the cardinality. JoinColumn defines the foreign key column. CascadeType.PERSIST propagates persistence of a new student to its new ID card. The unique and nullable settings express the intended database constraints explicitly. Student.java:\n\n```java\npackage com.example;import jakarta.persistence.*;@Entity@Table(name = \"students\")public class Student {    @Id    private int id;    @Column(nullable = false, length = 100)    private String name;    @OneToOne(cascade = CascadeType.PERSIST,              optional = false)    @JoinColumn(name = \"card_id\", unique = true,                nullable = false)    private IdCard card;    protected Student() {}    public Student(int id, String name, IdCard card) {        this.id = id;        this.name = name;        this.card = card;    }    public int getId() { return id; }    public String getName() { return name; }    public IdCard getCard() { return card; }}\n```"
+    },
+    {
+      "question": "What does the OneToOne annotation do?",
+      "answer": "Answer: It tells the persistence provider that the annotated attribute represents an association to another entity with one-to-one cardinality. The Java field contains an object reference, not the foreign key value itself. Hibernate uses the mapping to translate that reference into the database relationship."
+    },
+    {
+      "question": "What does JoinColumn mean?",
+      "answer": "Answer: JoinColumn identifies the column used to join the owning table to the target table. By default, the referenced column is the primary key of the target entity. Here card_id belongs to students and references id_cards.id. The column does not contain the entire IdCard object. Explicit referenced column example:\n\n```java\n@JoinColumn(name = \"card_id\",            referencedColumnName = \"id\",            unique = true, nullable = false)\n```"
+    },
+    {
+      "question": "Why is the foreign key declared unique?",
+      "answer": "Answer: Without uniqueness, more than one student could reference the same card at the database level. The unique constraint prevents that. The non-null constraint prevents storing a student without a card. It does not require every existing card to be assigned to a student; that is a separate business rule."
+    },
+    {
+      "question": "What is the purpose of cascading in Hibernate?",
+      "answer": "Answer: Cascading propagates a selected entity operation from an entity to its associated entities. Persist cascade is useful when a new student and a new card must be stored together. Cascading is an ORM behavior; it is not the same as SQL ON DELETE CASCADE. Persist cascade:\n\n```java\n@OneToOne(cascade = CascadeType.PERSIST)\n```"
+    },
+    {
+      "question": "Why does a transient object exception occur when saving associated entities?",
+      "answer": "Answer: If a new Student references a new IdCard that has not been persisted and the association does not cascade persistence, Hibernate may reject the association during persistence or flush. The exception may appear as a TransientPropertyValueException or another transient-object-related error. A reference alone does not make the target a managed entity. Problematic example without persist cascade:\n\n```java\nIdCard card = new IdCard(101, \"USN001\");Student student = new Student(1, \"Ravi\", card);session.persist(student);\n```"
+    },
+    {
+      "question": "How can the transient object exception be resolved?",
+      "answer": "Answer: Either configure CascadeType.PERSIST as in the Student mapping above, or explicitly persist the new card and then persist the new student in the same transaction. Both approaches make the target entity managed before the association is flushed. Explicit persistence without cascade:\n\n```java\nsession.persist(card);session.persist(student);\n```"
+    },
+    {
+      "question": "How can both entities be inserted with one persist operation?",
+      "answer": "Answer: Create the card object, pass it to the student constructor, and persist the student inside a transaction. Hibernate propagates persistence to the card using the configured cascade. It orders SQL operations to satisfy the foreign key. The following complete application assumes the Maven project and two entity classes above, an existing college database, DB_USER and DB_PASSWORD environment variables, and unused sample identifiers. Main.java:\n\n```java\npackage com.example;import org.hibernate.Session;import org.hibernate.SessionFactory;import org.hibernate.Transaction;import org.hibernate.cfg.Configuration;public class Main {    public static void main(String[] args) {        Configuration cfg = new Configuration()            .configure();        cfg.setProperty(\"hibernate.connection.username\",            System.getenv(\"DB_USER\"));        cfg.setProperty(\"hibernate.connection.password\",            System.getenv(\"DB_PASSWORD\"));        try (SessionFactory factory =                 cfg.buildSessionFactory()) {            try (Session session = factory.openSession()) {                Transaction tx = session.beginTransaction();                try {                    IdCard card = new IdCard(101, \"USN001\");                    Student student =                        new Student(1, \"Ravi\", card);                    session.persist(student);                    tx.commit();                    System.out.println(\"Student and card saved\");                } catch (RuntimeException e) {                    if (tx.isActive()) tx.rollback();                    throw e;                }            }        }    }}\n```\n\nExpected application output (illustrative): Student and card saved"
+    },
+    {
+      "question": "What SQL operations does Hibernate perform for this insertion?",
+      "answer": "Answer: Hibernate uses the entity mapping metadata to generate inserts for both tables. The following SQL illustrates the logical effect; actual generated statements may use placeholders, a different column order or different formatting. Illustrative SQL:\n\n```java\nINSERT INTO id_cards (id, card_number)VALUES (101, 'USN001');INSERT INTO students (id, name, card_id)VALUES (1, 'Ravi', 101);\n```"
+    },
+    {
+      "question": "How can the inserted records be verified in MySQL?",
+      "answer": "Answer: Query both tables after a successful commit. The student row holds a foreign key referring to the card row. SQL: SELECT id, name, card_id FROM students;SELECT id, card_number FROM id_cards; Expected result (illustrative): studentsid | name | card_id1 | Ravi | 101id_cardsid | card_number101 | USN001"
+    },
+    {
+      "question": "How can a student and the associated ID card be retrieved?",
+      "answer": "Answer: Use the Session find method with the Student class and primary key. Access the card through the Java getter. The following method body is used inside an open session and active transaction. A null check avoids accessing a nonexistent student. Java snippet: Student student = session.find(Student.class, 1);if (student != null) { System.out.println(student.getName()); System.out.println(student.getCard().getNumber());} Expected output (illustrative): RaviUSN001"
+    },
+    {
+      "question": "How can both tables be joined using SQL?",
+      "answer": "Answer: The card_id foreign key can be joined to the primary key in id_cards. This provides the student name and card number in one result. Hibernate can also use SQL joins internally to load associated entities. SQL:\n\n```java\nSELECT s.name, c.card_numberFROM students sJOIN id_cards c ON s.card_id = c.id;\n```\n\nExpected result (illustrative): name | card_numberRavi | USN001"
+    },
+    {
+      "question": "What is the difference between unidirectional and bidirectional mapping?",
+      "answer": "Answer: In the unidirectional example, Student has a reference to IdCard but IdCard does not have a Student attribute. In a bidirectional mapping, both objects can navigate to one another. The inverse side uses mappedBy to identify the owning field, and the application should maintain both Java references consistently. Supplementary bidirectional mapping:\n\n```java\n// Optional inverse field in IdCard:@OneToOne(mappedBy = \"card\")private Student student;\n```"
+    },
+    {
+      "question": "What happens when a student is removed with only persist cascade enabled?",
+      "answer": "Answer: Persist cascade does not propagate removal. Deleting a student will not automatically delete its card. CascadeType.REMOVE or orphanRemoval may be appropriate only when the associated object is exclusively owned and its lifecycle is tied to the parent. These options must be selected carefully to avoid accidental data loss."
+    },
+    {
+      "question": "How can the one-to-one mapping be applied to Employee and Salary?",
+      "answer": "Answer: An Employee may reference a Salary entity representing the employee’s current salary structure. The Employee table can contain a unique salary_id foreign key. This is suitable if each employee has at most one current salary structure. If salary history or monthly payroll records must be retained, the relationship to those records is generally one-to-many instead. Employee mapping example:\n\n```java\n// Association field inside Employee entity@OneToOne(cascade = CascadeType.PERSIST,          optional = false)@JoinColumn(name = \"salary_id\", unique = true,            nullable = false)private Salary salary;\n```"
+    },
+    {
+      "question": "What are common errors while implementing a one-to-one relationship?",
+      "answer": "Answer: An unknown entity error can occur if an entity is not registered. A missing-table error may occur when automatic schema generation is disabled and the schema is absent. A transient-object error can result from an unsaved associated entity. Duplicate identifiers or repeated card assignments violate key constraints. Incorrect connection credentials prevent database access. Inspect the actual exception, mappings, SQL and database constraints before making changes."
+    },
+    {
+      "question": "Why are transactions and resource management important for associated entities?",
+      "answer": "Answer: Both records should be committed as a single unit. If an insertion fails, rollback prevents a partially completed operation in a transactional database such as InnoDB. Reuse the SessionFactory for the application lifetime, use short-lived sessions for individual units of work, and close resources reliably. The sample uses try-with-resources and explicit transaction rollback."
+    }
+  ]
+}
