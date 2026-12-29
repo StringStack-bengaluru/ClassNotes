@@ -1,0 +1,111 @@
+{
+  "title": "Notes Java Exception And Exception Handling",
+  "itemsPerPage": 2,
+  "source": "notes-java-exception-and-exception-handling.docx",
+  "items": [
+    {
+      "question": "What is an exception in Java?",
+      "answer": "Answer: An exception is an event that disrupts the normal execution of a program. Java represents it using an object of a Throwable subclass. Invalid input, division by zero, unavailable files and programming defects can all cause exceptions. An exception is not necessarily the fault of the user."
+    },
+    {
+      "question": "How are compile-time errors, runtime exceptions and logical errors different?",
+      "answer": "Answer: A compile-time error prevents successful compilation, such as assigning a String to an int variable. A runtime exception occurs during execution, such as integer division by zero. A logical error produces an incorrect result even though the program may compile and run normally."
+    },
+    {
+      "question": "What happens when an integer is divided by zero?",
+      "answer": "Answer: Integer division by zero throws ArithmeticException. The assignment of the result does not complete, and subsequent statements in the same execution path are skipped unless an appropriate handler changes the flow. Program (Main.java):\n\n```java\npublic class Main {    public static void main(String[] args) {        int a = 10, b = 0;        System.out.println(a / b);        System.out.println(\"Completed\");    }}\n```\n\nOutput: Exception in thread \"main\" java.lang.ArithmeticException: / by zero at Main.main(Main.java:4)"
+    },
+    {
+      "question": "What is the difference between valid and invalid input for division?",
+      "answer": "Answer: For integer division, any valid integer numerator and nonzero integer denominator are acceptable. Zero is a valid integer but not a valid integer divisor. Text such as abc is not a valid input for Scanner.nextInt(). Floating-point division follows different rules; division by floating-point zero can produce infinity or NaN."
+    },
+    {
+      "question": "How does Java represent an exception internally?",
+      "answer": "Answer: An exception object contains information about the failure, including its type, optional message and usually a stack trace. When it is thrown, Java looks for a compatible catch clause in the current execution context and then in callers if necessary. Execution flow: Integer division by zero | vArithmeticException thrown | vSearch for matching handler | +-- Found: execute catch block +-- Not found: propagate to caller"
+    },
+    {
+      "question": "What happens when no exception handler is found?",
+      "answer": "Answer: If an exception escapes a thread without being caught, its uncaught exception handler is invoked. The usual default behavior prints the exception type, message and stack trace to standard error and terminates that thread. In a simple single-threaded program this usually ends the application. Other running threads need not terminate."
+    },
+    {
+      "question": "Why is exception handling important for resource management?",
+      "answer": "Answer: An exception may skip ordinary cleanup statements. Open files, database connections and other resources may remain unreleased while the process continues. A finally block or try-with-resources provides structured cleanup. A printed message saying a connection is closed does not actually close a connection."
+    },
+    {
+      "question": "What are try and catch blocks?",
+      "answer": "Answer: The try block encloses operations that may throw exceptions. A catch block handles exceptions whose runtime type matches its parameter type or a subclass of that type. Statements remaining in the try block are skipped once an exception is thrown. Syntax:\n\n```java\ntry {    // Statements that may throw exceptions} catch (ArithmeticException e) {    // Handle arithmetic failures}\n```"
+    },
+    {
+      "question": "How can integer division be performed safely using try and catch?",
+      "answer": "Answer: Read two integers and divide them inside try. Catch ArithmeticException to display a meaningful message when the divisor is zero. After handling the exception, execution continues after the catch block. Program (Main.java):\n\n```java\nimport java.util.Scanner;public class Main {    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        try {            int a = sc.nextInt();            int b = sc.nextInt();            System.out.println(\"Result: \" + a / b);        } catch (ArithmeticException e) {            System.out.println(\"Cannot divide by zero\");        }        System.out.println(\"Completed\");        sc.close();    }}\n```\n\nSample input: 10 2 Output: Result: 5Completed Sample input: 10 0 Output: Cannot divide by zeroCompleted"
+    },
+    {
+      "question": "What is the purpose of the catch parameter?",
+      "answer": "Answer: The catch parameter holds a reference to the thrown exception object. Its declared type determines which exceptions it can handle. The variable can be used to inspect the message, type and stack trace. Example:\n\n```java\ncatch (ArithmeticException e) {    System.out.println(e.getMessage());}\n```"
+    },
+    {
+      "question": "Does execution resume at the statement that caused an exception?",
+      "answer": "Answer: No. After a matching catch completes normally, execution continues after the entire try-catch statement. Java does not automatically retry the failing statement or resume the remaining statements inside that try block. Program (Main.java):\n\n```java\npublic class Main {    public static void main(String[] args) {        try {            int b = 0;            System.out.println(\"Before division\");            System.out.println(10 / b);            System.out.println(\"After division\");        } catch (ArithmeticException e) {            System.out.println(\"Handled\");        }        System.out.println(\"Outside try-catch\");    }}\n```\n\nOutput: Before divisionHandledOutside try-catch"
+    },
+    {
+      "question": "What is InputMismatchException?",
+      "answer": "Answer: Scanner.nextInt() throws InputMismatchException when the next token cannot be interpreted as an int, including a nonnumeric token or a number outside the int range. The invalid token is not consumed by nextInt() when it fails; a retry loop must discard it or otherwise advance the scanner."
+    },
+    {
+      "question": "What is NegativeArraySizeException?",
+      "answer": "Answer: This exception occurs when an array is created with a negative length. Zero is a legal array length, although such an array has no valid indices."
+    },
+    {
+      "question": "What is ArrayIndexOutOfBoundsException?",
+      "answer": "Answer: An array access throws this exception when its index is negative or greater than or equal to the array length. For an array of length five, the valid indices are zero through four. Array representation: Length: 5Index: 0 1 2 3 4Value: [0] [0] [0] [0] [0]Valid index: 3Invalid indices: -1, 5, 9"
+    },
+    {
+      "question": "How can one try block handle different types of exceptions?",
+      "answer": "Answer: Use multiple catch blocks when different failures need different recovery actions or messages. Java checks the catch clauses in order and executes only the first compatible clause for the thrown exception. Program (Main.java):\n\n```java\nimport java.util.InputMismatchException;import java.util.Scanner;public class Main {    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            int a = sc.nextInt();            int b = sc.nextInt();            System.out.println(\"Result: \" + a / b);            int size = sc.nextInt();            int[] arr = new int[size];            int index = sc.nextInt();            int value = sc.nextInt();            arr[index] = value;            System.out.println(\"Stored: \" + arr[index]);        } catch (ArithmeticException e) {            System.out.println(\"Invalid divisor\");        } catch (NegativeArraySizeException e) {            System.out.println(\"Invalid array size\");        } catch (ArrayIndexOutOfBoundsException e) {            System.out.println(\"Invalid array index\");        } catch (InputMismatchException e) {            System.out.println(\"Enter integers only\");        } catch (Exception e) {            System.out.println(\"Unexpected failure: \"                    + e.getClass().getSimpleName());        }        System.out.println(\"Finished\");    }}\n```\n\nSample input: 10 2 5 3 999 Output: Result: 5Stored: 999Finished Sample input: 10 0 Output: Invalid divisorFinished Sample input: 10 2 -5 Output: Result: 5Invalid array sizeFinished Sample input: 10 2 5 9 999 Output: Result: 5Invalid array indexFinished Sample input: abc Output: Enter integers onlyFinished"
+    },
+    {
+      "question": "Why is a generic catch block sometimes placed at the end?",
+      "answer": "Answer: A catch with parameter type Exception can handle many exception subclasses not covered by earlier clauses. It should not silently ignore unexpected failures; log or propagate them as appropriate. It does not catch Error subclasses, which are not subclasses of Exception."
+    },
+    {
+      "question": "Why must specific catch blocks appear before general catch blocks?",
+      "answer": "Answer: A superclass catch placed before a subclass catch already handles every exception that the subclass catch could match. The compiler rejects that later clause as unreachable. Place more specific types before their ancestors. Invalid example (does not compile):\n\n```java\ntry {    int b = 0;    System.out.println(10 / b);} catch (Exception e) {    System.out.println(\"General\");} catch (ArithmeticException e) {    System.out.println(\"Arithmetic\");}\n```\n\nIllustrative compiler diagnostic: error: exception ArithmeticException has already been caught"
+    },
+    {
+      "question": "What is the exception class hierarchy in Java?",
+      "answer": "Answer: Throwable is the root of exceptions and errors. Exception and Error extend Throwable. RuntimeException extends Exception, and many common programming failures inherit from RuntimeException. The simplified hierarchy explains why a catch for Exception handles an ArithmeticException. Class hierarchy (simplified): Throwable|-- Error| |-- OutOfMemoryError| `-- StackOverflowError`-- Exception |-- IOException `-- RuntimeException |-- ArithmeticException |-- NegativeArraySizeException |-- IndexOutOfBoundsException | `-- ArrayIndexOutOfBoundsException `-- NoSuchElementException `-- InputMismatchException"
+    },
+    {
+      "question": "What is the difference between checked and unchecked exceptions?",
+      "answer": "Answer: Checked exceptions must be caught or declared by a method when they may escape it. IOException is an example. RuntimeException and Error subclasses are unchecked, so the compiler does not require catching or declaring them. Both checked and unchecked exceptions are thrown at runtime."
+    },
+    {
+      "question": "What is a finally block?",
+      "answer": "Answer: Supplementary cleanup concept: finally normally executes when control leaves try or catch, whether the operation succeeds or throws. It is useful for cleanup, but it is not guaranteed to execute if the JVM is forcibly terminated, exits immediately or never reaches the block. Program (Main.java):\n\n```java\npublic class Main {    public static void main(String[] args) {        try {            int divisor = 0;            System.out.println(10 / divisor);        } catch (ArithmeticException e) {            System.out.println(\"Division failed\");        } finally {            System.out.println(\"Cleanup step\");        }    }}\n```\n\nOutput: Division failedCleanup step"
+    },
+    {
+      "question": "How does try-with-resources release resources?",
+      "answer": "Answer: Supplementary example: resources implementing AutoCloseable can be declared in a try-with-resources statement. Java invokes close when leaving the block, including when an exception occurs. This is preferable to merely printing a cleanup message. Program (Main.java):\n\n```java\nimport java.util.Scanner;public class Main {    public static void main(String[] args) {        try (Scanner sc = new Scanner(\"10 0\")) {            int a = sc.nextInt();            int b = sc.nextInt();            System.out.println(a / b);        } catch (ArithmeticException e) {            System.out.println(\"Division failed\");        }        System.out.println(\"Scanner scope ended\");    }}\n```\n\nOutput: Division failedScanner scope ended"
+    },
+    {
+      "question": "What is a call stack?",
+      "answer": "Answer: The call stack tracks active method invocations. Each invocation has a frame containing execution state and local variables. When a method completes, its frame is removed. When an exception propagates, frames are unwound until a compatible handler is located or the thread terminates. Call stack: Top of stack+----------------+| divide() | <- Exception occurs| call1() || call2() || call3() || main() |+----------------+"
+    },
+    {
+      "question": "What is exception propagation?",
+      "answer": "Answer: Exception propagation is the transfer of an uncaught exception from the method where it occurs to its caller. The search continues through active callers. A handler in a caller can catch an exception even though the failure happened in a different method. Program (Main.java):\n\n```java\npublic class Main {    static void divide() {        int a = 10, b = 0;        System.out.println(a / b);    }    static void call1() { divide(); }    static void call2() { call1(); }    static void call3() { call2(); }    public static void main(String[] args) {        call3();    }}\n```\n\nOutput: Exception in thread \"main\" java.lang.ArithmeticException: / by zero at Main.divide(Main.java:4) at Main.call1(Main.java:6) at Main.call2(Main.java:7) at Main.call3(Main.java:8) at Main.main(Main.java:10)"
+    },
+    {
+      "question": "How can a caller handle an exception thrown by another method?",
+      "answer": "Answer: Enclose the method invocation in a try block. When the called method throws an exception and does not handle it, the matching catch in the caller can handle it. Statements skipped in the unwound methods are not resumed. Program (Main.java):\n\n```java\npublic class Main {    static void divide() {        int b = 0;        System.out.println(10 / b);    }    static void call1() { divide(); }    static void call2() { call1(); }    static void call3() { call2(); }    public static void main(String[] args) {        try {            call3();        } catch (ArithmeticException e) {            System.out.println(\"Handled in main\");        }        System.out.println(\"Main continues\");    }}\n```\n\nOutput: Handled in mainMain continues"
+    },
+    {
+      "question": "How is a stack trace interpreted?",
+      "answer": "Answer: The first line identifies the exception and its message. Subsequent frames show the method where it was thrown followed by its callers, usually with source filenames and line numbers. Start at the topmost application frame to investigate the cause. Line numbers depend on the source file."
+    },
+    {
+      "question": "What are good practices when handling exceptions?",
+      "answer": "Answer: Validate predictable input, catch the most specific appropriate exception, provide meaningful messages, preserve diagnostic information for developers, and release resources reliably. Avoid empty catch blocks and avoid catching Throwable indiscriminately. Handle an exception where recovery is possible; otherwise allow it to propagate or translate it while preserving its cause."
+    }
+  ]
+}
