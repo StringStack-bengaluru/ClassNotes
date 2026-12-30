@@ -1,0 +1,123 @@
+{
+  "title": "Notes Sql Triggers And Indexes In Sql",
+  "itemsPerPage": 2,
+  "source": "notes-sql-triggers-and-indexes-in-sql.docx",
+  "items": [
+    {
+      "question": "What is a trigger in MySQL?",
+      "answer": "Answer: A trigger is a named database object that automatically executes when a specified INSERT, UPDATE or DELETE event occurs on its associated table. It can enforce rules, maintain related data or record audit information without requiring the application to issue a separate query."
+    },
+    {
+      "question": "How does an employee audit trigger work?",
+      "answer": "Answer: When a new employee is inserted, an AFTER INSERT trigger can automatically add an entry to an employee log table. The log captures the employee ID, a descriptive message and the date of the event. No separate application call to the trigger is necessary. Execution flow: Application INSERT | vemployee table | AFTER INSERT trigger vemployee_logs table"
+    },
+    {
+      "question": "What are the six combinations of trigger timing and events?",
+      "answer": "Answer: MySQL supports BEFORE and AFTER timing for each of the three row modification events. BEFORE triggers run before the row change; AFTER triggers run after the row change succeeds, within the same statement and transaction. Trigger combinations: Timing Event-------------------BEFORE INSERTBEFORE UPDATEBEFORE DELETEAFTER INSERTAFTER UPDATEAFTER DELETE"
+    },
+    {
+      "question": "Can a MySQL trigger execute on SELECT, DROP or TRUNCATE?",
+      "answer": "Answer: No. MySQL table triggers are defined for INSERT, UPDATE and DELETE. SELECT only retrieves information. DROP and TRUNCATE do not activate DELETE triggers. Other database engines may support additional event types, but their syntax is different."
+    },
+    {
+      "question": "How is an employee table created for the audit example?",
+      "answer": "Answer: Create a separate practice database and a source table with employee ID, name, department and salary. The primary key identifies each employee. DECIMAL stores salary amounts accurately. SQL:\n\n```java\nCREATE DATABASE IF NOT EXISTS trigger_demo;USE trigger_demo;CREATE TABLE employee (    employee_id INT PRIMARY KEY,    employee_name VARCHAR(50) NOT NULL,    department VARCHAR(50) NOT NULL,    salary DECIMAL(10,2) NOT NULL) ENGINE=InnoDB;\n```"
+    },
+    {
+      "question": "How is the employee log table created?",
+      "answer": "Answer: The log table has its own primary key, an employee identifier, a message and a log date. A log ID identifies a particular event independently of the employee ID. An employee can have multiple audit entries, so the employee ID in a general audit table should not be unique. SQL:\n\n```java\nCREATE TABLE employee_logs (    log_id INT AUTO_INCREMENT PRIMARY KEY,    employee_id INT NOT NULL,    log_message VARCHAR(200) NOT NULL,    log_date DATE NOT NULL) ENGINE=InnoDB;\n```"
+    },
+    {
+      "question": "What is AUTO_INCREMENT?",
+      "answer": "Answer: AUTO_INCREMENT generates a numeric identifier when a new row is inserted without explicitly supplying a value for that column. It is a longstanding MySQL feature, not a recent addition. Generated values are not guaranteed to be gap-free; failed or rolled-back inserts may leave gaps. Independent example (do not run in the main demo):\n\n```java\nINSERT INTO employee_logs    (employee_id, log_message, log_date)VALUES (99, 'Example log', CURRENT_DATE());\n```"
+    },
+    {
+      "question": "What is the difference between a primary key and a UNIQUE constraint?",
+      "answer": "Answer: A primary key uniquely identifies a row and cannot contain NULL. A table has one primary key, which may consist of several columns. A table can have multiple UNIQUE constraints. In MySQL a nullable unique column can contain multiple NULL values. Use NOT NULL together with UNIQUE when both rules are required."
+    },
+    {
+      "question": "What does NEW represent inside a trigger?",
+      "answer": "Answer: NEW refers to the values of the row being inserted or updated. It does not generate an ID or enforce uniqueness. The employee identifier can be obtained from the new row and reused in the log entry. Examples of NEW references: NEW.employee_idNEW.employee_nameNEW.departmentNEW.salary"
+    },
+    {
+      "question": "How do OLD and NEW differ?",
+      "answer": "Answer: INSERT provides NEW values only. DELETE provides OLD values only. UPDATE provides both OLD and NEW values, making it possible to compare the previous and updated state. OLD is read-only. In a BEFORE INSERT or BEFORE UPDATE trigger, NEW column values may be assigned when supported. Row references: Event OLD available NEW available---------------------------------------INSERT No YesUPDATE Yes YesDELETE Yes No"
+    },
+    {
+      "question": "How can CONCAT and CURRENT_DATE be used in an audit log?",
+      "answer": "Answer: CONCAT combines strings and other values to produce a dynamic message. CURRENT_DATE returns the current date according to the session time zone. It records the insertion date in this example, which is not necessarily the employee’s actual joining date. SQL:\n\n```java\nSELECT CONCAT('New employee added: ', 1);SELECT CURRENT_DATE();\n```\n\nExpected result: New employee added: 12026-12-30 (example execution date)"
+    },
+    {
+      "question": "What is the purpose of FOR EACH ROW?",
+      "answer": "Answer: MySQL triggers are row-level triggers. FOR EACH ROW is mandatory in their definition. When a single statement inserts three rows, an INSERT trigger runs three times, once for each inserted row. It is not an optional switch for statement-level execution."
+    },
+    {
+      "question": "Why is DELIMITER used when creating a trigger?",
+      "answer": "Answer: DELIMITER is a command understood by clients such as MySQL Workbench and the mysql command-line client. It temporarily changes how the client identifies the end of a statement, so semicolons within a compound BEGIN and END block do not prematurely terminate the CREATE TRIGGER statement. It is not SQL executed by the server. Client syntax:\n\n```java\nDELIMITER $$-- CREATE TRIGGER statement goes here.DELIMITER ;\n```"
+    },
+    {
+      "question": "How do we create the AFTER INSERT employee trigger?",
+      "answer": "Answer: The following trigger belongs to the employee table, not the employee_logs table. Whenever a row is inserted into employee, the trigger adds a corresponding log entry. Execute the complete definition after both tables have been created. SQL:\n\n```java\nDELIMITER $$CREATE TRIGGER after_employee_insertAFTER INSERT ON employeeFOR EACH ROWBEGIN    INSERT INTO employee_logs        (employee_id, log_message, log_date)    VALUES (        NEW.employee_id,        CONCAT('New employee added: ',               NEW.employee_id),        CURRENT_DATE()    );END$$DELIMITER ;\n```"
+    },
+    {
+      "question": "How can the trigger be tested by inserting an employee?",
+      "answer": "Answer: Insert one employee into the source table. The log entry is generated automatically; do not manually insert it. The example assumes a fresh practice schema with no previous log entries. SQL:\n\n```java\nINSERT INTO employee    (employee_id, employee_name, department, salary)VALUES (1, 'Ravi', 'IT', 50000.00);SELECT * FROM employee;SELECT * FROM employee_logs ORDER BY log_id;\n```\n\nExpected result: employee_id | employee_name | department | salary1 | Ravi | IT | 50000.00log_id | employee_id | log_message | log_date1 | 1 | New employee added: 1 | 2026-12-30 The date shown is illustrative. Actual results use the date of execution."
+    },
+    {
+      "question": "What happens when multiple employees are inserted in one statement?",
+      "answer": "Answer: The trigger runs for every new row, producing one log entry per employee. The following query continues the preceding example. SQL:\n\n```java\nINSERT INTO employee    (employee_id, employee_name, department, salary)VALUES (2, 'Meena', 'HR', 45000.00),       (3, 'Aravi', 'Finance', 55000.00);SELECT * FROM employee_logs ORDER BY log_id;\n```\n\nExpected result: log_id | employee_id | log_message | log_date1 | 1 | New employee added: 1 | 2026-12-302 | 2 | New employee added: 2 | 2026-12-303 | 3 | New employee added: 3 | 2026-12-30"
+    },
+    {
+      "question": "How can an existing trigger be inspected or removed?",
+      "answer": "Answer: SHOW TRIGGERS lists available triggers in the selected database. SHOW CREATE TRIGGER displays the definition. DROP TRIGGER removes a trigger without deleting its source table or historical log entries. Run the DROP statement only when the trigger is no longer needed. SQL:\n\n```java\nSHOW TRIGGERS;SHOW CREATE TRIGGER after_employee_insert;-- Optional cleanup:DROP TRIGGER IF EXISTS after_employee_insert;\n```"
+    },
+    {
+      "question": "How can an AFTER UPDATE trigger record salary changes? (Supplementary)",
+      "answer": "Answer: Compare OLD.salary with NEW.salary. When the salary changes, insert an audit message with the previous and new values. Since salary is NOT NULL in the sample schema, a simple inequality comparison is sufficient. SQL:\n\n```java\nDELIMITER $$CREATE TRIGGER after_salary_updateAFTER UPDATE ON employeeFOR EACH ROWBEGIN    IF OLD.salary <> NEW.salary THEN        INSERT INTO employee_logs            (employee_id, log_message, log_date)        VALUES (NEW.employee_id,                CONCAT('Salary changed: ', OLD.salary,                       ' to ', NEW.salary),                CURRENT_DATE());    END IF;END$$DELIMITER ;UPDATE employeeSET salary = 52000.00WHERE employee_id = 1;\n```\n\nExpected result: New audit entry:employee_id: 1log_message: Salary changed: 50000.00 to 52000.00"
+    },
+    {
+      "question": "How can a BEFORE INSERT trigger validate input? (Supplementary)",
+      "answer": "Answer: A BEFORE trigger can reject invalid data before the row is inserted. SIGNAL raises a user-defined error. For simple rules such as nonnegative salary, a CHECK constraint is generally preferable when supported and enforced. SQL:\n\n```java\nDELIMITER $$CREATE TRIGGER validate_employee_salaryBEFORE INSERT ON employeeFOR EACH ROWBEGIN    IF NEW.salary < 0 THEN        SIGNAL SQLSTATE '45000'            SET MESSAGE_TEXT = 'Invalid salary';    END IF;END$$DELIMITER ;INSERT INTO employee VALUES    (4, 'Kiran', 'IT', -1000.00);\n```\n\nExpected result: ERROR 1644 (45000): Invalid salary"
+    },
+    {
+      "question": "How does a trigger differ from a stored procedure?",
+      "answer": "Answer: A trigger is activated automatically by a defined table event and cannot be called directly. A stored procedure is invoked explicitly using CALL, can accept parameters and can be used to perform a series of database operations. A trigger uses row references rather than ordinary procedure input parameters."
+    },
+    {
+      "question": "Do triggers participate in transactions?",
+      "answer": "Answer: For InnoDB tables, the source change and trigger changes participate in the same transaction. If the trigger fails, the triggering statement fails. Rolling back the transaction also rolls back its log entries. An AFTER trigger does not mean that the transaction has already committed."
+    },
+    {
+      "question": "How can common trigger errors be resolved?",
+      "answer": "Answer: Verify that the source and target tables exist and that the trigger belongs to the intended source table. Check column names, NEW and OLD usage, statement delimiters and required privileges. If a trigger already exists, inspect it before replacing it. Refreshing the Workbench schema tree may help with display issues, but does not prove the trigger exists. Diagnostic SQL:\n\n```java\nSELECT VERSION(), DATABASE(), @@hostname, @@port;SHOW TRIGGERS FROM trigger_demo;SHOW CREATE TRIGGER    trigger_demo.after_employee_insert;\n```"
+    },
+    {
+      "question": "What is the difference between MySQL Server and MySQL Workbench?",
+      "answer": "Answer: MySQL Server stores data and executes queries. Workbench is a graphical client that connects to a server using host, port and credentials. The default MySQL classic protocol port is 3306. Different clients connected to the same server can see the same permitted schemas. Different server instances can contain different data. A missing trigger in the GUI should be checked using SQL rather than assuming a client-version problem."
+    },
+    {
+      "question": "What is an index in MySQL?",
+      "answer": "Answer: An index is a data structure that helps the database locate rows efficiently. Without a suitable index, the optimizer may choose a table scan, examining many rows to evaluate a condition. With a suitable index, the optimizer can often locate matching rows through index lookups. The WHERE clause is still used to specify the filter; an index improves the access path rather than replacing WHERE."
+    },
+    {
+      "question": "How can an index improve employee searches?",
+      "answer": "Answer: The primary key already supplies an index for employee ID in InnoDB. For frequent searches by department, a secondary index may help, depending on the number of matching rows and the workload. Indexes consume storage and add maintenance overhead to writes. SQL:\n\n```java\nSELECT * FROM employee WHERE employee_id = 1;CREATE INDEX idx_employee_departmentON employee (department);SELECT * FROM employee WHERE department = 'IT';\n```"
+    },
+    {
+      "question": "What is a clustered index in InnoDB?",
+      "answer": "Answer: The clustered index stores the complete row data in its leaf pages. InnoDB normally uses the primary key as the clustered index. If there is no primary key, it chooses a suitable unique non-null index or generates an internal row identifier. Each InnoDB table has one clustered index. Conceptual structure: Clustered index (employee_id) / \\ ID 1 ID 2 full row data full row data"
+    },
+    {
+      "question": "What is a secondary or non-clustered index in InnoDB?",
+      "answer": "Answer: A secondary index has indexed column values and the associated primary key at its leaf entries. For a query that needs columns not available in the secondary index, InnoDB can use that primary key to locate the full row in the clustered index. A table can have multiple secondary indexes. Typical InnoDB indexes are B-tree structures, not ordinary binary search trees. Conceptual lookup: Secondary index (department)IT -> employee_id 1HR -> employee_id 2 | vClustered index -> full employee row"
+    },
+    {
+      "question": "How can we check whether MySQL uses an index? (Supplementary)",
+      "answer": "Answer: EXPLAIN reports the query execution plan. Inspect the key column for the selected index and type for the access method. A small table may still be scanned because that is cheaper. Actual execution plans depend on table statistics, available indexes and the server optimizer. SQL:\n\n```java\nSHOW INDEX FROM employee;EXPLAIN SELECT * FROM employeeWHERE department = 'IT';\n```"
+    },
+    {
+      "question": "When should triggers and indexes be used?",
+      "answer": "Answer: Use triggers when a database-level rule or automatic audit must apply regardless of which application modifies the table. Keep triggers focused and document their side effects. Create indexes for important filters, joins and sorting patterns based on actual query plans. Avoid unnecessary indexes and avoid treating every trigger as a replacement for application business logic."
+    }
+  ]
+}
