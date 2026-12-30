@@ -1,0 +1,111 @@
+{
+  "title": "Notes Java Exception Hierarchy And Managing Exception",
+  "itemsPerPage": 2,
+  "source": "notes-java-exception-hierarchy-and-managing-exception.docx",
+  "items": [
+    {
+      "question": "What is the exception hierarchy in Java?",
+      "answer": "Answer: Java represents exceptions and errors as objects. The classes of these objects are arranged using inheritance. Throwable is the root of the throwable hierarchy and is itself a subclass of Object. Its two principal subclasses are Exception and Error. Simplified class hierarchy: Object Throwable Exception IOException FileNotFoundException SQLException InterruptedException ClassNotFoundException RuntimeException ArithmeticException NullPointerException NegativeArraySizeException IndexOutOfBoundsException ArrayIndexOutOfBoundsException NoSuchElementException InputMismatchException Error VirtualMachineError OutOfMemoryError StackOverflowError IOError LinkageError NoClassDefFoundError"
+    },
+    {
+      "question": "What is the difference between Exception and Error?",
+      "answer": "Answer: Exception represents conditions that an application may need to handle, such as an invalid input or a failed database operation. Error represents serious problems that applications generally should not try to recover from, such as JVM resource exhaustion. Both inherit from Throwable. A catch block for Exception does not catch Error."
+    },
+    {
+      "question": "What are checked exceptions?",
+      "answer": "Answer: Checked exceptions are throwable types other than RuntimeException, Error and their subclasses. Java checks whether a method catches a possible checked exception or declares it in its throws clause. Examples include IOException, SQLException and InterruptedException. They occur during execution, not during compilation; the compiler enforces the handling or declaration requirement."
+    },
+    {
+      "question": "What are unchecked exceptions?",
+      "answer": "Answer: RuntimeException and its subclasses, as well as Error and its subclasses, are unchecked. Java does not require the programmer to catch or declare them. ArithmeticException, NullPointerException, InputMismatchException and NegativeArraySizeException are common runtime exceptions."
+    },
+    {
+      "question": "What causes the common runtime exceptions?",
+      "answer": "Answer: ArithmeticException can occur during integer division by zero. NullPointerException can occur when invoking an instance method through a null reference. NegativeArraySizeException occurs when an array is created with a negative length. ArrayIndexOutOfBoundsException occurs when an index is outside the array boundaries. InputMismatchException occurs when Scanner receives a token that cannot be converted to its requested type."
+    },
+    {
+      "question": "What is the difference between ClassNotFoundException and NoClassDefFoundError?",
+      "answer": "Answer: ClassNotFoundException is a checked exception that can occur when an explicit class-loading operation cannot locate a class. NoClassDefFoundError is an unchecked linkage error that may occur when a class definition needed at runtime is unavailable or a class could not be initialized. They belong to different branches of Throwable."
+    },
+    {
+      "question": "What causes StackOverflowError and OutOfMemoryError?",
+      "answer": "Answer: StackOverflowError may occur when nested method calls consume the available thread stack, for example through recursion without a reachable base condition. OutOfMemoryError occurs when the JVM cannot allocate required memory. These are errors, not subclasses of Exception. Deliberately exhausting resources is unnecessary for understanding them."
+    },
+    {
+      "question": "Why can an Exception reference catch an ArithmeticException object?",
+      "answer": "Answer: A superclass reference can refer to a subclass object. ArithmeticException extends RuntimeException, which extends Exception. Therefore, catch (Exception e) can match an ArithmeticException as well as other Exception subclasses. This is an example of polymorphism. Program (Main.java):\n\n```java\npublic class Main {    public static void main(String[] args) {        Exception e = new ArithmeticException(\"Division by zero\");        System.out.println(e.getClass().getSimpleName());        System.out.println(e.getMessage());    }}\n```\n\nExpected output: ArithmeticExceptionDivision by zero"
+    },
+    {
+      "question": "Why should a generic catch block appear after specific catch blocks?",
+      "answer": "Answer: Java selects the first compatible catch block in order. A general Exception handler placed before a handler for its subclass makes the subclass handler unreachable, causing a compilation error. Use specific handlers for expected conditions, followed by a general handler only where appropriate. Code:\n\n```java\ntry {    int zero = 0;    System.out.println(10 / zero);} catch (ArithmeticException e) {    System.out.println(\"Division by zero\");} catch (Exception e) {    System.out.println(\"Other exception\");}\n```"
+    },
+    {
+      "question": "What are the three approaches to exception management?",
+      "answer": "Answer: An exception may be handled in the method where it occurs, handled locally and rethrown to its caller, or allowed to propagate to a caller without local handling (often called ducking the exception). The appropriate choice depends on whether the current method can recover, perform cleanup, or communicate the failure to the caller."
+    },
+    {
+      "question": "How does a method call create an activation record?",
+      "answer": "Answer: Each active Java method invocation has a conceptual stack frame containing its local variables and execution state. When a method calls another method, a new frame is created. On normal return or exception propagation, frames are removed as calls complete. The following chain illustrates five active methods. Conceptual call stack: Top of stack Sample.divide() Sample1.call1() Sample2.call2() Sample3.call3() Main.main()Bottom of stack"
+    },
+    {
+      "question": "How can an exception be handled at the place where it occurs?",
+      "answer": "Answer: Place the risky division and input operations in a try block within divide(). Catch the expected arithmetic exception in the same method. When the handler completes normally, the method can return normally to its caller. The calling methods do not receive that exception. Program (Main.java):\n\n```java\nimport java.util.Scanner;class Sample {    void divide(Scanner sc) {        try {            System.out.println(\"Enter two numbers for division:\");            int a = sc.nextInt();            int b = sc.nextInt();            System.out.println(\"Result: \" + a / b);        } catch (ArithmeticException e) {            System.out.println(\"Cannot divide by zero\");        }    }}class Sample1 {    void call1(Scanner sc) {        new Sample().divide(sc);    }}class Sample2 {    void call2(Scanner sc) {        new Sample1().call1(sc);    }}class Sample3 {    void call3(Scanner sc) {        new Sample2().call2(sc);    }}public class Main {    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            new Sample3().call3(sc);            System.out.println(\"Main completed\");        }    }}\n```\n\nSample input: 10 2 Expected output: Enter two numbers for division:Result: 5Main completed Sample input: 10 0 Expected output: Enter two numbers for division:Cannot divide by zeroMain completed"
+    },
+    {
+      "question": "What happens to the call stack when division by zero is handled locally?",
+      "answer": "Answer: The runtime finds the compatible catch block inside divide(). The remaining statements in its try block are skipped. The handler prints the error message, and divide() returns normally. The caller chain then returns in reverse order. No arithmetic exception reaches call1(), call2(), call3() or main(). Execution trace: divide(): catches ArithmeticException | normal returncall1() -> call2() -> call3() -> main()main(): prints Main completed"
+    },
+    {
+      "question": "What is exception propagation or ducking an exception?",
+      "answer": "Answer: If the current method does not catch a thrown exception, the runtime searches its caller for a compatible handler. The search continues up the call stack until a handler is found or the exception is uncaught. For checked exceptions, a method that does not handle the exception must declare an appropriate throws clause. Program (Main.java):\n\n```java\npublic class Main {    static void divide(int a, int b) {        System.out.println(a / b);        System.out.println(\"Division completed\");    }    static void call() {        divide(10, 0);        System.out.println(\"Call completed\");    }    public static void main(String[] args) {        try {            call();        } catch (ArithmeticException e) {            System.out.println(\"Handled in main\");        }        System.out.println(\"Main completed\");    }}\n```\n\nExpected output: Handled in mainMain completed"
+    },
+    {
+      "question": "What is the limitation of handling every exception locally?",
+      "answer": "Answer: If a lower-level method catches a failure and returns normally without communicating the failure, the calling method may assume that the operation succeeded. For example, a bank must know whether an ATM operation failed. Local recovery is suitable only when the method can complete its responsibility correctly or explicitly report the outcome."
+    },
+    {
+      "question": "How can the ATM and bank example illustrate exception management?",
+      "answer": "Answer: Consider an educational simulation with ATM, Bank and Main classes. Main invokes Bank.initiate(), which calls ATM.takeInput() and ATM.checkPassword(). The sample account number is 1111 and the sample password is 2222. Incorrect input must prevent the success message and communicate failure to the bank. These are fictional values; this example is not real banking authentication. Call relationship: Main.main() Bank.initiate() ATM.takeInput() ATM.checkPassword()"
+    },
+    {
+      "question": "How does an exception arise in the original ATM simulation?",
+      "answer": "Answer: The simulation intentionally performs integer division using the entered password as the divisor to demonstrate ArithmeticException when the password is zero. This artificial calculation is only a way to trigger the exception. It is not a valid way to authenticate a user, and a nonzero incorrect password would not trigger division by zero. Illustrative exception trigger:\n\n```java\nint userPassword = 0;int result = 2222 / userPassword;// ArithmeticException at runtime\n```"
+    },
+    {
+      "question": "What is rethrowing an exception?",
+      "answer": "Answer: A method catches an exception, performs necessary local work such as logging, and throws the same exception object again. The caller can then handle the failure. Rethrowing with throw e preserves the original exception object and its existing stack trace. Program (Main.java):\n\n```java\npublic class Main {    static void divide() {        try {            int zero = 0;            System.out.println(10 / zero);        } catch (ArithmeticException e) {            System.out.println(\"Failure recorded in divide\");            throw e;        }    }    public static void main(String[] args) {        try {            divide();        } catch (ArithmeticException e) {            System.out.println(\"Failure handled in main\");        }    }}\n```\n\nExpected output: Failure recorded in divideFailure handled in main"
+    },
+    {
+      "question": "What happens to statements after an unconditional throw?",
+      "answer": "Answer: The throw statement transfers control away from the current normal execution path. A statement placed immediately after an unconditional throw in the same block is unreachable and causes a compile-time error. A finally block is the appropriate place for cleanup that must run as control exits the try/catch statement. Code:\n\n```java\ncatch (ArithmeticException e) {    throw e;    // A statement here would be unreachable.}\n```"
+    },
+    {
+      "question": "What is the purpose of the finally block?",
+      "answer": "Answer: The finally block contains cleanup operations that should run when execution leaves a try or catch block, whether the operation succeeds, an exception is caught, or an exception propagates. It is commonly used to release resources. It is not guaranteed to run if the JVM is forcibly terminated, for example by System.exit(), or if execution never leaves the protected block. Program (Main.java):\n\n```java\npublic class Main {    static void divide(int b) {        try {            System.out.println(10 / b);        } catch (ArithmeticException e) {            System.out.println(\"Recorded failure\");            throw e;        } finally {            System.out.println(\"Cleanup completed\");        }    }    public static void main(String[] args) {        divide(2);        try {            divide(0);        } catch (ArithmeticException e) {            System.out.println(\"Caller handled failure\");        }    }}\n```\n\nExpected output: 5Cleanup completedRecorded failureCleanup completedCaller handled failure"
+    },
+    {
+      "question": "What is the difference between throw and throws?",
+      "answer": "Answer: The throw keyword explicitly throws a Throwable object from executable code. The throws clause appears in a method declaration and identifies exception types that may propagate to callers. Checked exceptions must be caught or declared. Declaring an unchecked exception is optional, even when it is explicitly thrown; such a declaration can document an API contract. Unchecked exception declaration (optional):\n\n```java\nstatic void validate(int value)        throws IllegalArgumentException {    if (value < 0) {        throw new IllegalArgumentException(\"Negative value\");    }}\n```"
+    },
+    {
+      "question": "How can a checked exception be declared and handled by a caller?",
+      "answer": "Answer: The following supplementary example uses IOException to show the compiler-enforced rule. The method declares the checked exception, and main catches it. The declaration does not itself cause an exception to occur. Program (Main.java):\n\n```java\nimport java.io.IOException;public class Main {    static void readData() throws IOException {        throw new IOException(\"Unable to read data\");    }    public static void main(String[] args) {        try {            readData();        } catch (IOException e) {            System.out.println(e.getMessage());        }    }}\n```\n\nExpected output: Unable to read data"
+    },
+    {
+      "question": "How can an ATM report a failure to the bank while ensuring cleanup?",
+      "answer": "Answer: The reconstructed program below retains the ATM, Bank and application roles and demonstrates the intended rethrow-and-cleanup behavior. Instead of artificial division, it uses an explicit IllegalArgumentException for invalid credentials, including nonzero incorrect passwords. The connection messages simulate resources; no actual database or bank connection is made. The Bank handles the failure and both layers execute their cleanup messages. ATM.java:\n\n```java\nimport java.util.Scanner;class ATM {    private int userAccount;    private int userPassword;    void takeInput(Scanner sc) {        System.out.println(\"Enter account number and password:\");        userAccount = sc.nextInt();        userPassword = sc.nextInt();    }    void checkPassword() throws IllegalArgumentException {        if (userAccount != 1111 || userPassword != 2222) {            throw new IllegalArgumentException(\"Invalid credentials\");        }        System.out.println(\"Take your money (simulation)\");    }}\n```\n\nBank.java:\n\n```java\nimport java.util.Scanner;import java.util.InputMismatchException;class Bank {    void initiate(Scanner sc) {        System.out.println(\"Database connection established\");        try {            runATM(sc);        } catch (IllegalArgumentException |                 InputMismatchException e) {            System.out.println(\"Bank handled: \" + e.getMessage());        } finally {            System.out.println(\"Database connection terminated\");        }    }    private void runATM(Scanner sc) {        System.out.println(\"Bank connection established\");        try {            ATM atm = new ATM();            atm.takeInput(sc);            atm.checkPassword();        } catch (IllegalArgumentException |                 InputMismatchException e) {            System.out.println(\"ATM recorded failure\");            throw e;        } finally {            System.out.println(\"Bank connection terminated\");        }    }}\n```\n\nMain.java:\n\n```java\nimport java.util.Scanner;public class Main {    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            new Bank().initiate(sc);        }    }}\n```\n\nSample input: 1111 2222 Expected output: Database connection establishedBank connection establishedEnter account number and password:Take your money (simulation)Bank connection terminatedDatabase connection terminated Sample input: 1111 0000 Expected output: Database connection establishedBank connection establishedEnter account number and password:ATM recorded failureBank connection terminatedBank handled: Invalid credentialsDatabase connection terminated Sample input: 1111 3333 Expected output: Database connection establishedBank connection establishedEnter account number and password:ATM recorded failureBank connection terminatedBank handled: Invalid credentialsDatabase connection terminated"
+    },
+    {
+      "question": "How does the ATM program behave for invalid credentials?",
+      "answer": "Answer: ATM.checkPassword() throws an exception. The runATM() handler records the failure and rethrows it. Its finally block prints the bank connection termination message before Bank.initiate() catches the failure. The bank then performs its own cleanup. The money-dispensing success message is never printed for incorrect credentials. Failure execution trace: ATM.checkPassword(): throws exceptionrunATM(): catches, records, rethrowsrunATM(): finally performs cleanupBank.initiate(): catches failureBank.initiate(): finally performs cleanupMain.main(): returns normally"
+    },
+    {
+      "question": "What are the five important exception-handling keywords?",
+      "answer": "Answer: ```java\ntry defines the protected region containing operations that may fail. catch defines the handling region. finally defines a cleanup region. throw explicitly transfers control with a throwable object. throws declares possible exceptions in a method signature. These mechanisms allow each method to choose whether to recover locally or pass failure to its caller.\n```"
+    },
+    {
+      "question": "When should a method handle, rethrow or propagate an exception?",
+      "answer": "Answer: Handle locally when the method can recover or communicate a valid result. Rethrow when local logging or cleanup is necessary but a higher-level caller must decide how to respond. Propagate when the current method cannot usefully handle the condition. As a supplementary practice, use try-with-resources for AutoCloseable resources, avoid swallowing failures, and do not expose passwords in logs."
+    }
+  ]
+}
