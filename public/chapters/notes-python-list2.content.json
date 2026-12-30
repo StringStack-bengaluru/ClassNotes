@@ -1,0 +1,131 @@
+{
+  "title": "Notes Python List2",
+  "itemsPerPage": 2,
+  "source": "notes-python-list2.docx",
+  "items": [
+    {
+      "question": "Why are lists used in Python?",
+      "answer": "Answer: A list groups multiple values into a single ordered, mutable collection. Instead of maintaining a separate variable for each mark, a list allows the values to be accessed by index and processed together. Lists allow duplicates and may contain objects of different types. Code: marks = [70, 85, 90, 85]print(marks)print(len(marks)) Expected output: [70, 85, 90, 85]4"
+    },
+    {
+      "question": "How does a list store its elements internally?",
+      "answer": "Answer: In CPython, a list is a dynamic array of references to Python objects. The variable refers to the list object; its slots refer to the element objects. The following conceptual diagram shows the relationship, not literal memory addresses. Memory representation: nums --> List objectIndex: 0 1 2Slots: ref ref ref | | | v v v 10 20 30"
+    },
+    {
+      "question": "Why does the memory size of a list increase in steps?",
+      "answer": "Answer: CPython reserves extra reference slots when growing a list. This reduces the number of reallocations required by repeated append operations. Length counts occupied slots; capacity counts allocated slots. On a common 64-bit CPython build, an empty list may occupy 56 bytes, four slots 88 bytes and eight slots 120 bytes. These sizes and the growth policy are implementation-dependent; capacity does not always double. Code:\n\n```java\nimport sysnums = []print(len(nums), sys.getsizeof(nums))for i in range(1, 10):    nums.append(i * 10)    print(len(nums), sys.getsizeof(nums))\n```\n\nExpected output: 0 561 882 883 884 885 1206 1207 1208 1209 184 The two columns show length and shallow size in bytes on the runtime used for this example. The size excludes the memory of referenced element objects."
+    },
+    {
+      "question": "Why can a list literal and an appended list have different memory sizes?",
+      "answer": "Answer: The construction method can affect allocated capacity. A list built from known elements may allocate a different number of slots from a list grown incrementally. Equal contents do not imply equal memory usage. Code:\n\n```java\nimport sysa = [10, 20, 30]b = []for value in a:    b.append(value)print(a == b)print(sys.getsizeof(a), sys.getsizeof(b))\n```\n\nExpected output: True88 88"
+    },
+    {
+      "question": "How can an empty list be created?",
+      "answer": "Answer: Square brackets or the built-in list type can create a new empty list. Calling list without arguments creates an empty list; it is a type constructor, not merely an ordinary function. Code: a = []b = list()print(a, b)print(a is b)a.append(10)print(a, b) Expected output: [] []False[10] []"
+    },
+    {
+      "question": "How can a list be created from known values?",
+      "answer": "Answer: Write comma-separated values inside square brackets. The values are retained in order. A list may contain references to integers, strings, floats and other objects. Code: nums = [10, 20, 30]mixed = [10, \"Python\", 2.5, True]print(nums)print(mixed) Expected output: [10, 20, 30][10, 'Python', 2.5, True]"
+    },
+    {
+      "question": "How can a string be converted into a list?",
+      "answer": "Answer: Pass the string as an iterable to the list constructor. Each character becomes a separate string element. Python does not have a separate character type. Not every object is iterable; passing an integer directly raises TypeError. Code: text = \"xyz\"print(list(text))try: list(123)except TypeError as e: print(type(e).__name__) Expected output: ['x', 'y', 'z']TypeError"
+    },
+    {
+      "question": "How can range be used to create a list?",
+      "answer": "Answer: A range object represents an arithmetic sequence without storing every integer in a list. The list constructor consumes the range to create an actual list. The stop value is excluded. Code: r = range(5)print(r)print(list(r))print(list(range(10, 51, 10))) Expected output: range(0, 5)[0, 1, 2, 3, 4][10, 20, 30, 40, 50]"
+    },
+    {
+      "question": "How does split create a list from a string?",
+      "answer": "Answer: The string split method returns a list of substrings. Without an argument, it splits on runs of whitespace and ignores leading and trailing whitespace. An explicit separator can be supplied for comma-separated values. Code: text = \" Hello Python \"print(text.split())print(\"10,20,30\".split(\",\")) Expected output: ['Hello', 'Python']['10', '20', '30']"
+    },
+    {
+      "question": "What is positive and negative indexing?",
+      "answer": "Answer: Positive indexes start at zero from the beginning. Negative indexes start at minus one from the end. Both identify individual elements, as shown below. Index diagram: Values: 10 20 30 40 50Positive: 0 1 2 3 4Negative: -5 -4 -3 -2 -1 Code: nums = [10, 20, 30, 40, 50]print(nums[0], nums[2], nums[4])print(nums[-1], nums[-3], nums[-5]) Expected output: 10 30 5050 30 10"
+    },
+    {
+      "question": "How does list slicing work?",
+      "answer": "Answer: Slicing selects a sequence of elements and returns a new list. Start is inclusive, stop is exclusive, and step determines the direction and interval. The default step is one. Syntax: nums[start:stop:step] Code: nums = [10, 20, 30, 40, 50]print(nums[1:4])print(nums[:3])print(nums[2:])print(nums[:]) Expected output: [20, 30, 40][10, 20, 30][30, 40, 50][10, 20, 30, 40, 50]"
+    },
+    {
+      "question": "How can a list be sliced with a step or reversed?",
+      "answer": "Answer: A positive step skips elements while moving forward. A negative step moves backward. Omitting both bounds with a negative step starts at the end and continues to the beginning. Code: nums = [10, 20, 30, 40, 50]print(nums[::2])print(nums[::-1])print(nums[4:1:-1])print(nums[-3:]) Expected output: [10, 30, 50][50, 40, 30, 20, 10][50, 40, 30][30, 40, 50]"
+    },
+    {
+      "question": "What happens when indexes or slice bounds are out of range?",
+      "answer": "Answer: An invalid individual index raises IndexError. Slice bounds outside the list are clipped to valid limits, and a slice with no matching positions returns an empty list. A step of zero raises ValueError. Code: nums = [10, 20, 30, 40, 50]print(nums[2:100])print(nums[7:9])try: print(nums[6])except IndexError as e: print(type(e).__name__)try: print(nums[::0])except ValueError as e: print(type(e).__name__) Expected output: [30, 40, 50][]IndexErrorValueError"
+    },
+    {
+      "question": "Does slicing modify the original list?",
+      "answer": "Answer: An ordinary slice creates a new outer list containing references to selected elements. It does not remove or modify the original elements. Changing an element slot in the new list leaves the original slot unchanged. Slice assignment, in contrast, modifies the original list. Code: nums = [10, 20, 30, 40, 50]part = nums[1:4]part[0] = 99print(nums)print(part)print(nums is part) Expected output: [10, 20, 30, 40, 50][99, 30, 40]False"
+    },
+    {
+      "question": "What is the append method?",
+      "answer": "Answer: Append adds one object at the end of the existing list. It changes the list in place and returns None. When the object is itself a list, that entire list becomes one nested element. Code: nums = [10, 20, 30]result = nums.append(40)print(nums)print(result)nums.append([50, 60])print(nums)print(len(nums)) Expected output: [10, 20, 30, 40]None[10, 20, 30, 40, [50, 60]]5"
+    },
+    {
+      "question": "What is the extend method?",
+      "answer": "Answer: Extend iterates over an iterable and appends each of its elements separately. Unlike append, it does not add the entire iterable as a single nested element. Extend also modifies the list in place and returns None. Code: nums = [10, 20, 30]nums.extend([40, 50])print(nums)nums.extend(\"Hi\")print(nums) Expected output: [10, 20, 30, 40, 50][10, 20, 30, 40, 50, 'H', 'i']"
+    },
+    {
+      "question": "What is the difference between append and extend?",
+      "answer": "Answer: Append takes one object. Extend takes an iterable and adds its items. A string passed to append remains one string; a string passed to extend contributes individual characters. Code: a = [10, 20]b = [10, 20]a.append(\"Hi\")b.extend(\"Hi\")print(a)print(b)print(len(a), len(b)) Expected output: [10, 20, 'Hi'][10, 20, 'H', 'i']3 4"
+    },
+    {
+      "question": "How does insert add an element at a particular position?",
+      "answer": "Answer: Insert takes an index and an object. It inserts before the specified index and shifts following elements to the right. Inserting at index zero places an element first. Out-of-range insertion indexes are clipped to the beginning or end. Code: nums = [10, 20, 30]nums.insert(1, 15)print(nums)nums.insert(0, 5)print(nums)nums.insert(100, 40)print(nums) Expected output: [10, 15, 20, 30][5, 10, 15, 20, 30][5, 10, 15, 20, 30, 40]"
+    },
+    {
+      "question": "How does remove delete an element by value?",
+      "answer": "Answer: Remove deletes the first element equal to the supplied value. It returns None and raises ValueError if the value does not exist. Remaining elements shift left. Code: nums = [10, 20, 30, 20]nums.remove(20)print(nums)try: nums.remove(99)except ValueError as e: print(type(e).__name__) Expected output: [10, 30, 20]ValueError"
+    },
+    {
+      "question": "How does pop remove and return an element?",
+      "answer": "Answer: Pop removes the element at the given index and returns it. If no index is supplied, it removes the last element. An invalid index or an empty list raises IndexError. Code: nums = [10, 20, 30, 40]print(nums.pop())print(nums)print(nums.pop(1))print(nums)try: [].pop()except IndexError as e: print(type(e).__name__) Expected output: 40[10, 20, 30]20[10, 30]IndexError"
+    },
+    {
+      "question": "How can all elements be removed from a list?",
+      "answer": "Answer: Clear removes all elements from the same list object. All aliases to that object observe the empty list. Reassigning a variable to a new empty list does not clear the original object. Code: nums = [10, 20, 30]alias = numsnums.clear()print(nums, alias)nums = [40]print(nums, alias) Expected output: [] [][40] []"
+    },
+    {
+      "question": "How can the index of a particular value be found?",
+      "answer": "Answer: The index method returns the first matching position. Optional start and stop arguments restrict the search; stop is exclusive. If no match is found, it raises ValueError. Code: nums = [10, 20, 30, 20, 40]print(nums.index(20))print(nums.index(20, 2))try: nums.index(99)except ValueError as e: print(type(e).__name__) Expected output: 13ValueError"
+    },
+    {
+      "question": "How can the occurrences of a value be counted?",
+      "answer": "Answer: Count returns the number of elements equal to the given value. Unlike index, it returns zero when the value is absent. Code: nums = [10, 20, 20, 30, 20]print(nums.count(20))print(nums.count(99)) Expected output: 30"
+    },
+    {
+      "question": "How can a list be sorted in ascending and descending order?",
+      "answer": "Answer: The sort method rearranges the original list. Its reverse keyword argument defaults to False, which sorts in ascending order. Setting reverse to True sorts in descending order. The method returns None, not a new list. Code: nums = [40, 10, 30, 20]result = nums.sort()print(nums)print(result)nums.sort(reverse=True)print(nums) Expected output: [10, 20, 30, 40]None[40, 30, 20, 10]"
+    },
+    {
+      "question": "Can a list with different data types be sorted?",
+      "answer": "Answer: Sorting requires mutually orderable values or an appropriate key. Integers and floats can be compared numerically, but integers and strings cannot be directly ordered in Python 3. A mixed-type sort can raise TypeError and may partially rearrange the list before failing. Code: nums = [30, 10.5, 20]nums.sort()print(nums)mixed = [10, \"Python\", 20]try: mixed.sort()except TypeError as e: print(type(e).__name__) Expected output: [10.5, 20, 30]TypeError"
+    },
+    {
+      "question": "What is the difference between sort and sorted?",
+      "answer": "Answer: Supplementary comparison: sort modifies an existing list and returns None. The built-in sorted function accepts an iterable and returns a new sorted list, leaving the original unchanged. Code: nums = [30, 10, 20]ordered = sorted(nums)print(nums)print(ordered) Expected output: [30, 10, 20][10, 20, 30]"
+    },
+    {
+      "question": "How does reverse differ from reverse sorting?",
+      "answer": "Answer: Reverse reverses the current order of the list in place without comparing elements. Descending sort arranges elements by their values. Reverse returns None. Code: nums = [30, 10, 20]nums.reverse()print(nums)nums.sort(reverse=True)print(nums) Expected output: [20, 10, 30][30, 20, 10]"
+    },
+    {
+      "question": "How does copy differ from assigning a list to another variable?",
+      "answer": "Answer: Assignment creates another reference to the same list. Copy creates a new outer list containing the same element references. Appending to the copied list does not append to the original. Code: a = [10, 20, 30]b = ac = a.copy()b.append(40)c.append(50)print(a)print(b)print(c)print(a is b, a is c) Expected output: [10, 20, 30, 40][10, 20, 30, 40][10, 20, 30, 50]True False"
+    },
+    {
+      "question": "Why is list copy called a shallow copy?",
+      "answer": "Answer: Supplementary clarification: a shallow copy duplicates the outer list, not the objects inside it. Nested mutable objects remain shared. A deep copy recursively copies supported nested objects. Code:\n\n```java\nimport copya = [[10, 20], [30]]b = a.copy()c = copy.deepcopy(a)b[0].append(40)print(a)print(b)print(c)\n```\n\nExpected output: [[10, 20, 40], [30]][[10, 20, 40], [30]][[10, 20], [30]]"
+    },
+    {
+      "question": "Which built-in functions can be used with lists?",
+      "answer": "Answer: Built-in functions operate on compatible objects rather than being called as list methods. Length gives the number of elements, min and max return the smallest and largest comparable values, and sum adds numeric values. Code: nums = [10, 20, 30, 40, 50]print(len(nums))print(min(nums))print(max(nums))print(sum(nums))print(sum(nums) / len(nums)) Expected output: 5105015030.0"
+    },
+    {
+      "question": "What are the important performance characteristics of Python lists?",
+      "answer": "Answer: Supplementary complexity summary for CPython: indexed access is constant time; append is amortized constant time; insertion or removal near the beginning requires shifting elements; searching by value takes linear time. A slice of k elements takes O(k) time and extra reference storage. Sorting takes O(n log n) time in the worst case. These costs help choose the right operation. Complexity summary: Operation Typical complexityIndex access O(1)Append Amortized O(1)Pop last Amortized O(1)Insert/remove middle O(n)Index/count O(n)Extend k items O(k), amortizedSlice k items O(k)Sort O(n log n), worst case"
+    }
+  ]
+}
