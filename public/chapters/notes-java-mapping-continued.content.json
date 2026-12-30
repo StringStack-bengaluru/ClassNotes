@@ -1,0 +1,123 @@
+{
+  "title": "Notes Java Mapping Continued",
+  "itemsPerPage": 2,
+  "source": "notes-java-mapping-continued.docx",
+  "items": [
+    {
+      "question": "What is a one-to-many relationship in Hibernate?",
+      "answer": "Answer: A one-to-many association connects one parent entity to multiple child entities. For example, one Student can have several Subject records. Each Subject record in this simplified model belongs to at most one Student. Hibernate maps the Java association to relational database tables. Object relationship: Student (151, Virat) | +-- Subject (101, Java) +-- Subject (102, MySQL) +-- Subject (103, Frontend)"
+    },
+    {
+      "question": "How is one-to-many different from one-to-one mapping?",
+      "answer": "Answer: A one-to-one association normally uses a single entity reference and a unique foreign key. A one-to-many association uses a collection on the parent side and allows multiple child rows to reference the same parent. If many students can study the same reusable subject, the real relationship is many-to-many; this example deliberately models subject records owned by individual students."
+    },
+    {
+      "question": "Why is a List used in the Student class?",
+      "answer": "Answer: A single Subject reference can represent only one subject. A List<Subject> can contain multiple subject references. List is an interface in java.util; ArrayList is one implementation. Generics restrict the element type at compile time. List preserves Java insertion order, but database retrieval order is not guaranteed without an explicit ordering mapping. Code:\n\n```java\nimport java.util.ArrayList;import java.util.List;List<Subject> subjects = new ArrayList<>();\n```"
+    },
+    {
+      "question": "How does using List with ArrayList demonstrate polymorphism?",
+      "answer": "Answer: The reference is declared using the List interface while the actual object is an ArrayList. This makes the code depend on an abstraction rather than a particular implementation. ArrayList holds references to objects rather than embedding the complete objects in each slot. The empty ArrayList allocates its backing storage as needed; its typical default capacity after the first addition is ten in common Java implementations."
+    },
+    {
+      "question": "What database structure represents this one-to-many association?",
+      "answer": "Answer: Create a student table with a primary key and a subject table with its own primary key and a student_id foreign key referencing student.id. The foreign key belongs on the many side because each subject row references only one student. Storing a comma-separated collection of subject IDs in a student column would make referential integrity and relational querying difficult. Expected relational structure: studentid (PK) | name151 | Viratsubjectid (PK) | name | student_id (FK)101 | Java | 151102 | MySQL | 151103 | Frontend | 151"
+    },
+    {
+      "question": "What are the responsibilities of the primary key and foreign key?",
+      "answer": "Answer: A primary key uniquely identifies a row in its own table. A foreign key references an existing key in another table and enforces referential integrity. The subject IDs are distinct, while the student_id value can repeat for every subject belonging to the same student."
+    },
+    {
+      "question": "How is the Maven project organized?",
+      "answer": "Answer: Use a Maven Java project with the two entity classes and the application entry point under src/main/java. Place the Hibernate configuration in src/main/resources so that it is available on the runtime classpath. Maven resolves dependencies declared in pom.xml. Project structure: one-to-many-demo/ pom.xml src/main/java/com/example/ Student.java Subject.java App.java src/main/resources/ hibernate.cfg.xml"
+    },
+    {
+      "question": "Which Maven dependencies are required?",
+      "answer": "Answer: Hibernate ORM supplies the persistence implementation, Jakarta Persistence defines the standard annotations, and MySQL Connector/J provides the JDBC driver. The following complete POM uses illustrative fixed compatible versions and Java 21; it is not a claim about the latest available versions. Hibernate also brings Jakarta Persistence as a transitive dependency, but it is declared explicitly here for clarity. File: pom.xml <project xmlns=\"http://maven.apache.org/POM/4.0.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd\"> <modelVersion>4.0.0</modelVersion> <groupId>com.example</groupId> <artifactId>one-to-many-demo</artifactId> <version>1.0.0</version> <properties> <maven.compiler.release>21</maven.compiler.release> </properties> <dependencies> <dependency> <groupId>org.hibernate.orm</groupId> <artifactId>hibernate-core</artifactId> <version>6.6.4.Final</version> </dependency> <dependency> <groupId>jakarta.persistence</groupId> <artifactId>jakarta.persistence-api</artifactId> <version>3.1.0</version> </dependency> <dependency> <groupId>com.mysql</groupId> <artifactId>mysql-connector-j</artifactId> <version>9.1.0</version> </dependency> </dependencies> <build> <plugins> <plugin> <groupId>org.apache.maven.plugins</groupId> <artifactId>maven-compiler-plugin</artifactId> <version>3.13.0</version> </plugin> </plugins> </build></project>"
+    },
+    {
+      "question": "How is the database prepared for Hibernate?",
+      "answer": "Answer: Create the database before starting the application. Hibernate can create the mapped tables when schema generation is enabled, but the database itself must already exist for the configured JDBC connection. Use an account with the necessary permissions. SQL: CREATE DATABASE IF NOT EXISTS one_to_many;USE one_to_many;"
+    },
+    {
+      "question": "How is the Subject entity implemented?",
+      "answer": "Answer: Subject represents one child record. The Entity annotation registers it as a persistent class, Table specifies the table name, Id identifies the primary key, and Column defines the mapped column. A public or protected no-argument constructor is required by JPA. The example assigns IDs manually. File: Subject.java\n\n```java\npackage com.example;import jakarta.persistence.*;@Entity@Table(name = \"subject\")public class Subject {    @Id    private int id;    @Column(nullable = false)    private String name;    public Subject() {    }    public Subject(int id, String name) {        this.id = id;        this.name = name;    }    public int getId() { return id; }    public void setId(int id) { this.id = id; }    public String getName() { return name; }    public void setName(String name) {        this.name = name;    }}\n```"
+    },
+    {
+      "question": "How is the Student entity mapped to multiple Subject entities?",
+      "answer": "Answer: Student contains an ID, a name and a collection of Subject references. The OneToMany annotation defines the relationship. JoinColumn specifies the foreign key in the child table. CascadeType.PERSIST propagates persistence of a new Student to its new Subject entities. The collection is initialized to avoid null references. File: Student.java\n\n```java\npackage com.example;import jakarta.persistence.*;import java.util.ArrayList;import java.util.List;@Entity@Table(name = \"student\")public class Student {    @Id    private int id;    @Column(nullable = false)    private String name;    @OneToMany(cascade = CascadeType.PERSIST)    @JoinColumn(name = \"student_id\")    private List<Subject> subjects = new ArrayList<>();    public Student() {    }    public Student(int id, String name,                   List<Subject> subjects) {        this.id = id;        this.name = name;        this.subjects = subjects;    }    public int getId() { return id; }    public void setId(int id) { this.id = id; }    public String getName() { return name; }    public void setName(String name) {        this.name = name;    }    public List<Subject> getSubjects() {        return subjects;    }    public void setSubjects(List<Subject> subjects) {        this.subjects = subjects;    }}\n```"
+    },
+    {
+      "question": "What is the purpose of @JoinColumn in this mapping?",
+      "answer": "Answer: It specifies the foreign key column that links the entities. In a unidirectional one-to-many association with a join column, the foreign key is stored in the child table, even though the annotation is declared on the parent collection. Without this annotation, a unidirectional one-to-many association normally uses a separate join table by default."
+    },
+    {
+      "question": "What is cascade propagation?",
+      "answer": "Answer: Cascade determines whether an entity operation also applies to associated entities. CascadeType.PERSIST propagates persist operations. CascadeType.ALL includes PERSIST, MERGE, REMOVE, REFRESH and DETACH. Using ALL is appropriate only if the child lifecycle is genuinely owned by the parent. It can otherwise cause unintended deletion. Cascade is separate from database ON DELETE CASCADE. Alternative mapping for owned children:\n\n```java\n@OneToMany(cascade = CascadeType.ALL)@JoinColumn(name = \"student_id\")private List<Subject> subjects = new ArrayList<>();\n```"
+    },
+    {
+      "question": "What happens if cascade persistence is not configured?",
+      "answer": "Answer: If a new Student references transient Subject objects, persisting only the Student does not automatically persist those children without cascade PERSIST or ALL. Depending on the mapping and flush operation, Hibernate can reject the association with a transient object exception. Persisting each new child explicitly before persisting the parent is an alternative. Alternative without cascade PERSIST:\n\n```java\nsession.persist(javaSubject);session.persist(mysqlSubject);session.persist(frontendSubject);session.persist(student);\n```"
+    },
+    {
+      "question": "How is Hibernate configured for the project?",
+      "answer": "Answer: The configuration contains the JDBC driver, URL, database connection properties, SQL logging and schema generation strategy. Both entity classes must be registered. The example supplies credentials separately through environment variables in the application. The update setting is useful for development but production schema changes should be managed through migrations. File: hibernate.cfg.xml <?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE hibernate-configuration PUBLIC \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\" \"http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\"><hibernate-configuration> <session-factory> <property name=\"hibernate.connection.driver_class\"> com.mysql.cj.jdbc.Driver </property> <property name=\"hibernate.connection.url\"> jdbc:mysql://localhost:3306/one_to_many </property> <property name=\"hibernate.show_sql\">true</property> <property name=\"hibernate.format_sql\">true</property> <property name=\"hibernate.hbm2ddl.auto\">update</property> <mapping class=\"com.example.Student\"/> <mapping class=\"com.example.Subject\"/> </session-factory></hibernate-configuration>"
+    },
+    {
+      "question": "How are the three Subject objects associated with a Student object?",
+      "answer": "Answer: Create three Subject objects using the same Subject class. Add the references to an ArrayList, then pass the collection to the Student constructor or setter. This establishes the object relationship before any database operation takes place. Code:\n\n```java\nSubject javaSubject = new Subject(101, \"Java\");Subject mysqlSubject = new Subject(102, \"MySQL\");Subject frontendSubject = new Subject(103, \"Frontend\");List<Subject> subjects = new ArrayList<>();subjects.add(javaSubject);subjects.add(mysqlSubject);subjects.add(frontendSubject);Student student = new Student(151, \"Virat\", subjects);\n```"
+    },
+    {
+      "question": "What is the role of Configuration, SessionFactory, Session and Transaction?",
+      "answer": "Answer: Configuration reads Hibernate settings and entity mappings. SessionFactory is a heavyweight, reusable factory for sessions. Session represents a persistence context and is used for entity operations. Transaction groups database operations into a unit of work that can be committed or rolled back. Close the session and factory when no longer required."
+    },
+    {
+      "question": "How is the complete one-to-many persistence application implemented?",
+      "answer": "Answer: The application creates the student and three subjects, starts a transaction, persists the parent and commits. Cascade PERSIST saves the associated children. If any operation fails, rollback is attempted before the exception is propagated. Set DB_USER and DB_PASSWORD in the runtime environment before executing App.java. Run this insert example against a fresh database or use unused IDs. File: App.java\n\n```java\npackage com.example;import java.util.ArrayList;import java.util.List;import org.hibernate.Session;import org.hibernate.SessionFactory;import org.hibernate.Transaction;import org.hibernate.cfg.Configuration;public class App {    public static void main(String[] args) {        Configuration cfg = new Configuration().configure();        cfg.setProperty(\"hibernate.connection.username\",                        System.getenv(\"DB_USER\"));        cfg.setProperty(\"hibernate.connection.password\",                        System.getenv(\"DB_PASSWORD\"));        try (SessionFactory factory = cfg.buildSessionFactory();             Session session = factory.openSession()) {            Transaction tx = session.beginTransaction();            try {                List<Subject> subjects = new ArrayList<>();                subjects.add(new Subject(101, \"Java\"));                subjects.add(new Subject(102, \"MySQL\"));                subjects.add(new Subject(103, \"Frontend\"));                Student student =                    new Student(151, \"Virat\", subjects);                session.persist(student);                tx.commit();                System.out.println(\"Student and subjects saved.\");            } catch (RuntimeException e) {                if (tx.isActive()) {                    try {                        tx.rollback();                    } catch (RuntimeException rollbackError) {                        e.addSuppressed(rollbackError);                    }                }                throw e;            }        }    }}\n```\n\nExpected output: Student and subjects saved."
+    },
+    {
+      "question": "What SQL operations does Hibernate perform internally?",
+      "answer": "Answer: Hibernate translates the persistence operations into SQL statements through JDBC. It inserts the Student and Subject rows and establishes the foreign key values. Depending on the Hibernate version and mapping, separate UPDATE statements may set student_id after INSERT statements. The following illustrates the final database state rather than an exact SQL log. SQL verification: SELECT id, name FROM student ORDER BY id;SELECT id, name, student_id FROM subject ORDER BY id; Expected output: id | name151 | Viratid | name | student_id101 | Java | 151102 | MySQL | 151103 | Frontend | 151"
+    },
+    {
+      "question": "How can the relationship be retrieved using SQL?",
+      "answer": "Answer: Join the primary key of student with the student_id foreign key in subject. The result contains one row per matching subject. A LEFT JOIN would also retain students with no subjects. SQL:\n\n```java\nSELECT s.name AS student_name, t.name AS subject_nameFROM student sJOIN subject t ON t.student_id = s.idWHERE s.id = 151ORDER BY t.id;\n```\n\nExpected output: student_name | subject_nameVirat | JavaVirat | MySQLVirat | Frontend"
+    },
+    {
+      "question": "How can Hibernate retrieve a Student and its associated subjects?",
+      "answer": "Answer: Use find with the entity class and primary key. If no matching student exists, find returns null. Access the collection while the session is open, because OneToMany uses lazy fetching by default. This example belongs inside an active session and transaction. Code: Student student = session.find(Student.class, 151);if (student != null) { System.out.println(student.getName()); for (Subject subject : student.getSubjects()) { System.out.println(subject.getName()); }} Expected output: ViratJavaMySQLFrontend The order of subjects shown is illustrative; use an explicit order mapping when order is required."
+    },
+    {
+      "question": "How can an existing Student be updated using dirty checking?",
+      "answer": "Answer: Retrieve the entity within an active transaction. Modify its persistent field through a setter. Hibernate detects changes to managed entities and synchronizes them with the database during flush. The transaction commit makes the update durable. Code: Student student = session.find(Student.class, 151);if (student != null) { student.setName(\"Virat Kumar\");}// Commit the active transaction after the change."
+    },
+    {
+      "question": "How does many-to-one mapping represent the reverse relationship?",
+      "answer": "Answer: Supplementary example: many Subject records can refer to one Student. A ManyToOne association is declared in Subject using the same foreign key. If both navigation directions are needed, make the association bidirectional by declaring mappedBy on Student and updating both references in Java. This is an alternative to the earlier unidirectional mapping, not an additional mapping of the same column. Code:\n\n```java\n// In Subject.java (alternative mapping)@ManyToOne(fetch = FetchType.LAZY)@JoinColumn(name = \"student_id\")private Student student;// In Student.java (alternative mapping)@OneToMany(mappedBy = \"student\",           cascade = CascadeType.PERSIST)private List<Subject> subjects = new ArrayList<>();\n```"
+    },
+    {
+      "question": "How should both sides of a bidirectional association be maintained?",
+      "answer": "Answer: The child owns the foreign key through its ManyToOne field. The parent collection is the inverse side. A helper method keeps the two Java references consistent. This supplemental example assumes Subject has a setStudent setter and replaces the original mapping. Code:\n\n```java\npublic void addSubject(Subject subject) {    subjects.add(subject);    subject.setStudent(this);}\n```"
+    },
+    {
+      "question": "When is many-to-many mapping more appropriate?",
+      "answer": "Answer: In a real course catalogue, many students may enroll in the same subject, and each student may enroll in many subjects. A junction table stores the two foreign keys. Hibernate can map it with ManyToMany and JoinTable, or with a separate Enrollment entity when additional attributes such as enrollment date are needed. This is a supplementary introduction. Relational model: student(id, name)subject(id, name)enrollment(student_id, subject_id)Primary key: (student_id, subject_id)Foreign keys: student_id -> student.id subject_id -> subject.id"
+    },
+    {
+      "question": "What is the difference between lazy and eager fetching?",
+      "answer": "Answer: Supplementary explanation: lazy fetching loads associated data when required, whereas eager fetching requires the association to be available when the entity is loaded. OneToMany is lazy by default; ManyToOne is eager by default in JPA. Eager fetching does not necessarily mean a single SQL join. A fetch join can retrieve selected relationships for a particular query and help avoid unnecessary additional queries. HQL example:\n\n```java\nList<Student> students = session.createQuery(    \"select distinct s from Student s \" +    \"left join fetch s.subjects\", Student.class).getResultList();\n```"
+    },
+    {
+      "question": "What are common errors in this application and how are they resolved?",
+      "answer": "Answer: An unknown entity or class-loading error requires checking the fully qualified mapping class names, package declarations and dependencies. A connection error requires checking the database name, service, JDBC URL and credentials. Duplicate primary keys occur when the same manually assigned IDs are inserted again. Transient object errors require cascading persistence or explicitly persisting children. LazyInitializationException can occur when an uninitialized collection is accessed after the session closes."
+    },
+    {
+      "question": "How does Hibernate simplify one-to-many mapping compared with JDBC?",
+      "answer": "Answer: With JDBC, the application explicitly manages SQL, foreign key assignments, statement execution and row-to-object conversion. Hibernate handles these tasks using entity metadata and association mappings, while still communicating with the database through JDBC. Developers remain responsible for correct cardinality, constraints, transaction boundaries, cascade policy and query performance."
+    },
+    {
+      "question": "What is the recommended workflow for implementing one-to-many mapping?",
+      "answer": "Answer: Define the business relationship and choose the correct cardinality. Create the entity classes with identifiers and constructors, map the collection and foreign key, configure Hibernate, build the object relationship, persist within a transaction, and verify the database rows. Use suitable cascade rules and close resources. The example configuration and database outputs are illustrative and require a running MySQL instance to validate end to end."
+    }
+  ]
+}
