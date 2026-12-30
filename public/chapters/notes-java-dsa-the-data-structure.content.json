@@ -1,0 +1,115 @@
+{
+  "title": "Notes Java Dsa The Data Structure",
+  "itemsPerPage": 2,
+  "source": "notes-java-dsa-the-data-structure.docx",
+  "items": [
+    {
+      "question": "How can an array store different types of data in Java?",
+      "answer": "Answer: An int array can store only integer primitive values. An Object array can store references to objects of different classes because Object is the superclass of all Java classes. Primitive values are automatically boxed into wrapper objects when assigned to an Object reference. Program (Main.java):\n\n```java\nimport java.util.Arrays;public class Main {    public static void main(String[] args) {        Object[] data = {100, 3.14, true, \"Java\"};        System.out.println(Arrays.toString(data));        for (Object value : data) {            System.out.println(value.getClass().getSimpleName());        }    }}\n```\n\nExpected output: [100, 3.14, true, Java]IntegerDoubleBooleanString"
+    },
+    {
+      "question": "What are wrapper classes and autoboxing?",
+      "answer": "Answer: Wrapper classes represent primitive values as objects. Integer wraps int, Double wraps double, Boolean wraps boolean, and Character wraps char. Autoboxing converts a primitive into its corresponding wrapper automatically. Unboxing converts a wrapper back into a primitive. A null wrapper cannot be unboxed safely. Code: Object value = 100; // int becomes IntegerInteger number = 20; // autoboxingint result = number; // unboxing"
+    },
+    {
+      "question": "How can insertion, updating and deletion work in an Object array?",
+      "answer": "Answer: The index remains an int, but the value parameter can have type Object. Insertion and updating assign the reference at a valid index. Assigning null clears a slot; it does not shorten the array or shift other elements. A logical size or occupancy marker is needed when null itself is a valid stored value. Program (Main.java):\n\n```java\nimport java.util.Arrays;public class Main {    public static void main(String[] args) {        Object[] data = new Object[3];        data[0] = 100;        data[1] = 3.14;        data[2] = true;        System.out.println(Arrays.toString(data));        data[1] = \"Java\";        data[0] = null;        System.out.println(Arrays.toString(data));    }}\n```\n\nExpected output: [100, 3.14, true][null, Java, true]"
+    },
+    {
+      "question": "Why does Scanner.nextInt() fail when the input is a decimal?",
+      "answer": "Answer: Scanner reads input as tokens, normally separated by whitespace. nextInt accepts a token that represents an integer. If the next token is a decimal or nonnumeric word, it throws InputMismatchException. The invalid token is not consumed by the failed conversion. There is no nextObject method that automatically chooses a Java data type."
+    },
+    {
+      "question": "How can Scanner read different types of input safely?",
+      "answer": "Answer: Use hasNextInt, hasNextDouble and hasNextBoolean to examine the next token without consuming it. Read the token using the appropriate next method. Otherwise, read it as a String. The order of these checks matters because a whole number can also be accepted as a double. This example uses US numeric formatting and whitespace-separated tokens. Program (Main.java):\n\n```java\nimport java.util.Scanner;import java.util.Locale;public class Main {    public static void main(String[] args) {        Scanner sc = new Scanner(System.in);        sc.useLocale(Locale.US);        Object[] data = new Object[4];        for (int i = 0; i < data.length; i++) {            if (sc.hasNextInt()) {                data[i] = sc.nextInt();            } else if (sc.hasNextDouble()) {                data[i] = sc.nextDouble();            } else if (sc.hasNextBoolean()) {                data[i] = sc.nextBoolean();            } else if (sc.hasNext()) {                data[i] = sc.next();            } else {                break;            }        }        for (Object item : data) {            if (item != null) {                System.out.println(item + \" : \"                    + item.getClass().getSimpleName());            }        }        sc.close();    }}\n```\n\nSample input: 100 3.14 true Java Expected output: 100 : Integer3.14 : Doubletrue : BooleanJava : String"
+    },
+    {
+      "question": "What is a stack data structure?",
+      "answer": "Answer: A stack is a linear abstract data type that follows Last In, First Out (LIFO). Insertion and removal occur at the same end, called the top. Like a stack of books, the last book placed on top is the first book removed. An array or a linked list can be used to implement this behavior. Stack representation: Push / Pop | v +-------+Top --> | 300 | +-------+ | 200 | +-------+Bottom | 100 | +-------+Removal order: 300, 200, 100"
+    },
+    {
+      "question": "How does an array become a stack?",
+      "answer": "Answer: An ordinary array allows indexed access to any valid location. A stack implementation restricts public access to operations that obey LIFO. Keep the backing array private and expose methods such as push, pop, peek and display. The physical orientation of the array does not matter; the rules of access determine stack behavior."
+    },
+    {
+      "question": "What are the main operations of a stack?",
+      "answer": "Answer: Push inserts an element at the top. Pop removes and returns the top element. Peek reads the top element without removing it. Display shows active elements without modifying the stack. isEmpty and isFull check the state of a fixed-capacity stack."
+    },
+    {
+      "question": "How is an array-based stack created using a constructor?",
+      "answer": "Answer: The constructor receives the required capacity, validates that it is positive, allocates an integer array and initializes top to -1. Throwing IllegalArgumentException for invalid capacity prevents an unusable object from being created. The array length is the capacity, not the number of currently stored elements. Code:\n\n```java\nclass IntStack {    private final int[] data;    private int top = -1;    public IntStack(int capacity) {        if (capacity <= 0) {            throw new IllegalArgumentException(                \"Capacity must be positive\");        }        data = new int[capacity];    }}\n```"
+    },
+    {
+      "question": "Why is top initialized to -1?",
+      "answer": "Answer: Array indices start at zero. The value -1 represents the absence of any valid top element. After the first push, top becomes zero. At all times, the active elements are at indices zero through top, and the number of elements is top plus one. Initial state: Capacity: 5Index: 0 1 2 3 4Data: [ ] [ ] [ ] [ ] [ ]Top: -1Logical size: 0"
+    },
+    {
+      "question": "How can a stack determine whether it is empty or full?",
+      "answer": "Answer: A stack is empty when top equals -1. It is full when top equals capacity minus one. These checks must occur before pop and push respectively. A fixed-capacity stack cannot accept additional elements while full. Code:\n\n```java\npublic boolean isEmpty() {    return top == -1;}public boolean isFull() {    return top == data.length - 1;}public int size() {    return top + 1;}\n```"
+    },
+    {
+      "question": "What is the algorithm for the push operation?",
+      "answer": "Answer: Check whether the stack is full. If it is full, report overflow without changing the stack. Otherwise, increment top and store the incoming value at that index. Incrementing first is necessary because top initially equals -1. Algorithm: PUSH(value): IF top == capacity - 1: REPORT overflow RETURN END IF top = top + 1 data[top] = value Code:\n\n```java\npublic void push(int value) {    if (isFull()) {        throw new IllegalStateException(\"Stack overflow\");    }    data[++top] = value;}\n```"
+    },
+    {
+      "question": "How does push work step by step for a stack of capacity five?",
+      "answer": "Answer: Starting from an empty stack, each successful push advances top by one position. After inserting five values, top is four. A sixth push must be rejected before accessing index five. Dry run: Operation Active elements (bottom to top) TopInitial [] -1Push 100 [100] 0Push 200 [100, 200] 1Push 300 [100, 200, 300] 2Push 400 [100, 200, 300, 400] 3Push 500 [100, 200, 300, 400, 500] 4Push 600 Overflow; stack unchanged 4"
+    },
+    {
+      "question": "What is stack overflow in an array-based stack?",
+      "answer": "Answer: Stack overflow occurs when an insertion is attempted on a full fixed-capacity stack. It is a capacity violation in this data structure. It is not the same as the JVM StackOverflowError caused by exhausting the method call stack, for example during uncontrolled recursion."
+    },
+    {
+      "question": "What is the algorithm for the pop operation?",
+      "answer": "Answer: First check whether the stack is empty. If empty, report underflow. Otherwise, obtain the element at top, decrease top by one and return the removed value. Returning the value lets the caller decide how to use or display it. Algorithm: POP(): IF top == -1: REPORT underflow RETURN failure END IF value = data[top] top = top - 1 RETURN value Code:\n\n```java\npublic int pop() {    if (isEmpty()) {        throw new java.util.NoSuchElementException(            \"Stack underflow\");    }    return data[top--];}\n```"
+    },
+    {
+      "question": "Is it necessary to assign zero to a popped integer array slot?",
+      "answer": "Answer: No. Decreasing top logically removes the element. Values above top are no longer part of the stack, and the next push can overwrite them. Zero is also a legitimate integer value, so it cannot be used to identify an empty slot. For an Object array, clearing the removed reference to null is useful to avoid retaining objects unnecessarily. Logical removal: Before pop: data = [100, 200, 300, 400] top = 3Pop returns 400.After pop: data = [100, 200, 300, 400] top = 2Active stack = [100, 200, 300]Push 600: data = [100, 200, 300, 600] top = 3"
+    },
+    {
+      "question": "What is stack underflow?",
+      "answer": "Answer: Underflow occurs when a pop or peek is attempted on an empty stack. Because top is -1, accessing the backing array at that index would cause an ArrayIndexOutOfBoundsException. An explicit empty-state check prevents that access and provides a meaningful error."
+    },
+    {
+      "question": "How can the elements of a stack be displayed?",
+      "answer": "Answer: Start at top and move backward to index zero. This prints the newest element first. Use a separate loop variable so that the value of top remains unchanged. If the stack is empty, display an appropriate message. Code:\n\n```java\npublic void display() {    if (isEmpty()) {        System.out.println(\"Stack is empty\");        return;    }    for (int i = top; i >= 0; i--) {        System.out.println(data[i]);    }}\n```"
+    },
+    {
+      "question": "How does peek differ from pop?",
+      "answer": "Answer: Peek returns the top value without decreasing top. Pop returns that value and decreases top. Both require a nonempty stack. Peek is useful when an algorithm needs to inspect the top before deciding whether to remove it. Code:\n\n```java\npublic int peek() {    if (isEmpty()) {        throw new java.util.NoSuchElementException(            \"Stack is empty\");    }    return data[top];}\n```"
+    },
+    {
+      "question": "How can a complete menu-driven stack application be implemented?",
+      "answer": "Answer: Separate the data structure from console input. IntStack manages its private array and validates operations. Main reads the capacity, displays a menu, accepts a choice and calls the required method. This reconstructed implementation also handles invalid numeric input and adds peek and size as useful operations. Program (Main.java):\n\n```java\nimport java.util.Scanner;import java.util.NoSuchElementException;import java.util.Arrays;class IntStack {    private final int[] data;    private int top = -1;    public IntStack(int capacity) {        if (capacity <= 0) {            throw new IllegalArgumentException(                \"Capacity must be positive\");        }        data = new int[capacity];    }    public boolean isEmpty() {        return top == -1;    }    public boolean isFull() {        return top == data.length - 1;    }    public int size() {        return top + 1;    }    public void push(int value) {        if (isFull()) {            throw new IllegalStateException(\"Stack overflow\");        }        data[++top] = value;    }    public int pop() {        if (isEmpty()) {            throw new NoSuchElementException(\"Stack underflow\");        }        return data[top--];    }    public int peek() {        if (isEmpty()) {            throw new NoSuchElementException(\"Stack is empty\");        }        return data[top];    }    public void display() {        if (isEmpty()) {            System.out.println(\"Stack is empty\");            return;        }        for (int i = top; i >= 0; i--) {            System.out.println(data[i]);        }    }    @Override    public String toString() {        return Arrays.toString(Arrays.copyOf(data, size()));    }}public class Main {    public static void main(String[] args) {        try (Scanner sc = new Scanner(System.in)) {            System.out.println(\"Enter stack capacity:\");            if (!sc.hasNextInt()) {                System.out.println(\"Invalid capacity\");                return;            }            int capacity = sc.nextInt();            if (capacity <= 0) {                System.out.println(\"Capacity must be positive\");                return;            }            IntStack stack = new IntStack(capacity);            System.out.println(\"1.Push 2.Pop 3.Display\");            System.out.println(\"4.Peek 5.Size 6.Exit\");            while (sc.hasNext()) {                if (!sc.hasNextInt()) {                    sc.next();                    System.out.println(\"Invalid choice\");                    continue;                }                int choice = sc.nextInt();                if (choice == 6) {                    System.out.println(\"Exiting\");                    break;                }                try {                    switch (choice) {                        case 1:                            System.out.println(\"Enter value:\");                            if (!sc.hasNextInt()) {                                if (sc.hasNext()) sc.next();                                System.out.println(\"Invalid value\");                                break;                            }                            stack.push(sc.nextInt());                            System.out.println(\"Pushed\");                            break;                        case 2:                            System.out.println(\"Popped: \"                                + stack.pop());                            break;                        case 3:                            stack.display();                            break;                        case 4:                            System.out.println(\"Top: \"                                + stack.peek());                            break;                        case 5:                            System.out.println(\"Size: \"                                + stack.size());                            break;                        default:                            System.out.println(\"Invalid choice\");                    }                } catch (IllegalStateException |                         NoSuchElementException e) {                    System.out.println(e.getMessage());                }            }        }    }}\n```\n\nSample input: 31 1001 2001 3001 400345222236 Expected output: Enter stack capacity:1.Push 2.Pop 3.Display4.Peek 5.Size 6.ExitEnter value:PushedEnter value:PushedEnter value:PushedEnter value:Stack overflow300200100Top: 300Size: 3Popped: 300Popped: 200Popped: 100Stack underflowStack is emptyExiting Sample input: 0 Expected output: Enter stack capacity:Capacity must be positive Sample input: 11 abc1 0426 Expected output: Enter stack capacity:1.Push 2.Pop 3.Display4.Peek 5.Size 6.ExitEnter value:Invalid valueEnter value:PushedTop: 0Popped: 0Exiting"
+    },
+    {
+      "question": "How can toString be overridden to print a stack object?",
+      "answer": "Answer: Printing an object reference calls its toString method (unless the reference is null). Override toString to include only active elements, not all allocated slots. Arrays.copyOf creates a new array containing the active prefix, and Arrays.toString formats it from bottom to top. The display method instead prints top to bottom. Code:\n\n```java\n@Overridepublic String toString() {    return Arrays.toString(Arrays.copyOf(data, top + 1));}\n```"
+    },
+    {
+      "question": "What is the difference between stack capacity and logical size?",
+      "answer": "Answer: Capacity is the total number of slots allocated in the array. Logical size is the number of active elements. For capacity five, after three pushes and one pop, the capacity remains five and the size becomes two. A fixed-size stack does not shrink or expand its array automatically."
+    },
+    {
+      "question": "What is the time and space complexity of an array-based stack?",
+      "answer": "Answer: Push, pop, peek, isEmpty, isFull and size take O(1) time because they use a fixed number of operations. Display and toString take O(n) time for n active elements. A stack of capacity c uses O(c) storage even when empty. A dynamically resized implementation may have occasional O(n) pushes but amortized O(1) insertion with suitable growth."
+    },
+    {
+      "question": "How is the built-in Stack class used in Java?",
+      "answer": "Answer: The java.util.Stack class provides push, pop, peek, empty and search. It is a generic class, so Stack<Integer> restricts the element type to Integer. Unlike the fixed-capacity example, it grows as needed. The following example shows the same LIFO behavior. Program (Main.java):\n\n```java\nimport java.util.Stack;public class Main {    public static void main(String[] args) {        Stack<Integer> stack = new Stack<>();        stack.push(100);        stack.push(200);        stack.push(300);        stack.push(400);        System.out.println(stack);        System.out.println(stack.peek());        System.out.println(stack.pop());        System.out.println(stack);        System.out.println(stack.size());        System.out.println(stack.empty());    }}\n```\n\nExpected output: [100, 200, 300, 400]400400[100, 200, 300]3false"
+    },
+    {
+      "question": "What other operations are available in the built-in Stack class?",
+      "answer": "Answer: The size method returns the element count. The contains method tests membership. The search method returns the one-based distance from the top to the nearest matching element, or -1 if absent. Inherited list operations exist, but arbitrary indexed changes should be avoided when using a stack as a LIFO structure. Program (Main.java):\n\n```java\nimport java.util.Stack;public class Main {    public static void main(String[] args) {        Stack<Integer> stack = new Stack<>();        stack.push(100);        stack.push(200);        stack.push(300);        System.out.println(stack.contains(200));        System.out.println(stack.search(300));        System.out.println(stack.search(100));        System.out.println(stack.search(900));    }}\n```\n\nExpected output: true13-1"
+    },
+    {
+      "question": "What is the difference between implementing a stack and using a library stack?",
+      "answer": "Answer: Implementing a stack demonstrates the backing array, top index, boundaries and algorithms. Using a library stack lets the programmer focus on solving problems that require LIFO behavior. As an additional modern Java practice, Deque with ArrayDeque is generally preferred over the older Stack class when implementing a stack through the standard library. ArrayDeque does not permit null elements. Program (Main.java):\n\n```java\nimport java.util.ArrayDeque;import java.util.Deque;public class Main {    public static void main(String[] args) {        Deque<Integer> stack = new ArrayDeque<>();        stack.push(100);        stack.push(200);        System.out.println(stack.peek());        System.out.println(stack.pop());        System.out.println(stack.pop());        System.out.println(stack.isEmpty());    }}\n```\n\nExpected output: 200200100true"
+    },
+    {
+      "question": "Where are stacks used in programming?",
+      "answer": "Answer: Stacks are used in method call management, undo operations, expression evaluation, bracket matching, depth-first traversal and backtracking. A stack is suitable whenever the most recently added pending item must be processed first. Queues instead normally follow first in, first out. Both abstractions can be implemented using arrays or linked lists."
+    }
+  ]
+}
