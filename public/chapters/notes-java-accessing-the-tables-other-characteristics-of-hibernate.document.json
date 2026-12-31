@@ -1,0 +1,3931 @@
+{
+  "title": "Notes Java Accessing The Tables Other Characteristics Of Hibernate",
+  "mode": "document",
+  "source": "notes-java-accessing-the-tables-other-characteristics-of-hibernate.docx",
+  "pageCount": 10,
+  "blocks": [
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. What is a many-to-many relationship in Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A many-to-many relationship exists when each entity can be associated with multiple entities of another type, and each of those entities can also be associated with multiple entities of the first type. For example, a student can study several subjects, and a subject can be studied by several students.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Object relationship:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Virat (151)  ---> Java (161), MySQL (162)\nRahul (152)  ---> Java (161), JavaScript (163)\nRohit (153)  ---> MySQL (162), JavaScript (163)"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. How does many-to-many differ from one-to-many?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "In one-to-many, each child belongs to at most one parent in that association. In many-to-many, the same child can be associated with several parents. Java and MySQL are shared subjects, so their rows must not be duplicated for every student.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. Why is a join table required for many-to-many mapping?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A relational column should represent a single value, not a comma-separated list of foreign keys. A join table records one association per row and contains foreign keys to both entity tables. This represents the relationship without repeating student or subject details.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Database relationship:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "student                 student_subject       subject\nid (PK) <------------ student_id (FK)\nname                   subject_id (FK) ------> id (PK)\n                                               name\n\nRecommended unique pair: (student_id, subject_id)"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. How are collections used to represent many-to-many associations in Java?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A List<Subject> stores references to multiple Subject objects. ArrayList implements List, allowing a collection to grow dynamically. Using the interface type reduces dependency on a particular implementation. Lists permit duplicates; a Set is often more suitable for unique enrollments. A list preserves Java insertion order, but persistence order is not guaranteed unless explicitly mapped or queried.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "List<Subject> subjects = new ArrayList<>();\nsubjects.add(javaSubject);\nsubjects.add(mysqlSubject);"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. What is a unidirectional many-to-many association?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "A unidirectional association is navigable from only one entity in Java. Student contains a collection of Subject objects, while Subject contains only its own fields. The database still supports looking up students from subjects through the join table. A reverse collection is not required for many-to-many cardinality.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. What files are required for a standalone Hibernate Maven project?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Maven configuration declares the dependencies, the Hibernate XML file specifies database settings and registered entities, and Java classes define the objects and execute the operations. This example uses fixed illustrative dependency versions, not necessarily the newest releases.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Project structure:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "many-to-many-demo/\n  pom.xml\n  src/main/java/com/example/\n    Student.java\n    Subject.java\n    App.java\n  src/main/resources/\n    hibernate.cfg.xml"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. How are Maven dependencies configured for Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Hibernate ORM provides entity mapping and session operations. Jakarta Persistence defines standard annotations and APIs. MySQL Connector/J provides JDBC communication with MySQL. Hibernate also brings Jakarta Persistence transitively; declaring the compatible API explicitly is optional.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "pom.xml:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "<project xmlns=\"http://maven.apache.org/POM/4.0.0\"\n         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n         xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0\n         https://maven.apache.org/xsd/maven-4.0.0.xsd\">\n    <modelVersion>4.0.0</modelVersion>\n    <groupId>com.example</groupId>\n    <artifactId>many-to-many-demo</artifactId>\n    <version>1.0.0</version>\n    <properties>\n        <maven.compiler.release>21</maven.compiler.release>\n    </properties>\n    <dependencies>\n        <dependency>\n            <groupId>org.hibernate.orm</groupId>\n            <artifactId>hibernate-core</artifactId>\n            <version>6.6.4.Final</version>\n        </dependency>\n        <dependency>\n            <groupId>jakarta.persistence</groupId>\n            <artifactId>jakarta.persistence-api</artifactId>\n            <version>3.1.0</version>\n        </dependency>\n        <dependency>\n            <groupId>com.mysql</groupId>\n            <artifactId>mysql-connector-j</artifactId>\n            <version>9.1.0</version>\n        </dependency>\n    </dependencies>\n    <build>\n        <plugins>\n            <plugin>\n                <groupId>org.apache.maven.plugins</groupId>\n                <artifactId>maven-compiler-plugin</artifactId>\n                <version>3.13.0</version>\n            </plugin>\n        </plugins>\n    </build>\n</project>"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. How is the database prepared for the application?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create a separate schema for the demonstration. Hibernate can create or update the mapped tables when schema generation is enabled. The database account needs appropriate permissions. Use controlled schema migrations instead of automatic updates in production.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "CREATE DATABASE IF NOT EXISTS many_to_many;\nUSE many_to_many;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. How is the Subject entity defined?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Subject represents a reusable subject with a manually assigned identifier and a name. The entity has a public or protected no-argument constructor for the persistence provider and a parameterized constructor for convenient initialization.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Subject.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "package com.example;\n\nimport jakarta.persistence.*;\n\n@Entity\n@Table(name = \"subject\")\npublic class Subject {\n    @Id\n    private int id;\n\n    @Column(nullable = false)\n    private String name;\n\n    public Subject() {\n    }\n\n    public Subject(int id, String name) {\n        this.id = id;\n        this.name = name;\n    }\n\n    public int getId() { return id; }\n    public void setId(int id) { this.id = id; }\n    public String getName() { return name; }\n    public void setName(String name) {\n        this.name = name;\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. How is the Student entity mapped to multiple subjects?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The Student entity is the owning side. Its collection is mapped using @ManyToMany and @JoinTable. The cascade is limited to PERSIST, so new subjects may be saved along with the student without cascading deletion of shared subjects.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Student.java:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "package com.example;\n\nimport jakarta.persistence.*;\nimport java.util.ArrayList;\nimport java.util.List;\n\n@Entity\n@Table(name = \"student\")\npublic class Student {\n    @Id\n    private int id;\n\n    @Column(nullable = false)\n    private String name;\n\n    @ManyToMany(cascade = CascadeType.PERSIST,\n                fetch = FetchType.LAZY)\n    @JoinTable(name = \"student_subject\",\n        joinColumns = @JoinColumn(name = \"student_id\"),\n        inverseJoinColumns = @JoinColumn(name = \"subject_id\"),\n        uniqueConstraints = @UniqueConstraint(\n            columnNames = {\"student_id\", \"subject_id\"}))\n    private List<Subject> subjects = new ArrayList<>();\n\n    public Student() { }\n\n    public Student(int id, String name,\n                   List<Subject> subjects) {\n        this.id = id;\n        this.name = name;\n        this.subjects.addAll(subjects);\n    }\n\n    public int getId() { return id; }\n    public String getName() { return name; }\n    public void setName(String name) {\n        this.name = name;\n    }\n    public List<Subject> getSubjects() {\n        return subjects;\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "11. What is the purpose of @JoinTable, joinColumns and inverseJoinColumns?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "@JoinTable names the association table. The joinColumns attribute describes foreign keys referencing the owning entity, Student. The inverseJoinColumns attribute describes foreign keys referencing the associated entity, Subject. They are not two independent relationship annotations; both are attributes of @JoinTable. By default, the referenced columns are the primary keys of their respective entities.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "@JoinTable(name = \"student_subject\",\n    joinColumns = @JoinColumn(name = \"student_id\"),\n    inverseJoinColumns = @JoinColumn(name = \"subject_id\"))"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "12. Why should CascadeType.ALL be avoided for shared subjects?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "ALL includes PERSIST, MERGE, REMOVE, REFRESH and DETACH. Cascading REMOVE from a student to shared subjects may attempt to delete subjects still used by other students, causing constraint failures or unintended data loss. Use PERSIST when creating new associated subjects, or explicitly persist them. Deleting a student should remove its associations, not shared subject records.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "13. How is Hibernate configured for the many-to-many project?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The configuration file is placed in src/main/resources. The connection URL points to the demonstration schema. Both entity classes must be registered. The sample uses environment variables for credentials in the application and update for development schema generation.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "hibernate.cfg.xml:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE hibernate-configuration PUBLIC\n    \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\"\n    \"http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\">\n<hibernate-configuration>\n    <session-factory>\n        <property name=\"hibernate.connection.driver_class\">\n            com.mysql.cj.jdbc.Driver\n        </property>\n        <property name=\"hibernate.connection.url\">\n            jdbc:mysql://localhost:3306/many_to_many\n        </property>\n        <property name=\"hibernate.show_sql\">true</property>\n        <property name=\"hibernate.format_sql\">true</property>\n        <property name=\"hibernate.hbm2ddl.auto\">update</property>\n        <mapping class=\"com.example.Student\"/>\n        <mapping class=\"com.example.Subject\"/>\n    </session-factory>\n</hibernate-configuration>"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "14. How can three students share the same three Subject objects?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Create each Subject object once and reuse those references when constructing the three Student objects. Each student has its own collection. Persisting the students in one session cascades to their new subjects. Once a subject is managed in that session, persisting it again does not create a second row for that same managed object.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Complete App.java (run on an empty schema):",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "package com.example;\n\nimport java.util.List;\nimport org.hibernate.Session;\nimport org.hibernate.SessionFactory;\nimport org.hibernate.Transaction;\nimport org.hibernate.cfg.Configuration;\n\npublic class App {\n    public static void main(String[] args) {\n        Configuration cfg = new Configuration().configure();\n        cfg.setProperty(\"hibernate.connection.username\",\n            System.getenv(\"DB_USER\"));\n        cfg.setProperty(\"hibernate.connection.password\",\n            System.getenv(\"DB_PASSWORD\"));\n\n        try (SessionFactory factory = cfg.buildSessionFactory()) {\n            try (Session session = factory.openSession()) {\n                Transaction tx = session.beginTransaction();\n                try {\n                    Subject java = new Subject(161, \"Java\");\n                    Subject mysql = new Subject(162, \"MySQL\");\n                    Subject js = new Subject(163, \"JavaScript\");\n\n                    Student virat = new Student(151, \"Virat\",\n                        List.of(java, mysql));\n                    Student rahul = new Student(152, \"Rahul\",\n                        List.of(java, js));\n                    Student rohit = new Student(153, \"Rohit\",\n                        List.of(mysql, js));\n\n                    session.persist(virat);\n                    session.persist(rahul);\n                    session.persist(rohit);\n                    tx.commit();\n                    System.out.println(\"Students saved.\");\n                } catch (RuntimeException ex) {\n                    if (tx.isActive()) {\n                        try { tx.rollback(); }\n                        catch (RuntimeException rollbackError) {\n                            ex.addSuppressed(rollbackError);\n                        }\n                    }\n                    throw ex;\n                }\n            }\n        }\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Students saved."
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "15. What records are stored after the transaction is committed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Three student records, three subject records and six association records are stored. The database tables can be inspected using SELECT queries. The following results assume the sample is executed once on an empty schema; generated SQL and log formatting may vary.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT id, name FROM student ORDER BY id;\nSELECT id, name FROM subject ORDER BY id;\nSELECT student_id, subject_id\nFROM student_subject\nORDER BY student_id, subject_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "student\nid  | name\n151 | Virat\n152 | Rahul\n153 | Rohit\n\nsubject\nid  | name\n161 | Java\n162 | MySQL\n163 | JavaScript\n\nstudent_subject\nstudent_id | subject_id\n151        | 161\n151        | 162\n152        | 161\n152        | 163\n153        | 162\n153        | 163"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "16. How can the student names and their subject names be retrieved using SQL?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Join the student table to student_subject using the student identifier, then join subject using the subject identifier. Ordering the result makes the output deterministic.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT s.name AS student_name, t.name AS subject_name\nFROM student s\nJOIN student_subject ss ON ss.student_id = s.id\nJOIN subject t ON t.id = ss.subject_id\nORDER BY s.id, t.id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "student_name | subject_name\nVirat        | Java\nVirat        | MySQL\nRahul        | Java\nRahul        | JavaScript\nRohit        | MySQL\nRohit        | JavaScript"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "17. How can existing subjects be reused in a later transaction?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Do not create new transient Subject objects with identifiers that already exist. Find the existing subjects in the current session, then associate those managed objects with a new student. This avoids attempting duplicate primary-key inserts.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Inside an active transaction:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Subject java = session.find(Subject.class, 161);\nSubject mysql = session.find(Subject.class, 162);\nif (java != null && mysql != null) {\n    Student s = new Student(154, \"Meena\",\n                            List.of(java, mysql));\n    session.persist(s);\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "18. How can a student and associated subjects be retrieved?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Use Session.find() with the entity class and identifier. It returns null when no matching entity exists. Access the collection inside an open session and transaction. Sorting the subjects explicitly avoids relying on database row order.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Inside an active transaction:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student s = session.find(Student.class, 151);\nif (s != null) {\n    System.out.println(s.getName());\n    s.getSubjects().stream()\n        .sorted(java.util.Comparator.comparing(\n            Subject::getId))\n        .forEach(t -> System.out.println(t.getName()));\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Virat\nJava\nMySQL"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "19. What is the difference between SessionFactory and Session?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "SessionFactory is a heavyweight, thread-safe factory that is normally created once per database configuration and reused. Session is a short-lived, non-thread-safe persistence context used for a unit of work. Separate insert, read and update operations can use different sessions from the same factory. A transaction should cover each coherent unit of work.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Read transaction example:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "try (Session session = factory.openSession()) {\n    Transaction tx = session.beginTransaction();\n    try {\n        Student s = session.find(Student.class, 151);\n        if (s != null) System.out.println(s.getName());\n        tx.commit();\n    } catch (RuntimeException ex) {\n        if (tx.isActive()) tx.rollback();\n        throw ex;\n    }\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Virat"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "20. How can a many-to-many association be removed without deleting its subjects?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Retrieve the managed student and remove the desired subject from the owning collection. Hibernate synchronizes the join table at flush. With no REMOVE cascade, the shared subject row remains. Removing the student itself also removes its join-table associations, while retaining the shared subjects.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Remove only the Java enrollment:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student s = session.find(Student.class, 151);\nif (s != null) {\n    s.getSubjects().removeIf(t -> t.getId() == 161);\n}\n// Commit the transaction."
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "21. How can a bidirectional many-to-many association be implemented?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The inverse side can declare a collection of students with mappedBy set to the owning field name, subjects. Only the owning side defines @JoinTable. Keep both Java collections consistent when adding or removing associations. This is an additional mapping option.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "// In Subject.java (alternative bidirectional mapping)\n@ManyToMany(mappedBy = \"subjects\")\nprivate List<Student> students = new ArrayList<>();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "22. When should a join table be represented as a separate entity?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "If an enrollment has attributes such as joining date, grade, or completion status, model Enrollment as an entity with two many-to-one associations. A direct many-to-many collection is best for a relationship without independent business attributes. A unique constraint on the student-subject pair prevents duplicate enrollments.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "23. What is fetching in Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fetching is the process of loading an entity and its associations from the database into the persistence context. Fetch strategy determines when related data is loaded. Cascade controls which persistence operations propagate; fetch controls loading. The two concepts are independent.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "24. What is eager fetching?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Eager fetching requires the associated data to be loaded as part of retrieving an entity. Hibernate may use a join or additional SELECT statements. Eager fetching does not guarantee a single SQL query. It is useful when related information is consistently required, but can load unnecessary data.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "@ManyToMany(fetch = FetchType.EAGER,\n            cascade = CascadeType.PERSIST)\n// Keep the same @JoinTable mapping.\nprivate List<Subject> subjects = new ArrayList<>();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "25. What is lazy fetching?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Lazy fetching defers loading related data until it is needed, where supported. Hibernate can use a proxy or persistent collection wrapper. An unloaded association is not necessarily null. For a collection, merely calling its getter may not initialize it; iterating it or calling size() normally does. JPA treats LAZY as a hint and EAGER as a requirement.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "@ManyToMany(fetch = FetchType.LAZY,\n            cascade = CascadeType.PERSIST)\n// Keep the same @JoinTable mapping.\nprivate List<Subject> subjects = new ArrayList<>();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "26. What are the default fetch types for the four JPA relationships?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The default for a to-one association is EAGER and the default for a to-many association is LAZY. These defaults can be overridden using the fetch attribute. The actual SQL depends on the provider and query.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Default fetch strategies:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Relationship   | Default fetch type\n@OneToOne      | EAGER\n@ManyToOne     | EAGER\n@OneToMany     | LAZY\n@ManyToMany    | LAZY"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "27. How do lazy and eager fetching behave when reading a student?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "For a lazy collection, the student may be selected first and its subjects fetched when the collection is accessed. With eager fetching, the related subjects must be loaded as part of the retrieval. These are illustrative SQL shapes, not exact Hibernate logs.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative lazy SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT id, name FROM student WHERE id = 151;\n\n-- When the lazy collection is initialized:\nSELECT t.id, t.name\nFROM student_subject ss\nJOIN subject t ON t.id = ss.subject_id\nWHERE ss.student_id = 151;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Possible eager SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT s.id, s.name, t.id, t.name\nFROM student s\nLEFT JOIN student_subject ss ON ss.student_id = s.id\nLEFT JOIN subject t ON t.id = ss.subject_id\nWHERE s.id = 151;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "28. Why is lazy fetching useful and when can it fail?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "It can avoid fetching unused objects, reduce data transfer and lower memory usage. However, accessing an uninitialized association after the session is closed may cause LazyInitializationException. Read the needed data within the transaction or use a query that explicitly fetches it. Do not switch every mapping to EAGER merely to hide this exception.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "29. What is the N+1 query problem and how can it be addressed?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "As a supplementary performance concept, loading N students with one query and then lazily loading each student’s subjects separately can produce N additional queries. A fetch join can retrieve the required relationships together. Batch fetching or DTO projections may also be appropriate; inspect SQL and measure the workload.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "List<Student> students = session.createQuery(\n    \"select distinct s from Student s \" +\n    \"left join fetch s.subjects\", Student.class)\n    .getResultList();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "30. What is dirty checking in Hibernate?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Dirty checking detects changes made to managed entity state and synchronizes those changes with the database during flush. Hibernate may compare snapshots or use enhanced change tracking. A setter on a managed entity does not require another persist call. Commit normally triggers flush, but flush can occur earlier.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student s = session.find(Student.class, 151);\nif (s != null) {\n    s.setName(\"Virat Kumar\");\n}\n// Commit the active transaction."
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Illustrative SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "UPDATE student SET name = 'Virat Kumar'\nWHERE id = 151;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "31. What are the four entity lifecycle states?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Transient (new): an object not managed by a persistence context. Managed (persistent): an entity associated with the current persistence context. Detached: an entity with an identity that is no longer managed. Removed: a managed entity marked for deletion. These describe the entity relationship with the persistence context, not just whether its data is in memory.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Entity lifecycle diagram:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "new Student(...)\n       | persist()\n       v\n    MANAGED <--- find() / merge() returns managed object\n       |  \\\n       |   \\ remove()\n       |    v\n       |  REMOVED -- flush/commit --> database deletion\n       | close() / detach() / clear()\n       v\n    DETACHED"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "32. What happens during the transient and persistent states?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Creating an entity with new does not automatically insert a row. Calling persist makes the new entity managed and schedules insertion. Hibernate may execute the INSERT during flush or earlier depending on identifier generation and other factors. Successful commit makes the transaction durable.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student s = new Student(155, \"Anu\", List.of());\n// Transient\nsession.persist(s);\n// Managed\ntx.commit();"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "33. What is a detached entity and how can it be updated?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Closing a session detaches its managed entities. Changing a detached entity does not automatically update the database. Merge copies the detached state to a managed instance and returns that managed instance; the original object remains detached. For shared relationships, choose merge cascade carefully or modify a freshly loaded managed entity.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Merge pattern inside a new transaction:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student detached = /* previously loaded Student */ null;\n// When detached contains an actual entity:\nif (detached != null) {\n    Student managed = session.merge(detached);\n    managed.setName(\"Updated Name\");\n}"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "34. What is the removed state?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Calling remove on a managed entity marks it for deletion. The SQL DELETE is synchronized during flush, typically before commit. In this mapping the student associations are removed but the shared subjects are preserved. A rollback can undo the database changes of the transaction.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Code:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Student s = session.find(Student.class, 155);\nif (s != null) {\n    session.remove(s);\n}\n// Commit the active transaction."
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "35. Why do entity classes need a no-argument constructor?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "The persistence provider needs a public or protected no-argument constructor to instantiate the entity. A parameterized constructor is useful for creating initialized objects in application code. Setters are useful when values arrive after object creation. With field access, Hibernate can populate mapped fields directly, so setters for every property are not required for persistence.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "36. What are common errors in many-to-many mapping?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Common problems include incorrect entity class registration, misspelled hibernate.cfg.xml, mismatched schema names, duplicate primary keys, wrong join-column names, unavailable database credentials, accidental cascade deletion and accessing lazy associations outside the persistence context. Check the full exception, generated SQL, actual schema constraints and transaction boundaries. Avoid rerunning the sample with the same manually assigned IDs on a populated database.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "37. How can the correctness of the many-to-many implementation be verified?",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "On a fresh schema, the expected counts are three students, three subjects and six association rows. Each subject is shared by two students. The following queries verify these properties before any update or removal examples are performed.",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Verification SQL:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "SELECT COUNT(*) AS students FROM student;\nSELECT COUNT(*) AS subjects FROM subject;\nSELECT COUNT(*) AS enrollments FROM student_subject;\nSELECT subject_id, COUNT(*) AS student_count\nFROM student_subject GROUP BY subject_id\nORDER BY subject_id;"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Expected output:",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "mono": false
+        }
+      ],
+      "align": "left",
+      "indent": false
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "students: 3\nsubjects: 3\nenrollments: 6\n\nsubject_id | student_count\n161        | 2\n162        | 2\n163        | 2"
+        ]
+      ]
+    },
+    {
+      "type": "blank"
+    }
+  ],
+  "pages": [
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "1. What is a many-to-many relationship in Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A many-to-many relationship exists when each entity can be associated with multiple entities of another type, and each of those entities can also be associated with multiple entities of the first type. For example, a student can study several subjects, and a subject can be studied by several students.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Object relationship:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Virat (151)  ---> Java (161), MySQL (162)\nRahul (152)  ---> Java (161), JavaScript (163)\nRohit (153)  ---> MySQL (162), JavaScript (163)"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "2. How does many-to-many differ from one-to-many?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "In one-to-many, each child belongs to at most one parent in that association. In many-to-many, the same child can be associated with several parents. Java and MySQL are shared subjects, so their rows must not be duplicated for every student.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "3. Why is a join table required for many-to-many mapping?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A relational column should represent a single value, not a comma-separated list of foreign keys. A join table records one association per row and contains foreign keys to both entity tables. This represents the relationship without repeating student or subject details.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Database relationship:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "student                 student_subject       subject\nid (PK) <------------ student_id (FK)\nname                   subject_id (FK) ------> id (PK)\n                                               name\n\nRecommended unique pair: (student_id, subject_id)"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "4. How are collections used to represent many-to-many associations in Java?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A List<Subject> stores references to multiple Subject objects. ArrayList implements List, allowing a collection to grow dynamically. Using the interface type reduces dependency on a particular implementation. Lists permit duplicates; a Set is often more suitable for unique enrollments. A list preserves Java insertion order, but persistence order is not guaranteed unless explicitly mapped or queried.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "List<Subject> subjects = new ArrayList<>();\nsubjects.add(javaSubject);\nsubjects.add(mysqlSubject);"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "5. What is a unidirectional many-to-many association?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "A unidirectional association is navigable from only one entity in Java. Student contains a collection of Subject objects, while Subject contains only its own fields. The database still supports looking up students from subjects through the join table. A reverse collection is not required for many-to-many cardinality.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "6. What files are required for a standalone Hibernate Maven project?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Maven configuration declares the dependencies, the Hibernate XML file specifies database settings and registered entities, and Java classes define the objects and execute the operations. This example uses fixed illustrative dependency versions, not necessarily the newest releases.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Project structure:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "many-to-many-demo/\n  pom.xml\n  src/main/java/com/example/\n    Student.java\n    Subject.java\n    App.java\n  src/main/resources/\n    hibernate.cfg.xml"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "7. How are Maven dependencies configured for Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Hibernate ORM provides entity mapping and session operations. Jakarta Persistence defines standard annotations and APIs. MySQL Connector/J provides JDBC communication with MySQL. Hibernate also brings Jakarta Persistence transitively; declaring the compatible API explicitly is optional.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "pom.xml:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "<project xmlns=\"http://maven.apache.org/POM/4.0.0\"\n         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n         xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0\n         https://maven.apache.org/xsd/maven-4.0.0.xsd\">\n    <modelVersion>4.0.0</modelVersion>\n    <groupId>com.example</groupId>\n    <artifactId>many-to-many-demo</artifactId>\n    <version>1.0.0</version>\n    <properties>\n        <maven.compiler.release>21</maven.compiler.release>\n    </properties>\n    <dependencies>\n        <dependency>\n            <groupId>org.hibernate.orm</groupId>\n            <artifactId>hibernate-core</artifactId>\n            <version>6.6.4.Final</version>\n        </dependency>\n        <dependency>\n            <groupId>jakarta.persistence</groupId>\n            <artifactId>jakarta.persistence-api</artifactId>\n            <version>3.1.0</version>\n        </dependency>\n        <dependency>\n            <groupId>com.mysql</groupId>\n            <artifactId>mysql-connector-j</artifactId>\n            <version>9.1.0</version>\n        </dependency>\n    </dependencies>\n    <build>\n        <plugins>\n            <plugin>\n                <groupId>org.apache.maven.plugins</groupId>\n                <artifactId>maven-compiler-plugin</artifactId>\n                <version>3.13.0</version>\n            </plugin>\n        </plugins>\n    </build>\n</project>"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "8. How is the database prepared for the application?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create a separate schema for the demonstration. Hibernate can create or update the mapped tables when schema generation is enabled. The database account needs appropriate permissions. Use controlled schema migrations instead of automatic updates in production.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "CREATE DATABASE IF NOT EXISTS many_to_many;\nUSE many_to_many;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "9. How is the Subject entity defined?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Subject represents a reusable subject with a manually assigned identifier and a name. The entity has a public or protected no-argument constructor for the persistence provider and a parameterized constructor for convenient initialization.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Subject.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "package com.example;\n\nimport jakarta.persistence.*;\n\n@Entity\n@Table(name = \"subject\")\npublic class Subject {\n    @Id\n    private int id;\n\n    @Column(nullable = false)\n    private String name;\n\n    public Subject() {\n    }\n\n    public Subject(int id, String name) {\n        this.id = id;\n        this.name = name;\n    }\n\n    public int getId() { return id; }\n    public void setId(int id) { this.id = id; }\n    public String getName() { return name; }\n    public void setName(String name) {\n        this.name = name;\n    }\n}"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "10. How is the Student entity mapped to multiple subjects?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The Student entity is the owning side. Its collection is mapped using @ManyToMany and @JoinTable. The cascade is limited to PERSIST, so new subjects may be saved along with the student without cascading deletion of shared subjects.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Student.java:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "package com.example;\n\nimport jakarta.persistence.*;\nimport java.util.ArrayList;\nimport java.util.List;\n\n@Entity\n@Table(name = \"student\")\npublic class Student {\n    @Id\n    private int id;\n\n    @Column(nullable = false)\n    private String name;\n\n    @ManyToMany(cascade = CascadeType.PERSIST,\n                fetch = FetchType.LAZY)\n    @JoinTable(name = \"student_subject\",\n        joinColumns = @JoinColumn(name = \"student_id\"),\n        inverseJoinColumns = @JoinColumn(name = \"subject_id\"),\n        uniqueConstraints = @UniqueConstraint(\n            columnNames = {\"student_id\", \"subject_id\"}))\n    private List<Subject> subjects = new ArrayList<>();\n\n    public Student() { }\n\n    public Student(int id, String name,\n                   List<Subject> subjects) {\n        this.id = id;\n        this.name = name;\n        this.subjects.addAll(subjects);\n    }\n\n    public int getId() { return id; }\n    public String getName() { return name; }\n    public void setName(String name) {\n        this.name = name;\n    }\n    public List<Subject> getSubjects() {\n        return subjects;\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "11. What is the purpose of @JoinTable, joinColumns and inverseJoinColumns?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "@JoinTable names the association table. The joinColumns attribute describes foreign keys referencing the owning entity, Student. The inverseJoinColumns attribute describes foreign keys referencing the associated entity, Subject. They are not two independent relationship annotations; both are attributes of @JoinTable. By default, the referenced columns are the primary keys of their respective entities.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "@JoinTable(name = \"student_subject\",\n    joinColumns = @JoinColumn(name = \"student_id\"),\n    inverseJoinColumns = @JoinColumn(name = \"subject_id\"))"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "12. Why should CascadeType.ALL be avoided for shared subjects?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "ALL includes PERSIST, MERGE, REMOVE, REFRESH and DETACH. Cascading REMOVE from a student to shared subjects may attempt to delete subjects still used by other students, causing constraint failures or unintended data loss. Use PERSIST when creating new associated subjects, or explicitly persist them. Deleting a student should remove its associations, not shared subject records.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "13. How is Hibernate configured for the many-to-many project?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The configuration file is placed in src/main/resources. The connection URL points to the demonstration schema. Both entity classes must be registered. The sample uses environment variables for credentials in the application and update for development schema generation.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "hibernate.cfg.xml:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE hibernate-configuration PUBLIC\n    \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\"\n    \"http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\">\n<hibernate-configuration>\n    <session-factory>\n        <property name=\"hibernate.connection.driver_class\">\n            com.mysql.cj.jdbc.Driver\n        </property>\n        <property name=\"hibernate.connection.url\">\n            jdbc:mysql://localhost:3306/many_to_many\n        </property>\n        <property name=\"hibernate.show_sql\">true</property>\n        <property name=\"hibernate.format_sql\">true</property>\n        <property name=\"hibernate.hbm2ddl.auto\">update</property>\n        <mapping class=\"com.example.Student\"/>\n        <mapping class=\"com.example.Subject\"/>\n    </session-factory>\n</hibernate-configuration>"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "14. How can three students share the same three Subject objects?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Create each Subject object once and reuse those references when constructing the three Student objects. Each student has its own collection. Persisting the students in one session cascades to their new subjects. Once a subject is managed in that session, persisting it again does not create a second row for that same managed object.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Complete App.java (run on an empty schema):",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "package com.example;\n\nimport java.util.List;\nimport org.hibernate.Session;\nimport org.hibernate.SessionFactory;\nimport org.hibernate.Transaction;\nimport org.hibernate.cfg.Configuration;\n\npublic class App {\n    public static void main(String[] args) {\n        Configuration cfg = new Configuration().configure();\n        cfg.setProperty(\"hibernate.connection.username\",\n            System.getenv(\"DB_USER\"));\n        cfg.setProperty(\"hibernate.connection.password\",\n            System.getenv(\"DB_PASSWORD\"));\n\n        try (SessionFactory factory = cfg.buildSessionFactory()) {\n            try (Session session = factory.openSession()) {\n                Transaction tx = session.beginTransaction();\n                try {\n                    Subject java = new Subject(161, \"Java\");\n                    Subject mysql = new Subject(162, \"MySQL\");\n                    Subject js = new Subject(163, \"JavaScript\");\n\n                    Student virat = new Student(151, \"Virat\",\n                        List.of(java, mysql));\n                    Student rahul = new Student(152, \"Rahul\",\n                        List.of(java, js));\n                    Student rohit = new Student(153, \"Rohit\",\n                        List.of(mysql, js));\n\n                    session.persist(virat);\n                    session.persist(rahul);\n                    session.persist(rohit);\n                    tx.commit();\n                    System.out.println(\"Students saved.\");\n                } catch (RuntimeException ex) {\n                    if (tx.isActive()) {\n                        try { tx.rollback(); }\n                        catch (RuntimeException rollbackError) {\n                            ex.addSuppressed(rollbackError);\n                        }\n                    }\n                    throw ex;\n                }\n            }\n        }\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Students saved."
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "15. What records are stored after the transaction is committed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Three student records, three subject records and six association records are stored. The database tables can be inspected using SELECT queries. The following results assume the sample is executed once on an empty schema; generated SQL and log formatting may vary.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT id, name FROM student ORDER BY id;\nSELECT id, name FROM subject ORDER BY id;\nSELECT student_id, subject_id\nFROM student_subject\nORDER BY student_id, subject_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "student\nid  | name\n151 | Virat\n152 | Rahul\n153 | Rohit\n\nsubject\nid  | name\n161 | Java\n162 | MySQL\n163 | JavaScript\n\nstudent_subject\nstudent_id | subject_id\n151        | 161\n151        | 162\n152        | 161\n152        | 163\n153        | 162\n153        | 163"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "16. How can the student names and their subject names be retrieved using SQL?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Join the student table to student_subject using the student identifier, then join subject using the subject identifier. Ordering the result makes the output deterministic.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT s.name AS student_name, t.name AS subject_name\nFROM student s\nJOIN student_subject ss ON ss.student_id = s.id\nJOIN subject t ON t.id = ss.subject_id\nORDER BY s.id, t.id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "student_name | subject_name\nVirat        | Java\nVirat        | MySQL\nRahul        | Java\nRahul        | JavaScript\nRohit        | MySQL\nRohit        | JavaScript"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "17. How can existing subjects be reused in a later transaction?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Do not create new transient Subject objects with identifiers that already exist. Find the existing subjects in the current session, then associate those managed objects with a new student. This avoids attempting duplicate primary-key inserts.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Inside an active transaction:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Subject java = session.find(Subject.class, 161);\nSubject mysql = session.find(Subject.class, 162);\nif (java != null && mysql != null) {\n    Student s = new Student(154, \"Meena\",\n                            List.of(java, mysql));\n    session.persist(s);\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "18. How can a student and associated subjects be retrieved?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Use Session.find() with the entity class and identifier. It returns null when no matching entity exists. Access the collection inside an open session and transaction. Sorting the subjects explicitly avoids relying on database row order.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Inside an active transaction:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student s = session.find(Student.class, 151);\nif (s != null) {\n    System.out.println(s.getName());\n    s.getSubjects().stream()\n        .sorted(java.util.Comparator.comparing(\n            Subject::getId))\n        .forEach(t -> System.out.println(t.getName()));\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Virat\nJava\nMySQL"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "19. What is the difference between SessionFactory and Session?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "SessionFactory is a heavyweight, thread-safe factory that is normally created once per database configuration and reused. Session is a short-lived, non-thread-safe persistence context used for a unit of work. Separate insert, read and update operations can use different sessions from the same factory. A transaction should cover each coherent unit of work.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Read transaction example:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "try (Session session = factory.openSession()) {\n    Transaction tx = session.beginTransaction();\n    try {\n        Student s = session.find(Student.class, 151);\n        if (s != null) System.out.println(s.getName());\n        tx.commit();\n    } catch (RuntimeException ex) {\n        if (tx.isActive()) tx.rollback();\n        throw ex;\n    }\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Virat"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "20. How can a many-to-many association be removed without deleting its subjects?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Retrieve the managed student and remove the desired subject from the owning collection. Hibernate synchronizes the join table at flush. With no REMOVE cascade, the shared subject row remains. Removing the student itself also removes its join-table associations, while retaining the shared subjects.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Remove only the Java enrollment:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student s = session.find(Student.class, 151);\nif (s != null) {\n    s.getSubjects().removeIf(t -> t.getId() == 161);\n}\n// Commit the transaction."
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "21. How can a bidirectional many-to-many association be implemented?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The inverse side can declare a collection of students with mappedBy set to the owning field name, subjects. Only the owning side defines @JoinTable. Keep both Java collections consistent when adding or removing associations. This is an additional mapping option.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "// In Subject.java (alternative bidirectional mapping)\n@ManyToMany(mappedBy = \"subjects\")\nprivate List<Student> students = new ArrayList<>();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "22. When should a join table be represented as a separate entity?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "If an enrollment has attributes such as joining date, grade, or completion status, model Enrollment as an entity with two many-to-one associations. A direct many-to-many collection is best for a relationship without independent business attributes. A unique constraint on the student-subject pair prevents duplicate enrollments.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "23. What is fetching in Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Fetching is the process of loading an entity and its associations from the database into the persistence context. Fetch strategy determines when related data is loaded. Cascade controls which persistence operations propagate; fetch controls loading. The two concepts are independent.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "24. What is eager fetching?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Eager fetching requires the associated data to be loaded as part of retrieving an entity. Hibernate may use a join or additional SELECT statements. Eager fetching does not guarantee a single SQL query. It is useful when related information is consistently required, but can load unnecessary data.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "@ManyToMany(fetch = FetchType.EAGER,\n            cascade = CascadeType.PERSIST)\n// Keep the same @JoinTable mapping.\nprivate List<Subject> subjects = new ArrayList<>();"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "25. What is lazy fetching?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Lazy fetching defers loading related data until it is needed, where supported. Hibernate can use a proxy or persistent collection wrapper. An unloaded association is not necessarily null. For a collection, merely calling its getter may not initialize it; iterating it or calling size() normally does. JPA treats LAZY as a hint and EAGER as a requirement.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "@ManyToMany(fetch = FetchType.LAZY,\n            cascade = CascadeType.PERSIST)\n// Keep the same @JoinTable mapping.\nprivate List<Subject> subjects = new ArrayList<>();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "26. What are the default fetch types for the four JPA relationships?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The default for a to-one association is EAGER and the default for a to-many association is LAZY. These defaults can be overridden using the fetch attribute. The actual SQL depends on the provider and query.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Default fetch strategies:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Relationship   | Default fetch type\n@OneToOne      | EAGER\n@ManyToOne     | EAGER\n@OneToMany     | LAZY\n@ManyToMany    | LAZY"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "27. How do lazy and eager fetching behave when reading a student?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "For a lazy collection, the student may be selected first and its subjects fetched when the collection is accessed. With eager fetching, the related subjects must be loaded as part of the retrieval. These are illustrative SQL shapes, not exact Hibernate logs.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative lazy SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT id, name FROM student WHERE id = 151;\n\n-- When the lazy collection is initialized:\nSELECT t.id, t.name\nFROM student_subject ss\nJOIN subject t ON t.id = ss.subject_id\nWHERE ss.student_id = 151;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Possible eager SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT s.id, s.name, t.id, t.name\nFROM student s\nLEFT JOIN student_subject ss ON ss.student_id = s.id\nLEFT JOIN subject t ON t.id = ss.subject_id\nWHERE s.id = 151;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "28. Why is lazy fetching useful and when can it fail?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "It can avoid fetching unused objects, reduce data transfer and lower memory usage. However, accessing an uninitialized association after the session is closed may cause LazyInitializationException. Read the needed data within the transaction or use a query that explicitly fetches it. Do not switch every mapping to EAGER merely to hide this exception.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "29. What is the N+1 query problem and how can it be addressed?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "As a supplementary performance concept, loading N students with one query and then lazily loading each student’s subjects separately can produce N additional queries. A fetch join can retrieve the required relationships together. Batch fetching or DTO projections may also be appropriate; inspect SQL and measure the workload.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "List<Student> students = session.createQuery(\n    \"select distinct s from Student s \" +\n    \"left join fetch s.subjects\", Student.class)\n    .getResultList();"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "30. What is dirty checking in Hibernate?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Dirty checking detects changes made to managed entity state and synchronizes those changes with the database during flush. Hibernate may compare snapshots or use enhanced change tracking. A setter on a managed entity does not require another persist call. Commit normally triggers flush, but flush can occur earlier.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student s = session.find(Student.class, 151);\nif (s != null) {\n    s.setName(\"Virat Kumar\");\n}\n// Commit the active transaction."
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Illustrative SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "UPDATE student SET name = 'Virat Kumar'\nWHERE id = 151;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "31. What are the four entity lifecycle states?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Transient (new): an object not managed by a persistence context. Managed (persistent): an entity associated with the current persistence context. Detached: an entity with an identity that is no longer managed. Removed: a managed entity marked for deletion. These describe the entity relationship with the persistence context, not just whether its data is in memory.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Entity lifecycle diagram:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "new Student(...)\n       | persist()\n       v\n    MANAGED <--- find() / merge() returns managed object\n       |  \\\n       |   \\ remove()\n       |    v\n       |  REMOVED -- flush/commit --> database deletion\n       | close() / detach() / clear()\n       v\n    DETACHED"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "32. What happens during the transient and persistent states?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Creating an entity with new does not automatically insert a row. Calling persist makes the new entity managed and schedules insertion. Hibernate may execute the INSERT during flush or earlier depending on identifier generation and other factors. Successful commit makes the transaction durable.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student s = new Student(155, \"Anu\", List.of());\n// Transient\nsession.persist(s);\n// Managed\ntx.commit();"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "33. What is a detached entity and how can it be updated?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Closing a session detaches its managed entities. Changing a detached entity does not automatically update the database. Merge copies the detached state to a managed instance and returns that managed instance; the original object remains detached. For shared relationships, choose merge cascade carefully or modify a freshly loaded managed entity.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Merge pattern inside a new transaction:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student detached = /* previously loaded Student */ null;\n// When detached contains an actual entity:\nif (detached != null) {\n    Student managed = session.merge(detached);\n    managed.setName(\"Updated Name\");\n}"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "34. What is the removed state?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Calling remove on a managed entity marks it for deletion. The SQL DELETE is synchronized during flush, typically before commit. In this mapping the student associations are removed but the shared subjects are preserved. A rollback can undo the database changes of the transaction.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Code:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "Student s = session.find(Student.class, 155);\nif (s != null) {\n    session.remove(s);\n}\n// Commit the active transaction."
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "35. Why do entity classes need a no-argument constructor?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "The persistence provider needs a public or protected no-argument constructor to instantiate the entity. A parameterized constructor is useful for creating initialized objects in application code. Setters are useful when values arrive after object creation. With field access, Hibernate can populate mapped fields directly, so setters for every property are not required for persistence.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "36. What are common errors in many-to-many mapping?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Common problems include incorrect entity class registration, misspelled hibernate.cfg.xml, mismatched schema names, duplicate primary keys, wrong join-column names, unavailable database credentials, accidental cascade deletion and accessing lazy associations outside the persistence context. Check the full exception, generated SQL, actual schema constraints and transaction boundaries. Avoid rerunning the sample with the same manually assigned IDs on a populated database.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      }
+    ],
+    [
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "37. How can the correctness of the many-to-many implementation be verified?",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "On a fresh schema, the expected counts are three students, three subjects and six association rows. Each subject is shared by two students. The following queries verify these properties before any update or removal examples are performed.",
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Verification SQL:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "SELECT COUNT(*) AS students FROM student;\nSELECT COUNT(*) AS subjects FROM subject;\nSELECT COUNT(*) AS enrollments FROM student_subject;\nSELECT subject_id, COUNT(*) AS student_count\nFROM student_subject GROUP BY subject_id\nORDER BY subject_id;"
+          ]
+        ]
+      },
+      {
+        "type": "blank"
+      },
+      {
+        "type": "paragraph",
+        "runs": [
+          {
+            "text": "Expected output:",
+            "bold": true,
+            "italic": false,
+            "underline": false,
+            "mono": false
+          }
+        ],
+        "align": "left",
+        "indent": false
+      },
+      {
+        "type": "table",
+        "rows": [
+          [
+            "students: 3\nsubjects: 3\nenrollments: 6\n\nsubject_id | student_count\n161        | 2\n162        | 2\n163        | 2"
+          ]
+        ]
+      }
+    ]
+  ]
+}

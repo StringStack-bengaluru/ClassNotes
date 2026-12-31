@@ -1,0 +1,155 @@
+{
+  "title": "Notes Java Accessing The Tables Other Characteristics Of Hibernate",
+  "itemsPerPage": 2,
+  "source": "notes-java-accessing-the-tables-other-characteristics-of-hibernate.docx",
+  "items": [
+    {
+      "question": "What is a many-to-many relationship in Hibernate?",
+      "answer": "Answer: A many-to-many relationship exists when each entity can be associated with multiple entities of another type, and each of those entities can also be associated with multiple entities of the first type. For example, a student can study several subjects, and a subject can be studied by several students. Object relationship: Virat (151) ---> Java (161), MySQL (162)Rahul (152) ---> Java (161), JavaScript (163)Rohit (153) ---> MySQL (162), JavaScript (163)"
+    },
+    {
+      "question": "How does many-to-many differ from one-to-many?",
+      "answer": "Answer: In one-to-many, each child belongs to at most one parent in that association. In many-to-many, the same child can be associated with several parents. Java and MySQL are shared subjects, so their rows must not be duplicated for every student."
+    },
+    {
+      "question": "Why is a join table required for many-to-many mapping?",
+      "answer": "Answer: A relational column should represent a single value, not a comma-separated list of foreign keys. A join table records one association per row and contains foreign keys to both entity tables. This represents the relationship without repeating student or subject details. Database relationship: student student_subject subjectid (PK) <------------ student_id (FK)name subject_id (FK) ------> id (PK) nameRecommended unique pair: (student_id, subject_id)"
+    },
+    {
+      "question": "How are collections used to represent many-to-many associations in Java?",
+      "answer": "Answer: A List<Subject> stores references to multiple Subject objects. ArrayList implements List, allowing a collection to grow dynamically. Using the interface type reduces dependency on a particular implementation. Lists permit duplicates; a Set is often more suitable for unique enrollments. A list preserves Java insertion order, but persistence order is not guaranteed unless explicitly mapped or queried. Code:\n\n```java\nList<Subject> subjects = new ArrayList<>();subjects.add(javaSubject);subjects.add(mysqlSubject);\n```"
+    },
+    {
+      "question": "What is a unidirectional many-to-many association?",
+      "answer": "Answer: A unidirectional association is navigable from only one entity in Java. Student contains a collection of Subject objects, while Subject contains only its own fields. The database still supports looking up students from subjects through the join table. A reverse collection is not required for many-to-many cardinality."
+    },
+    {
+      "question": "What files are required for a standalone Hibernate Maven project?",
+      "answer": "Answer: The Maven configuration declares the dependencies, the Hibernate XML file specifies database settings and registered entities, and Java classes define the objects and execute the operations. This example uses fixed illustrative dependency versions, not necessarily the newest releases. Project structure: many-to-many-demo/ pom.xml src/main/java/com/example/ Student.java Subject.java App.java src/main/resources/ hibernate.cfg.xml"
+    },
+    {
+      "question": "How are Maven dependencies configured for Hibernate?",
+      "answer": "Answer: Hibernate ORM provides entity mapping and session operations. Jakarta Persistence defines standard annotations and APIs. MySQL Connector/J provides JDBC communication with MySQL. Hibernate also brings Jakarta Persistence transitively; declaring the compatible API explicitly is optional. pom.xml: <project xmlns=\"http://maven.apache.org/POM/4.0.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd\"> <modelVersion>4.0.0</modelVersion> <groupId>com.example</groupId> <artifactId>many-to-many-demo</artifactId> <version>1.0.0</version> <properties> <maven.compiler.release>21</maven.compiler.release> </properties> <dependencies> <dependency> <groupId>org.hibernate.orm</groupId> <artifactId>hibernate-core</artifactId> <version>6.6.4.Final</version> </dependency> <dependency> <groupId>jakarta.persistence</groupId> <artifactId>jakarta.persistence-api</artifactId> <version>3.1.0</version> </dependency> <dependency> <groupId>com.mysql</groupId> <artifactId>mysql-connector-j</artifactId> <version>9.1.0</version> </dependency> </dependencies> <build> <plugins> <plugin> <groupId>org.apache.maven.plugins</groupId> <artifactId>maven-compiler-plugin</artifactId> <version>3.13.0</version> </plugin> </plugins> </build></project>"
+    },
+    {
+      "question": "How is the database prepared for the application?",
+      "answer": "Answer: Create a separate schema for the demonstration. Hibernate can create or update the mapped tables when schema generation is enabled. The database account needs appropriate permissions. Use controlled schema migrations instead of automatic updates in production. SQL: CREATE DATABASE IF NOT EXISTS many_to_many;USE many_to_many;"
+    },
+    {
+      "question": "How is the Subject entity defined?",
+      "answer": "Answer: Subject represents a reusable subject with a manually assigned identifier and a name. The entity has a public or protected no-argument constructor for the persistence provider and a parameterized constructor for convenient initialization. Subject.java:\n\n```java\npackage com.example;import jakarta.persistence.*;@Entity@Table(name = \"subject\")public class Subject {    @Id    private int id;    @Column(nullable = false)    private String name;    public Subject() {    }    public Subject(int id, String name) {        this.id = id;        this.name = name;    }    public int getId() { return id; }    public void setId(int id) { this.id = id; }    public String getName() { return name; }    public void setName(String name) {        this.name = name;    }}\n```"
+    },
+    {
+      "question": "How is the Student entity mapped to multiple subjects?",
+      "answer": "Answer: The Student entity is the owning side. Its collection is mapped using @ManyToMany and @JoinTable. The cascade is limited to PERSIST, so new subjects may be saved along with the student without cascading deletion of shared subjects. Student.java:\n\n```java\npackage com.example;import jakarta.persistence.*;import java.util.ArrayList;import java.util.List;@Entity@Table(name = \"student\")public class Student {    @Id    private int id;    @Column(nullable = false)    private String name;    @ManyToMany(cascade = CascadeType.PERSIST,                fetch = FetchType.LAZY)    @JoinTable(name = \"student_subject\",        joinColumns = @JoinColumn(name = \"student_id\"),        inverseJoinColumns = @JoinColumn(name = \"subject_id\"),        uniqueConstraints = @UniqueConstraint(            columnNames = {\"student_id\", \"subject_id\"}))    private List<Subject> subjects = new ArrayList<>();    public Student() { }    public Student(int id, String name,                   List<Subject> subjects) {        this.id = id;        this.name = name;        this.subjects.addAll(subjects);    }    public int getId() { return id; }    public String getName() { return name; }    public void setName(String name) {        this.name = name;    }    public List<Subject> getSubjects() {        return subjects;    }}\n```"
+    },
+    {
+      "question": "What is the purpose of @JoinTable, joinColumns and inverseJoinColumns?",
+      "answer": "Answer: ```java\n@JoinTable names the association table. The joinColumns attribute describes foreign keys referencing the owning entity, Student. The inverseJoinColumns attribute describes foreign keys referencing the associated entity, Subject. They are not two independent relationship annotations; both are attributes of @JoinTable. By default, the referenced columns are the primary keys of their respective entities.\n```\n\nCode:\n\n```java\n@JoinTable(name = \"student_subject\",    joinColumns = @JoinColumn(name = \"student_id\"),    inverseJoinColumns = @JoinColumn(name = \"subject_id\"))\n```"
+    },
+    {
+      "question": "ALL be avoided for shared subjects?",
+      "answer": "Answer: ALL includes PERSIST, MERGE, REMOVE, REFRESH and DETACH. Cascading REMOVE from a student to shared subjects may attempt to delete subjects still used by other students, causing constraint failures or unintended data loss. Use PERSIST when creating new associated subjects, or explicitly persist them. Deleting a student should remove its associations, not shared subject records."
+    },
+    {
+      "question": "How is Hibernate configured for the many-to-many project?",
+      "answer": "Answer: The configuration file is placed in src/main/resources. The connection URL points to the demonstration schema. Both entity classes must be registered. The sample uses environment variables for credentials in the application and update for development schema generation. hibernate.cfg.xml: <?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE hibernate-configuration PUBLIC \"-//Hibernate/Hibernate Configuration DTD 3.0//EN\" \"http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd\"><hibernate-configuration> <session-factory> <property name=\"hibernate.connection.driver_class\"> com.mysql.cj.jdbc.Driver </property> <property name=\"hibernate.connection.url\"> jdbc:mysql://localhost:3306/many_to_many </property> <property name=\"hibernate.show_sql\">true</property> <property name=\"hibernate.format_sql\">true</property> <property name=\"hibernate.hbm2ddl.auto\">update</property> <mapping class=\"com.example.Student\"/> <mapping class=\"com.example.Subject\"/> </session-factory></hibernate-configuration>"
+    },
+    {
+      "question": "How can three students share the same three Subject objects?",
+      "answer": "Answer: Create each Subject object once and reuse those references when constructing the three Student objects. Each student has its own collection. Persisting the students in one session cascades to their new subjects. Once a subject is managed in that session, persisting it again does not create a second row for that same managed object. Complete App.java (run on an empty schema):\n\n```java\npackage com.example;import java.util.List;import org.hibernate.Session;import org.hibernate.SessionFactory;import org.hibernate.Transaction;import org.hibernate.cfg.Configuration;public class App {    public static void main(String[] args) {        Configuration cfg = new Configuration().configure();        cfg.setProperty(\"hibernate.connection.username\",            System.getenv(\"DB_USER\"));        cfg.setProperty(\"hibernate.connection.password\",            System.getenv(\"DB_PASSWORD\"));        try (SessionFactory factory = cfg.buildSessionFactory()) {            try (Session session = factory.openSession()) {                Transaction tx = session.beginTransaction();                try {                    Subject java = new Subject(161, \"Java\");                    Subject mysql = new Subject(162, \"MySQL\");                    Subject js = new Subject(163, \"JavaScript\");                    Student virat = new Student(151, \"Virat\",                        List.of(java, mysql));                    Student rahul = new Student(152, \"Rahul\",                        List.of(java, js));                    Student rohit = new Student(153, \"Rohit\",                        List.of(mysql, js));                    session.persist(virat);                    session.persist(rahul);                    session.persist(rohit);                    tx.commit();                    System.out.println(\"Students saved.\");                } catch (RuntimeException ex) {                    if (tx.isActive()) {                        try { tx.rollback(); }                        catch (RuntimeException rollbackError) {                            ex.addSuppressed(rollbackError);                        }                    }                    throw ex;                }            }        }    }}\n```\n\nExpected output: Students saved."
+    },
+    {
+      "question": "What records are stored after the transaction is committed?",
+      "answer": "Answer: Three student records, three subject records and six association records are stored. The database tables can be inspected using SELECT queries. The following results assume the sample is executed once on an empty schema; generated SQL and log formatting may vary. SQL: SELECT id, name FROM student ORDER BY id;SELECT id, name FROM subject ORDER BY id;SELECT student_id, subject_idFROM student_subjectORDER BY student_id, subject_id; Expected output: studentid | name151 | Virat152 | Rahul153 | Rohitsubjectid | name161 | Java162 | MySQL163 | JavaScriptstudent_subjectstudent_id | subject_id151 | 161151 | 162152 | 161152 | 163153 | 162153 | 163"
+    },
+    {
+      "question": "How can the student names and their subject names be retrieved using SQL?",
+      "answer": "Answer: Join the student table to student_subject using the student identifier, then join subject using the subject identifier. Ordering the result makes the output deterministic. SQL:\n\n```java\nSELECT s.name AS student_name, t.name AS subject_nameFROM student sJOIN student_subject ss ON ss.student_id = s.idJOIN subject t ON t.id = ss.subject_idORDER BY s.id, t.id;\n```\n\nExpected output: student_name | subject_nameVirat | JavaVirat | MySQLRahul | JavaRahul | JavaScriptRohit | MySQLRohit | JavaScript"
+    },
+    {
+      "question": "How can existing subjects be reused in a later transaction?",
+      "answer": "Answer: Do not create new transient Subject objects with identifiers that already exist. Find the existing subjects in the current session, then associate those managed objects with a new student. This avoids attempting duplicate primary-key inserts. Inside an active transaction: Subject java = session.find(Subject.class, 161);Subject mysql = session.find(Subject.class, 162);if (java != null && mysql != null) { Student s = new Student(154, \"Meena\", List.of(java, mysql)); session.persist(s);}"
+    },
+    {
+      "question": "How can a student and associated subjects be retrieved?",
+      "answer": "Answer: Use Session.find() with the entity class and identifier. It returns null when no matching entity exists. Access the collection inside an open session and transaction. Sorting the subjects explicitly avoids relying on database row order. Inside an active transaction: Student s = session.find(Student.class, 151);if (s != null) { System.out.println(s.getName()); s.getSubjects().stream() .sorted(java.util.Comparator.comparing( Subject::getId)) .forEach(t -> System.out.println(t.getName()));} Expected output: ViratJavaMySQL"
+    },
+    {
+      "question": "What is the difference between SessionFactory and Session?",
+      "answer": "Answer: SessionFactory is a heavyweight, thread-safe factory that is normally created once per database configuration and reused. Session is a short-lived, non-thread-safe persistence context used for a unit of work. Separate insert, read and update operations can use different sessions from the same factory. A transaction should cover each coherent unit of work. Read transaction example:\n\n```java\ntry (Session session = factory.openSession()) {    Transaction tx = session.beginTransaction();    try {        Student s = session.find(Student.class, 151);        if (s != null) System.out.println(s.getName());        tx.commit();    } catch (RuntimeException ex) {        if (tx.isActive()) tx.rollback();        throw ex;    }}\n```\n\nExpected output: Virat"
+    },
+    {
+      "question": "How can a many-to-many association be removed without deleting its subjects?",
+      "answer": "Answer: Retrieve the managed student and remove the desired subject from the owning collection. Hibernate synchronizes the join table at flush. With no REMOVE cascade, the shared subject row remains. Removing the student itself also removes its join-table associations, while retaining the shared subjects. Remove only the Java enrollment: Student s = session.find(Student.class, 151);if (s != null) { s.getSubjects().removeIf(t -> t.getId() == 161);}// Commit the transaction."
+    },
+    {
+      "question": "How can a bidirectional many-to-many association be implemented?",
+      "answer": "Answer: The inverse side can declare a collection of students with mappedBy set to the owning field name, subjects. Only the owning side defines @JoinTable. Keep both Java collections consistent when adding or removing associations. This is an additional mapping option. Code:\n\n```java\n// In Subject.java (alternative bidirectional mapping)@ManyToMany(mappedBy = \"subjects\")private List<Student> students = new ArrayList<>();\n```"
+    },
+    {
+      "question": "When should a join table be represented as a separate entity?",
+      "answer": "Answer: If an enrollment has attributes such as joining date, grade, or completion status, model Enrollment as an entity with two many-to-one associations. A direct many-to-many collection is best for a relationship without independent business attributes. A unique constraint on the student-subject pair prevents duplicate enrollments."
+    },
+    {
+      "question": "What is fetching in Hibernate?",
+      "answer": "Answer: Fetching is the process of loading an entity and its associations from the database into the persistence context. Fetch strategy determines when related data is loaded. Cascade controls which persistence operations propagate; fetch controls loading. The two concepts are independent."
+    },
+    {
+      "question": "What is eager fetching?",
+      "answer": "Answer: Eager fetching requires the associated data to be loaded as part of retrieving an entity. Hibernate may use a join or additional SELECT statements. Eager fetching does not guarantee a single SQL query. It is useful when related information is consistently required, but can load unnecessary data. Code:\n\n```java\n@ManyToMany(fetch = FetchType.EAGER,            cascade = CascadeType.PERSIST)// Keep the same @JoinTable mapping.private List<Subject> subjects = new ArrayList<>();\n```"
+    },
+    {
+      "question": "What is lazy fetching?",
+      "answer": "Answer: Lazy fetching defers loading related data until it is needed, where supported. Hibernate can use a proxy or persistent collection wrapper. An unloaded association is not necessarily null. For a collection, merely calling its getter may not initialize it; iterating it or calling size() normally does. JPA treats LAZY as a hint and EAGER as a requirement. Code:\n\n```java\n@ManyToMany(fetch = FetchType.LAZY,            cascade = CascadeType.PERSIST)// Keep the same @JoinTable mapping.private List<Subject> subjects = new ArrayList<>();\n```"
+    },
+    {
+      "question": "What are the default fetch types for the four JPA relationships?",
+      "answer": "Answer: The default for a to-one association is EAGER and the default for a to-many association is LAZY. These defaults can be overridden using the fetch attribute. The actual SQL depends on the provider and query. Default fetch strategies: Relationship | Default fetch type@OneToOne | EAGER@ManyToOne | EAGER@OneToMany | LAZY@ManyToMany | LAZY"
+    },
+    {
+      "question": "How do lazy and eager fetching behave when reading a student?",
+      "answer": "Answer: For a lazy collection, the student may be selected first and its subjects fetched when the collection is accessed. With eager fetching, the related subjects must be loaded as part of the retrieval. These are illustrative SQL shapes, not exact Hibernate logs. Illustrative lazy SQL:\n\n```java\nSELECT id, name FROM student WHERE id = 151;-- When the lazy collection is initialized:SELECT t.id, t.nameFROM student_subject ssJOIN subject t ON t.id = ss.subject_idWHERE ss.student_id = 151;\n```\n\nPossible eager SQL:\n\n```java\nSELECT s.id, s.name, t.id, t.nameFROM student sLEFT JOIN student_subject ss ON ss.student_id = s.idLEFT JOIN subject t ON t.id = ss.subject_idWHERE s.id = 151;\n```"
+    },
+    {
+      "question": "Why is lazy fetching useful and when can it fail?",
+      "answer": "Answer: It can avoid fetching unused objects, reduce data transfer and lower memory usage. However, accessing an uninitialized association after the session is closed may cause LazyInitializationException. Read the needed data within the transaction or use a query that explicitly fetches it. Do not switch every mapping to EAGER merely to hide this exception."
+    },
+    {
+      "question": "What is the N+1 query problem and how can it be addressed?",
+      "answer": "Answer: As a supplementary performance concept, loading N students with one query and then lazily loading each student’s subjects separately can produce N additional queries. A fetch join can retrieve the required relationships together. Batch fetching or DTO projections may also be appropriate; inspect SQL and measure the workload. Code:\n\n```java\nList<Student> students = session.createQuery(    \"select distinct s from Student s \" +    \"left join fetch s.subjects\", Student.class)    .getResultList();\n```"
+    },
+    {
+      "question": "What is dirty checking in Hibernate?",
+      "answer": "Answer: Dirty checking detects changes made to managed entity state and synchronizes those changes with the database during flush. Hibernate may compare snapshots or use enhanced change tracking. A setter on a managed entity does not require another persist call. Commit normally triggers flush, but flush can occur earlier. Code: Student s = session.find(Student.class, 151);if (s != null) { s.setName(\"Virat Kumar\");}// Commit the active transaction. Illustrative SQL:\n\n```java\nUPDATE student SET name = 'Virat Kumar'WHERE id = 151;\n```"
+    },
+    {
+      "question": "What are the four entity lifecycle states?",
+      "answer": "Answer: Transient (new): an object not managed by a persistence context. Managed (persistent): an entity associated with the current persistence context. Detached: an entity with an identity that is no longer managed. Removed: a managed entity marked for deletion. These describe the entity relationship with the persistence context, not just whether its data is in memory. Entity lifecycle diagram:\n\n```java\nnew Student(...)       | persist()       v    MANAGED <--- find() / merge() returns managed object       |  \\       |   \\ remove()       |    v       |  REMOVED -- flush/commit --> database deletion       | close() / detach() / clear()       v    DETACHED\n```"
+    },
+    {
+      "question": "What happens during the transient and persistent states?",
+      "answer": "Answer: Creating an entity with new does not automatically insert a row. Calling persist makes the new entity managed and schedules insertion. Hibernate may execute the INSERT during flush or earlier depending on identifier generation and other factors. Successful commit makes the transaction durable. Code:\n\n```java\nStudent s = new Student(155, \"Anu\", List.of());// Transientsession.persist(s);// Managedtx.commit();\n```"
+    },
+    {
+      "question": "What is a detached entity and how can it be updated?",
+      "answer": "Answer: Closing a session detaches its managed entities. Changing a detached entity does not automatically update the database. Merge copies the detached state to a managed instance and returns that managed instance; the original object remains detached. For shared relationships, choose merge cascade carefully or modify a freshly loaded managed entity. Merge pattern inside a new transaction: Student detached = /* previously loaded Student */ null;// When detached contains an actual entity:if (detached != null) { Student managed = session.merge(detached); managed.setName(\"Updated Name\");}"
+    },
+    {
+      "question": "What is the removed state?",
+      "answer": "Answer: Calling remove on a managed entity marks it for deletion. The SQL DELETE is synchronized during flush, typically before commit. In this mapping the student associations are removed but the shared subjects are preserved. A rollback can undo the database changes of the transaction. Code: Student s = session.find(Student.class, 155);if (s != null) { session.remove(s);}// Commit the active transaction."
+    },
+    {
+      "question": "Why do entity classes need a no-argument constructor?",
+      "answer": "Answer: The persistence provider needs a public or protected no-argument constructor to instantiate the entity. A parameterized constructor is useful for creating initialized objects in application code. Setters are useful when values arrive after object creation. With field access, Hibernate can populate mapped fields directly, so setters for every property are not required for persistence."
+    },
+    {
+      "question": "What are common errors in many-to-many mapping?",
+      "answer": "Answer: Common problems include incorrect entity class registration, misspelled hibernate.cfg.xml, mismatched schema names, duplicate primary keys, wrong join-column names, unavailable database credentials, accidental cascade deletion and accessing lazy associations outside the persistence context. Check the full exception, generated SQL, actual schema constraints and transaction boundaries. Avoid rerunning the sample with the same manually assigned IDs on a populated database."
+    },
+    {
+      "question": "How can the correctness of the many-to-many implementation be verified?",
+      "answer": "Answer: On a fresh schema, the expected counts are three students, three subjects and six association rows. Each subject is shared by two students. The following queries verify these properties before any update or removal examples are performed. Verification SQL:\n\n```java\nSELECT COUNT(*) AS students FROM student;SELECT COUNT(*) AS subjects FROM subject;SELECT COUNT(*) AS enrollments FROM student_subject;SELECT subject_id, COUNT(*) AS student_countFROM student_subject GROUP BY subject_idORDER BY subject_id;\n```\n\nExpected output: students: 3subjects: 3enrollments: 6subject_id | student_count161 | 2162 | 2163 | 2"
+    }
+  ]
+}
